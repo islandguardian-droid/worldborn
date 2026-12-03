@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 8B)</title>
+<title>Worldborn — Global Life Simulator (Wave 9A)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -295,7 +295,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 8B • Majors, Loans &amp; Family Business • 195 Nations</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 9A • Real Estate, Fame &amp; Tourism • 195 Nations</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -317,10 +317,11 @@
  <div class="grid-2" style="margin-top:6px;">
  <button type="button" class="btn" onclick="openModal('modal-atlas')">🗺️ World Atlas (<span id="atlas-count">0</span>/195)</button>
  <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (<span id="fish-count">0</span>/60)</button>
+ <button type="button" class="btn" onclick="openBucketModal()">🧭 Bucket List (<span id="bucket-count">0</span>/18)</button>
  <button type="button" class="btn" onclick="openModal('modal-saved')">📜 Saved Lives (<span id="saved-count">0</span>)</button>
  <button type="button" class="btn" onclick="openModal('modal-backup')">💾 Backup / Restore</button>
+ <button type="button" class="btn" onclick="openHelpModal()">❓ Help Guide (0 AP)</button>
  </div>
- <button type="button" class="btn" style="margin-top:8px;" onclick="openHelpModal()">❓ Help Guide (0 AP)</button>
  </div>
 
  <div class="card">
@@ -448,7 +449,7 @@
  <h3>💾 JSON Backup &amp; Restore</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-backup')">Close</button>
  </div>
- <p class="muted small">Export or restore your World Atlas, Fishopedia (0/60), Challenges, Saved Lives, and Active Run (0 AP).</p>
+ <p class="muted small">Export or restore your World Atlas, Fishopedia (0/60), Bucket List (0/18), Challenges, Saved Lives, and Active Run (0 AP).</p>
  <div class="grid-2" style="margin-bottom:10px;">
  <button type="button" class="btn btn-primary" onclick="downloadBackup()">⬇️ Download .JSON</button>
  <button type="button" class="btn" onclick="copyBackup()">📋 Copy JSON</button>
@@ -470,7 +471,7 @@
  <h3>❓ Worldborn Help Guide (0 AP)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
  </div>
- <input id="help-search" type="text" placeholder="Search ledger, cashflow, majors, loans, business, fishing, 4-seasons, challenges..." oninput="renderHelpList()">
+ <input id="help-search" type="text" placeholder="Search rentals, fame, tourism, bucket list, ledger, majors, business, fishing..." oninput="renderHelpList()">
  <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
  </div>
 </div>
@@ -564,6 +565,18 @@
  <div id="fishopedia-summary" class="muted small" style="margin-bottom:8px;"></div>
  <div class="sub-tabs" id="fishopedia-tabs" style="margin-bottom:10px;"></div>
  <div id="fishopedia-list" style="max-height:60vh;overflow-y:auto;"></div>
+ </div>
+</div>
+
+<div id="modal-bucket" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-bucket')">
+ <div class="modal-box">
+ <div class="row" style="margin-bottom:10px;">
+ <h3>🧭 Global Bucket List (<span id="bucket-total">0</span>/18)</h3>
+ <button type="button" class="btn btn-sm" onclick="closeModal('modal-bucket')">Close</button>
+ </div>
+ <div id="bucket-summary" class="muted small" style="margin-bottom:8px;"></div>
+ <div class="sub-tabs" id="bucket-tabs" style="margin-bottom:10px;"></div>
+ <div id="bucket-list" style="max-height:60vh;overflow-y:auto;"></div>
  </div>
 </div>
 
@@ -1152,6 +1165,9 @@
  retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
  vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
  pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.',
+ rentals: 'Global Real Estate Benchmarks: Net residential rental yields typically trail gross yields by 1.5–2.2 percentage points after maintenance, property taxes, insurance, and periodic vacancy gaps—especially during regional recessions.',
+ fame_media: 'Creator & Public Figure Economy: Organic renown from mastery, entrepreneurship, or civic leadership creates lucrative speaking and brand partnerships, paired with heightened public scrutiny and reputation volatility.',
+ tourism_global: 'UN Tourism Barometer (2025–2026): International tourist arrivals surpassed 1.5 billion annually, though pandemics and regional instability swiftly disrupt air corridors and destination travel.',
  edu_loans: 'OECD Education at a Glance: Higher-education financing varies sharply worldwide—from near-zero tuition and low-interest public loans in Northern Europe to substantial private/federal borrowing in the US, where public-service forgiveness programs reward careers in healthcare, defense, and governance.',
  entrepreneurship: 'Global Entrepreneurship Monitor (GEM): Small and mid-sized enterprises generate over 50% of global employment, though survival rates depend heavily on capital buffers, macro cycles, and adapting to technological shifts.',
  family_business: 'Family Business Institute: Roughly two-thirds of businesses worldwide are family-owned; multi-generational enterprises often benefit from deep customer trust and long-term stewardship when succession is planned cleanly.',
@@ -1160,6 +1176,9 @@
  };
 
  const HELP_TOPICS = [
+ {cat:'Wave 9A: Real Estate Empire', title:'Rental Properties (1–3 Investments in Living → Home & Auto)', body:'Legal residents Age 21+ can own up to 3 rental properties (Starter Studio/Condo, Suburban Duplex, Boutique Mixed-Use) via 25% Down Mortgage or 100% Cash (0 AP). Collect annual net rent (gross yield minus ~2% maintenance/tax, mortgage payments, and recession/unrest vacancy risk). Renovate & Upgrade (1 AP) boosts Condition (+20%) and Property Value (+8%). Engineering Major trims upkeep 20%; Business Major boosts occupancy. Rentals plug into the Account Ledger and auto-liquidate equity on emigration.'},
+ {cat:'Wave 9A: Self-Made Fame', title:'Organic Fame (0–100), Brand Deals & Spotlight Risk', body:'Climb from Unknown → Local Name (20+) → National Figure (40+) → Global Celebrity (65+) → Living Legend (85+) via Master Hobbies (Skill 85+), high-valuation Businesses, Public Office, Civic Foundations, Trophy/Legendary Fish, or Media & PR Pushes (1 AP, 1/yr). Unlock Brand Deal / Speaking Tours (1 AP, 1/yr at Fame 25+), up to +15% Civic Election odds, and Business Brand buffs—balanced against spotlight stress and Viral Controversy events.'},
+ {cat:'Wave 9A: International Tourism', title:'Vacations, 0/18 Bucket List & Foreign Fishing Excursions', body:'Visit Living → ✈️ Travel (Tourism mode) from Age 14+ to take a 1-AP annual vacation to 18 iconic landmarks across all 6 global regions. Vacations slash Stress, boost Happiness & family bonds, stamp your World Atlas, unlock persistent 0/18 Bucket List entries (synced in JSON backups), and grant +2 Bonus 0-AP Fishing Casts in that foreign region’s waters so you can hunt exotic Fishopedia species without emigrating! Blocked during Global Pandemics.'},
  {cat:'Wave 8B: Account Ledger', title:'Account Ledger, Cashflow Forecast & Annual Statements (0 AP)', body:'Tap your Cash / Net Worth bar in the header anytime—or visit Journal → 📒 Ledger—to inspect every dollar entering and leaving your account at 0 AP. Includes a live Projected Cashflow Forecast (showing exact Salary, Monetized Hobby, Business, Dividends, Rent/Mortgage, Living, Vehicle, Pet, and Loan lines), collapsible Year-by-Year Annual Statements, and a filterable Transaction Log of every purchase, sale, trade, catch, and event.'},
  {cat:'Wave 8B: Education Overhaul', title:'University Majors (6 Tracks & Cross-Wave Bonuses)', body:'Choose 1 of 6 University Majors when enrolling in a University Degree (Career → 🎓 Education, 2 AP, 1/yr cap): Computer Science (+20% Tech pay, +15% AI resilience, +15% Tech Startup margin), Medicine (+20% Clinical pay, +4 Clinic Health, +8% Rehab cure), Business & Finance (+20% Director/Ops pay, -15% Business startup cost, +5% profit margin), Law & Policy (+12% Civic election odds, +15% Court acquittal, +10% Director pay), Engineering (+20% Trades/Tech pay, -20% vehicle upkeep/tune-ups), and Arts & Humanities (+30% Hobby skill gain, +20% monetized hobby pay, +10% Café/E-Com revenue).'},
  {cat:'Wave 8B: Education Overhaul', title:'Scholarships, Student Loans & PSLF Forgiveness', body:'Roll Merit & Need-Based Scholarships (0 AP) before enrolling for 25%–100% off tuition—stacking cleanly with Veteran GI Bill (-60%, capped at 100%). Finance remaining tuition with Student Loans (2.5% APR in Tier 4–5 universal-care nations, 4% APR elsewhere) with 0 AP Pay $1k / $5k / Pay All controls. Serving 10+ combined years in the Military, Clinical Specialist, or Elected Public Office unlocks 0 AP Public Service Loan Forgiveness (PSLF)!'},
@@ -1195,6 +1214,8 @@
  let careerSub = 'jobs';
  let peopleSub = 'family';
  let livingSub = 'housing';
+ let travelSub = 'tourism';
+ let bucketRegion = 'All';
  let journalSub = 'events';
  let ledgerView = 'forecast';
  let ledgerFilter = 'all';
@@ -1460,8 +1481,219 @@
  return { profit, rev: Math.round(rev) };
  }
 
+
+ // ==================== WAVE 9A: REAL ESTATE EMPIRE, SELF-MADE FAME & INTERNATIONAL TOURISM ====================
+ const RENTAL_TYPES = [
+ { id:'studio', icon:'🏢', name:'Starter Studio / Condo',  basePrice:95000,  grossYield:0.075, maintRate:0.020, desc:'Compact urban rental unit with resilient tenant demand (~7.5% gross yield).' },
+ { id:'duplex', icon:'🏘️', name:'Suburban Duplex',         basePrice:220000, grossYield:0.082, maintRate:0.021, desc:'Two-unit residential property balancing cash flow and equity growth (~8.2% gross yield).' },
+ { id:'mixed',  icon:'🏬', name:'Boutique Mixed-Use',      basePrice:480000, grossYield:0.090, maintRate:0.022, desc:'Ground-floor retail + upper apartments; top yield with higher macro sensitivity (~9.0% gross).' }
+ ];
+ const RENTAL_MAP = Object.create(null);
+ RENTAL_TYPES.forEach(rt => { RENTAL_MAP[rt.id] = rt; });
+
+ // 18 Iconic World Landmarks (3 per region, every code verified in 195 UN countries)
+ // [id, name, countryCode, region, baseCost, stressDrop, happyGain, icon]
+ const BUCKET_LIST = [
+ // N. America (3)
+ ['bl_gcanyon', 'Grand Canyon',           'US', 'N. America', 1600, 18, 14, '🏜️'],
+ ['bl_banff',   'Banff National Park',    'CA', 'N. America', 1900, 20, 15, '🏔️'],
+ ['bl_chichen', 'Chichén Itzá',           'MX', 'N. America', 1500, 17, 14, '🛕'],
+ // S. America (3)
+ ['bl_machu',   'Machu Picchu',           'PE', 'S. America', 2100, 21, 16, '⛰️'],
+ ['bl_iguazu',  'Iguazu Falls',           'AR', 'S. America', 1800, 19, 15, '🌊'],
+ ['bl_patagon', 'Patagonia Glaciers',     'CL', 'S. America', 2400, 22, 16, '🧊'],
+ // Europe (3)
+ ['bl_coloss',  'The Colosseum',          'IT', 'Europe',     2200, 18, 15, '🏛️'],
+ ['bl_eiffel',  'Eiffel Tower & Paris',   'FR', 'Europe',     2400, 19, 16, '🗼'],
+ ['bl_fjords',  'Norwegian Fjords',       'NO', 'Europe',     2600, 23, 17, '🛳️'],
+ // Africa (3)
+ ['bl_sereng',  'Serengeti Safari',       'TZ', 'Africa',     2500, 22, 17, '🦁'],
+ ['bl_giza',    'Pyramids of Giza',       'EG', 'Africa',     1700, 17, 15, '🔺'],
+ ['bl_vicfall', 'Victoria Falls',         'ZM', 'Africa',     2000, 20, 16, '💦'],
+ // Asia (3)
+ ['bl_fuji',    'Mount Fuji & Kyoto',     'JP', 'Asia',       2600, 22, 17, '🗻'],
+ ['bl_angkor',  'Angkor Wat',             'KH', 'Asia',       1600, 18, 15, '🏯'],
+ ['bl_gwall',   'Great Wall of China',    'CN', 'Asia',       2000, 18, 15, '🧱'],
+ // Oceania (3)
+ ['bl_gbre',    'Great Barrier Reef',     'AU', 'Oceania',    2700, 23, 18, '🐠'],
+ ['bl_milford', 'Milford Sound',          'NZ', 'Oceania',    2600, 24, 17, '🏞️'],
+ ['bl_fiji',    'Mamanuca Coral Lagoon',  'FJ', 'Oceania',    2300, 24, 18, '🏝️']
+ ];
+ const BUCKET_MAP = Object.create(null);
+ for (let i = 0; i < BUCKET_LIST.length; i++) {
+ const b = BUCKET_LIST[i];
+ BUCKET_MAP[b[0]] = { id: b[0], name: b[1], code: b[2], region: b[3], baseCost: b[4], stressDrop: b[5], happyGain: b[6], icon: b[7] };
+ }
+
+ function normalizeRentals(arr) {
+ if (!Array.isArray(arr)) return [];
+ return arr.filter(r => r && r.type && RENTAL_MAP[r.type]).slice(0, 3).map(r => {
+ const rt = RENTAL_MAP[r.type];
+ return {
+ id: safeNum(r.id, Date.now() + Math.random()),
+ type: rt.id,
+ name: String(r.name || rt.name).slice(0, 32),
+ value: Math.max(5000, Math.round(safeNum(r.value, rt.basePrice))),
+ mortgage: Math.max(0, Math.round(safeNum(r.mortgage, 0))),
+ costBasis: Math.max(5000, Math.round(safeNum(r.costBasis, safeNum(r.value, rt.basePrice)))),
+ condition: Math.max(20, Math.min(100, Math.round(safeNum(r.condition, 90)))),
+ occupied: r.occupied !== false,
+ years: Math.max(0, Math.round(safeNum(r.years, 0))),
+ lastNet: Math.round(safeNum(r.lastNet, 0))
+ };
+ });
+ }
+
+ function normalizeFame(f) {
+ const src = (f && typeof f === 'object') ? f : {};
+ const score = Math.max(0, Math.min(100, Math.round(safeNum(src.score, 0))));
+ return {
+ score,
+ peak: Math.max(score, Math.min(100, Math.round(safeNum(src.peak, score)))),
+ lastPrAge: Math.max(0, Math.round(safeNum(src.lastPrAge, 0))),
+ brandDeals: Math.max(0, Math.round(safeNum(src.brandDeals, 0)))
+ };
+ }
+
+ function normalizeTourism(t) {
+ const src = (t && typeof t === 'object') ? t : {};
+ let exc = null;
+ if (src.excursion && typeof src.excursion === 'object' && src.excursion.region && safeNum(src.excursion.castsLeft, 0) > 0) {
+ exc = {
+ region: String(src.excursion.region),
+ countryName: String(src.excursion.countryName || 'Abroad'),
+ landmarkName: String(src.excursion.landmarkName || 'Excursion'),
+ castsLeft: Math.max(0, Math.min(4, Math.round(safeNum(src.excursion.castsLeft, 2))))
+ };
+ }
+ return {
+ tripsTaken: Math.max(0, Math.round(safeNum(src.tripsTaken, 0))),
+ excursion: exc
+ };
+ }
+
+ function getFameTier(score) {
+ const s = safeNum(score, 0);
+ if (s >= 85) return { label: 'Living Legend', badge: 'badge-gold', icon: '🌟' };
+ if (s >= 65) return { label: 'Global Celebrity', badge: 'badge-gold', icon: '⭐' };
+ if (s >= 40) return { label: 'National Figure', badge: 'badge-violet', icon: '✨' };
+ if (s >= 20) return { label: 'Local Name', badge: 'badge', icon: '📣' };
+ return { label: 'Unknown', badge: '', icon: '👤' };
+ }
+
+ function modFame(delta) {
+ if (!state || !state.fame) return;
+ state.fame.score = Math.max(0, Math.min(100, Math.round(safeNum(state.fame.score, 0) + delta)));
+ if (state.fame.score > state.fame.peak) state.fame.peak = state.fame.score;
+ }
+
+ function getBucketList() {
+ const arr = window.Store.getChain(['wb_bucket_v9'], []);
+ return Array.isArray(arr) ? arr.filter(id => Boolean(BUCKET_MAP[id])) : [];
+ }
+
+ function unlockBucketLandmark(id) {
+ if (!BUCKET_MAP[id]) return false;
+ const arr = getBucketList();
+ if (!arr.includes(id)) {
+ arr.push(id);
+ window.Store.set('wb_bucket_v9', arr);
+ return true;
+ }
+ return false;
+ }
+
+ function getRentalEquity(s) {
+ if (!s || !Array.isArray(s.rentals)) return 0;
+ return s.rentals.reduce((sum, r) => sum + Math.max(0, safeNum(r.value, 0) - safeNum(r.mortgage, 0)), 0);
+ }
+
+ function getRentalAnnualEstimate(r, s) {
+ const rt = RENTAL_MAP[r.type] || RENTAL_TYPES[0];
+ const condMult = 0.70 + (safeNum(r.condition, 85) / 100) * 0.35;
+ const gross = Math.round(safeNum(r.value, 0) * rt.grossYield * condMult);
+ const engDisc = hasMajor(s, 'eng') ? 0.80 : 1.0;
+ const maint = Math.round(safeNum(r.value, 0) * rt.maintRate * engDisc);
+ const mortPay = r.mortgage > 0 ? Math.round(r.mortgage * 0.075) : 0;
+ return { gross, maint, mortPay, net: gross - maint - mortPay };
+ }
+
+ function getVacationCost(lm, s) {
+ const st = s || state;
+ const homeC = getCountry(st.country);
+ const destC = getCountry(lm.code);
+ const sameRegion = homeC.region === lm.region;
+ let cost = Math.round(lm.baseCost * (sameRegion ? 0.65 : 1.0) * (0.55 + tierMult(destC.tier) * 0.55));
+ const unrest = getRegionShocks(lm.region).some(sh => sh.type === 'unrest');
+ if (unrest) cost = Math.round(cost * 0.70);
+ const famExtras = (st.partner ? 1 : 0) + st.kids.filter(k => !k.estranged && k.age < 18).length;
+ cost += Math.round(cost * 0.25 * Math.min(3, famExtras));
+ return Math.max(250, cost);
+ }
+
+ function getActiveFishingWaters() {
+ const c = getCountry(state.country);
+ const exc = state.tourism && state.tourism.excursion;
+ if (exc && exc.castsLeft > 0) {
+ return { region: exc.region, countryName: exc.countryName, isExcursion: true, landmarkName: exc.landmarkName, castsLeft: exc.castsLeft };
+ }
+ return { region: c.region, countryName: c.name, isExcursion: false, landmarkName: '', castsLeft: state.fishing.castsLeft };
+ }
+
+ function openBucketModal(regionFilter) {
+ if (regionFilter) bucketRegion = regionFilter;
+ renderBucketModal();
+ openModal('modal-bucket', false);
+ }
+
+ function setBucketRegion(reg) {
+ bucketRegion = reg;
+ renderBucketModal();
+ }
+
+ function renderBucketModal() {
+ const done = new Set(getBucketList());
+ const tot = done.size;
+ const totEl = document.getElementById('bucket-total');
+ if (totEl) totEl.textContent = tot;
+
+ const sumEl = document.getElementById('bucket-summary');
+ if (sumEl) {
+ const pct = Math.round((tot / BUCKET_LIST.length) * 100);
+ sumEl.innerHTML = `
+ <div class="row small"><span>Global Landmarks Visited (Persists Across Lives)</span><strong>${tot}/18 (${pct}%)</strong></div>
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--gold);"></div></div>`;
+ }
+
+ const tabRegs = ['All'].concat(REGIONS);
+ const tabsEl = document.getElementById('bucket-tabs');
+ if (tabsEl) {
+ tabsEl.innerHTML = tabRegs.map(r => {
+ const cnt = r === 'All' ? tot : BUCKET_LIST.filter(b => b[3] === r && done.has(b[0])).length;
+ const max = r === 'All' ? 18 : 3;
+ return `<button type="button" class="sub-tab ${bucketRegion === r ? 'active' : ''}" onclick="setBucketRegion('${r}')">${r} (${cnt}/${max})</button>`;
+ }).join('');
+ }
+
+ const listEl = document.getElementById('bucket-list');
+ if (!listEl) return;
+ const items = BUCKET_LIST.filter(b => bucketRegion === 'All' || b[3] === bucketRegion).map(b => BUCKET_MAP[b[0]]);
+ listEl.innerHTML = items.map(lm => {
+ const visited = done.has(lm.id);
+ const destC = getBaseCountry(lm.code);
+ return `
+ <div class="card-sub row" style="opacity:${visited ? 1 : 0.62};${visited ? 'border-color:var(--gold);' : ''}">
+ <div>
+ <strong>${lm.icon} ${lm.name}</strong>
+ <div class="muted small">${destC.name} (${lm.region}) • -${lm.stressDrop} Stress, +${lm.happyGain} Happy + 2 Excursion Casts</div>
+ </div>
+ <span class="badge ${visited ? 'badge-gold' : ''}">${visited ? '✅ Visited' : '🔒 Unvisited'}</span>
+ </div>`;
+ }).join('');
+ }
+
  function createYearCaps() {
- return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false };
+ return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false, prPush: false, brandDeal: false, vacation: false };
  }
 
  function normalizeYearCaps(yc) {
@@ -1472,7 +1704,10 @@
  crime: Boolean(src.crime),
  degree: Boolean(src.degree),
  launchBiz: Boolean(src.launchBiz),
- bizGrow: Boolean(src.bizGrow)
+ bizGrow: Boolean(src.bizGrow),
+ prPush: Boolean(src.prPush),
+ brandDeal: Boolean(src.brandDeal),
+ vacation: Boolean(src.vacation)
  };
  }
 
@@ -1720,14 +1955,18 @@
 
  function startFishingCast() {
  if (!state || state.age < 6 || state.prisonYears > 0) return;
- if (state.fishing.castsLeft <= 0) { toast('No casts left this year — Age Up to refresh 5 casts!', 'warn'); return; }
+ const waters = getActiveFishingWaters();
+ if (waters.castsLeft <= 0) { toast('No casts left this year — Age Up to refresh 5 casts!', 'warn'); return; }
  stopFishLoop();
+ if (waters.isExcursion && state.tourism && state.tourism.excursion) {
+ state.tourism.excursion.castsLeft -= 1;
+ } else {
  state.fishing.castsLeft -= 1;
+ }
  saveActive();
 
- const c = getCountry(state.country);
  const season = getCurrentSeason(state);
- const roll = rollRegionalFish(c.region, season.id, state.fishing.tackleTier);
+ const roll = rollRegionalFish(waters.region, season.id, state.fishing.tackleTier);
  const rm = FISH_RARITY_META[roll.species.rarity] || FISH_RARITY_META.Common;
  const tInfo = TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0];
  const zoneW = Math.min(42, rm.zone + tInfo.zoneBonus);
@@ -1738,7 +1977,7 @@
  species: roll.species,
  weightLb: roll.weightLb,
  inPeak: roll.inPeak,
- countryName: c.name,
+ countryName: waters.countryName,
  hits: 0,
  missesLeft: 2,
  cursor: 5,
@@ -1787,6 +2026,8 @@
  fishSession.isPB = rec.isPB;
  fishSession.saleVal = calcFishSaleValue(fishSession.species, fishSession.weightLb, getCountry(state.country));
  state.fishing.totalCaught += 1;
+ if (fishSession.species.rarity === 'Trophy') modFame(4);
+ else if (fishSession.species.rarity === 'Legendary') modFame(8);
  saveActive();
  renderFishingModal();
  return;
@@ -1843,10 +2084,11 @@
  const box = document.getElementById('modal-fishing-body');
  if (!box || !state) return;
  const c = getCountry(state.country);
+ const waters = getActiveFishingWaters();
  const season = getCurrentSeason(state);
  const tInfo = TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0];
  const book = getFishopedia();
- const regFish = FISH_SPECIES.filter(f => f[2] === c.region).map(f => FISH_MAP[f[0]]);
+ const regFish = FISH_SPECIES.filter(f => f[2] === waters.region).map(f => FISH_MAP[f[0]]);
  const regCaught = regFish.filter(f => Boolean(book[f.id])).length;
  const peakNames = regFish.filter(f => f.peaks.includes(season.id)).map(f => f.name);
 
@@ -1904,7 +2146,7 @@
  <div class="badge ${rm.cls}" style="margin-bottom:6px;">${fishSession.species.rarity} Bite Lost</div>
  <h3 style="margin-bottom:6px;">💦 The Fish Got Away!</h3>
  <p class="muted small" style="margin-bottom:12px;">Your line snapped before you could land 3 clean strikes. Upgrade your Tackle Tier to widen the sweet spot.</p>
- <button type="button" class="btn btn-primary" ${state.fishing.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">🎣 Cast Again (${state.fishing.castsLeft}/5 left • 0 AP)</button>
+ <button type="button" class="btn btn-primary" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">🎣 Cast Again (${waters.isExcursion ? waters.castsLeft + ' Excursion left' : waters.castsLeft + '/5 left'} • 0 AP)</button>
  </div>`;
  } else {
  const nextTackle = state.fishing.tackleTier < 3 ? TACKLE_TIERS[state.fishing.tackleTier + 1] : null;
@@ -1912,17 +2154,18 @@
  bodyHtml = `
  <div class="fish-stage">
  <div class="row" style="margin-bottom:6px;">
- <strong>📍 ${c.region} Waters (${c.name})</strong>
+ <strong>${waters.isExcursion ? '✈️ Excursion: ' : '📍 '}${waters.region} Waters (${waters.countryName})</strong>
  <span class="badge ${season.badgeCls}">${season.label}</span>
  </div>
+ ${waters.isExcursion ? `<div class="badge badge-gold" style="margin-bottom:6px;">🌴 Vacation Excursion (${waters.landmarkName}) • ${waters.castsLeft} Bonus Cast${waters.castsLeft === 1 ? '' : 's'} Left</div>` : ''}
  <div class="small muted" style="margin-bottom:8px;">
- Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/10</strong> • Casts Left: <strong>${state.fishing.castsLeft}/5</strong>
+ Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/10</strong> • Casts Left: <strong>${waters.isExcursion ? waters.castsLeft + ' Excursion' : state.fishing.castsLeft + '/5'}</strong>
  </div>
  <div class="card-sub small" style="margin-bottom:10px;">
  <strong>${season.icon} Active Peak Species (${season.name}):</strong> ${peakNames.join(', ')}
  </div>
- <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.96rem;" ${state.fishing.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
- ${state.fishing.castsLeft > 0 ? `🎣 Cast Line (${state.fishing.castsLeft}/5 left • 0 AP)` : '⏳ Out of Casts (Resets on Age Up)'}
+ <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.96rem;" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
+ ${waters.castsLeft > 0 ? (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft}/5 left • 0 AP)`) : '⏳ Out of Casts (Resets on Age Up)'}
  </button>
  </div>
  ${nextTackle ? `
@@ -2002,7 +2245,7 @@
  0 AP mini-game • <strong>${state.fishing.castsLeft}/5</strong> casts remaining this year • Equipped: <strong>${tInfo.icon} ${tInfo.name}</strong> • ${c.region} Log: <strong>${regCaught}/10</strong>
  </p>
  <div class="grid-2">
- <button type="button" class="btn btn-primary" ${state.fishing.castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">🎣 Open Dock &amp; Cast (0 AP)</button>
+ <button type="button" class="btn btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Cast in ${getActiveFishingWaters().region} (${getActiveFishingWaters().castsLeft} Bonus)` : '🎣 Open Dock &amp; Cast (0 AP)'}</button>
  <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(book).length}/60)</button>
  </div>
  </div>
@@ -2185,6 +2428,16 @@
  if (estP >= 0) inc.push({ label: `🏢 ${st.business.name} (Est. Profit)`, amt: estP });
  else exp.push({ label: `🏢 ${st.business.name} (Est. Loss)`, amt: Math.abs(estP) });
  }
+ if (!inPrison && Array.isArray(st.rentals) && st.rentals.length) {
+ let rGross = 0, rMaint = 0, rMort = 0;
+ st.rentals.forEach(r => {
+ const est = getRentalAnnualEstimate(r, st);
+ rGross += est.gross; rMaint += est.maint; rMort += est.mortPay;
+ });
+ if (rGross > 0) inc.push({ label: `🏘️ Rental Income (${st.rentals.length} prop.)`, amt: rGross });
+ if (rMaint > 0) exp.push({ label: `🔧 Rental Tax & Maintenance`, amt: rMaint });
+ if (rMort > 0) exp.push({ label: `🏦 Rental Mortgages`, amt: rMort });
+ }
 
  const h = HOUSING[st.housing] || HOUSING[0];
  const freeBarracks = isServingMilitary(st) && st.housing <= 3;
@@ -2275,6 +2528,7 @@
  const retFund = safeNum(state.retirement && state.retirement.fund, 0);
  const vehVal = (state.vehicle && state.vehicle.tier > 0) ? safeNum(state.vehicle.value, 0) : 0;
  const bizVal = (state.business && state.business.valuation > 0) ? safeNum(state.business.valuation, 0) : 0;
+ const rentEq = getRentalEquity(state);
  let homeEq = 0;
  if (state.housing === 4) homeEq = Math.max(0, safeNum(state.homeValue, 0) - safeNum(state.mortgage, 0));
  else if (state.housing === 5 && state.elite !== 'royal') homeEq = safeNum(state.homeValue, 0);
@@ -2324,6 +2578,7 @@
  ${portVal > 0 ? `<div class="ledger-row"><span>Investments &amp; Crypto</span><strong>${money(portVal)}</strong></div>` : ''}
  ${retFund > 0 ? `<div class="ledger-row"><span>Private Retirement Fund</span><strong>${money(retFund)}</strong></div>` : ''}
  ${homeEq > 0 ? `<div class="ledger-row"><span>Home / Estate Equity</span><strong>${money(homeEq)}</strong></div>` : ''}
+ ${rentEq > 0 ? `<div class="ledger-row"><span>Rental Portfolio Equity (${state.rentals.length})</span><strong>${money(rentEq)}</strong></div>` : ''}
  ${bizVal > 0 ? `<div class="ledger-row"><span>Business Valuation</span><strong>${money(bizVal)}</strong></div>` : ''}
  ${vehVal > 0 ? `<div class="ledger-row"><span>Vehicle Resale Value</span><strong>${money(vehVal)}</strong></div>` : ''}
  ${state.studentLoan > 0 ? `<div class="ledger-row"><span>Student Loans</span><span class="amt-neg">-${money(state.studentLoan)}</span></div>` : ''}
@@ -2486,6 +2741,9 @@
  s.business = normalizeBusiness(s.business);
  s.ledger = normalizeLedger(s.ledger);
  s.annualLedger = normalizeAnnualLedger(s.annualLedger);
+ s.rentals = normalizeRentals(s.rentals);
+ s.fame = normalizeFame(s.fame);
+ s.tourism = normalizeTourism(s.tourism);
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -2567,6 +2825,7 @@
  if (state.traits.includes('Empathic')) odds += 0.06;
  if (state.military.veteran) odds += 0.15;
  if (hasMajor(state, 'law')) odds += 0.12;
+ if (state.fame && state.fame.score >= 20) odds += Math.min(0.15, (state.fame.score / 100) * 0.15);
  const closeNet = state.social.filter(n => n.role !== 'Rival' && n.bond >= 65).length;
  odds += Math.min(0.14, closeNet * 0.06);
  if (state.civic.foundation) odds += 0.08;
@@ -3652,10 +3911,11 @@
  const retFund = safeNum(s.retirement && s.retirement.fund, 0);
  const vehVal = (s.vehicle && s.vehicle.tier > 0) ? safeNum(s.vehicle.value, 0) : 0;
  const bizVal = (s.business && s.business.valuation > 0) ? safeNum(s.business.valuation, 0) : 0;
+ const rentEq = getRentalEquity(s);
  let homeEq = 0;
  if (s.housing === 4) homeEq = Math.max(0, safeNum(s.homeValue, 0) - safeNum(s.mortgage, 0));
  else if (s.housing === 5 && s.elite !== 'royal') homeEq = safeNum(s.homeValue, 0);
- return Math.round(safeNum(s.cash, 0) + portVal + retFund + vehVal + bizVal + homeEq - safeNum(s.debt, 0) - safeNum(s.medicalDebt, 0) - safeNum(s.studentLoan, 0));
+ return Math.round(safeNum(s.cash, 0) + portVal + retFund + vehVal + bizVal + rentEq + homeEq - safeNum(s.debt, 0) - safeNum(s.medicalDebt, 0) - safeNum(s.studentLoan, 0));
  }
 
  function clampStats() {
@@ -3686,10 +3946,12 @@
  const savedEl = document.getElementById('saved-count');
  const chalEl = document.getElementById('chal-count');
  const fishEl = document.getElementById('fish-count');
+ const buckEl = document.getElementById('bucket-count');
  if (atlasEl) atlasEl.textContent = atlas.length;
  if (savedEl) savedEl.textContent = saved.length;
  if (chalEl) chalEl.textContent = getCompletedChallenges().length;
  if (fishEl) fishEl.textContent = Object.keys(getFishopedia()).length;
+ if (buckEl) buckEl.textContent = getBucketList().length;
 
  const resBtn = document.getElementById('btn-resume');
  if (resBtn) {
@@ -3929,7 +4191,7 @@
  hwWallet: false, macroIdx: 0, macroHint: false,
  heat: 0, record: false, violentRecord: false, cleanYears: 0, prisonYears: 0,
  traits: [innate], hobby: null, hobbySkill: 0, hobbyMonetized: false,
- conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [],
+ conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({}), tourism: normalizeTourism({}),
  elite, trustFund, trustStanding, crownApproval, sovereignStipend,
  royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
@@ -3970,7 +4232,7 @@
  toast(`🎛️ Custom Birth in ${c.name}!`, 'good');
  }
 
- activeTab = 'life'; careerSub = 'jobs'; peopleSub = 'family'; livingSub = 'housing'; journalSub = 'events'; ledgerView = 'forecast'; ledgerFilter = 'all'; emigQuery = '';
+ activeTab = 'life'; careerSub = 'jobs'; peopleSub = 'family'; livingSub = 'housing'; travelSub = 'tourism'; journalSub = 'events'; ledgerView = 'forecast'; ledgerFilter = 'all'; emigQuery = '';
  setBlockingModal(false);
  saveActive();
  showScreen('screen-game');
@@ -4123,6 +4385,13 @@
  const mj = MAJOR_MAP[state.education.major];
  pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('education')">${mj.icon} ${mj.short} <span class="info-dot">ⓘ</span></button>`);
  }
+ if (state.fame && state.fame.score >= 20) {
+ const ft = getFameTier(state.fame.score);
+ pills.push(`<button type="button" class="badge ${ft.badge} badge-tap" onclick="openDetailPopup('fame')">${ft.icon} ${ft.label} (${state.fame.score}) <span class="info-dot">ⓘ</span></button>`);
+ }
+ if (Array.isArray(state.rentals) && state.rentals.length) {
+ pills.push(`<button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('rentals')">🏘️ ${state.rentals.length} Rental${state.rentals.length > 1 ? 's' : ''} <span class="info-dot">ⓘ</span></button>`);
+ }
  if (pills.length) {
  alertBox.style.display = 'flex';
  alertBox.innerHTML = pills.join('');
@@ -4164,7 +4433,7 @@
  else if (activeTab === 'family') box.innerHTML = renderPeople();
  else if (activeTab === 'living') {
  box.innerHTML = renderLiving();
- if (livingSub === 'migration') {
+ if (livingSub === 'migration' && travelSub === 'migrate') {
  const inp = document.getElementById('emig-search');
  if (inp) inp.value = emigQuery;
  filterEmigList();
@@ -4378,6 +4647,24 @@
 
  <div class="card"><h3>🎯 Lifelong Hobby</h3>${hobbyHtml}</div>
 
+ <div class="card" ${state.fame.score >= 65 ? 'style="border-color:var(--gold);"' : ''}>
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">⭐ Self-Made Fame</h3>
+ <button type="button" class="badge ${getFameTier(state.fame.score).badge} badge-tap" onclick="openDetailPopup('fame')">${getFameTier(state.fame.score).icon} ${getFameTier(state.fame.score).label} (${state.fame.score}/100) <span class="info-dot">ⓘ</span></button>
+ </div>
+ <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${state.fame.score}%;background:${state.fame.score >= 65 ? 'var(--gold)' : 'var(--accent2)'};"></div></div>
+ <p class="muted small" style="margin-bottom:8px;">
+ ${state.age < 14
+ ? 'Organic fame unlocks via Master Hobbies (85+), Businesses, Elected Office, Civic Foundations, or Trophy/Legendary Fish.'
+ : `Grow fame via Master Hobbies, Businesses, Office, Foundations, or Trophy/Legendary catches.${state.fame.score >= 50 ? ' <strong style="color:var(--warn);">Spotlight Stress active (+2–3/yr).</strong>' : ''}`}
+ </p>
+ ${state.age >= 14 ? `
+ <div class="grid-2">
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office)) ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ PR Push Used (1/yr)' : '📣 Media &amp; PR Push (1 AP)'}</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Deal Done (1/yr)' : (state.fame.score < 25 ? '🎤 Brand Deal (Fame 25+)' : '🎤 Brand Deal / Tour (1 AP)')}</button>
+ </div>` : ''}
+ </div>
+
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
  <h3 style="margin:0;">🎣 Global Fishing Dock</h3>
@@ -4387,7 +4674,7 @@
  ? '<p class="muted small">Unlocks at Age 6 (0 AP, 5 casts/yr, 60 real-life species across 6 regions).</p>'
  : `<p class="muted small" style="margin-bottom:8px;">${c.region} Waters • Casts Left: <strong>${state.fishing.castsLeft}/5</strong> (0 AP) • Tackle: <strong>${(TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0]).name}</strong></p>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.fishing.castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">🎣 Cast at Dock (0 AP)</button>
+ <button type="button" class="btn btn-sm btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Excursion Cast (${getActiveFishingWaters().castsLeft})` : '🎣 Cast at Dock (0 AP)'}</button>
  <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(getFishopedia()).length}/60)</button>
  </div>`}
  </div>
@@ -4510,6 +4797,40 @@
  state.stress = Math.max(0, state.stress - 18); state.happy = Math.min(100, state.happy + 8); state.health = Math.min(100, state.health + 5);
  if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
  addJournal(`Dedicated time to rest, sleep, and exercise (Health ${state.health}, Stress ${state.stress}).`);
+ saveActive(); renderGame();
+ }
+
+
+ function doFamePrPush() {
+ if (!state || state.ap < 1 || state.age < 14 || state.yearCaps.prPush) return;
+ if (!(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office))) return;
+ state.ap -= 1;
+ state.yearCaps.prPush = true;
+ const gain = randInt(10, 15) + (state.traits.includes('Charismatic') ? 4 : 0);
+ modFame(gain);
+ state.fame.lastPrAge = state.age;
+ state.stress = Math.min(100, state.stress + 5);
+ state.civic.reputation = Math.min(100, state.civic.reputation + 3);
+ addJournal(`📣 Ran a Media & PR campaign — Fame rose to ${state.fame.score}/100 (${getFameTier(state.fame.score).label})!`, 'fame_media');
+ toast(`Fame +${gain} (${getFameTier(state.fame.score).label})!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function doBrandDeal() {
+ if (!state || state.ap < 1 || state.age < 14 || state.yearCaps.brandDeal || state.fame.score < 25) return;
+ state.ap -= 1;
+ state.yearCaps.brandDeal = true;
+ const m = tierMult(getCountry(state.country).tier);
+ let pay = Math.round((state.fame.score * state.fame.score * 4.5 + 1200) * (0.45 + m * 0.75));
+ if (state.traits.includes('Charismatic')) pay = Math.round(pay * 1.25);
+ state.cash += pay;
+ addLedger(`🎤 Brand Deal & Speaking Tour (Fame ${state.fame.score})`, pay, 'income');
+ state.fame.brandDeals += 1;
+ state.fame.lastPrAge = state.age;
+ state.stress = Math.min(100, state.stress + 6);
+ state.happy = Math.min(100, state.happy + 5);
+ addJournal(`🎤 Headlined a Brand Partnership & Speaking Tour (+${money(pay)}, Fame ${state.fame.score}/100)!`, 'fame_media');
+ toast(`Earned ${money(pay)} from Brand Deal!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -5946,7 +6267,7 @@
  <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">🏠 Home &amp; Auto</button>
  <button type="button" class="sub-tab ${livingSub === 'dock' ? 'active' : ''}" onclick="setLivingSub('dock')">🎣 Dock</button>
  <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets</button>
- <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Migration</button>
+ <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Travel</button>
  <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World</button>
  <button type="button" class="sub-tab ${livingSub === 'civic' ? 'active' : ''}" onclick="setLivingSub('civic')">🏛️ Civic</button>
  </div>
@@ -6387,6 +6708,72 @@
  </div>`;
  }
 
+
+ const rentals = state.rentals || [];
+ let rentalCard = '';
+ if (state.age < 21) {
+ rentalCard = `<div class="card"><h3>🏘️ Real Estate Empire (0/3)</h3><p class="muted small">Investment rental properties unlock at Age 21 for legal residents.</p></div>`;
+ } else {
+ const ownedRentalsHtml = rentals.length
+ ? rentals.map((r, idx) => {
+ const rt = RENTAL_MAP[r.type] || RENTAL_TYPES[0];
+ const eq = Math.max(0, r.value - r.mortgage);
+ const est = getRentalAnnualEstimate(r, state);
+ const renoCost = Math.max(1500, Math.round(r.value * 0.06));
+ const gain = Math.max(0, r.value - r.costBasis);
+ const estSaleNet = Math.max(0, eq - Math.round(gain * 0.15));
+ const condCol = r.condition < 45 ? 'var(--bad)' : (r.condition < 75 ? 'var(--warn)' : 'var(--good)');
+ return `
+ <div class="card-sub" ${!r.occupied ? 'style="border-color:var(--warn);"' : ''}>
+ <div class="row" style="margin-bottom:4px;">
+ <strong>${rt.icon} ${escapeHtml(r.name)}</strong>
+ <span class="badge ${r.occupied ? 'badge-good' : 'badge-warn'}">${r.occupied ? 'Leased' : 'Vacant'}</span>
+ </div>
+ <div class="row-wrap" style="margin-bottom:5px;">
+ <span class="badge">Value: ${money(r.value)}</span>
+ <span class="badge badge-good">Equity: ${money(eq)}</span>
+ ${r.mortgage > 0 ? `<span class="badge badge-warn">Loan: ${money(r.mortgage)}</span>` : '<span class="badge badge-gold">Paid Off</span>'}
+ </div>
+ <div class="row small"><span>Condition (${r.years} yr held)</span><strong style="color:${condCol};">${r.condition}%</strong></div>
+ <div class="bar-bg" style="margin-bottom:6px;"><div class="bar-fill" style="width:${r.condition}%;background:${condCol};"></div></div>
+ <div class="muted small" style="margin-bottom:8px;">Est. Net Cashflow: <strong style="color:${est.net >= 0 ? 'var(--good)' : 'var(--bad)'};">${est.net >= 0 ? '+' : ''}${money(est.net)}/yr</strong> (Gross ${money(est.gross)} - Tax/Maint ${money(est.maint)}${est.mortPay > 0 ? ' - Loan ' + money(est.mortPay) : ''})</div>
+ <div class="row-wrap">
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.cash < renoCost || r.condition >= 98 ? 'disabled' : ''} onclick="renovateRental(${idx})">🔨 Renovate (${money(renoCost)}, 1 AP)</button>
+ ${r.mortgage > 0 ? `<button type="button" class="btn btn-sm btn-good" ${state.cash < 5000 ? 'disabled' : ''} onclick="payRentalPrincipal(${idx}, 5000)">-$5k Loan (0 AP)</button>` : ''}
+ <button type="button" class="btn btn-sm btn-gold" onclick="sellRental(${idx})">🏷️ Sell (${moneyShort(estSaleNet)}, 0 AP)</button>
+ </div>
+ </div>`;
+ }).join('')
+ : '<p class="muted small">No investment properties owned yet (max 3).</p>';
+
+ const canBuyMore = rentals.length < 3 && state.status !== 'undocumented';
+ const buyListHtml = canBuyMore
+ ? RENTAL_TYPES.map(rt => {
+ const price = Math.max(12000, Math.round(rt.basePrice * m));
+ const down = Math.round(price * 0.25);
+ return `<div class="card-sub">
+ <div class="row" style="margin-bottom:4px;"><strong>${rt.icon} ${rt.name}</strong><span class="badge">${money(price)}</span></div>
+ <div class="muted small" style="margin-bottom:7px;">${rt.desc}</div>
+ <div class="grid-2">
+ <button type="button" class="btn btn-sm btn-primary" ${state.cash < down ? 'disabled' : ''} onclick="buyRental('${rt.id}', true)">🏦 25% Down (${money(down)}, 0 AP)</button>
+ <button type="button" class="btn btn-sm btn-good" ${state.cash < price ? 'disabled' : ''} onclick="buyRental('${rt.id}', false)">💵 Buy Cash (${moneyShort(price)}, 0 AP)</button>
+ </div>
+ </div>`;
+ }).join('')
+ : (state.status === 'undocumented' ? '<p class="muted small">Purchasing investment property requires legal residency.</p>' : '<p class="muted small">Portfolio cap reached (3/3 rentals). Sell a property to trade up.</p>');
+
+ rentalCard = `
+ <div class="card">
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">🏘️ Real Estate Empire (${rentals.length}/3)</h3>
+ <button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('rentals')">Equity: ${moneyShort(getRentalEquity(state))} <span class="info-dot">ⓘ</span></button>
+ </div>
+ ${ownedRentalsHtml}
+ ${buyListHtml}
+ ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Rental Yields</summary><p>${CONTEXT_NOTES.rentals}</p></details>` : ''}
+ </div>`;
+ }
+
  return `
  <div class="card">
  <h3>🏠 Current Shelter: ${curTitle}</h3>
@@ -6397,8 +6784,82 @@
  return `<div class="card-sub row"><div><strong>${h.name}</strong><div class="muted small">${h.tier === 4 ? `Price ${money(price)} (${money(down)} down)` : `Rent ${money(rent)}/mo`}</div></div><button type="button" class="btn btn-sm" ${lockedPalace || state.housing === h.tier || (h.tier === 4 && (state.cash < down || state.status === 'undocumented')) ? 'disabled' : ''} onclick="changeHousing(${h.tier})">${lockedPalace ? 'Palace Resident' : (state.housing === h.tier ? 'Current' : (h.tier === 4 ? 'Buy (0 AP)' : 'Move (0 AP)'))}</button></div>`;
  }).join('')}
  </div>
+ ${rentalCard}
  ${vehCard}`;
  }
+
+ function buyRental(typeId, financed) {
+ if (!state || state.age < 21 || state.status === 'undocumented' || state.rentals.length >= 3) return;
+ const rt = RENTAL_MAP[typeId];
+ if (!rt) return;
+ const m = tierMult(getCountry(state.country).tier);
+ const price = Math.max(12000, Math.round(rt.basePrice * m));
+ const down = financed ? Math.round(price * 0.25) : price;
+ if (state.cash < down) { toast(`Need ${money(down)} to close on ${rt.name}.`, 'bad'); return; }
+ state.cash -= down;
+ addLedger(`${rt.icon} Bought Rental: ${rt.name}${financed ? ' (25% Down)' : ' (Cash)'}`, -down, 'housing');
+ state.rentals.push(normalizeRentals([{
+ id: Date.now() + Math.random(),
+ type: rt.id,
+ name: `${rt.name} #${state.rentals.length + 1}`,
+ value: price,
+ mortgage: financed ? (price - down) : 0,
+ costBasis: price,
+ condition: 95,
+ occupied: true,
+ years: 0,
+ lastNet: 0
+ }])[0]);
+ addJournal(`🏘️ Acquired investment property ${rt.name} for ${money(price)} (${financed ? money(down) + ' down payment' : 'paid in cash'}).`, 'rentals');
+ toast(`Acquired ${rt.name}!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function renovateRental(idx) {
+ if (!state || state.ap < 1 || !state.rentals[idx]) return;
+ const r = state.rentals[idx];
+ const cost = Math.max(1500, Math.round(r.value * 0.06));
+ if (state.cash < cost) { toast(`Renovation requires ${money(cost)}.`, 'bad'); return; }
+ state.ap -= 1;
+ state.cash -= cost;
+ addLedger(`🔨 Renovated ${r.name}`, -cost, 'housing');
+ r.condition = Math.min(100, r.condition + 20);
+ r.value = Math.round(r.value * 1.08);
+ r.costBasis += cost;
+ r.occupied = true;
+ addJournal(`🔨 Renovated ${r.name} (-${money(cost)}) — Value jumped to ${money(r.value)} (${r.condition}% condition).`, 'rentals');
+ toast(`${r.name} renovated (+8% Value)!`, 'good');
+ saveActive(); renderGame();
+ }
+
+ function payRentalPrincipal(idx, amt) {
+ if (!state || !state.rentals[idx]) return;
+ const r = state.rentals[idx];
+ if (r.mortgage <= 0 || state.cash < amt) return;
+ const pay = Math.min(amt, r.mortgage);
+ state.cash -= pay;
+ r.mortgage -= pay;
+ addLedger(`🏦 Extra Principal (${r.name})`, -pay, 'housing');
+ addJournal(`Paid ${money(pay)} extra principal on ${r.name}${r.mortgage === 0 ? ' — now owned debt-free!' : ''}.`, 'rentals');
+ toast(r.mortgage === 0 ? `${r.name} paid off!` : `Paid ${money(pay)} on ${r.name}.`, 'good');
+ saveActive(); renderGame();
+ }
+
+ function sellRental(idx) {
+ if (!state || !state.rentals[idx]) return;
+ const r = state.rentals[idx];
+ const equity = Math.max(0, r.value - r.mortgage);
+ const gain = Math.max(0, r.value - r.costBasis);
+ const tax = Math.round(gain * 0.15);
+ const net = Math.max(0, equity - tax);
+ state.cash += net;
+ addLedger(`🏷️ Sold Rental: ${r.name} (Net of Tax)`, net, 'housing');
+ addJournal(`🏷️ Sold ${r.name} for ${money(r.value)} (${money(tax)} cap gains tax; netted ${money(net)} equity).`, 'rentals');
+ toast(`Sold ${r.name} for ${money(net)} net!`, 'gold');
+ state.rentals.splice(idx, 1);
+ saveActive(); renderGame();
+ }
+
 
  function buyVehicle(tier) {
  if (state.age < 18 || state.housing === 0) return;
@@ -6519,7 +6980,112 @@
  }
 
  // ==================== MIGRATION (DECOUPLED SEARCH + FIX #2 EQUITY LIQUIDATION) ====================
+
+ function setTravelSub(sub) {
+ travelSub = sub;
+ renderGame();
+ }
+
+ function takeVacation(landmarkId) {
+ if (!state || state.age < 14 || state.ap < 1 || state.yearCaps.vacation) return;
+ if (hasActivePandemic(state)) { toast('International leisure travel is suspended during the Global Pandemic!', 'bad'); return; }
+ if (isServingMilitary(state)) { toast('Cannot take overseas vacations while on active military duty.', 'bad'); return; }
+ const lm = BUCKET_MAP[landmarkId];
+ if (!lm) return;
+ const cost = getVacationCost(lm, state);
+ if (state.cash < cost) { toast(`Trip to ${lm.name} requires ${money(cost)}.`, 'bad'); return; }
+
+ state.ap -= 1;
+ state.cash -= cost;
+ state.yearCaps.vacation = true;
+ addLedger(`✈️ Vacation: ${lm.name}`, -cost, 'expense');
+
+ const destC = getCountry(lm.code);
+ const unrest = getRegionShocks(lm.region).some(sh => sh.type === 'unrest');
+ const disrupted = unrest && Math.random() < 0.25;
+
+ const sDrop = disrupted ? Math.round(lm.stressDrop * 0.4) : lm.stressDrop;
+ const hGain = disrupted ? Math.round(lm.happyGain * 0.5) : lm.happyGain;
+ state.stress = Math.max(0, state.stress - sDrop);
+ state.happy = Math.min(100, state.happy + hGain);
+ if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
+
+ // Family vacation bonding
+ if (state.partner) state.partner.bond = Math.min(100, state.partner.bond + 8);
+ state.kids.forEach(k => { if (!k.estranged && k.age < 18) k.bond = Math.min(100, k.bond + 8); });
+
+ // Stamp World Atlas, unlock Bucket List & grant +2 Bonus Excursion Fishing Casts!
+ unlockAtlas(lm.code);
+ const isNewLandmark = unlockBucketLandmark(lm.id);
+ state.tourism.tripsTaken += 1;
+ state.tourism.excursion = {
+ region: lm.region,
+ countryName: destC.name,
+ landmarkName: lm.name,
+ castsLeft: 2
+ };
+
+ addJournal(`${lm.icon} Vacationed at ${lm.name} in ${destC.name} (-${money(cost)}, -${sDrop} Stress, +${hGain} Happy${disrupted ? ' — minor regional unrest flight delay' : ''}).${isNewLandmark ? ' [NEW Bucket List Stamp!]' : ''} Unlocked +2 Bonus 0-AP Fishing Casts in ${lm.region}!`, 'tourism_global');
+ toast(isNewLandmark ? `🧭 Visited ${lm.name} + 2 ${lm.region} Fishing Casts!` : `Visited ${lm.name} (+2 ${lm.region} Casts)!`, isNewLandmark ? 'gold' : 'good');
+ saveActive();
+ renderGame();
+ }
+
+ function renderTourismSub() {
+ const pand = hasActivePandemic(state);
+ const done = new Set(getBucketList());
+ const exc = state.tourism && state.tourism.excursion;
+
+ const excBanner = (exc && exc.castsLeft > 0)
+ ? `<div class="card-sub row" style="border-color:var(--gold);margin-bottom:10px;">
+ <div><strong class="small" style="color:#fcd34d;">🎣 Active Fishing Excursion: ${exc.region} (${exc.countryName})</strong><div class="muted small">${exc.castsLeft} bonus 0-AP cast${exc.castsLeft === 1 ? '' : 's'} remaining this year!</div></div>
+ <button type="button" class="btn btn-sm btn-gold" onclick="openFishingDock()">Cast Now</button>
+ </div>`
+ : '';
+
+ if (state.age < 14) {
+ return `<div class="card"><h3>🌴 International Tourism &amp; Bucket List</h3><p class="muted small">International vacations unlock at Age 14 (1 AP, stamps your World Atlas, checks off the 0/18 Bucket List, and unlocks foreign Fishing Excursions).</p></div>`;
+ }
+
+ const cardsHtml = BUCKET_LIST.map(b => {
+ const lm = BUCKET_MAP[b[0]];
+ const destC = getCountry(lm.code);
+ const visited = done.has(lm.id);
+ const cost = getVacationCost(lm, state);
+ const unrest = getRegionShocks(lm.region).some(sh => sh.type === 'unrest');
+ const locked = pand || state.ap < 1 || state.yearCaps.vacation || state.cash < cost || isServingMilitary(state);
+ return `
+ <div class="card-sub row" ${visited ? 'style="border-color:rgba(245,158,11,0.45);"' : ''}>
+ <div style="min-width:0;flex:1;">
+ <strong>${lm.icon} ${lm.name}</strong> ${visited ? '<span class="badge badge-gold">✓ Visited</span>' : ''}
+ <div class="muted small">${destC.name} (${lm.region}) • ${money(cost)}${unrest ? ' <span style="color:var(--warn);">(-30% Unrest)</span>' : ''} • -${lm.stressDrop} Stress, +${lm.happyGain} Happy + 2 🎣 Casts</div>
+ </div>
+ <button type="button" class="btn btn-sm ${visited ? '' : 'btn-primary'}" ${locked ? 'disabled' : ''} onclick="takeVacation('${lm.id}')">${pand ? 'Frozen' : (state.yearCaps.vacation ? '1/yr Used' : 'Trip (1 AP)')}</button>
+ </div>`;
+ }).join('');
+
+ return `
+ <div class="card">
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">🌴 Tourism &amp; Bucket List</h3>
+ <button type="button" class="btn btn-sm" onclick="openBucketModal()">🧭 ${done.size}/18</button>
+ </div>
+ ${pand ? `<div class="card-sub small" style="border-color:var(--bad);color:var(--bad);margin-bottom:8px;"><strong>🦠 Pandemic Travel Ban:</strong> Leisure vacations are paused until ${state.world.pandemic.active.name} ends.</div>` : ''}
+ ${excBanner}
+ <p class="muted small" style="margin-bottom:9px;">Take 1 vacation per year (1 AP) to cut Stress, bond family, stamp your World Atlas, and unlock <strong>+2 Bonus 0-AP Fishing Casts</strong> in that region!</p>
+ <div style="max-height:56vh;overflow-y:auto;">${cardsHtml}</div>
+ ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Global Tourism</summary><p>${CONTEXT_NOTES.tourism_global}</p></details>` : ''}
+ </div>`;
+ }
+
  function renderMigrationSub() {
+ const modeBar = `
+ <div class="grid-2" style="margin-bottom:10px;">
+ <button type="button" class="btn btn-sm ${travelSub === 'tourism' ? 'btn-primary' : ''}" onclick="setTravelSub('tourism')">🌴 Tourism &amp; Bucket List</button>
+ <button type="button" class="btn btn-sm ${travelSub === 'migrate' ? 'btn-primary' : ''}" onclick="setTravelSub('migrate')">🛂 Emigrate &amp; Borders</button>
+ </div>`;
+ if (travelSub === 'tourism') return modeBar + renderTourismSub();
+
  const isAbroad = state.country !== state.birthCountry;
  const canNat = (state.status !== 'citizen' && !state.record) && ((state.status === 'undocumented' && state.yearsAbroad >= 10) || (state.status !== 'undocumented' && state.yearsAbroad >= 5));
  const abroadCard = isAbroad ? `
@@ -6551,7 +7117,7 @@
  const asylumOddsPct = Math.round(getAsylumOdds(state.country) * 100);
  const asylumBanner = `<div id="asylum-info-banner" class="card-sub small" style="display:${emigMode === 'asylum' ? 'block' : 'none'};border-color:${originUnrest ? 'var(--good)' : 'var(--accent)'};margin-bottom:9px;">🕊️ Current Asylum Approval Odds from <strong>${originCountry.name}</strong> (Stability ${originCountry.stability}/100): <strong>${asylumOddsPct}%</strong>${originUnrest ? ' <span class="badge badge-good">Civil Unrest Boost (+35%)</span>' : ''}</div>`;
 
- return `
+ return modeBar + `
  ${abroadCard}
  <div class="card">
  <h3>✈️ Borders &amp; Migration (All 194 Destinations)</h3>
@@ -6663,6 +7229,18 @@
  if (vSale > 0) addLedger(`🚗 Emigration Sale (${vName})`, vSale, 'housing');
  state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 };
  addJournal(`Sold ${vName} prior to emigrating for ${money(vSale)}.`, 'vehicles');
+ }
+ if (Array.isArray(state.rentals) && state.rentals.length) {
+ let totRentNet = 0;
+ state.rentals.forEach(r => {
+ const eq = Math.max(0, safeNum(r.value, 0) - safeNum(r.mortgage, 0));
+ const gain = Math.max(0, safeNum(r.value, 0) - safeNum(r.costBasis, 0));
+ totRentNet += Math.max(0, eq - Math.round(gain * 0.15));
+ });
+ state.cash += totRentNet;
+ if (totRentNet > 0) addLedger(`🏘️ Emigration Rental Liquidation (${state.rentals.length})`, totRentNet, 'housing');
+ addJournal(`Liquidated ${state.rentals.length} rental propert${state.rentals.length > 1 ? 'ies' : 'y'} prior to emigrating, netting ${money(totRentNet)}.`, 'rentals');
+ state.rentals = [];
  }
  if (state.business) {
  const bt = BUSINESS_MAP[state.business.type];
@@ -7143,7 +7721,34 @@
  toast(`${b.name} went bankrupt!`, 'bad');
  state.business = null;
  state.stress += 12; state.happy -= 10;
+ } else if (state.fame && state.fame.score >= 40) {
+ b.health = Math.min(100, b.health + (state.fame.score >= 70 ? 4 : 2));
  }
+ }
+ // Wave 9A: Real Estate Empire Annual Rentals Tick
+ if (!inPrison && Array.isArray(state.rentals) && state.rentals.length) {
+ let totRentGross = 0, totRentMaint = 0, totRentMort = 0;
+ state.rentals.forEach(r => {
+ const est = getRentalAnnualEstimate(r, state);
+ let vacRisk = 0.08 + (hasRecession ? 0.18 : 0) + (hasUnrest ? 0.22 : 0) + (r.condition < 50 ? 0.14 : 0);
+ if (hasMajor(state, 'biz')) vacRisk -= 0.05;
+ vacRisk = Math.max(0.02, Math.min(0.65, vacRisk));
+ r.occupied = Math.random() >= vacRisk;
+ const grossIn = r.occupied ? est.gross : Math.round(est.gross * 0.35);
+ totRentGross += grossIn;
+ totRentMaint += est.maint;
+ totRentMort += est.mortPay;
+ r.lastNet = grossIn - est.maint - est.mortPay;
+ r.years += 1;
+ if (r.mortgage > 0) r.mortgage = Math.max(0, r.mortgage - Math.round(est.mortPay * 0.45));
+ const appRate = (mac.name === 'Expansion' || mac.name === 'Tech Boom') ? 1.04 : ((mac.name === 'Recession' || mac.name === 'Market Crash') ? 0.96 : 1.025);
+ r.value = Math.max(5000, Math.round(r.value * appRate));
+ r.condition = Math.max(20, r.condition - 5);
+ });
+ annualIn += (totRentGross - totRentMaint - totRentMort);
+ if (totRentGross > 0) yrInc.push({ label: `🏘️ Rental Income (${state.rentals.length} prop.)`, amt: totRentGross });
+ if (totRentMaint > 0) yrExp.push({ label: '🔧 Rental Tax & Maintenance', amt: totRentMaint });
+ if (totRentMort > 0) yrExp.push({ label: '🏦 Rental Mortgages', amt: totRentMort });
  }
  const h = HOUSING[state.housing] || HOUSING[0];
  const inflMult = hasInflation ? 1.18 : 1.0;
@@ -7322,6 +7927,26 @@
  } else if (state.crownApproval >= 40) state.ultimatumWarned = false;
  if (state.crownApproval <= 0) triggerRoyalExile('Crown Approval collapsed to 0 amid parliamentary backlash.');
  }
+ }
+
+ // 8b. Wave 9A: Self-Made Fame Organic Progression & Spotlight Stress
+ if (!inPrison && state.fame) {
+ let fameGain = 0;
+ if (state.hobby && state.hobbySkill >= 85) fameGain += (state.hobbyMonetized ? 5 : 3);
+ if (state.business && state.business.valuation >= Math.round(150000 * m)) {
+ fameGain += (state.business.valuation >= Math.round(600000 * m) ? 6 : 3);
+ }
+ if (state.civic && state.civic.office) {
+ fameGain += (state.civic.office.id === 'mp' ? 7 : (state.civic.office.id === 'mayor' ? 4 : 2));
+ }
+ if (state.civic && state.civic.foundation) fameGain += 2;
+ if (fameGain > 0) {
+ modFame(fameGain);
+ } else if (state.fame.score > 10 && state.age - state.fame.lastPrAge >= 2) {
+ modFame(-2);
+ }
+ if (state.fame.score >= 75) state.stress += 3;
+ else if (state.fame.score >= 50) state.stress += 2;
  }
 
  // 9. Realistic Vital Decay
@@ -7560,6 +8185,7 @@
  state.ap = getMaxAp(state);
  state.yearCaps = createYearCaps();
  state.fishing.castsLeft = 5;
+ if (state.tourism) state.tourism.excursion = null;
  if (!inPrison) addJournal(`Turned ${state.age}.`);
 
  if (state.prisonYears === 0 && state.age === 13 && state.traits.length === 1) {
@@ -7825,6 +8451,20 @@
  });
  }
 
+ if (state.fame && state.fame.score >= 35 && state.age >= 16) {
+ const prCost = Math.max(800, Math.round(4500 * m));
+ pool.push({
+ title: '📸 Viral Controversy & Spotlight Storm',
+ desc: `An out-of-context clip of you went viral online, sparking intense media commentary across ${c.name}.`,
+ ctx: 'fame_media',
+ choices: [
+ { label: `Hire PR Crisis Firm (-${money(prCost)}, +6 Fame, -4 Stress)`, disabled: state.cash < prCost, fn: () => { state.cash -= prCost; modFame(6); state.stress = Math.max(0, state.stress - 4); addJournal(`Hired a PR firm to defuse a viral controversy (-${money(prCost)}, +6 Fame).`, 'fame_media'); } },
+ { label: 'Issue Candid Public Apology (-5 Fame, +4 Civic Rep, +5 Stress)', fn: () => { modFame(-5); state.civic.reputation = Math.min(100, state.civic.reputation + 4); state.stress += 5; addJournal(`Addressed a viral clip directly (-5 Fame, +4 Civic Rep).`, 'fame_media'); } },
+ { label: 'Lean Into the Drama (+12 Fame, -8 Civic Rep, +9 Stress)', fn: () => { modFame(12); state.civic.reputation = Math.max(0, state.civic.reputation - 8); state.stress += 9; addJournal(`Turned a viral media storm into trending notoriety (+12 Fame, -8 Civic Rep).`, 'fame_media'); } }
+ ]
+ });
+ }
+
  if (state.business && state.business.years >= 2 && state.age >= 20) {
  const b = state.business;
  const offer = Math.round(b.valuation * (1.28 + Math.random() * 0.22));
@@ -7952,6 +8592,9 @@
  if (state.retirement && state.retirement.retired) civicNotes.push(`🏖️ Retired (${state.retirement.workYears} career yrs)`);
  if (state.business) civicNotes.push(`🏢 ${escapeHtml(state.business.name)} (Gen ${state.business.gen}, ${moneyShort(state.business.valuation)})`);
  if (state.edu >= 2 && state.education && state.education.major && MAJOR_MAP[state.education.major]) civicNotes.push(`${MAJOR_MAP[state.education.major].icon} ${MAJOR_MAP[state.education.major].short} Degree`);
+ if (state.fame && state.fame.peak >= 20) civicNotes.push(`${getFameTier(state.fame.peak).icon} Peak Fame: ${getFameTier(state.fame.peak).label} (${state.fame.peak})`);
+ if (state.rentals && state.rentals.length) civicNotes.push(`🏘️ ${state.rentals.length} Rental Properties (${moneyShort(getRentalEquity(state))} eq.)`);
+ if (state.tourism && state.tourism.tripsTaken > 0) civicNotes.push(`✈️ ${state.tourism.tripsTaken} International Trip${state.tourism.tripsTaken > 1 ? 's' : ''}`);
  if (state.challenge) {
  civicNotes.push(state.challenge.won
  ? `🏆 Completed: ${state.challenge.name} (Age ${state.challenge.wonAge})`
@@ -8218,6 +8861,8 @@
  <li>Degree Enrollment (2 AP): <strong>${yc.degree ? 'Used' : 'Available'}</strong></li>
  <li>Launch Business (2 AP): <strong>${yc.launchBiz ? 'Used' : 'Available'}</strong></li>
  <li>Grow &amp; Market Business: <strong>${yc.bizGrow ? 'Used' : 'Available'}</strong></li>
+ <li>Media PR Push / Brand Deal: <strong>${yc.prPush ? 'PR Used' : 'PR Open'} • ${yc.brandDeal ? 'Deal Used' : 'Deal Open'}</strong></li>
+ <li>Annual Vacation (1 AP): <strong>${yc.vacation ? 'Used' : 'Available'}</strong></li>
  <li>Global Fishing Casts (0 AP): <strong>${state.fishing ? state.fishing.castsLeft : 5}/5 remaining</strong></li>
  </ul>
  </div>`;
@@ -8392,6 +9037,34 @@
  <li>Mobility: <strong>${bt.remote ? 'Portable Digital Venture (moves with you abroad)' : 'Local Brick-and-Mortar (auto-liquidates at 80% on emigration)'}</strong></li>
  ${b.gen >= 2 ? '<li><strong>Family Business Bonus:</strong> +10% generational customer loyalty on annual revenue!</li>' : ''}
  </ul></div>`;
+ } else if (kind === 'fame' && state.fame) {
+ const ft = getFameTier(state.fame.score);
+ const elecPct = Math.round(Math.min(0.15, (state.fame.score / 100) * 0.15) * 100);
+ badgeCls = `badge ${ft.badge}`;
+ badgeTxt = `Self-Made Fame • 0 AP`;
+ title = `${ft.icon} ${ft.label} (${state.fame.score}/100)`;
+ body = `
+ <div class="card-sub"><ul class="detail-list">
+ <li>Peak Lifetime Fame: <strong>${state.fame.peak}/100</strong> • Brand Deals Completed: <strong>${state.fame.brandDeals}</strong></li>
+ <li>Civic Election Bonus: <strong>+${elecPct}% win odds</strong> (scales up to +15%)</li>
+ <li>Business Brand Synergy: <strong>${state.fame.score >= 70 ? '+4 Brand Health/yr' : (state.fame.score >= 40 ? '+2 Brand Health/yr' : 'Unlocks at Fame 40+')}</strong></li>
+ <li>Spotlight Stress: <strong>${state.fame.score >= 75 ? '+3 Stress/yr' : (state.fame.score >= 50 ? '+2 Stress/yr' : 'None (< 50 Fame)')}</strong></li>
+ </ul></div>`;
+ } else if (kind === 'rentals') {
+ const rs = state.rentals || [];
+ const totVal = rs.reduce((a, r) => a + safeNum(r.value, 0), 0);
+ const totMort = rs.reduce((a, r) => a + safeNum(r.mortgage, 0), 0);
+ const totNet = rs.reduce((a, r) => a + getRentalAnnualEstimate(r, state).net, 0);
+ badgeCls = 'badge badge-good';
+ badgeTxt = `Real Estate Empire (${rs.length}/3) • 0 AP`;
+ title = '🏘️ Investment Rental Portfolio';
+ body = `
+ <div class="card-sub"><ul class="detail-list">
+ <li>Portfolio Market Value: <strong>${money(totVal)}</strong> • Mortgages: <strong>${money(totMort)}</strong></li>
+ <li>Total Rental Equity: <strong>${money(Math.max(0, totVal - totMort))}</strong> (included in Net Worth)</li>
+ <li>Est. Annual Net Cashflow: <strong>${totNet >= 0 ? '+' : ''}${money(totNet)}/yr</strong> (logged in 📒 Account Ledger)</li>
+ <li>Properties auto-liquidate equity cleanly if you emigrate abroad.</li>
+ </ul></div>`;
  } else if (kind === 'office' && state.civic && state.civic.office) {
  const off = state.civic.office;
  badgeCls = 'badge badge-gold';
@@ -8429,11 +9102,12 @@
 
  function buildBackupPayload() {
  return JSON.stringify({
- v: 8,
+ v: 9,
  atlas: window.Store.getChain(['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'], []),
  saved: window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []),
  challenges: getCompletedChallenges(),
  fishopedia: getFishopedia(),
+ bucketList: getBucketList(),
  active: window.Store.getChain(['wb_active_v6', 'wb_active_v5', 'wb_active_v4'], null)
  });
  }
@@ -8441,7 +9115,7 @@
  function downloadBackup() {
  const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
  const a = document.createElement('a');
- a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v8.json'; a.click();
+ a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v9.json'; a.click();
  toast('Backup file downloaded!', 'good');
  }
 
@@ -8475,6 +9149,7 @@
  const curS = window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []);
  const curC = getCompletedChallenges();
  const curF = getFishopedia();
+ const curB = getBucketList();
 
  // FIX #3: Flush cache before writing restored data
  window.Store.flushCache();
@@ -8483,6 +9158,7 @@
  window.Store.set('wb_atlas_v6', Array.from(new Set([...curA, ...(data.atlas || [])])));
  window.Store.set('wb_saved_v6', [...(data.saved || []), ...curS].slice(0, 60));
  window.Store.set('wb_challenges_v6', Array.from(new Set([...curC, ...(data.challenges || [])])));
+ window.Store.set('wb_bucket_v9', Array.from(new Set([...curB, ...(Array.isArray(data.bucketList) ? data.bucketList.filter(id => Boolean(BUCKET_MAP[id])) : [])])));
  const inF = normalizeFishopedia(data.fishopedia || {});
  const mergedF = Object.assign({}, curF);
  Object.keys(inF).forEach(id => {
@@ -8502,6 +9178,7 @@
  window.Store.set('wb_saved_v6', data.saved || []);
  window.Store.set('wb_challenges_v6', Array.isArray(data.challenges) ? data.challenges : []);
  saveFishopedia(data.fishopedia || {});
+ window.Store.set('wb_bucket_v9', Array.isArray(data.bucketList) ? data.bucketList.filter(id => Boolean(BUCKET_MAP[id])) : []);
  if (data.active) window.Store.set('wb_active_v6', normalizeState(data.active));
  else window.Store.remove('wb_active_v6');
  }
@@ -8519,7 +9196,7 @@
  startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge,
- switchTab, setCareerSub, setPeopleSub, setLivingSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp,
+ switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp,
  doFamilyBoardGala, doPrivateJetRetreat, doRoyalGala, doPalaceRetreat, openAbdicateModal, confirmAbdicate,
  togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
  pickHobby, practiceHobby, toggleHobbyMonetize,
@@ -8532,7 +9209,7 @@
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
  bondParent, findPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, doFamilyOuting,
  openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
- openFishopediaModal, setFishopediaRegion,
+ openFishopediaModal, setFishopediaRegion, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
  setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
  commitCrime, resolveTrial, expungeRecord, prisonAct,
