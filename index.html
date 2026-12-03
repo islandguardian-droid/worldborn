@@ -206,6 +206,30 @@
  .badge-rarity-rare { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.48); }
  .badge-rarity-trophy { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.5); }
  .badge-rarity-legendary { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: rgba(245, 158, 11, 0.65); }
+
+ /* Wave 8B Ledger & Cashflow Statement */
+ .cash-btn {
+ background: rgba(56, 189, 248, 0.08); border: 1px solid var(--border);
+ color: var(--text); border-radius: 9px; padding: 5px 9px;
+ cursor: pointer; font-family: inherit; text-align: left;
+ display: inline-flex; align-items: center; gap: 6px;
+ transition: transform 0.08s, border-color 0.12s;
+ }
+ .cash-btn:active { transform: scale(0.97); border-color: var(--accent); }
+ .ledger-row {
+ display: flex; align-items: center; justify-content: space-between; gap: 8px;
+ padding: 7px 0; border-bottom: 1px solid rgba(38, 53, 84, 0.65);
+ font-size: 0.81rem;
+ }
+ .ledger-row:last-child { border-bottom: none; }
+ .amt-pos { color: var(--good); font-weight: 700; white-space: nowrap; }
+ .amt-neg { color: var(--bad); font-weight: 700; white-space: nowrap; }
+ .stmt-details summary {
+ cursor: pointer; list-style: none; user-select: none;
+ display: flex; align-items: center; justify-content: space-between; gap: 8px;
+ font-size: 0.84rem; font-weight: 700;
+ }
+ .stmt-details summary::-webkit-details-marker { display: none; }
 </style>
 </head>
 <body>
@@ -362,10 +386,13 @@
  </div>
 
  <div class="row" style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border);">
- <div class="small">
+ <button type="button" class="cash-btn small" onclick="openLedgerModal()" title="Open Account Ledger &amp; Cashflow (0 AP)">
+ <span>📒</span>
+ <span>
  <span class="muted">Cash:</span> <strong id="hdr-cash">$0</strong>
- <span class="muted" style="margin-left:8px;">Net:</span> <strong id="hdr-net">$0</strong>
- </div>
+ <span class="muted" style="margin-left:6px;">Net:</span> <strong id="hdr-net">$0</strong>
+ </span>
+ </button>
  <button id="btn-age-up" type="button" class="btn btn-primary btn-sm" style="padding:8px 14px;" onclick="ageUp()">
  Age Up (+1 Yr)
  </button>
@@ -443,7 +470,7 @@
  <h3>❓ Worldborn Help Guide (0 AP)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
  </div>
- <input id="help-search" type="text" placeholder="Search majors, student loans, scholarships, business, fishing, 4-seasons, challenges..." oninput="renderHelpList()">
+ <input id="help-search" type="text" placeholder="Search ledger, cashflow, majors, loans, business, fishing, 4-seasons, challenges..." oninput="renderHelpList()">
  <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
  </div>
 </div>
@@ -538,6 +565,10 @@
  <div class="sub-tabs" id="fishopedia-tabs" style="margin-bottom:10px;"></div>
  <div id="fishopedia-list" style="max-height:60vh;overflow-y:auto;"></div>
  </div>
+</div>
+
+<div id="modal-ledger" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-ledger')">
+ <div class="modal-box" id="modal-ledger-body"></div>
 </div>
 
 <div id="toast"></div>
@@ -1129,6 +1160,7 @@
  };
 
  const HELP_TOPICS = [
+ {cat:'Wave 8B: Account Ledger', title:'Account Ledger, Cashflow Forecast & Annual Statements (0 AP)', body:'Tap your Cash / Net Worth bar in the header anytime—or visit Journal → 📒 Ledger—to inspect every dollar entering and leaving your account at 0 AP. Includes a live Projected Cashflow Forecast (showing exact Salary, Monetized Hobby, Business, Dividends, Rent/Mortgage, Living, Vehicle, Pet, and Loan lines), collapsible Year-by-Year Annual Statements, and a filterable Transaction Log of every purchase, sale, trade, catch, and event.'},
  {cat:'Wave 8B: Education Overhaul', title:'University Majors (6 Tracks & Cross-Wave Bonuses)', body:'Choose 1 of 6 University Majors when enrolling in a University Degree (Career → 🎓 Education, 2 AP, 1/yr cap): Computer Science (+20% Tech pay, +15% AI resilience, +15% Tech Startup margin), Medicine (+20% Clinical pay, +4 Clinic Health, +8% Rehab cure), Business & Finance (+20% Director/Ops pay, -15% Business startup cost, +5% profit margin), Law & Policy (+12% Civic election odds, +15% Court acquittal, +10% Director pay), Engineering (+20% Trades/Tech pay, -20% vehicle upkeep/tune-ups), and Arts & Humanities (+30% Hobby skill gain, +20% monetized hobby pay, +10% Café/E-Com revenue).'},
  {cat:'Wave 8B: Education Overhaul', title:'Scholarships, Student Loans & PSLF Forgiveness', body:'Roll Merit & Need-Based Scholarships (0 AP) before enrolling for 25%–100% off tuition—stacking cleanly with Veteran GI Bill (-60%, capped at 100%). Finance remaining tuition with Student Loans (2.5% APR in Tier 4–5 universal-care nations, 4% APR elsewhere) with 0 AP Pay $1k / $5k / Pay All controls. Serving 10+ combined years in the Military, Clinical Specialist, or Elected Public Office unlocks 0 AP Public Service Loan Forgiveness (PSLF)!'},
  {cat:'Wave 8B: Entrepreneurship', title:'Launching & Scaling Businesses (Career → 🏢 Business)', body:'Adults Age 18+ (no violent felony, not on active military duty) can launch 1 of 5 ventures (2 AP, 1/yr cap): Neighborhood Café, Local Trades Co., E-Commerce Studio, SaaS Tech Startup, or Boutique Consulting. Scale with Grow & Market (1 AP, 1/yr), Hire Staff (1 AP), Pivot & Stabilize (1 AP), or Cash Injection / Sell Business / Close Down (0 AP). Active businesses count toward Net Worth & Retirement work years and unlock a CEO/Founder portrait blazer.'},
@@ -1163,6 +1195,9 @@
  let careerSub = 'jobs';
  let peopleSub = 'family';
  let livingSub = 'housing';
+ let journalSub = 'events';
+ let ledgerView = 'forecast';
+ let ledgerFilter = 'all';
  let selectedMajor = 'cs';
  let emigMode = 'legal';
  let emigQuery = '';
@@ -1674,6 +1709,7 @@
  const cost = getTacklePrice(tier, c);
  if (state.cash < cost) { toast(`Need ${money(cost)} for ${t.name}.`, 'bad'); return; }
  state.cash -= cost;
+ addLedger(`🎣 Tackle Upgrade: ${t.name}`, -cost, 'fishing');
  state.fishing.tackleTier = tier;
  addJournal(`🎣 Upgraded fishing tackle to ${t.name} (-${money(cost)}).`, 'fishing_global');
  toast(`Upgraded to ${t.name}!`, 'gold');
@@ -1783,6 +1819,7 @@
 
  if (action === 'sell') {
  state.cash += sale;
+ addLedger(`🎣 Dock Sale: ${sp.name} (${wt} lb)`, sale, 'fishing');
  state.fishing.totalEarned += sale;
  state.happy = Math.min(100, state.happy + 3);
  addJournal(`🎣 Caught a ${wt} lb ${sp.name} (${sp.rarity}) in ${fishSession.countryName} and sold it at the dock for ${money(sale)}!${fishSession.isNew ? ' [NEW Fishopedia Entry!]' : ''}`, 'fishing_global');
@@ -2047,6 +2084,309 @@
  }).join('');
  }
 
+
+ // ==================== ACCOUNT LEDGER & CASHFLOW ENGINE (0 AP) ====================
+ function normalizeLedger(arr) {
+ if (!Array.isArray(arr)) return [];
+ return arr.filter(x => x && typeof x === 'object').slice(0, 150).map(x => ({
+ age: Math.max(0, Math.round(safeNum(x.age, 0))),
+ year: Math.max(1950, Math.round(safeNum(x.year, 2026))),
+ label: String(x.label || 'Transaction').slice(0, 72),
+ amt: Math.round(safeNum(x.amt, 0)),
+ cat: String(x.cat || 'general').slice(0, 20),
+ bal: Math.round(safeNum(x.bal, 0))
+ }));
+ }
+
+ function normalizeAnnualLedger(arr) {
+ if (!Array.isArray(arr)) return [];
+ return arr.filter(x => x && typeof x === 'object').slice(0, 45).map(x => ({
+ age: Math.max(0, Math.round(safeNum(x.age, 0))),
+ year: Math.max(1950, Math.round(safeNum(x.year, 2026))),
+ startCash: Math.round(safeNum(x.startCash, 0)),
+ endCash: Math.round(safeNum(x.endCash, 0)),
+ net: Math.round(safeNum(x.net, 0)),
+ inc: Array.isArray(x.inc) ? x.inc.map(it => ({ label: String(it.label || 'Income').slice(0, 56), amt: Math.round(safeNum(it.amt, 0)) })) : [],
+ exp: Array.isArray(x.exp) ? x.exp.map(it => ({ label: String(it.label || 'Expense').slice(0, 56), amt: Math.round(safeNum(it.amt, 0)) })) : []
+ }));
+ }
+
+ function addLedger(label, amt, cat) {
+ if (!state) return;
+ const a = Math.round(safeNum(amt, 0));
+ if (a === 0) return;
+ if (!Array.isArray(state.ledger)) state.ledger = [];
+ state.ledger.unshift({
+ age: state.age,
+ year: state.world ? state.world.year : 2026,
+ label: String(label || 'Transaction').slice(0, 72),
+ amt: a,
+ cat: cat || 'general',
+ bal: Math.round(safeNum(state.cash, 0))
+ });
+ if (state.ledger.length > 150) state.ledger.pop();
+ }
+
+ function getHobbyAnnualPay(s) {
+ const st = s || state;
+ if (!st || !st.hobby || !st.hobbyMonetized || st.hobbySkill < 65) return 0;
+ const m = tierMult(getCountry(st.country).tier);
+ return Math.round(st.hobbySkill * 110 * m * (st.traits.includes('Creative') ? 1.25 : 1) * (hasMajor(st, 'arts') ? 1.20 : 1));
+ }
+
+ function getProjectedCashflow(s) {
+ const st = s || state;
+ const inc = [], exp = [];
+ if (!st) return { inc, exp, totIn: 0, totOut: 0, net: 0 };
+ const c = getCountry(st.country);
+ const m = tierMult(c.tier);
+ const inPrison = st.prisonYears > 0;
+ const elite = isElite(st);
+ const nextAge = st.age + 1;
+ const localShocks = getRegionShocks(c.region);
+ const hasInflation = localShocks.some(sh => sh.type === 'inflation');
+ const inflMult = hasInflation ? 1.18 : 1.0;
+
+ // Elite dividends / allowances
+ if (elite && !inPrison) {
+ if (st.elite === 'rich') {
+ if (nextAge >= 18) inc.push({ label: '💎 Family Trust Dividends (4%)', amt: Math.round(st.trustFund * 0.04) });
+ else if (nextAge >= 10) inc.push({ label: '💎 Trust Youth Allowance', amt: 50000 });
+ } else if (st.elite === 'royal') {
+ if (nextAge >= 18) inc.push({ label: '👑 Sovereign Stipend', amt: st.sovereignStipend });
+ else if (nextAge >= 10) inc.push({ label: '👑 Royal Youth Allowance', amt: 40000 });
+ }
+ }
+
+ // Adult income & expenses (Age 18+)
+ if (nextAge >= 18) {
+ if (!inPrison && st.salary > 0 && st.job) inc.push({ label: `💼 Salary (${st.job.title})`, amt: st.salary });
+ if (!inPrison && isServingMilitary(st)) inc.push({ label: '🪖 Military / Service Pay', amt: getMilitaryAnnualPay(st) });
+ if (!inPrison && st.military && st.military.pension > 0) inc.push({ label: '🎖️ Military Pension', amt: st.military.pension });
+ if (!inPrison && st.civic && st.civic.office) inc.push({ label: `🏛️ ${st.civic.office.title} Stipend`, amt: st.civic.office.stipend });
+ if (!inPrison && st.retirement && st.retirement.retired) {
+ const retAge = getRetirementAge(c);
+ if (nextAge >= retAge) {
+ const sp = st.retirement.statePension > 0 ? st.retirement.statePension : calcStatePension(st);
+ if (sp > 0) inc.push({ label: '🏖️ State Pension', amt: sp });
+ }
+ if (st.retirement.fund > 0) {
+ const draw = Math.min(st.retirement.fund, Math.max(500, Math.round(st.retirement.fund * 0.04)));
+ inc.push({ label: '🏦 Retirement Fund Draw (4%)', amt: draw });
+ }
+ }
+ if (!inPrison && st.hobby && st.hobbyMonetized && st.hobbySkill >= 65) {
+ const hp = getHobbyAnnualPay(st);
+ if (hp > 0) inc.push({ label: `🎨 Monetized Hobby (${st.hobby})`, amt: hp });
+ }
+ if (!inPrison && st.business) {
+ const bt = BUSINESS_MAP[st.business.type];
+ const estP = st.business.years > 0 ? st.business.lastProfit : Math.round((bt ? bt.baseRev * bt.margin : 8000) * m);
+ if (estP >= 0) inc.push({ label: `🏢 ${st.business.name} (Est. Profit)`, amt: estP });
+ else exp.push({ label: `🏢 ${st.business.name} (Est. Loss)`, amt: Math.abs(estP) });
+ }
+
+ const h = HOUSING[st.housing] || HOUSING[0];
+ const freeBarracks = isServingMilitary(st) && st.housing <= 3;
+ const rentCost = st.housing === 4 ? Math.round(st.mortgage * 0.075) : (inPrison || freeBarracks || (st.housing === 5 && elite) ? 0 : Math.round(h.rent * 12 * m * inflMult));
+ if (rentCost > 0) exp.push({ label: st.housing === 4 ? '🏠 Mortgage Payment' : `🏠 Rent (${h.name})`, amt: rentCost });
+
+ const depKids = st.kids.filter(k => k.age < 17).length;
+ const livingCost = inPrison ? 0 : Math.round((4200 + depKids * 2400) * m * inflMult * (st.traits.includes('Pragmatic') ? 0.85 : 1));
+ if (livingCost > 0) exp.push({ label: `🛒 Living Costs${depKids > 0 ? ` (${depKids} dep.)` : ''}${hasInflation ? ' • Inflation' : ''}`, amt: livingCost });
+
+ const insCost = (!inPrison && !elite && !isServingMilitary(st) && st.privateInsurance && c.hc !== 'univ' && !(c.hc === 'emp' && (st.job || (st.civic && st.civic.office)))) ? getPrivatePlanAnnualCost(c) : 0;
+ if (insCost > 0) exp.push({ label: '🛡️ Private Health Plan', amt: insCost });
+
+ const chronicCount = st.conditions.filter(x => x.type === 'chronic').length;
+ const medUpkeep = (chronicCount > 0 && !inPrison && !elite && !isServingMilitary(st)) ? Math.round(chronicCount * (c.hc === 'univ' ? 40 : (hasCoverage(st) ? 260 : 1200)) * m) : 0;
+ if (medUpkeep > 0) exp.push({ label: `💊 Chronic Med Upkeep (${chronicCount})`, amt: medUpkeep });
+
+ const curVehObj = VEHICLES[st.vehicle ? st.vehicle.tier : 0] || VEHICLES[0];
+ const vehUpkeep = inPrison ? 0 : Math.round(curVehObj.upkeep * m * inflMult * (hasMajor(st, 'eng') ? 0.80 : 1.0));
+ if (vehUpkeep > 0) exp.push({ label: `${curVehObj.icon} ${curVehObj.name} Upkeep`, amt: vehUpkeep });
+
+ const petUpkeep = (inPrison || !st.pets.length) ? 0 : st.pets.reduce((sum, pt) => {
+ const sp = PET_SPECIES.find(x => x.id === pt.species) || PET_SPECIES[0];
+ return sum + Math.round(sp.upkeep * m * inflMult);
+ }, 0);
+ if (petUpkeep > 0) exp.push({ label: `🐾 Pet Care (${st.pets.length})`, amt: petUpkeep });
+
+ if (st.childSupport > 0) exp.push({ label: '👶 Child Support', amt: st.childSupport });
+ }
+
+ // Student loan auto-pay estimate
+ if (st.studentLoan > 0) {
+ const earningNow = !inPrison && (st.salary > 0 || isServingMilitary(st) || (st.civic && st.civic.office) || (st.business && st.business.lastProfit > 0));
+ if (earningNow) {
+ const estLoan = Math.round(st.studentLoan * (1 + getStudentLoanApr(c)));
+ const minPay = Math.min(estLoan, Math.max(Math.round(600 * m), Math.round(estLoan * 0.06)));
+ if (minPay > 0) exp.push({ label: '🏦 Student Loan Auto-Pay (Est.)', amt: minPay });
+ }
+ }
+
+ // Coping dependence annual drain
+ const addCount = st.conditions.filter(x => x.type === 'addiction').length;
+ if (addCount > 0) {
+ exp.push({ label: '🧠 Coping Dependence Drain', amt: Math.round((elite ? 18000 : 950) * m) * addCount });
+ }
+
+ const totIn = inc.reduce((a, b) => a + b.amt, 0);
+ const totOut = exp.reduce((a, b) => a + b.amt, 0);
+ return { inc, exp, totIn, totOut, net: totIn - totOut };
+ }
+
+ function setJournalSub(sub) { journalSub = sub; renderGame(); }
+ function setLedgerView(v) {
+ ledgerView = v;
+ if (document.getElementById('modal-ledger') && document.getElementById('modal-ledger').classList.contains('open')) {
+ renderLedgerModal();
+ }
+ renderGame();
+ }
+ function setLedgerFilter(f) {
+ ledgerFilter = f;
+ if (document.getElementById('modal-ledger') && document.getElementById('modal-ledger').classList.contains('open')) {
+ renderLedgerModal();
+ }
+ renderGame();
+ }
+
+ function openLedgerModal() {
+ if (!state) return;
+ renderLedgerModal();
+ openModal('modal-ledger', false);
+ }
+
+ function renderLedgerModal() {
+ const box = document.getElementById('modal-ledger-body');
+ if (!box || !state) return;
+ box.innerHTML = `
+ <div class="row" style="margin-bottom:10px;">
+ <h3 style="margin:0;">📒 Account Ledger (0 AP)</h3>
+ <button type="button" class="btn btn-sm" onclick="closeModal('modal-ledger')">Close</button>
+ </div>
+ <div style="max-height:70vh;overflow-y:auto;">${renderLedgerContent()}</div>`;
+ }
+
+ function renderLedgerContent() {
+ const proj = getProjectedCashflow(state);
+ const portVal = Object.values(state.portfolio || {}).reduce((sum, v) => sum + safeNum(v, 0), 0);
+ const retFund = safeNum(state.retirement && state.retirement.fund, 0);
+ const vehVal = (state.vehicle && state.vehicle.tier > 0) ? safeNum(state.vehicle.value, 0) : 0;
+ const bizVal = (state.business && state.business.valuation > 0) ? safeNum(state.business.valuation, 0) : 0;
+ let homeEq = 0;
+ if (state.housing === 4) homeEq = Math.max(0, safeNum(state.homeValue, 0) - safeNum(state.mortgage, 0));
+ else if (state.housing === 5 && state.elite !== 'royal') homeEq = safeNum(state.homeValue, 0);
+ const totDebt = safeNum(state.debt, 0) + safeNum(state.medicalDebt, 0) + safeNum(state.studentLoan, 0);
+
+ const subNav = `
+ <div class="sub-tabs" style="margin-bottom:10px;">
+ <button type="button" class="sub-tab ${ledgerView === 'forecast' ? 'active' : ''}" onclick="setLedgerView('forecast')">📊 Cashflow Forecast</button>
+ <button type="button" class="sub-tab ${ledgerView === 'annual' ? 'active' : ''}" onclick="setLedgerView('annual')">📅 Annual (${(state.annualLedger || []).length})</button>
+ <button type="button" class="sub-tab ${ledgerView === 'tx' ? 'active' : ''}" onclick="setLedgerView('tx')">🧾 Transactions (${(state.ledger || []).length})</button>
+ </div>`;
+
+ const balanceHeader = `
+ <div class="card-sub" style="margin-bottom:10px;">
+ <div class="row small">
+ <span>Cash Balance: <strong style="color:var(--text);">${money(state.cash)}</strong></span>
+ <span>Net Worth: <strong style="color:var(--accent);">${money(netWorth(state))}</strong></span>
+ </div>
+ <div class="row small" style="margin-top:4px;">
+ <span class="muted">Est. Annual Net Cashflow:</span>
+ <strong class="${proj.net >= 0 ? 'amt-pos' : 'amt-neg'}">${proj.net >= 0 ? '+' : ''}${money(proj.net)}/yr</strong>
+ </div>
+ </div>`;
+
+ if (ledgerView === 'forecast') {
+ const incHtml = proj.inc.length
+ ? proj.inc.map(it => `<div class="ledger-row"><span>${escapeHtml(it.label)}</span><span class="amt-pos">+${money(it.amt)}</span></div>`).join('')
+ : `<div class="muted small" style="padding:6px 0;">${state.age + 1 < 18 ? 'Adult career/hobby income begins at Age 18.' : 'No recurring annual income streams active.'}</div>`;
+ const expHtml = proj.exp.length
+ ? proj.exp.map(it => `<div class="ledger-row"><span>${escapeHtml(it.label)}</span><span class="amt-neg">-${money(it.amt)}</span></div>`).join('')
+ : `<div class="muted small" style="padding:6px 0;">${state.age + 1 < 18 ? 'Parents cover living expenses until Age 18.' : 'No recurring annual expenses.'}</div>`;
+
+ return `
+ ${balanceHeader}
+ ${subNav}
+ <div class="card-sub">
+ <div class="row" style="margin-bottom:4px;"><strong class="small">📈 Projected Income (Age ${state.age + 1})</strong><span class="amt-pos">+${money(proj.totIn)}</span></div>
+ ${incHtml}
+ </div>
+ <div class="card-sub">
+ <div class="row" style="margin-bottom:4px;"><strong class="small">📉 Projected Expenses (Age ${state.age + 1})</strong><span class="amt-neg">-${money(proj.totOut)}</span></div>
+ ${expHtml}
+ </div>
+ <div class="card-sub">
+ <strong class="small">🏦 Net Worth Breakdown</strong>
+ <div class="ledger-row"><span>Liquid Cash</span><strong>${money(state.cash)}</strong></div>
+ ${portVal > 0 ? `<div class="ledger-row"><span>Investments &amp; Crypto</span><strong>${money(portVal)}</strong></div>` : ''}
+ ${retFund > 0 ? `<div class="ledger-row"><span>Private Retirement Fund</span><strong>${money(retFund)}</strong></div>` : ''}
+ ${homeEq > 0 ? `<div class="ledger-row"><span>Home / Estate Equity</span><strong>${money(homeEq)}</strong></div>` : ''}
+ ${bizVal > 0 ? `<div class="ledger-row"><span>Business Valuation</span><strong>${money(bizVal)}</strong></div>` : ''}
+ ${vehVal > 0 ? `<div class="ledger-row"><span>Vehicle Resale Value</span><strong>${money(vehVal)}</strong></div>` : ''}
+ ${state.studentLoan > 0 ? `<div class="ledger-row"><span>Student Loans</span><span class="amt-neg">-${money(state.studentLoan)}</span></div>` : ''}
+ ${state.medicalDebt > 0 ? `<div class="ledger-row"><span>Medical Debt</span><span class="amt-neg">-${money(state.medicalDebt)}</span></div>` : ''}
+ ${state.debt > 0 ? `<div class="ledger-row"><span>Other Debt</span><span class="amt-neg">-${money(state.debt)}</span></div>` : ''}
+ ${totDebt === 0 ? `<div class="ledger-row"><span class="muted">Total Debts</span><span class="amt-pos">$0</span></div>` : ''}
+ </div>`;
+ }
+
+ if (ledgerView === 'annual') {
+ const stmts = state.annualLedger || [];
+ const stmtHtml = stmts.length
+ ? stmts.map((st, idx) => {
+ const incTot = st.inc.reduce((a, b) => a + b.amt, 0);
+ const expTot = st.exp.reduce((a, b) => a + b.amt, 0);
+ return `
+ <div class="card-sub">
+ <details class="stmt-details" ${idx === 0 ? 'open' : ''}>
+ <summary>
+ <span>Age ${st.age} <span class="muted small">(${st.year})</span></span>
+ <span class="${st.net >= 0 ? 'amt-pos' : 'amt-neg'}">${st.net >= 0 ? '+' : ''}${money(st.net)}</span>
+ </summary>
+ <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);">
+ <div class="muted small" style="margin-bottom:4px;">Income (+${money(incTot)})</div>
+ ${st.inc.length ? st.inc.map(it => `<div class="ledger-row"><span>${escapeHtml(it.label)}</span><span class="amt-pos">+${money(it.amt)}</span></div>`).join('') : '<div class="muted small" style="padding:3px 0;">None</div>'}
+ <div class="muted small" style="margin:6px 0 4px;">Expenses (-${money(expTot)})</div>
+ ${st.exp.length ? st.exp.map(it => `<div class="ledger-row"><span>${escapeHtml(it.label)}</span><span class="amt-neg">-${money(it.amt)}</span></div>`).join('') : '<div class="muted small" style="padding:3px 0;">None</div>'}
+ <div class="ledger-row" style="margin-top:4px;border-top:1px solid var(--border);">
+ <span class="muted">Cash: ${money(st.startCash)} → <strong>${money(st.endCash)}</strong></span>
+ <span class="${st.net >= 0 ? 'amt-pos' : 'amt-neg'}">Net ${st.net >= 0 ? '+' : ''}${money(st.net)}</span>
+ </div>
+ </div>
+ </details>
+ </div>`;
+ }).join('')
+ : '<p class="muted small">No completed annual statements yet. Tap Age Up (+1 Yr) to generate your first itemized year-end statement.</p>';
+
+ return `${balanceHeader}${subNav}${stmtHtml}`;
+ }
+
+ // Transactions view
+ const rawTx = state.ledger || [];
+ const filtered = rawTx.filter(tx => ledgerFilter === 'all' || (ledgerFilter === 'in' ? tx.amt > 0 : tx.amt < 0));
+ const filterBar = `
+ <div class="grid-3" style="margin-bottom:10px;">
+ <button type="button" class="btn btn-sm ${ledgerFilter === 'all' ? 'btn-primary' : ''}" onclick="setLedgerFilter('all')">All (${rawTx.length})</button>
+ <button type="button" class="btn btn-sm ${ledgerFilter === 'in' ? 'btn-good' : ''}" onclick="setLedgerFilter('in')">+ Inflows</button>
+ <button type="button" class="btn btn-sm ${ledgerFilter === 'out' ? 'btn-bad' : ''}" onclick="setLedgerFilter('out')">- Outflows</button>
+ </div>`;
+ const txHtml = filtered.length
+ ? `<div class="card-sub">${filtered.map(tx => `
+ <div class="ledger-row">
+ <div style="min-width:0;flex:1;">
+ <div>${escapeHtml(tx.label)}</div>
+ <div class="muted" style="font-size:0.74rem;">Age ${tx.age} (${tx.year}) • Bal: ${money(tx.bal)}</div>
+ </div>
+ <span class="${tx.amt >= 0 ? 'amt-pos' : 'amt-neg'}">${tx.amt >= 0 ? '+' : ''}${money(tx.amt)}</span>
+ </div>`).join('')}</div>`
+ : '<p class="muted small">No matching transactions recorded yet.</p>';
+
+ return `${balanceHeader}${subNav}${filterBar}${txHtml}`;
+ }
+
  // ==================== FIX #5: SAFE MATH & STATE NORMALIZATION ====================
  function safeNum(v, fallback) {
  const n = Number(v);
@@ -2144,6 +2484,8 @@
  s.studentLoan = Math.max(0, Math.round(safeNum(s.studentLoan, 0)));
  s.education = normalizeEducation(s.education);
  s.business = normalizeBusiness(s.business);
+ s.ledger = normalizeLedger(s.ledger);
+ s.annualLedger = normalizeAnnualLedger(s.annualLedger);
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -3587,7 +3929,7 @@
  hwWallet: false, macroIdx: 0, macroHint: false,
  heat: 0, record: false, violentRecord: false, cleanYears: 0, prisonYears: 0,
  traits: [innate], hobby: null, hobbySkill: 0, hobbyMonetized: false,
- conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [],
+ conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [],
  elite, trustFund, trustStanding, crownApproval, sovereignStipend,
  royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
@@ -3603,6 +3945,7 @@
  });
 
  state.ap = getMaxAp(state);
+ if (state.cash > 0) addLedger(legacy ? '🌳 Starting Liquid Inheritance' : (elite ? '👑 Starting Family Trust / Royal Cash' : '👶 Starting Family Cash'), state.cash, 'income');
  unlockAtlas(c.code);
 
  const condNote = startConditions.length ? ` Born with hereditary ${startConditions[0].name}.` : '';
@@ -3627,7 +3970,7 @@
  toast(`🎛️ Custom Birth in ${c.name}!`, 'good');
  }
 
- activeTab = 'life'; careerSub = 'jobs'; peopleSub = 'family'; livingSub = 'housing'; emigQuery = '';
+ activeTab = 'life'; careerSub = 'jobs'; peopleSub = 'family'; livingSub = 'housing'; journalSub = 'events'; ledgerView = 'forecast'; ledgerFilter = 'all'; emigQuery = '';
  setBlockingModal(false);
  saveActive();
  showScreen('screen-game');
@@ -3881,6 +4224,7 @@
  function doFamilyBoardGala() {
  if (state.ap < 1 || state.elite !== 'rich' || state.cash < 15000) return;
  state.ap -= 1; state.cash -= 15000;
+ addLedger('💎 Family Board & Charity Gala', -15000, 'civic');
  modStanding(state, 12); state.stress = Math.min(100, state.stress + 6); state.lastDutyAge = state.age;
  state.parents.forEach(p => { if (p.alive) p.bond = Math.min(100, p.bond + 8); });
  state.social.forEach(n => { if (n.role === 'Mentor') { n.bond = Math.min(100, n.bond + 8); n.lastContactAge = state.age; } });
@@ -3892,6 +4236,7 @@
  function doPrivateJetRetreat() {
  if (state.ap < 1 || state.elite !== 'rich' || state.cash < 25000) return;
  state.ap -= 1; state.cash -= 25000;
+ addLedger('✈️ Private Jet Luxury Retreat', -25000, 'expense');
  state.stress = Math.max(0, state.stress - 28); state.happy = Math.min(100, state.happy + 18);
  if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
  let backlash = '';
@@ -3989,9 +4334,16 @@
  HOBBIES.map(h => `<button type="button" class="btn btn-sm" onclick="pickHobby('${h}')">${h}</button>`).join('') + `</div>`;
  } else {
  const tierLbl = state.hobbySkill >= 85 ? 'Master' : state.hobbySkill >= 65 ? 'Skilled' : state.hobbySkill >= 30 ? 'Enthusiast' : 'Novice';
+ const hobbyEst = getHobbyAnnualPay(state);
+ const hobbyIncomeLine = state.hobbyMonetized
+ ? (state.age >= 18
+ ? `<div class="small" style="color:var(--good);margin-bottom:8px;">💰 Earning <strong>+${money(hobbyEst)}/yr</strong> on Age Up (see 📒 Ledger)</div>`
+ : `<div class="muted small" style="margin-bottom:8px;">⏳ Monetized — pays <strong>+${money(hobbyEst)}/yr</strong> starting at Age 18</div>`)
+ : '';
  hobbyHtml = `
  <div class="row"><strong>🎨 ${state.hobby} (${tierLbl})</strong><span class="badge badge-good">Skill ${state.hobbySkill}/100</span></div>
- <div class="bar-bg" style="margin-bottom:10px;"><div class="bar-fill" style="width:${state.hobbySkill}%;background:var(--accent2);"></div></div>
+ <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${state.hobbySkill}%;background:var(--accent2);"></div></div>
+ ${hobbyIncomeLine}
  <div class="grid-2">
  <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="practiceHobby()">Practice Hobby (1 AP)</button>
  ${state.hobbySkill >= 65
@@ -4068,6 +4420,7 @@
  if (state.medicalDebt <= 0 || state.cash < amt) return;
  const pay = Math.min(amt, state.medicalDebt);
  state.cash -= pay; state.medicalDebt -= pay;
+ addLedger('🏥 Medical Debt Payment', -pay, 'health');
  addJournal(`Paid ${money(pay)} toward medical debt (${money(state.medicalDebt)} left).`, 'med_debt');
  toast(`Paid ${money(pay)} toward medical debt.`, 'good');
  saveActive(); renderGame();
@@ -4078,7 +4431,7 @@
  const cost = getClinicVisitCost(state);
  if (cost > 0) {
  if (state.cash < cost) { state.medicalDebt += cost; toast(`Unpaid clinic bill (${money(cost)}) added to Medical Debt.`, 'warn'); }
- else state.cash -= cost;
+ else { state.cash -= cost; addLedger('🏥 Clinic Visit', -cost, 'health'); }
  }
  state.ap -= 1;
  const medBonus = hasMajor(state, 'med') ? 4 : 0;
@@ -4100,7 +4453,7 @@
  const c = getCountry(state.country), cost = getSpecialistCost(state);
  if (cost > 0) {
  if (state.cash < cost) { state.medicalDebt += cost; toast(`Specialist fee (${money(cost)}) billed to Medical Debt.`, 'warn'); }
- else state.cash -= cost;
+ else { state.cash -= cost; addLedger('🩺 Specialist Care', -cost, 'health'); }
  }
  state.ap -= 1;
  state.conditions.forEach(cond => { if (cond.type === 'chronic') cond.managed = true; });
@@ -4116,6 +4469,7 @@
  const idx = state.conditions.findIndex(x => x.type === 'addiction');
  if (idx === -1) return;
  state.ap -= 2; state.cash -= cost;
+ if (cost > 0) addLedger('🏥 Clinical Rehab', -cost, 'health');
  const bonus = (isElite(state) ? 0.14 : 0) + (state.traits.includes('Resilient') ? 0.12 : 0) + (hasMajor(state, 'med') ? 0.08 : 0) + (state.social.some(n => n.role !== 'Rival' && n.bond >= 65) ? 0.1 : 0);
  if (Math.random() < 0.72 + bonus) {
  const done = state.conditions.splice(idx, 1)[0];
@@ -4437,10 +4791,12 @@
  paidCash = Math.min(Math.max(0, state.cash), Math.round(cost * 0.15));
  borrowed = Math.max(0, cost - paidCash);
  state.cash -= paidCash;
+ if (paidCash > 0) addLedger(`🎓 Tuition Down Payment (${eduNames[info.nextEdu]})`, -paidCash, 'edu');
  state.studentLoan = Math.round(safeNum(state.studentLoan, 0) + borrowed);
  } else {
  paidCash = cost;
  state.cash -= paidCash;
+ if (paidCash > 0) addLedger(`🎓 Tuition (${eduNames[info.nextEdu]})`, -paidCash, 'edu');
  }
 
  state.ap -= 2;
@@ -4471,6 +4827,7 @@
  const pay = amt < 0 ? Math.min(state.cash, state.studentLoan) : Math.min(amt, state.studentLoan, state.cash);
  if (pay <= 0) return;
  state.cash -= pay;
+ addLedger('🏦 Student Loan Payment', -pay, 'edu');
  state.studentLoan = Math.max(0, state.studentLoan - pay);
  addJournal(`Paid ${money(pay)} toward Student Loans (${money(state.studentLoan)} remaining).`, 'edu_loans');
  toast(state.studentLoan === 0 ? 'Student Loans paid off completely!' : `Paid ${money(pay)} toward Student Loans.`, 'good');
@@ -4586,6 +4943,7 @@
 
  state.ap -= 2;
  state.cash -= cost;
+ addLedger(`🏢 Launched ${bName}`, -cost, 'business');
  state.yearCaps.launchBiz = true;
  state.business = normalizeBusiness({
  id: Date.now() + Math.random(),
@@ -4632,6 +4990,7 @@
  if (state.cash < hireCost) { toast(`Hiring & onboarding requires ${money(hireCost)}.`, 'bad'); return; }
  state.ap -= 1;
  state.cash -= hireCost;
+ addLedger(`👥 Staff Expansion (${b.name})`, -hireCost, 'business');
  const added = Math.min(bt.maxStaff - b.staff, randInt(2, 4));
  b.staff += added;
  b.valuation = Math.round(b.valuation + hireCost * 1.4);
@@ -4662,6 +5021,7 @@
  const amt = Math.max(1000, Math.round(5000 * m));
  if (state.cash < amt) { toast(`Cash injection requires ${money(amt)}.`, 'bad'); return; }
  state.cash -= amt;
+ addLedger(`💰 Capital Injection (${b.name})`, -amt, 'business');
  b.equityInjected += amt;
  b.valuation += Math.round(amt * 0.9);
  b.health = Math.min(100, b.health + 12);
@@ -4678,6 +5038,7 @@
  const tax = Math.round(gain * 0.15);
  const net = val - tax;
  state.cash += net;
+ addLedger(`🏷️ Sold ${b.name} (Net of Tax)`, net, 'business');
  state.happy = Math.min(100, state.happy + 10);
  state.stress = Math.max(0, state.stress - 10);
  addJournal(`🏷️ SOLD BUSINESS: Exited ${b.name} for ${money(val)} (${money(tax)} cap gains tax; netted ${money(net)})!`, 'entrepreneurship');
@@ -4691,6 +5052,7 @@
  const b = state.business;
  const salvage = Math.round(b.valuation * 0.20);
  state.cash += salvage;
+ if (salvage > 0) addLedger(`🚪 Closed ${b.name} (Salvage)`, salvage, 'business');
  state.stress = Math.max(0, state.stress - 8);
  addJournal(`🚪 Closed down ${b.name} cleanly (recovered ${money(salvage)} in asset salvage).`, 'entrepreneurship');
  toast(`Closed ${b.name} (+${money(salvage)} salvage).`, 'warn');
@@ -4836,6 +5198,7 @@
  const cost = isElite(state) ? 0 : Math.round((state.edu >= 2 ? 900 : 1400) * tierMult(c.tier));
  if (state.cash < cost) { toast(`Upskilling requires ${money(cost)}.`, 'bad'); return; }
  state.ap -= 1; state.cash -= cost;
+ if (cost > 0) addLedger('🧠 AI Upskill & Retraining', -cost, 'edu');
  state.upskilledWaveId = aiWave.id;
  state.stress = Math.min(100, state.stress + 4);
  if (state.job) {
@@ -4874,6 +5237,7 @@
  function studyNext(cost) {
  if (state.ap < 2 || state.cash < cost || state.edu >= 3 || state.yearCaps.degree) return;
  state.ap -= 2; state.cash -= cost; state.edu += 1; state.yearCaps.degree = true;
+ if (cost > 0) addLedger(`🎓 Tuition (${['None','Secondary School','University Degree','Postgraduate'][state.edu]})`, -cost, 'edu');
  addJournal(`Completed ${['None','Secondary School','University Degree','Postgraduate'][state.edu]} (-${money(cost)}${state.military.veteran ? ', GI Bill discount' : ''}).`);
  saveActive(); renderGame();
  }
@@ -4883,6 +5247,7 @@
  const a = Math.round(safeNum(amt, 0));
  if (state.age < 18 || a <= 0 || state.cash < a) return;
  state.cash -= a;
+ addLedger('🏦 Retirement Fund Contribution', -a, 'market');
  state.retirement.fund = Math.round(safeNum(state.retirement.fund, 0) + a);
  toast(`Contributed ${money(a)} to Private Retirement Fund (0 AP).`, 'good');
  saveActive(); renderGame();
@@ -4897,6 +5262,7 @@
  const penalty = earlyPen ? Math.round(req * 0.10) : 0;
  state.retirement.fund = Math.max(0, cur - req);
  state.cash += (req - penalty);
+ addLedger(`🏦 Retirement Fund Withdrawal${penalty > 0 ? ' (Net of Penalty)' : ''}`, req - penalty, 'market');
  addJournal(`Withdrew ${money(req)} from Private Retirement Fund${penalty > 0 ? ` (-${money(penalty)} early withdrawal penalty)` : ' (penalty-free)'}.`, 'retirement');
  toast(`Withdrew ${money(req - penalty)} net (0 AP).`, penalty > 0 ? 'warn' : 'good');
  saveActive(); renderGame();
@@ -4999,6 +5365,7 @@
  state.military.yearsLeft += 4;
  const bonus = Math.round(4500 * tierMult(getCountry(state.country).tier));
  state.cash += bonus;
+ addLedger('🪖 Military Re-Enlistment Bonus', bonus, 'income');
  addJournal(`Re-enlisted for an additional 4-year military contract (+${money(bonus)} signing bonus).`, 'veterans');
  toast(`Re-enlisted +4 yrs (+${money(bonus)} bonus)!`, 'good');
  saveActive(); renderGame();
@@ -5073,6 +5440,7 @@
  }
  } else if (choice === 'bribe' && state.elite === 'rich' && state.cash >= 150000) {
  state.cash -= 150000;
+ addLedger('💎 Private Conscription Exemption', -150000, 'expense');
  state.military.draftResolved = true;
  modStanding(state, -10);
  addJournal(`💎 Arranged a quiet private exemption from conscription (-$150,000, -10 Trust Standing).`, 'conscription');
@@ -5186,6 +5554,7 @@
  const petName = customName || (avail.length ? pick(avail) : pick(PET_NAMES));
 
  state.cash -= fee;
+ if (fee > 0) addLedger(`${sp.icon} Adopted ${petName} (${sp.label})`, -fee, 'family');
  state.pets.push({
  id: Date.now() + Math.random(),
  species: sp.id,
@@ -5226,6 +5595,7 @@
  const cost = state.age < 18 ? 0 : getPetVetCost(state, p);
  if (state.cash < cost) { toast(`Vet visit requires ${money(cost)}.`, 'bad'); return; }
  state.cash -= cost;
+ if (cost > 0) addLedger(`🩺 Vet Visit (${p.name})`, -cost, 'family');
  p.health = 100;
  p.sick = false;
  p.bond = Math.min(100, p.bond + 5);
@@ -5423,7 +5793,9 @@
  if (state.ap < 1 || state.elite !== 'rich' || state.cash < 150000) return;
  const n = state.social[idx];
  if (!n || n.role !== 'Rival') return;
- state.ap -= 1; state.cash -= 150000; state.social.splice(idx, 1);
+ state.ap -= 1; state.cash -= 150000;
+ addLedger(`💎 Rival Buyout (${n.name})`, -150000, 'expense');
+ state.social.splice(idx, 1);
  state.stress = Math.max(0, state.stress - 12); state.happy = Math.min(100, state.happy + 8);
  addJournal(`💎 Bought out rival ${n.name}’s venture for $150,000 with an ironclad NDA.`, 'elite_rich');
  toast(`Bought out ${n.name} for $150,000!`, 'gold');
@@ -5482,6 +5854,7 @@
  const liquid = Math.max(0, state.cash);
  const split = partner.prenup ? Math.min(Math.round(liquid * 0.05), 100000) : Math.round(liquid * 0.50);
  state.cash -= split;
+ if (split > 0) addLedger(`💔 Divorce Settlement (${partner.name})`, -split, 'family');
  state.childSupport = state.kids.filter(k => k.age < 18).length * Math.round(2200 * tierMult(getCountry(state.country).tier));
  return split;
  }
@@ -5524,6 +5897,7 @@
  const cost = isElite(state) ? 0 : Math.round((c.hc === 'univ' ? 4000 : 16000) * tierMult(c.tier));
  if (state.cash < cost) { toast(`IVF requires ${money(cost)}.`, 'bad'); return; }
  state.ap -= 1; state.cash -= cost;
+ if (cost > 0) addLedger('🧬 IVF Fertility Cycle', -cost, 'family');
  if (Math.random() < (isElite(state) ? 0.55 : 0.44)) spawnBaby(Math.random() < 0.12 ? 2 : 1, 'welcomed via IVF');
  else addJournal(`Underwent an IVF cycle (${cost === 0 ? 'covered' : '-' + money(cost)}), unsuccessful this round.`, 'ivf');
  saveActive(); renderGame();
@@ -5534,7 +5908,9 @@
  if (state.housing < 2 || state.record) { toast('Adoption requires Modest Rental+ and a clean criminal record.', 'bad'); return; }
  const cost = Math.round(6000 * tierMult(getCountry(state.country).tier));
  if (state.cash < cost) { toast(`Adoption fees require ${money(cost)}.`, 'bad'); return; }
- state.ap -= 1; state.cash -= cost; spawnBaby(1, 'adopted');
+ state.ap -= 1; state.cash -= cost;
+ if (cost > 0) addLedger('🏡 Child Adoption Fees', -cost, 'family');
+ spawnBaby(1, 'adopted');
  saveActive(); renderGame();
  }
 
@@ -5691,6 +6067,7 @@
  const cost = Math.round(o.cost * m);
  if (state.cash < cost) { toast(`Campaign requires ${money(cost)}.`, 'bad'); return; }
  state.ap -= 2; state.cash -= cost;
+ addLedger(`🗳️ Political Campaign (${o.title})`, -cost, 'civic');
  const odds = getElectionWinOdds(o);
  state.stress = Math.min(100, state.stress + 8);
  if (Math.random() < odds) {
@@ -5790,6 +6167,7 @@
  const amt = Math.max(100, Math.round(500 * m));
  if (state.cash < amt) return;
  state.cash -= amt; state.civic.totalDonated += amt;
+ addLedger('🎁 Local Charity Donation', -amt, 'civic');
  const g = Math.round(4 * royalMult);
  state.civic.reputation = Math.min(100, state.civic.reputation + g);
  state.happy = Math.min(100, state.happy + 4);
@@ -5799,6 +6177,7 @@
  const amt = Math.max(600, Math.round(5000 * m));
  if (state.cash < amt) return;
  state.cash -= amt; state.civic.totalDonated += amt;
+ addLedger('🌍 Regional Relief Grant', -amt, 'civic');
  const g = Math.round(9 * royalMult);
  state.civic.reputation = Math.min(100, state.civic.reputation + g);
  state.happy = Math.min(100, state.happy + 7);
@@ -5811,6 +6190,7 @@
  const amt = isElite(state) ? 250000 : Math.max(15000, Math.round(120000 * m));
  if (state.cash < amt) return;
  state.ap -= 1; state.cash -= amt; state.civic.totalDonated += amt;
+ addLedger('💛 Civic Foundation Endowment', -amt, 'civic');
  state.civic.foundation = true;
  const g = Math.round(18 * royalMult);
  state.civic.reputation = Math.min(100, state.civic.reputation + g);
@@ -6031,8 +6411,10 @@
  if (state.vehicle.tier > 0 && state.vehicle.value > 0) {
  tradeIn = state.vehicle.value;
  state.cash += tradeIn;
+ addLedger('🚗 Vehicle Trade-In Credit', tradeIn, 'housing');
  }
  state.cash -= price;
+ addLedger(`${v.icon} Bought ${v.name}`, -price, 'housing');
  state.vehicle = { tier: v.tier, condition: 100, value: Math.round(price * 0.88), age: 0 };
  if (v.tier === 3 && isElite(state)) modStanding(state, 3);
  addJournal(`${v.icon} Purchased a ${v.name} for ${money(price)}${tradeIn > 0 ? ` (traded in previous vehicle for ${money(tradeIn)})` : ''}.`, 'vehicles');
@@ -6045,6 +6427,7 @@
  const cost = getVehicleTuneCost(state);
  if (state.cash < cost) { toast(`Tune-up requires ${money(cost)}.`, 'bad'); return; }
  state.cash -= cost;
+ addLedger('🔧 Vehicle Maintenance & Tune-Up', -cost, 'housing');
  state.vehicle.condition = 100;
  addJournal(`🔧 Completed vehicle maintenance & tune-up (-${money(cost)}). Condition restored to 100%.`, 'vehicles');
  toast('Vehicle restored to 100% condition!', 'good');
@@ -6056,6 +6439,7 @@
  const curV = VEHICLES[state.vehicle.tier] || VEHICLES[1];
  const sale = Math.max(0, safeNum(state.vehicle.value, 0));
  state.cash += sale;
+ if (sale > 0) addLedger(`🚗 Sold ${curV.name}`, sale, 'housing');
  state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 };
  addJournal(`Sold ${curV.name} for ${money(sale)} and switched to Public Transit.`, 'vehicles');
  toast(`Sold ${curV.name} for ${money(sale)}!`, 'good');
@@ -6069,6 +6453,7 @@
  const price = Math.round(180000 * m), down = Math.round(price * 0.2);
  if (state.cash < down) { toast(`Need ${money(down)} down payment.`, 'bad'); return; }
  state.cash -= down; state.housing = 4; state.homeValue = price; state.mortgage = price - down;
+ addLedger('🏠 Home Down Payment (20%)', -down, 'housing');
  addJournal(`Purchased a home for ${money(price)} (${money(down)} down payment).`, 'housing');
  } else {
  state.housing = tier; addJournal(`Moved into ${HOUSING[tier].name}.`, 'housing');
@@ -6080,6 +6465,7 @@
  if (state.housing !== 4 || state.cash < amt) return;
  const pay = Math.min(amt, state.mortgage);
  state.cash -= pay; state.mortgage -= pay;
+ addLedger('🏠 Extra Mortgage Principal', -pay, 'housing');
  if (state.mortgage <= 0) { state.mortgage = 0; state.housing = 5; addJournal(`Paid off the mortgage completely! Home owned free and clear.`, 'housing'); toast('Mortgage paid off!', 'good'); }
  else addJournal(`Paid ${money(pay)} toward mortgage principal.`);
  saveActive(); renderGame();
@@ -6108,12 +6494,13 @@
  }
 
  function runMarketResearch() { if (state.ap < 1) return; state.ap -= 1; state.macroHint = true; addJournal(`Completed macro market research for next year's cycle.`, 'markets'); saveActive(); renderGame(); }
- function buyHwWallet() { if (state.hwWallet || state.cash < 150) return; state.cash -= 150; state.hwWallet = true; addJournal(`Secured crypto private keys on a Hardware Wallet (-$150).`, 'crypto'); toast('Hardware Wallet active!', 'good'); saveActive(); renderGame(); }
+ function buyHwWallet() { if (state.hwWallet || state.cash < 150) return; state.cash -= 150; addLedger('🔐 Crypto Hardware Wallet', -150, 'market'); state.hwWallet = true; addJournal(`Secured crypto private keys on a Hardware Wallet (-$150).`, 'crypto'); toast('Hardware Wallet active!', 'good'); saveActive(); renderGame(); }
  function tradeAsset(id, delta) {
  const amt = safeNum(delta, 0);
  if (amt > 0) {
  if (state.cash < amt) return;
  state.cash = Math.round(state.cash - amt);
+ addLedger(`📈 Bought ${id.toUpperCase()}`, -amt, 'market');
  state.portfolio[id] = Math.round(safeNum(state.portfolio[id], 0) + amt);
  state.costBasis[id] = Math.round(safeNum(state.costBasis[id], 0) + amt);
  toast(`Bought ${money(amt)} of ${id.toUpperCase()} (0 AP).`, 'good');
@@ -6123,6 +6510,7 @@
  const gain = Math.max(0, val - safeNum(state.costBasis[id], 0));
  const tax = Math.round(gain * 0.15);
  state.cash = Math.round(state.cash + val - tax);
+ addLedger(`📈 Sold ${id.toUpperCase()} (Net of Tax)`, val - tax, 'market');
  state.portfolio[id] = 0; state.costBasis[id] = 0;
  addJournal(`Sold ${id.toUpperCase()} for ${money(val)} (Cap Gains Tax: ${money(tax)}).`);
  toast(`Sold ${id.toUpperCase()} for ${money(val - tax)} net.`, 'good');
@@ -6249,6 +6637,7 @@
  if (Math.random() >= odds) {
  state.ap -= 2;
  state.cash -= cost;
+ addLedger(`🕊️ Asylum Petition Fee (${dest.name})`, -cost, 'expense');
  state.happy = Math.max(0, state.happy - 4);
  state.stress = Math.min(100, state.stress + 5);
  addJournal(`Asylum petition to ${dest.name} was denied (${Math.round(odds * 100)}% approval odds; -${money(cost)}).`, 'asylum_unrest');
@@ -6262,6 +6651,7 @@
  if ((state.housing === 4 || state.housing === 5) && !(state.elite === 'royal' && state.housing === 5)) {
  const equity = Math.max(0, safeNum(state.homeValue, 0) - safeNum(state.mortgage, 0));
  state.cash += equity;
+ if (equity > 0) addLedger('🏠 Emigration Home Equity Sale', equity, 'housing');
  state.mortgage = 0;
  state.homeValue = 0;
  addJournal(`Sold property prior to emigrating, netting ${money(equity)} in home equity.`, 'housing');
@@ -6270,6 +6660,7 @@
  const vSale = Math.max(0, safeNum(state.vehicle.value, 0));
  const vName = (VEHICLES[state.vehicle.tier] || VEHICLES[1]).name;
  state.cash += vSale;
+ if (vSale > 0) addLedger(`🚗 Emigration Sale (${vName})`, vSale, 'housing');
  state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 };
  addJournal(`Sold ${vName} prior to emigrating for ${money(vSale)}.`, 'vehicles');
  }
@@ -6280,6 +6671,7 @@
  const gain = Math.max(0, gross - state.business.equityInjected);
  const net = gross - Math.round(gain * 0.15);
  state.cash += net;
+ if (net > 0) addLedger(`🏢 Emigration Sale (${state.business.name})`, net, 'business');
  addJournal(`Liquidated local business ${state.business.name} prior to emigrating, netting ${money(net)}.`, 'entrepreneurship');
  state.business = null;
  } else if (bt && bt.remote) {
@@ -6288,6 +6680,7 @@
  }
 
  state.ap -= 2; state.cash -= cost;
+ addLedger(`✈️ Migration to ${dest.name}`, -cost, 'expense');
  const samePool = getCountry(state.country).pool === dest.pool;
  state.country = code; state.yearsAbroad = 0;
  state.fluency = samePool ? 90 : (elite ? 65 : 30);
@@ -6315,12 +6708,13 @@
  }
 
  function studyLanguage() { if (state.ap < 1) return; state.ap -= 1; state.fluency = Math.min(100, state.fluency + 22); addJournal(`Completed local language classes (Fluency ${state.fluency}%).`); saveActive(); renderGame(); }
- function recertifyCreds() { if (state.ap < 1 || state.cash < 2000) return; state.ap -= 1; state.cash -= 2000; state.recertified = true; addJournal(`Completed licensing & credential recertification (-$2,000).`, 'migration'); saveActive(); renderGame(); }
+ function recertifyCreds() { if (state.ap < 1 || state.cash < 2000) return; state.ap -= 1; state.cash -= 2000; addLedger('📜 Credential Recertification', -2000, 'edu'); state.recertified = true; addJournal(`Completed licensing & credential recertification (-$2,000).`, 'migration'); saveActive(); renderGame(); }
  function naturalize() { if (state.ap < 1) return; state.ap -= 1; state.status = 'citizen'; addJournal(`Became a naturalized citizen of ${getCountry(state.country).name}!`); toast(`Naturalized in ${getCountry(state.country).name}!`, 'good'); saveActive(); renderGame(); }
  function sendRemittance(channel) {
  if (state.cash < 500) return;
  const fee = Math.round(500 * ({ bank: 0.064, app: 0.046, crypto: 0.015 }[channel] || 0.05));
  state.cash -= 500;
+ addLedger(`💸 Remittance Home (${channel})`, -500, 'family');
  state.parents.forEach(p => { if (p.alive) p.bond = Math.min(100, p.bond + 8); });
  addJournal(`Sent ${money(500 - fee)} remittance home via ${channel} (${money(fee)} fee).`, 'remit');
  toast(`Remittance sent (${money(fee)} fee).`, 'good');
@@ -6351,6 +6745,7 @@
  openTrialModal(kind);
  } else {
  state.cash += loot;
+ addLedger(`⚖️ Illegal Score (${kind})`, loot, 'income');
  addJournal(`Pulled off an illegal ${kind} score (+${money(loot)}). Heat: ${state.heat}/100.`, 'crime');
  }
  saveActive(); renderGame();
@@ -6375,8 +6770,8 @@
  function resolveTrial(kind, mode) {
  try {
  let acq = 0.22;
- if (mode === 'private') { state.cash -= 3000; acq = 0.48; }
- else if (mode === 'elite') { state.cash -= 250000; modStanding(state, -20); acq = 0.85; }
+ if (mode === 'private') { state.cash -= 3000; addLedger('⚖️ Private Legal Counsel', -3000, 'expense'); acq = 0.48; }
+ else if (mode === 'elite') { state.cash -= 250000; addLedger('💎 Elite Defense Team', -250000, 'expense'); modStanding(state, -20); acq = 0.85; }
  else if (mode === 'diplomatic') { modStanding(state, -28); acq = 1.0; }
  if (hasMajor(state, 'law') && acq < 1.0) acq = Math.min(0.95, acq + 0.15);
 
@@ -6442,7 +6837,14 @@
 
  // ==================== TAB 5: JOURNAL ====================
  function renderJournal() {
- return `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div>${showContext && j.ctx && CONTEXT_NOTES[j.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[j.ctx]}</p></details>` : ''}</div>`).join('')}</div>`;
+ return `
+ <div class="sub-tabs">
+ <button type="button" class="sub-tab ${journalSub === 'events' ? 'active' : ''}" onclick="setJournalSub('events')">📖 Life Log</button>
+ <button type="button" class="sub-tab ${journalSub === 'ledger' ? 'active' : ''}" onclick="setJournalSub('ledger')">📒 Account Ledger</button>
+ </div>
+ ${journalSub === 'ledger'
+ ? `<div class="card"><h3>📒 Account Ledger &amp; Cashflow</h3>${renderLedgerContent()}</div>`
+ : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div>${showContext && j.ctx && CONTEXT_NOTES[j.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[j.ctx]}</p></details>` : ''}</div>`).join('')}</div>`}`;
  }
 
  // ==================== WAVE 6A: ANNUAL WORLD TICK ====================
@@ -6577,6 +6979,9 @@
  // ==================== AGE UP ENGINE (FIXES #1 & #6 + WAVE 6A) ====================
  function ageUp() {
  if (!state || blockingModalOpen) return;
+ const yrStartCash = Math.round(safeNum(state.cash, 0));
+ const yrInc = [];
+ const yrExp = [];
  state.age += 1;
  const inPrison = state.prisonYears > 0;
  const elite = isElite(state);
@@ -6649,6 +7054,7 @@
  const minPay = Math.min(state.studentLoan, state.cash, Math.max(Math.round(600 * m), Math.round(state.studentLoan * 0.06)));
  if (minPay > 0) {
  state.cash -= minPay;
+ yrExp.push({ label: '🏦 Student Loan Auto-Pay', amt: minPay });
  state.studentLoan = Math.max(0, state.studentLoan - minPay);
  }
  }
@@ -6658,35 +7064,63 @@
  if (elite && !inPrison) {
  if (state.elite === 'rich') {
  if (state.age >= 18) {
- state.cash += Math.round(state.trustFund * 0.04);
+ const div = Math.round(state.trustFund * 0.04);
+ state.cash += div;
+ if (div > 0) yrInc.push({ label: '💎 Family Trust Dividends (4%)', amt: div });
  state.trustFund = Math.round(state.trustFund * (mac.mult >= 1 ? 1.02 : 0.99));
- } else if (state.age >= 10) state.cash += 50000;
+ } else if (state.age >= 10) {
+ state.cash += 50000;
+ yrInc.push({ label: '💎 Trust Youth Allowance', amt: 50000 });
+ }
  } else if (state.elite === 'royal') {
- if (state.age >= 18) state.cash += state.sovereignStipend;
- else if (state.age >= 10) state.cash += 40000;
+ if (state.age >= 18) {
+ state.cash += state.sovereignStipend;
+ if (state.sovereignStipend > 0) yrInc.push({ label: '👑 Sovereign Stipend', amt: state.sovereignStipend });
+ } else if (state.age >= 10) {
+ state.cash += 40000;
+ yrInc.push({ label: '👑 Royal Youth Allowance', amt: 40000 });
+ }
  }
  }
 
  // 5. Income, Housing, Insurance & Living Costs (Age 18+) + Wave 6B/7A Pensions, Vehicles & Pets
  if (state.age >= 18) {
- let annualIn = inPrison ? 0 : state.salary;
- if (!inPrison && isServingMilitary(state)) annualIn += getMilitaryAnnualPay(state);
- if (!inPrison && state.military.pension > 0) annualIn += state.military.pension;
- if (!inPrison && state.civic.office) annualIn += state.civic.office.stipend;
+ let annualIn = 0;
+ if (!inPrison && state.salary > 0 && state.job) {
+ annualIn += state.salary;
+ yrInc.push({ label: `💼 Salary (${state.job.title})`, amt: state.salary });
+ }
+ if (!inPrison && isServingMilitary(state)) {
+ const mp = getMilitaryAnnualPay(state);
+ annualIn += mp;
+ if (mp > 0) yrInc.push({ label: '🪖 Military / Service Pay', amt: mp });
+ }
+ if (!inPrison && state.military.pension > 0) {
+ annualIn += state.military.pension;
+ yrInc.push({ label: '🎖️ Military Pension', amt: state.military.pension });
+ }
+ if (!inPrison && state.civic.office) {
+ annualIn += state.civic.office.stipend;
+ yrInc.push({ label: `🏛️ ${state.civic.office.title} Stipend`, amt: state.civic.office.stipend });
+ }
  if (!inPrison && state.retirement && state.retirement.retired) {
  const retAge = getRetirementAge(c);
  if (state.age >= retAge) {
  if (state.retirement.statePension <= 0) state.retirement.statePension = calcStatePension(state);
  annualIn += state.retirement.statePension;
+ if (state.retirement.statePension > 0) yrInc.push({ label: '🏖️ State Pension', amt: state.retirement.statePension });
  }
  if (state.retirement.fund > 0) {
  const draw = Math.min(state.retirement.fund, Math.max(500, Math.round(state.retirement.fund * 0.04)));
  state.retirement.fund -= draw;
  annualIn += draw;
+ if (draw > 0) yrInc.push({ label: '🏦 Retirement Fund Draw (4%)', amt: draw });
  }
  }
  if (!inPrison && state.hobby && state.hobbyMonetized && state.hobbySkill >= 65) {
- annualIn += Math.round(state.hobbySkill * 110 * m * (state.traits.includes('Creative') ? 1.25 : 1) * (hasMajor(state, 'arts') ? 1.20 : 1));
+ const hobbyPay = getHobbyAnnualPay(state);
+ annualIn += hobbyPay;
+ if (hobbyPay > 0) yrInc.push({ label: `🎨 Monetized Hobby (${state.hobby})`, amt: hobbyPay });
  }
  if (!inPrison && state.business) {
  const b = state.business;
@@ -6694,6 +7128,8 @@
  b.years += 1;
  b.lastProfit = perf.profit;
  annualIn += perf.profit;
+ if (perf.profit > 0) yrInc.push({ label: `🏢 ${b.name} Profit`, amt: perf.profit });
+ else if (perf.profit < 0) yrExp.push({ label: `🏢 ${b.name} Loss`, amt: Math.abs(perf.profit) });
  if (perf.profit > 0) {
  b.valuation = Math.max(1000, Math.round(b.valuation * (1.03 + Math.min(0.12, perf.profit / Math.max(10000, b.valuation) * 0.25))));
  b.health = Math.min(100, b.health + 2);
@@ -6725,6 +7161,13 @@
  }, 0);
 
  state.cash += (annualIn - rentCost - livingCost - insCost - medUpkeep - vehUpkeep - petUpkeep - (state.childSupport || 0));
+ if (rentCost > 0) yrExp.push({ label: state.housing === 4 ? '🏠 Mortgage Payment' : `🏠 Rent (${h.name})`, amt: rentCost });
+ if (livingCost > 0) yrExp.push({ label: '🛒 Household Living Costs', amt: livingCost });
+ if (insCost > 0) yrExp.push({ label: '🛡️ Private Health Plan', amt: insCost });
+ if (medUpkeep > 0) yrExp.push({ label: '💊 Chronic Medical Upkeep', amt: medUpkeep });
+ if (vehUpkeep > 0) yrExp.push({ label: `${curVehObj.icon} ${curVehObj.name} Upkeep`, amt: vehUpkeep });
+ if (petUpkeep > 0) yrExp.push({ label: `🐾 Pet Care (${state.pets.length})`, amt: petUpkeep });
+ if (state.childSupport > 0) yrExp.push({ label: '👶 Child Support', amt: state.childSupport });
 
  if (state.housing === 4) {
  state.mortgage = Math.max(0, state.mortgage - Math.round(rentCost * 0.45));
@@ -6746,7 +7189,7 @@
  if (p.age > 68 && Math.random() < (p.age - 65) * 0.03) {
  p.alive = false;
  const inh = p.bond >= 30 ? Math.round((8000 + Math.random() * 20000) * m * (p.bond / 100)) : 0;
- state.cash += inh; state.happy = Math.max(0, state.happy - 14); state.stress = Math.min(100, state.stress + 8);
+ state.cash += inh; if (inh > 0) yrInc.push({ label: `🌳 Inheritance (${p.name})`, amt: inh }); state.happy = Math.max(0, state.happy - 14); state.stress = Math.min(100, state.stress + 8);
  addJournal(`${p.name} passed away${inPrison ? ' while you were incarcerated' : ''}. ${inh > 0 ? 'Inherited ' + money(inh) + '.' : 'Left no personal estate.'}`, 'legacy');
 
  if (p.reigning && state.elite === 'royal' && state.crownApproval >= 30) {
@@ -6901,7 +7344,7 @@
  if (Math.random() < layoffOdds) {
  const oldTitle = state.job.title;
  const sev = Math.round(state.salary / 12);
- state.cash += sev; state.job = null; state.salary = 0;
+ state.cash += sev; if (sev > 0) yrInc.push({ label: `🤖 Severance (${oldTitle})`, amt: sev }); state.job = null; state.salary = 0;
  state.stress += 10; state.happy -= 8;
  addJournal(`🤖 AI LAYOFF: Displaced from ${oldTitle} during ${aiWave.name} (+${money(sev)} severance). Use 1 AP Upskill/Retrain or a Network Referral to recover!`, 'ai_wave');
  toast(`AI Wave layoff from ${oldTitle}!`, 'bad');
@@ -6958,6 +7401,7 @@
  if (Math.random() < deployOdds) {
  const hazardPay = Math.round(3500 * m);
  state.cash += hazardPay;
+ if (hazardPay > 0) yrInc.push({ label: '🪖 Deployment Hazard Pay', amt: hazardPay });
  const rDep = Math.random();
  if (rDep < 0.35) {
  mil.commendations += 1;
@@ -7052,7 +7496,9 @@
  state.conditions.forEach(cond => {
  if (cond.type === 'addiction') {
  state.health -= 5; state.happy -= 4;
- state.cash -= Math.round((isElite(state) ? 18000 : 950) * m);
+ const addDrain = Math.round((isElite(state) ? 18000 : 950) * m);
+ state.cash -= addDrain;
+ if (addDrain > 0) yrExp.push({ label: `🧠 ${cond.name} Drain`, amt: addDrain });
  if (state.partner) state.partner.bond = Math.max(0, state.partner.bond - 4);
  nextConds.push(cond);
  } else if (cond.type === 'chronic') {
@@ -7087,8 +7533,26 @@
  }
  }
 
- // 12. Mortality check
+ // 11b. Record Itemized Annual Statement in Account Ledger
  clampStats();
+ if (yrInc.length || yrExp.length) {
+ const yrEndCash = Math.round(safeNum(state.cash, 0));
+ const yrNet = yrEndCash - yrStartCash;
+ if (!Array.isArray(state.annualLedger)) state.annualLedger = [];
+ state.annualLedger.unshift({
+ age: state.age,
+ year: state.world ? state.world.year : 2026,
+ startCash: yrStartCash,
+ endCash: yrEndCash,
+ net: yrNet,
+ inc: yrInc,
+ exp: yrExp
+ });
+ if (state.annualLedger.length > 45) state.annualLedger.pop();
+ addLedger(`📅 Year-End Net Cashflow (Age ${state.age})`, yrNet, 'annual');
+ }
+
+ // 12. Mortality check
  const deathRisk = state.health <= 0 ? 1 : (state.age > 72 ? (state.age - 70) * 0.024 + (100 - state.health) * 0.004 : 0.002);
  if (Math.random() < deathRisk) { triggerDeath(); return; }
 
@@ -7417,7 +7881,13 @@
 
  function resolveAnnualEvent(idx) {
  try {
- if (currentEvent && currentEvent.choices[idx]) currentEvent.choices[idx].fn();
+ if (currentEvent && currentEvent.choices[idx]) {
+ const cashBefore = safeNum(state.cash, 0);
+ const evTitle = currentEvent.title || 'Life Event';
+ currentEvent.choices[idx].fn();
+ const diff = Math.round(safeNum(state.cash, 0) - cashBefore);
+ if (diff !== 0) addLedger(evTitle, diff, 'event');
+ }
  } finally {
  closeModal('modal-event');
  clampStats();
@@ -8049,7 +8519,7 @@
  startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge,
- switchTab, setCareerSub, setPeopleSub, setLivingSub, ageUp,
+ switchTab, setCareerSub, setPeopleSub, setLivingSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp,
  doFamilyBoardGala, doPrivateJetRetreat, doRoyalGala, doPalaceRetreat, openAbdicateModal, confirmAbdicate,
  togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
  pickHobby, practiceHobby, toggleHobbyMonetize,
