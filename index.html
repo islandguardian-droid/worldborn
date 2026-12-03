@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 6B)</title>
+<title>Worldborn — Global Life Simulator (Wave 6B+)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -78,6 +78,15 @@
   .badge-warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.36); }
   .badge-bad { background: rgba(248, 113, 113, 0.14); color: var(--bad); border-color: rgba(248, 113, 113, 0.36); }
   .badge-violet { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.36); }
+  .badge-tap {
+    cursor: pointer; font-family: inherit; line-height: 1.35;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .badge-tap:active { transform: scale(0.95); filter: brightness(1.15); }
+  .badge-tap .info-dot { opacity: 0.7; font-size: 0.68rem; }
+  .detail-list { margin: 8px 0 0; padding-left: 18px; }
+  .detail-list li { margin-bottom: 4px; font-size: 0.82rem; color: #cbd5e1; }
 
   .bar-bg { width: 100%; height: 7px; background: #070c18; border-radius: 999px; overflow: hidden; margin-top: 4px; }
   .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
@@ -222,7 +231,7 @@
   <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
   <div class="card" style="text-align:center;padding:24px 16px;">
-    <div class="badge" style="margin-bottom:8px;">Wave 6B • 195 UN Nations • Offline Ready</div>
+    <div class="badge" style="margin-bottom:8px;">Wave 6B+ • 195 UN Nations • Offline Ready</div>
     <div class="hero-title">WORLDBORN</div>
     <p class="muted" style="margin:8px auto 18px;max-width:395px;">
       Population-weighted global life simulator. Navigate evolving geopolitics, pandemics, AI waves, military service, local politics, borders, healthcare, markets, elite legacies, and multi-generation dynasties.
@@ -283,7 +292,7 @@
           <div id="hdr-world-alerts" class="row-wrap" style="margin-top:4px;display:none;"></div>
         </div>
         <div class="row-wrap" style="justify-content:flex-end;">
-          <span class="badge" id="hdr-ap">⚡ 3/3 AP</span>
+          <button type="button" class="badge badge-tap" id="hdr-ap" onclick="openDetailPopup('ap')" title="Tap for Max AP Breakdown (0 AP)">⚡ 3/3 AP</button>
           <button type="button" class="btn btn-sm" onclick="openHelpModal()" title="Help Guide (0 AP)">❓</button>
           <button type="button" class="btn btn-sm" onclick="returnToStart()" title="Main Menu (0 AP)">🏠</button>
         </div>
@@ -389,6 +398,10 @@
     <input id="help-search" type="text" placeholder="Search conscription, military, veterans, civic, politics, pandemics, AI waves, Elite Births..." oninput="renderHelpList()">
     <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
   </div>
+</div>
+
+<div id="modal-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-detail')">
+  <div class="modal-box" id="modal-detail-body"></div>
 </div>
 
 <div id="toast"></div>
@@ -576,6 +589,86 @@
     {name:'Empathic', cat:'formative', desc:'+15% Family & Friend bond gains; easier peacemaking.'}
   ];
 
+  const TRAIT_DETAILS = {
+    Ambitious: {
+      summary: 'High-drive temperament focused on career advancement and earnings.',
+      effects: [
+        '+18% starting salary on civilian job hires',
+        '52% promotion success odds on Push Promotion (vs 36% baseline)',
+        '+2 annual Stress every year from work drive'
+      ]
+    },
+    Charismatic: {
+      summary: 'Naturally magnetic in personal, professional, and political arenas.',
+      effects: [
+        '+12 starting Bond when meeting new Friends, Mentors, or Rivals',
+        'Higher starting romance Bond (68 vs 58) when dating a new partner',
+        '+25% bonus odds when making peace with a Rival',
+        '+12% Civic election win odds & +9 Civic Rep on Community Rallies (vs +7)'
+      ]
+    },
+    Pragmatic: {
+      summary: 'Disciplined budgeting and practical day-to-day financial habits.',
+      effects: [
+        '-15% annual base living costs (including dependent child costs) from Age 18+',
+        'Helps avoid debt spirals during regional Inflation Surges and Recessions'
+      ]
+    },
+    Resilient: {
+      summary: 'Strong physical and emotional bounce-back during setbacks.',
+      effects: [
+        'Clinic Visits restore +20 Health (vs +14 baseline)',
+        '+12% Clinical Rehab success bonus when overcoming Coping Dependence'
+      ]
+    },
+    Creative: {
+      summary: 'Rapid artistic and technical mastery in lifelong hobbies.',
+      effects: [
+        '+11 Hobby Skill per Practice session (vs +8 baseline)',
+        '+25% higher annual income from a monetized Hobby (Skill 65+)'
+      ]
+    },
+    Introverted: {
+      summary: 'Slower to warm up to strangers, deeper connections one-on-one.',
+      effects: [
+        '-6 starting Bond when meeting new people cold',
+        '+5 bonus Bond gain whenever hanging out 1-on-1 with Friends or Mentors'
+      ]
+    },
+    Anxious: {
+      summary: 'Heightened baseline vigilance that drains energy and raises burnout risk.',
+      effects: [
+        '-1 Max Action Point (minimum 1 AP)',
+        '+4 annual Stress every year',
+        '-6 starting Bond when meeting new people',
+        '+5% extra risk of developing Coping Dependence when Stress ≥ 75'
+      ]
+    },
+    Cautious: {
+      summary: 'Measured risk appetite that reduces legal exposure.',
+      effects: [
+        '-8% arrest probability on criminal actions',
+        'Pairs cleanly with conservative financial and civic strategies'
+      ]
+    },
+    Impulsive: {
+      summary: 'Thrill-seeking streak that amplifies legal and stress-coping risks.',
+      effects: [
+        '+8% arrest probability on criminal actions',
+        '+5% extra risk of developing Coping Dependence when Stress ≥ 75'
+      ]
+    },
+    Empathic: {
+      summary: 'Deep emotional intelligence across family, social, and civic life.',
+      effects: [
+        '+12 starting Social Bond & +4 bonus Bond on 1-on-1 hangouts',
+        '+25% bonus odds when making peace with a Rival',
+        'Stronger Family bonding: Parents +14 (vs +12), Partner +14 (vs +12), Kids +18 (vs +15)',
+        'Town Halls reduce Stress (-4 vs +3), Volunteering grants +8 Civic Rep (vs +6), +6% election win odds'
+      ]
+    }
+  };
+
   const HOBBIES = ['Music','Writing','Coding','Painting','Athletics','Cooking','Gardening','Woodworking'];
 
   const MACRO_CYCLES = [
@@ -757,7 +850,7 @@
     {cat:'Wave 6A: Dynamic World', title:'Living → World Sub-Tab (0 AP)', body:'Inspect the live Global Era, calendar year, active Pandemic/AI status, your country’s live stability & tier trend, global regional shocks, and Real-World Context notes at zero AP cost.'},
     {cat:'Elite Births (1% Standard)', title:'Mega-Rich Billionaire Heir (0.5%)', body:'Starts with a $25M-$75M Family Trust (4% dividends at 18+, $50k/yr ages 10-17), debt-free Private Estate ($4M-$12M), Concierge Healthcare (free care, 0 medical debt), and Trust Standing (0-100). Gilded Cage risks: +3 annual Stress; low parent bond, Coping Dependence, or scandals drain Standing. Hit 0 or a violent felony to be Disinherited. Actions: Board/Charity Gala ($15k, 1 AP), Private Jet Retreat ($25k, 1 AP), Buy Out Rival ($150k, 1 AP), Elite Defense Team ($250k in Trial), Golden Visa.'},
     {cat:'Elite Births (1% Standard)', title:'Born Royalty (0.5% — 27 Monarchies)', body:'Spawns in one of the 27 real-world resident monarchies with authentic House name and regional title (ascending to Monarch when reigning parent passes if Crown Approval >= 30). State-held Royal Palace ($0 rent), Royal Physicians (free care), Sovereign Stipend ($600k-$2.4M/yr at 18+, $40k ages 10-17), and Crown Approval (0-100). Risks: +4 annual Stress; neglect, crimes, or scandals drain Approval. Hit 0 or violent felony for Forced Abdication & Exile. Actions: Royal Gala/Tour (1 AP), Palace Retreat (1 AP), Diplomatic Shield, VIP Visa, Voluntary Abdication (0 AP).'},
-    {cat:'Core & AP', title:'Action Points (3 Base AP) & Vital Decay', body:'Every healthy newborn starts at Age 0 with 3/3 AP. Only Health < 35 (-1), Stress > 85 or Burnout (-1), prison (2 AP), or the Anxious innate trait (-1) reduces Max AP. Aging, work grind, adult unemployment, loneliness, and high stress naturally erode Health & Happiness.'},
+    {cat:'Core & AP', title:'Action Points (3 Base AP), Vital Decay & Detail Popups', body:'Every healthy newborn starts at Age 0 with 3/3 AP. Only Health < 35 (-1), Stress > 85 or Burnout (-1), prison (2 AP), or the Anxious innate trait (-1) reduces Max AP. Tap any Trait, Healthcare, Condition, AP, Elite, or World/Civic status pill (marked with ⓘ) at 0 AP to inspect exact live numbers and effects.'},
     {cat:'Wave 5B: Healthcare', title:'Healthcare Models, Medical Debt & Coping', body:'All 195 nations use Universal (univ), Employer Insurance (emp — with 0 AP Private Plan toggle when unemployed), or Out-of-Pocket (oop), overridden by Concierge/Royal Physicians while Elite. Uninsured care adds Medical Debt (5% APR, 0 AP repayment). Chronic conditions (25% Legacy hereditary chance) need 1 AP Specialist Care; Coping Dependence is treated via Clinical Rehab (1 AP) or free 3-session Peer Support.'},
     {cat:'Wave 5A: Social', title:'Friends, Mentors, Rivals & Referrals', body:'Track up to 6 NPCs under People -> Social Circle. Meet People (1 AP, Age 6+), Hang Out (1 AP), Make Peace (1 AP), Buy Out Rival ($150k for Mega-Rich), or request Career Referrals (1 AP at Bond 65+, 3-yr cooldown). Maintaining 2+ Friends/Mentors at Bond 70+ grants a passive -3 Stress / +2 Happy annual buffer.'},
     {cat:'Wave 1-4 Systems', title:'Housing, Markets, Borders, Prison & Legacy', body:'Rent/buy homes (0 AP), invest across 8 assets & 6 macro cycles (+$500, +$5k, +10% Cash, Sell All; $150 Hardware Wallet against exchange collapses), search all 194 migration destinations without losing mobile keyboard focus (auto-liquidating owned home equity on emigration), full world-aging during prison sentences, and Continue as Child with surviving co-parent and Elite status carryover.'}
@@ -1620,8 +1713,8 @@
       if (isElite(state)) {
         banner.style.display = 'block';
         banner.innerHTML = state.elite === 'royal'
-          ? `<span class="badge badge-gold">👑 ${state.royalTitle} ${state.name} • ${state.royalHouse}</span>`
-          : `<span class="badge badge-gold">💎 Billionaire Heir • Trust ${moneyShort(state.trustFund)}</span>`;
+          ? `<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('elite')">👑 ${state.royalTitle} ${state.name} • ${state.royalHouse} <span class="info-dot">ⓘ</span></button>`
+          : `<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('elite')">💎 Billionaire Heir • Trust ${moneyShort(state.trustFund)} <span class="info-dot">ⓘ</span></button>`;
       } else {
         banner.style.display = 'none'; banner.innerHTML = '';
       }
@@ -1635,19 +1728,19 @@
     const alertBox = document.getElementById('hdr-world-alerts');
     if (alertBox) {
       const pills = [];
-      if (hasActivePandemic(state)) pills.push(`<span class="badge badge-bad">🦠 Pandemic (${state.world.pandemic.active.yearsLeft}y)</span>`);
+      if (hasActivePandemic(state)) pills.push(`<button type="button" class="badge badge-bad badge-tap" onclick="openDetailPopup('pandemic')">🦠 Pandemic (${state.world.pandemic.active.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`);
       const aiW = getActiveAiWave(state);
-      if (aiW) pills.push(`<span class="badge badge-violet">🤖 AI Wave (${aiW.yearsLeft}y)${isAiProtected(state) ? ' • Shielded' : ''}</span>`);
+      if (aiW) pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('ai')">🤖 AI Wave (${aiW.yearsLeft}y)${isAiProtected(state) ? ' • Shielded' : ''} <span class="info-dot">ⓘ</span></button>`);
       const locShocks = getRegionShocks(c.region);
-      locShocks.forEach(sh => pills.push(`<span class="badge badge-warn">⚡ ${sh.name} (${sh.yearsLeft}y)</span>`));
+      locShocks.forEach((sh, sIdx) => pills.push(`<button type="button" class="badge badge-warn badge-tap" onclick="openDetailPopup('shock', ${sIdx})">⚡ ${sh.name} (${sh.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`));
       if (isServingMilitary(state)) {
         const rName = state.military.type === 'alt' ? 'Alt. Service' : (MIL_RANKS[state.military.rankIdx] || MIL_RANKS[0]).name;
-        pills.push(`<span class="badge badge-good">🪖 ${rName} (${state.military.yearsLeft}y)</span>`);
+        pills.push(`<button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('military')">🪖 ${rName} (${state.military.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`);
       } else if (state.military.veteran) {
-        pills.push(`<span class="badge">🎖️ Veteran</span>`);
+        pills.push(`<button type="button" class="badge badge-tap" onclick="openDetailPopup('military')">🎖️ Veteran <span class="info-dot">ⓘ</span></button>`);
       }
       if (state.civic && state.civic.office) {
-        pills.push(`<span class="badge badge-gold">🏛️ ${state.civic.office.title}</span>`);
+        pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('office')">🏛️ ${state.civic.office.title} <span class="info-dot">ⓘ</span></button>`);
       }
       if (pills.length) {
         alertBox.style.display = 'flex';
@@ -1797,17 +1890,17 @@
     const hasChronic = state.conditions.some(x => x.type === 'chronic');
     const addictionObj = state.conditions.find(x => x.type === 'addiction');
 
-    const traitBadges = state.traits.map(t => `<span class="badge badge-violet">${t}</span>`).join(' ');
+    const traitBadges = state.traits.map(t => `<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('trait', '${t}')">${t} <span class="info-dot">ⓘ</span></button>`).join(' ');
     const condHtml = state.conditions.length
-      ? state.conditions.map(cond => {
+      ? state.conditions.map((cond, idx) => {
           const cls = cond.type === 'addiction' ? 'badge-warn' : (cond.type === 'chronic' && cond.managed ? 'badge' : 'badge-bad');
           const detail = cond.type === 'chronic' ? (cond.managed ? 'Managed' : 'Unmanaged') : (cond.type === 'addiction' ? `Recovery ${state.copingSessions}/3` : `${cond.years}y`);
-          return `<span class="badge ${cls}">${cond.name} (${detail})</span>`;
+          return `<button type="button" class="badge ${cls} badge-tap" onclick="openDetailPopup('condition', ${idx})">${cond.name} (${detail}) <span class="info-dot">ⓘ</span></button>`;
         }).join(' ')
       : '<span class="muted small">Healthy — none active</span>';
 
     let insToggleHtml = '';
-    if (!isElite(state) && state.age >= 18 && c.hc !== 'univ' && !(c.hc === 'emp' && state.job)) {
+    if (!isElite(state) && !isServingMilitary(state) && state.age >= 18 && c.hc !== 'univ' && !(c.hc === 'emp' && (state.job || (state.civic && state.civic.office)))) {
       insToggleHtml = `<button type="button" class="btn btn-sm ${state.privateInsurance ? 'btn-good' : 'btn-warn'}" style="margin-top:8px;width:100%;" onclick="togglePrivateIns()">${state.privateInsurance ? `✅ Private Health Plan Active (${money(planCost)}/yr • 0 AP)` : `🛡️ Enroll Private Health Plan (${money(planCost)}/yr • 0 AP)`}</button>`;
     }
 
@@ -1866,14 +1959,17 @@
     return `
       ${renderEliteCard()}
       <div class="card">
-        <h3>🧬 Vitals, Traits &amp; Healthcare</h3>
+        <div class="row" style="margin-bottom:6px;">
+          <h3 style="margin:0;">🧬 Vitals, Traits &amp; Healthcare</h3>
+          <span class="muted small">Tap ⓘ for details</span>
+        </div>
         <div class="row-wrap" style="margin-bottom:6px;">
           ${traitBadges}
-          <span class="badge ${hcInfo.badge}">${hcInfo.label}</span>
-          <span class="badge ${covered ? 'badge-good' : 'badge-bad'}">${covered ? 'Covered' : 'Uninsured'}</span>
+          <button type="button" class="badge ${hcInfo.badge} badge-tap" onclick="openDetailPopup('healthcare')">${hcInfo.label} <span class="info-dot">ⓘ</span></button>
+          <button type="button" class="badge ${covered ? 'badge-good' : 'badge-bad'} badge-tap" onclick="openDetailPopup('coverage')">${covered ? 'Covered' : 'Uninsured'} <span class="info-dot">ⓘ</span></button>
         </div>
         <div class="muted small" style="margin-bottom:8px;">${hcInfo.desc}</div>
-        <div class="small" style="margin-bottom:9px;"><strong>Active Conditions:</strong> ${condHtml}</div>
+        <div class="row-wrap small" style="margin-bottom:9px;"><strong>Active Conditions:</strong> ${condHtml}</div>
         <div class="grid-2">
           <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doClinicVisit()">🏥 Clinic Visit (${clinicCost === 0 ? 'Free' : money(clinicCost)}, 1 AP)</button>
           <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="doRestFitness()">🧘 Rest &amp; Fitness (1 AP)</button>
@@ -4358,6 +4454,249 @@
       : '<p class="muted small">No completed lives archived yet.</p>';
   }
 
+  // ==================== CLICKABLE TRAIT & STATUS DETAIL POPUPS (0 AP, NON-BLOCKING) ====================
+  function openDetailPopup(kind, key) {
+    if (!state) return;
+    const c = getCountry(state.country);
+    const m = tierMult(c.tier);
+    let badgeCls = 'badge', badgeTxt = 'Status Details • 0 AP', title = 'Details', body = '';
+
+    if (kind === 'trait') {
+      const tObj = TRAITS.find(t => t.name === key) || { name: key, cat: 'trait', desc: '' };
+      const det = TRAIT_DETAILS[key];
+      badgeCls = 'badge badge-violet';
+      badgeTxt = `${tObj.cat === 'formative' ? 'Formative Trait' : 'Innate Trait'} • 0 AP`;
+      title = `✨ ${tObj.name}`;
+      const bullets = det ? det.effects.map(e => `<li>${e}</li>`).join('') : `<li>${tObj.desc}</li>`;
+      body = `
+        <p class="muted small">${det ? det.summary : tObj.desc}</p>
+        <div class="card-sub">
+          <strong class="small">Live Mechanical Effects</strong>
+          <ul class="detail-list">${bullets}</ul>
+        </div>`;
+    } else if (kind === 'healthcare') {
+      const hc = getHealthcareInfo(state);
+      const clinicCost = getClinicVisitCost(state);
+      const specCost = getSpecialistCost(state);
+      const rehabCost = getRehabCost(state);
+      const planCost = getPrivatePlanAnnualCost(c);
+      let acuteBase = isElite(state) ? 10 : (c.hc === 'oop' ? 24 : 14);
+      const pandOn = hasActivePandemic(state);
+      const effAcute = pandOn ? Math.min(85, acuteBase * 2) : acuteBase;
+      const chronicUpkeep = (isElite(state) || isServingMilitary(state)) ? 0 : Math.round((c.hc === 'univ' ? 40 : (hasCoverage(state) ? 260 : 1200)) * m);
+      badgeCls = `badge ${hc.badge}`;
+      badgeTxt = `Healthcare Model • ${c.name}`;
+      title = `🏥 ${hc.label}`;
+      body = `
+        <p class="muted small">${hc.desc}</p>
+        <div class="card-sub">
+          <strong class="small">Current Costs &amp; Risk in ${c.name} (Tier ${c.tier})</strong>
+          <ul class="detail-list">
+            <li>Clinic Visit (1 AP): <strong>${clinicCost === 0 ? 'Free' : money(clinicCost)}</strong></li>
+            <li>Specialist Care (1 AP): <strong>${specCost === 0 ? 'Free' : money(specCost)}</strong></li>
+            <li>Clinical Rehab (1 AP): <strong>${rehabCost === 0 ? 'Free' : money(rehabCost)}</strong></li>
+            <li>Annual Chronic Upkeep (per condition): <strong>${chronicUpkeep === 0 ? 'Free' : money(chronicUpkeep) + '/yr'}</strong></li>
+            ${c.hc !== 'univ' && !isElite(state) && !isServingMilitary(state) ? `<li>Private Health Plan: <strong>${money(planCost)}/yr</strong> (0 AP toggle)</li>` : ''}
+            <li>Annual Acute Illness Risk: <strong>${effAcute}%/yr</strong>${pandOn ? ' (2× Global Pandemic active!)' : ''}</li>
+          </ul>
+        </div>`;
+    } else if (kind === 'coverage') {
+      const cov = hasCoverage(state);
+      let reason = '';
+      if (isElite(state)) reason = state.elite === 'royal' ? 'Covered at $0 copay by Royal Physicians.' : 'Covered at $0 copay by Concierge Healthcare.';
+      else if (isServingMilitary(state)) reason = 'Covered at $0 copay by the Military Medical Corps while on active duty.';
+      else if (c.hc === 'univ') reason = `${c.name} provides Universal / Single-Payer public coverage to all residents.`;
+      else if (c.hc === 'emp' && state.job) reason = `Covered through your current employer (${state.job.title}).`;
+      else if (c.hc === 'emp' && state.civic && state.civic.office) reason = `Covered through your public office (${state.civic.office.title}).`;
+      else if (c.hc === 'emp' && state.age < 18) reason = 'Covered as a minor dependent under age 18.';
+      else if (state.privateInsurance) reason = `Covered by your active Private Health Plan (${money(getPrivatePlanAnnualCost(c))}/yr).`;
+      else reason = `No active insurance plan in ${c.name}. Unpaid clinic/specialist visits and medical emergencies bill directly to Medical Debt (5% APR).`;
+      badgeCls = `badge ${cov ? 'badge-good' : 'badge-bad'}`;
+      badgeTxt = 'Coverage Status • 0 AP';
+      title = cov ? '🛡️ Health Coverage Active' : '⚠️ Currently Uninsured';
+      body = `
+        <p class="muted small">${reason}</p>
+        <div class="card-sub">
+          <strong class="small">What This Affects</strong>
+          <ul class="detail-list">
+            <li>Emergency hospital bills drop by ~82% when covered in Employer-model nations (or $0 with Elite/Military care).</li>
+            <li>Active Medical Debt: <strong>${money(state.medicalDebt)}</strong> (compounds at 5% APR each year).</li>
+            ${!cov && state.age >= 18 ? `<li>Enroll in a Private Health Plan (${money(getPrivatePlanAnnualCost(c))}/yr, 0 AP) right below Healthcare, or take a job with employer benefits.</li>` : ''}
+          </ul>
+        </div>`;
+    } else if (kind === 'condition') {
+      const cond = state.conditions[key];
+      if (!cond) return;
+      const isBurnout = cond.name === 'Burnout';
+      const isChronic = cond.type === 'chronic';
+      const isAdd = cond.type === 'addiction';
+      badgeCls = isAdd ? 'badge badge-warn' : (isChronic && cond.managed ? 'badge' : 'badge badge-bad');
+      badgeTxt = `${isAdd ? 'Coping Dependence' : (isChronic ? 'Chronic Condition' : 'Acute Condition')} • 0 AP`;
+      title = `🩺 ${cond.name}`;
+      const effects = [];
+      let cure = '';
+      if (isAdd) {
+        const drain = Math.round((isElite(state) ? 18000 : 950) * m);
+        effects.push('-5 Health & -4 Happiness every year');
+        effects.push(`Drains ~${money(drain)}/yr in cash`);
+        effects.push('-4 Partner Bond per year');
+        if (isElite(state)) effects.push(state.elite === 'royal' ? '-10 Crown Approval per year' : '-9 Trust Standing per year');
+        effects.push(`Peer Support Recovery Progress: <strong>${state.copingSessions}/3</strong>`);
+        cure = `Complete <strong>Clinical Rehab</strong> (1 AP, 72%+ cure odds) or attend <strong>3 free Peer Support sessions</strong> (1 AP each) in Life.`;
+      } else if (isChronic) {
+        const upkeep = (isElite(state) || isServingMilitary(state)) ? 0 : Math.round((c.hc === 'univ' ? 40 : (hasCoverage(state) ? 260 : 1200)) * m);
+        effects.push(`Current Status: <strong>${cond.managed ? 'Managed (no vital drain this year)' : 'Unmanaged (-4 Health & -2 Happy on Age Up)'}</strong>`);
+        effects.push(`Annual Medication Upkeep: <strong>${upkeep === 0 ? 'Free' : money(upkeep) + '/yr'}</strong>`);
+        effects.push(cond.hereditary ? 'Hereditary: <strong>25% chance</strong> to pass to heir via Continue as Child' : 'Non-hereditary (does not pass to children)');
+        cure = `Use <strong>Specialist Care (1 AP)</strong> in Life each year to keep it Managed and prevent Health/Happiness decay.`;
+      } else {
+        const hpLoss = (!isElite(state) && c.hc === 'oop') ? 5 : 3;
+        effects.push(`Remaining Duration: <strong>${cond.years} year${cond.years === 1 ? '' : 's'}</strong> if untreated`);
+        effects.push(`-${hpLoss} Health & -3 Happiness per year while active`);
+        if (isBurnout) effects.push('<strong>-1 Max Action Point</strong> until cured or Stress drops below 55');
+        cure = isBurnout
+          ? 'Clear immediately with a <strong>Clinic Visit (1 AP)</strong> or lower Stress below 55 using <strong>Rest &amp; Fitness (1 AP)</strong>.'
+          : 'Clear immediately with a <strong>Clinic Visit (1 AP)</strong> in Life, or wait for natural recovery.';
+      }
+      body = `
+        <div class="card-sub">
+          <strong class="small">Active Effects</strong>
+          <ul class="detail-list">${effects.map(e => `<li>${e}</li>`).join('')}</ul>
+        </div>
+        <div class="card-sub small"><strong>How to Treat:</strong> ${cure}</div>`;
+    } else if (kind === 'ap') {
+      const maxAp = getMaxAp(state);
+      badgeCls = 'badge';
+      badgeTxt = 'Live Action Point Breakdown • 0 AP';
+      title = `⚡ ${state.ap}/${maxAp} Action Points`;
+      const rows = [];
+      if (state.prisonYears > 0) {
+        rows.push('Incarcerated cap: <strong>2 Max AP</strong> while serving sentence');
+      } else {
+        rows.push('Base Healthy Capacity (Age 0+): <strong>3 AP</strong>');
+        rows.push(`Health &lt; 35 penalty: <strong>${state.health < 35 ? '-1 AP (ACTIVE)' : 'Inactive (Health ' + state.health + ')'}</strong>`);
+        const stressBurn = state.stress > 85 || state.conditions.some(x => x.name === 'Burnout');
+        rows.push(`Stress &gt; 85 or Burnout penalty: <strong>${stressBurn ? '-1 AP (ACTIVE)' : 'Inactive (Stress ' + state.stress + ')'}</strong>`);
+        const anx = state.traits.includes('Anxious');
+        rows.push(`Anxious innate trait: <strong>${anx ? '-1 AP (ACTIVE)' : 'Inactive'}</strong>`);
+        rows.push(`Minimum Floor: <strong>1 AP</strong> → Current Max: <strong>${maxAp} AP</strong>`);
+      }
+      body = `
+        <p class="muted small">AP refreshes every year when you tap Age Up (+1 Yr). Inspecting menus, housing moves, market trades, and backups cost 0 AP.</p>
+        <div class="card-sub"><ul class="detail-list">${rows.map(r => `<li>${r}</li>`).join('')}</ul></div>`;
+    } else if (kind === 'elite') {
+      const stand = getStanding(state);
+      badgeCls = 'badge badge-gold';
+      badgeTxt = 'Elite Birth (Gilded Cage) • 0 AP';
+      if (state.elite === 'royal') {
+        title = `👑 ${state.royalTitle} • ${state.royalHouse}`;
+        body = `
+          <div class="card-sub"><ul class="detail-list">
+            <li>Crown Approval: <strong>${stand}/100</strong> (Parliamentary scrutiny &lt; 30; hitting 0 or violent felony = Forced Abdication &amp; Exile)</li>
+            <li>Sovereign Stipend: <strong>${money(state.sovereignStipend)}/yr</strong> at 18+ ($40k/yr ages 10–17)</li>
+            <li>Perks: State-held Royal Palace ($0 rent), Royal Physicians ($0 care), Diplomatic Shield in non-violent trials, VIP Visa, +50% Civic Philanthropy Rep</li>
+            <li>Gilded Cage Costs: +4 Scrutiny Stress/yr, -5 Approval if neglecting Royal Galas 2+ yrs, -3/yr while abroad</li>
+          </ul></div>`;
+      } else {
+        title = `💎 Billionaire Heir • ${moneyShort(state.trustFund)} Trust`;
+        body = `
+          <div class="card-sub"><ul class="detail-list">
+            <li>Trust Standing: <strong>${stand}/100</strong> (Board ultimatum &lt; 35; hitting 0 or violent felony = Disinheritance)</li>
+            <li>4% Dividends: <strong>${money(Math.round(state.trustFund * 0.04))}/yr</strong> at 18+ ($50k/yr ages 10–17)</li>
+            <li>Perks: Private Estate, Concierge Healthcare ($0 care), Buy Out Rival ($150k), Elite Defense ($250k), Golden Visa ($100k), +10% Civic Election odds</li>
+            <li>Gilded Cage Costs: +3 Scrutiny Stress/yr, -6 Standing if parent bond &lt; 40, -9 if Coping Dependence active, -4 if skipping Board Galas 3+ yrs</li>
+          </ul></div>`;
+      }
+    } else if (kind === 'pandemic' && hasActivePandemic(state)) {
+      const p = state.world.pandemic.active;
+      badgeCls = 'badge badge-bad';
+      badgeTxt = `Global Pandemic • ${p.yearsLeft} yr left`;
+      title = `🦠 ${p.name}`;
+      body = `
+        <div class="card-sub"><ul class="detail-list">
+          <li><strong>Wave 5B Healthcare:</strong> Doubles annual acute illness odds and introduces Pandemic Respiratory Virus (-8 Health)</li>
+          <li><strong>Wave 3A Migration:</strong> Legal Visas are frozen worldwide (Return Home &amp; Asylum remain open)</li>
+          <li><strong>Wave 2A Markets:</strong> Triggers Year-1 Market Crash (Bonds/USDC hold up) followed by Recovery rally when it ends</li>
+          <li><strong>Wave 5A Social:</strong> Accelerates social circle bond drift (+4 extra drift on neglected contacts)</li>
+        </ul></div>`;
+    } else if (kind === 'ai' && getActiveAiWave(state)) {
+      const ai = getActiveAiWave(state);
+      const pCfg = PACE_CONFIG[state.world.pace] || PACE_CONFIG.realistic;
+      const layoffPct = Math.round(18 * pCfg.aiLayoffMult);
+      badgeCls = 'badge badge-violet';
+      badgeTxt = `AI Career Wave • ${ai.yearsLeft} yr left`;
+      title = `🤖 ${ai.name}`;
+      body = `
+        <div class="card-sub"><ul class="detail-list">
+          <li>Your Protection: <strong>${isAiProtected(state) ? '🛡️ AI-Shielded for this wave' : 'Exposed (Use 1 AP Upskill/Retrain or Network Referral in Career)'}</strong></li>
+          <li>Routine Tracks (Retail &amp; Service, Operations Coordinator): <strong>${layoffPct}%/yr layoff odds</strong> or -5%/yr wage drag &amp; -15% new hire pay unless shielded</li>
+          <li>Resilient Tracks (Software &amp; Data, Clinical Specialist, Skilled Trades): <strong>+15% hiring pay, +4%/yr demand raises, +14% promotion odds</strong></li>
+        </ul></div>`;
+    } else if (kind === 'shock') {
+      const sh = getRegionShocks(c.region)[key];
+      if (!sh) return;
+      const meta = SHOCK_TYPES.find(t => t.type === sh.type) || { desc: '' };
+      badgeCls = sh.type === 'unrest' ? 'badge badge-bad' : 'badge badge-warn';
+      badgeTxt = `Regional Shock • ${sh.region} (${sh.yearsLeft}y left)`;
+      title = `⚡ ${sh.name}`;
+      body = `
+        <p class="muted small">${meta.desc}</p>
+        <div class="card-sub"><ul class="detail-list">
+          <li>Current ${c.name} Stability: <strong>${c.stability}/100</strong></li>
+          <li>Outbound Asylum Approval Odds: <strong>${Math.round(getAsylumOdds(c.code) * 100)}%</strong>${sh.type === 'unrest' ? ' (includes +35% Civil Unrest boost!)' : ''}</li>
+          ${sh.type === 'unrest' ? '<li>Military Deployment Risk elevated to 34%/yr while serving.</li>' : ''}
+        </ul></div>`;
+    } else if (kind === 'military') {
+      const mil = state.military;
+      badgeCls = mil.active ? 'badge badge-good' : 'badge';
+      badgeTxt = mil.active ? 'Active National Service • 0 AP' : 'Honorable Veteran • 0 AP';
+      if (mil.active) {
+        const isAlt = mil.type === 'alt';
+        const rank = isAlt ? 'Civilian Alternative Service' : (MIL_RANKS[mil.rankIdx] || MIL_RANKS[0]).name;
+        const deployOdds = getRegionShocks(c.region).some(s => s.type === 'unrest') ? 34 : (c.stability < 45 ? 22 : 10);
+        title = `🪖 ${rank}`;
+        body = `
+          <div class="card-sub"><ul class="detail-list">
+            <li>Stipend: <strong>${money(getMilitaryAnnualPay(state))}/yr</strong> • Years Left: <strong>${mil.yearsLeft}</strong> • Total Served: <strong>${mil.yearsServed} yr(s)</strong></li>
+            <li>Benefits: Free Military Medical Corps ($0 care) &amp; Free Barracks Housing (renters)</li>
+            ${!isAlt ? `<li>Deployment Odds: <strong>${deployOdds}%/yr</strong> (hazard pay, commendations, or injury risk) • Serve 12+ yrs for lifetime Pension</li>` : '<li>No combat risk; awards +8 Civic Reputation on completion.</li>'}
+          </ul></div>`;
+      } else {
+        title = `🎖️ Honorable Veteran (${mil.yearsServed} yrs)`;
+        body = `
+          <div class="card-sub"><ul class="detail-list">
+            <li><strong>GI Bill Education:</strong> -60% University &amp; Postgraduate tuition</li>
+            <li><strong>Civilian Careers:</strong> +10% starting salary on new civilian hires</li>
+            <li><strong>Civic Politics:</strong> +15% election win odds in Living → Civic</li>
+            <li><strong>Military Pension:</strong> ${mil.pension > 0 ? `<strong>${money(mil.pension)}/yr</strong> lifetime` : 'Unlocked at 12+ total years served'}</li>
+          </ul></div>`;
+      }
+    } else if (kind === 'office' && state.civic && state.civic.office) {
+      const off = state.civic.office;
+      badgeCls = 'badge badge-gold';
+      badgeTxt = `Public Office • ${off.termLeft} yr left`;
+      title = `🏛️ ${off.title} (${c.name})`;
+      body = `
+        <div class="card-sub"><ul class="detail-list">
+          <li>Public Stipend: <strong>${money(off.stipend)}/yr</strong> (includes Employer healthcare eligibility)</li>
+          <li>Public Approval: <strong>${off.approval}/100</strong> (dropping below 20 triggers Recall)</li>
+          <li>Pass Policy Reform (1 AP in Living → Civic): <strong>+${off.stabBonus} ${c.name} Stability</strong> &amp; +8 Approval</li>
+          <li>Completing a full 4-yr term grants +8 Civic Reputation &amp; +8% incumbency bonus in future races.</li>
+        </ul></div>`;
+    } else {
+      return;
+    }
+
+    document.getElementById('modal-detail-body').innerHTML = `
+      <div class="row" style="margin-bottom:8px;">
+        <span class="${badgeCls}">${badgeTxt}</span>
+        <button type="button" class="btn btn-sm" onclick="closeModal('modal-detail')">Close</button>
+      </div>
+      <h3 style="margin-bottom:6px;">${title}</h3>
+      ${body}`;
+    openModal('modal-detail', false);
+  }
+
   function openHelpModal() { openModal('modal-help', false); renderHelpList(); }
   function renderHelpList() {
     const inp = document.getElementById('help-search'), q = (inp ? inp.value : '').trim().toLowerCase();
@@ -4449,7 +4788,7 @@
     setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
     commitCrime, resolveTrial, expungeRecord, prisonAct,
     resolveAnnualEvent, pickFormative, continueAsChild,
-    openModal, closeModal, openHelpModal, renderHelpList,
+    openModal, closeModal, openDetailPopup, openHelpModal, renderHelpList,
     downloadBackup, copyBackup, uploadBackupFile, restoreBackup
   });
 
