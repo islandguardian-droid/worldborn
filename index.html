@@ -1503,16 +1503,24 @@
     if (!state) return;
     state.appearance = normalizeAppearance(state.appearance, state.birthCountry || state.country, state.gender, state.name);
     if (part === 'hair') {
+      if (state.age < 5) return;
       const styles = state.gender === 'F' ? HAIR_STYLES_F : HAIR_STYLES_M;
       state.appearance.hairStyle = (state.appearance.hairStyle + 1) % styles.length;
       toast(`Hairstyle: ${styles[state.appearance.hairStyle]} (0 AP)`, 'good');
     } else if (part === 'glasses') {
-      state.appearance.glasses = (state.appearance.glasses + 1) % 3;
-      const gNames = ['No Glasses', 'Always Worn (Age 10+)', 'Reading Glasses (Age 48+)'];
-      toast(`Eyewear: ${gNames[state.appearance.glasses]} (0 AP)`, 'good');
-    } else if (part === 'beard' && state.gender === 'M') {
+      if (state.age < 10) return;
+      const currentlyWearing = state.appearance.glasses === 1 || (state.appearance.glasses === 2 && state.age >= 48);
+      if (currentlyWearing) {
+        state.appearance.glasses = 0;
+        toast('Eyewear: None (0 AP)', 'good');
+      } else {
+        state.appearance.glasses = state.age >= 48 ? 2 : 1;
+        toast(`Eyewear: ${state.age >= 48 ? 'Reading Glasses' : 'Glasses'} (0 AP)`, 'good');
+      }
+    } else if (part === 'beard') {
+      if (state.gender !== 'M' || state.age < 20) return;
       state.appearance.facialHair = (state.appearance.facialHair + 1) % 4;
-      const bNames = ['Clean Shaven', 'Stubble (Age 20+)', 'Goatee (Age 20+)', 'Full Beard (Age 20+)'];
+      const bNames = ['Clean Shaven', 'Stubble', 'Goatee', 'Full Beard'];
       toast(`Facial Hair: ${bNames[state.appearance.facialHair]} (0 AP)`, 'good');
     }
     saveActive();
@@ -4957,8 +4965,39 @@
       const meta = getPortraitMeta(state);
       const app = normalizeAppearance(state.appearance, state.birthCountry || state.country, state.gender, state.name);
       const styles = state.gender === 'F' ? HAIR_STYLES_F : HAIR_STYLES_M;
-      const gNames = ['None', 'Always (Age 10+)', 'Reading (Age 48+)'];
-      const bNames = ['Clean Shaven', 'Stubble (20+)', 'Goatee (20+)', 'Full Beard (20+)'];
+      const bNames = ['Clean Shaven', 'Stubble', 'Goatee', 'Full Beard'];
+      const hairColorLbl = state.age >= 72 ? 'Silver White' : (state.age >= 58 ? 'Graying' : HAIR_COLORS[app.hairColor].name);
+      const hairStyleLbl = state.age >= 5 ? styles[app.hairStyle] : 'Baby Tuft';
+      const showGlasses = state.age >= 10;
+      const showBeard = state.gender === 'M' && state.age >= 20;
+      const wearingGlasses = app.glasses === 1 || (app.glasses === 2 && state.age >= 48);
+      const eyewearLbl = wearingGlasses ? (app.glasses === 2 && state.age >= 48 ? 'Reading Glasses' : 'Glasses') : 'None';
+
+      const statusItems = [
+        `<li>Expression: <strong>${meta.mood}</strong>${meta.masked ? ' + <strong>Pandemic Mask</strong>' : ''}</li>`,
+        `<li>Attire: <strong>${meta.outfit}</strong></li>`,
+        `<li>Hair: <strong>${hairStyleLbl}</strong> (${hairColorLbl})</li>`
+      ];
+      if (showGlasses || showBeard) {
+        const extra = [];
+        if (showGlasses) extra.push(`Eyewear: <strong>${eyewearLbl}</strong>`);
+        if (showBeard) extra.push(`Facial Hair: <strong>${bNames[app.facialHair]}</strong>`);
+        statusItems.push(`<li>${extra.join(' • ')}</li>`);
+      }
+
+      const styleBtns = [];
+      if (state.age >= 5) styleBtns.push(`<button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('hair')">💇 Hair</button>`);
+      if (showGlasses) styleBtns.push(`<button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('glasses')">👓 Glasses</button>`);
+      if (showBeard) styleBtns.push(`<button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('beard')">🧔 Beard</button>`);
+
+      const styleGridCls = styleBtns.length === 3 ? 'grid-3' : (styleBtns.length === 2 ? 'grid-2' : '');
+      const styleCard = styleBtns.length
+        ? `<div class="card-sub">
+             <div class="small muted" style="margin-bottom:7px;">Customize Personal Style (0 AP — Cosmetic):</div>
+             <div class="${styleGridCls}">${styleBtns.join('')}</div>
+           </div>`
+        : '';
+
       badgeCls = isElite(state) ? 'badge badge-gold' : 'badge';
       badgeTxt = `${meta.stage} • Age ${state.age} • 0 AP`;
       title = getDisplayName(state);
@@ -4969,20 +5008,10 @@
         <div class="card-sub">
           <strong class="small">Live Portrait Status</strong>
           <ul class="detail-list">
-            <li>Expression: <strong>${meta.mood}</strong>${meta.masked ? ' + <strong>Pandemic Mask</strong>' : ''}</li>
-            <li>Attire: <strong>${meta.outfit}</strong></li>
-            <li>Hair: <strong>${styles[app.hairStyle]}</strong> (${state.age >= 72 ? 'Silver White' : (state.age >= 58 ? 'Graying' : HAIR_COLORS[app.hairColor].name)})</li>
-            <li>Eyewear: <strong>${gNames[app.glasses]}</strong>${state.gender === 'M' ? ` • Facial Hair: <strong>${bNames[app.facialHair]}</strong>` : ''}</li>
+            ${statusItems.join('')}
           </ul>
         </div>
-        <div class="card-sub">
-          <div class="small muted" style="margin-bottom:7px;">Customize Personal Style (0 AP — Cosmetic):</div>
-          <div class="${state.gender === 'M' ? 'grid-3' : 'grid-2'}">
-            <button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('hair')">💇 Hair</button>
-            <button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('glasses')">👓 Glasses</button>
-            ${state.gender === 'M' ? `<button type="button" class="btn btn-sm" onclick="cyclePortraitStyle('beard')">🧔 Beard</button>` : ''}
-          </div>
-        </div>`;
+        ${styleCard}`;
     } else if (kind === 'trait') {
       const tObj = TRAITS.find(t => t.name === key) || { name: key, cat: 'trait', desc: '' };
       const det = TRAIT_DETAILS[key];
