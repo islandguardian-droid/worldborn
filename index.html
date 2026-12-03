@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 6B Portraits)</title>
+<title>Worldborn — Global Life Simulator (Wave 7A)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -245,10 +245,10 @@
   <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
   <div class="card" style="text-align:center;padding:24px 16px;">
-    <div class="badge" style="margin-bottom:8px;">Wave 6B+ Portraits • 195 UN Nations • Offline Ready</div>
+    <div class="badge" style="margin-bottom:8px;">Wave 7A • 195 UN Nations • Offline Ready</div>
     <div class="hero-title">WORLDBORN</div>
     <p class="muted" style="margin:8px auto 18px;max-width:395px;">
-      Population-weighted global life simulator. Navigate evolving geopolitics, pandemics, AI waves, military service, local politics, borders, healthcare, markets, elite legacies, and multi-generation dynasties.
+      Population-weighted global life simulator. Navigate geopolitics, pandemics, AI waves, military service, local politics, retirement pensions, vehicles, pets, healthcare, markets, and multi-generation dynasties.
     </p>
 
     <button id="btn-start-new" type="button" class="btn btn-primary" style="padding:13px;font-size:1rem;margin-bottom:10px;" onclick="startNewLife()">
@@ -410,7 +410,7 @@
       <h3>❓ Worldborn Help Guide (0 AP)</h3>
       <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
     </div>
-    <input id="help-search" type="text" placeholder="Search conscription, military, veterans, civic, politics, pandemics, AI waves, Elite Births..." oninput="renderHelpList()">
+    <input id="help-search" type="text" placeholder="Search retirement, pensions, vehicles, pets, conscription, civic, pandemics, AI waves, Elite..." oninput="renderHelpList()">
     <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
   </div>
 </div>
@@ -819,6 +819,26 @@
     { id:'mp', title:'National Legislator', minAge:30, minRep:72, cost:28000, stipend:118000, prevReq:'mayor', stabBonus:5 }
   ];
 
+  // ==================== WAVE 7A: RETIREMENT, VEHICLES & PETS DATA ====================
+  const VEHICLES = [
+    { tier:0, icon:'🚇', name:'Public Transit / Walking', price:0, upkeep:240, wear:0, stressMod:0, happyMod:0, desc:'Low-cost transit pass or walking commute.' },
+    { tier:1, icon:'🚗', name:'Used Commuter Sedan', price:6500, upkeep:950, wear:10, stressMod:-2, happyMod:1, desc:'Affordable daily driver; trims commute stress (-2 Stress/yr while working).' },
+    { tier:2, icon:'🚙', name:'Reliable Modern SUV', price:26000, upkeep:1900, wear:7, stressMod:-4, happyMod:3, desc:'Safe, comfortable family vehicle (-4 Stress/yr while working, +3 Happy/yr).' },
+    { tier:3, icon:'🏎️', name:'Luxury EV / Chauffeur', price:75000, upkeep:4200, wear:5, stressMod:-6, happyMod:6, desc:'Flagship comfort (-6 Stress/yr, +6 Happy/yr, +2 Civic Rep/yr).' }
+  ];
+
+  const PET_SPECIES = [
+    { id:'dog', icon:'🐶', label:'Dog', adoptCost:250, upkeep:680, minLife:11, maxLife:15, happy:3, stress:-3, health:1, desc:'Loyal companion; daily walks grant +1 Health/yr alongside +3 Happy & -3 Stress/yr.' },
+    { id:'cat', icon:'🐱', label:'Cat', adoptCost:150, upkeep:440, minLife:13, maxLife:18, happy:2, stress:-3, health:0, desc:'Independent & calming companion (+2 Happy & -3 Stress/yr when bonded).' },
+    { id:'parrot', icon:'🦜', label:'Parrot', adoptCost:450, upkeep:360, minLife:25, maxLife:42, happy:2, stress:-2, health:0, desc:'Long-lived, chatty companion that can stay by your side for decades.' },
+    { id:'rabbit', icon:'🐰', label:'Rabbit', adoptCost:90, upkeep:280, minLife:7, maxLife:11, happy:2, stress:-2, health:0, desc:'Gentle low-cost indoor companion (+2 Happy & -2 Stress/yr).' }
+  ];
+
+  const PET_NAMES = [
+    'Luna','Max','Bella','Milo','Cooper','Charlie','Daisy','Rocky','Lucy','Coco',
+    'Oliver','Sadie','Buddy','Maddie','Comet','Penny','Leo','Chloe','Teddy','Nala'
+  ];
+
   const CONTEXT_NOTES = {
     birth_t1: 'World Bank: Over 700 million people globally live in extreme poverty (<$2.15/day), where early healthcare and schooling access heavily shape lifetime earnings.',
     birth_t5: 'UN Data: Fewer than 15% of the world’s population is born into Tier 5 high-income economies with strong social safety nets and passport mobility.',
@@ -851,10 +871,16 @@
     veterans: 'Veteran Transition Studies: Education grants (such as GI Bill models), healthcare coverage, and structured transition programs significantly improve post-service earnings and civic leadership while mitigating deployment stress.',
     civic_politics: 'World Bank Governance Indicators: Accountable local councils, mayors, and national legislators measurably improve institutional stability, infrastructure resilience, and long-term economic tier mobility.',
     activism: 'Civic Space Monitoring: Community organizing and volunteering build social trust everywhere, though public protest carries heightened legal and policing risks in low-stability regimes.',
-    philanthropy: 'Global Philanthropy Index: Sustained charitable endowments and local relief grants strengthen community safety nets and elevate public standing across generations.'
+    philanthropy: 'Global Philanthropy Index: Sustained charitable endowments and local relief grants strengthen community safety nets and elevate public standing across generations.',
+    retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
+    vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
+    pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.'
   };
 
   const HELP_TOPICS = [
+    {cat:'Wave 7A: Everyday Life', title:'State Pensions & Retirement (Career Tab)', body:'Normal retirement age scales by country tier (60 in Tiers 1–2, 62 in Tier 3, 64 in Tier 4, 65 in Tier 5). Every year worked builds your State Pension entitlement. Contribute 0 AP to a Private Retirement Fund (401k/IRA) for tax-advantaged growth and automatic 4% annual retirement draws. Official Retirement removes the adult unemployment penalty and grants -4 Stress / +3 Happy/yr.'},
+    {cat:'Wave 7A: Everyday Life', title:'Vehicles & Commuting (Living → Home & Auto)', body:'Upgrade from Public Transit to a Used Sedan, Reliable SUV, or Luxury EV (0 AP, Age 18+). Vehicles reduce work commute stress (-2 to -6/yr) and boost Happiness, count toward Net Worth, wear down over time (0 AP Tune-Up), and auto-liquidate at depreciated market value when emigrating.'},
+    {cat:'Wave 7A: Everyday Life', title:'Companion Pets (People → Pets)', body:'Adopt up to 3 companion pets (Dog, Cat, Parrot, Rabbit) from Age 6+ with optional custom names. Walk/Play (1 AP) builds Bond and restores Mood/Health; Vet Checkups (0 AP) keep aging pets healthy. Maintaining a healthy bonded pet (Bond 60+) grants a passive +2 Happy / -3 Stress/yr Companion Buffer (+1 Health/yr for Dogs).'},
     {cat:'Wave 6B: Military & Civic', title:'Mandatory Conscription (Ages 18–20)', body:'Citizens in ~60 real-world conscription countries receive a Draft Notice between Ages 18–20 (respecting gender rules like universal conscription in Israel, Norway & Sweden). Choose Active Duty (free barracks, military healthcare, Veteran perks), Deferment (University/Health), Civilian Alternative Service (Tier 3+), Draft Evasion (Heat/Record risk), or Elite Rich quiet exemption.'},
     {cat:'Wave 6B: Military & Civic', title:'Voluntary Military Service & Veterans', body:'Adults Age 18–32 in any of the 195 nations can enlist in the Enlisted or Officer (Uni Degree) track via Career. Serving grants military pay, free healthcare, barracks housing, and deployment hazard pay/risk. Honorable Discharge unlocks Veteran status: -60% University/Postgrad tuition (GI Bill), +10% civilian hiring pay, +15% election win odds, and a lifetime Pension after 12+ yrs served.'},
     {cat:'Wave 6B: Military & Civic', title:'Living → Civic (Politics, Activism, Philanthropy)', body:'Build Civic Reputation (0–100) via volunteering, rallies, and philanthropy. Citizens Age 21+ (non-Royal) can run for City Councilor → Mayor/Governor → National Legislator. Passing Policy Reforms (1 AP) directly boosts your nation’s Wave 6A Stability! Establish a Civic Foundation for lasting reputation and stability.'},
@@ -971,6 +997,9 @@
     s.world = normalizeWorld(s.world);
     s.military = normalizeMilitary(s.military);
     s.civic = normalizeCivic(s.civic);
+    s.retirement = normalizeRetirement(s.retirement);
+    s.vehicle = normalizeVehicle(s.vehicle);
+    s.pets = normalizePets(s.pets);
     s.appearance = normalizeAppearance(s.appearance, s.birthCountry || s.country, s.gender, s.name);
 
     s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
@@ -1060,6 +1089,97 @@
     return Math.max(0.12, Math.min(0.92, odds));
   }
 
+
+  // ==================== WAVE 7A: RETIREMENT, VEHICLES & PETS HELPERS ====================
+  function escapeHtml(str) {
+    return String(str || '')
+      .split('&').join('&amp;')
+      .split('<').join('&lt;')
+      .split('>').join('&gt;')
+      .split('"').join('&quot;')
+      .split("'").join('&#39;');
+  }
+
+  function normalizeRetirement(r) {
+    const src = (r && typeof r === 'object') ? r : {};
+    return {
+      retired: Boolean(src.retired),
+      workYears: Math.max(0, Math.round(safeNum(src.workYears, 0))),
+      peakSalary: Math.max(0, Math.round(safeNum(src.peakSalary, 0))),
+      statePension: Math.max(0, Math.round(safeNum(src.statePension, 0))),
+      fund: Math.max(0, Math.round(safeNum(src.fund, 0)))
+    };
+  }
+
+  function normalizeVehicle(v) {
+    const src = (v && typeof v === 'object') ? v : {};
+    const tier = Math.max(0, Math.min(3, Math.round(safeNum(src.tier, 0))));
+    return {
+      tier,
+      condition: tier > 0 ? Math.max(10, Math.min(100, Math.round(safeNum(src.condition, 100)))) : 100,
+      value: tier > 0 ? Math.max(0, Math.round(safeNum(src.value, 0))) : 0,
+      age: tier > 0 ? Math.max(0, Math.round(safeNum(src.age, 0))) : 0
+    };
+  }
+
+  function normalizePets(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(p => p && p.species).slice(0, 3).map(p => {
+      const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
+      return {
+        id: safeNum(p.id, Date.now() + Math.random()),
+        species: sp.id,
+        name: String(p.name || pick(PET_NAMES)).slice(0, 22),
+        age: Math.max(0, Math.round(safeNum(p.age, 0))),
+        maxAge: Math.max(5, Math.round(safeNum(p.maxAge, sp.maxLife))),
+        health: Math.max(1, Math.min(100, Math.round(safeNum(p.health, 95)))),
+        bond: Math.max(0, Math.min(100, Math.round(safeNum(p.bond, 75)))),
+        sick: Boolean(p.sick),
+        lastPlayAge: Math.max(0, Math.round(safeNum(p.lastPlayAge, 0)))
+      };
+    });
+  }
+
+  function getRetirementAge(c) {
+    const t = c ? c.tier : 3;
+    return [60, 60, 60, 62, 64, 65][t] || 62;
+  }
+
+  function calcStatePension(s) {
+    if (!s || s.status === 'undocumented') return 0;
+    const c = getCountry(s.country);
+    const m = tierMult(c.tier);
+    const ret = s.retirement || { workYears: 0, peakSalary: 0 };
+    const yrs = Math.min(35, safeNum(ret.workYears, 0));
+    const replMax = [0, 0.18, 0.24, 0.42, 0.56, 0.63][c.tier] || 0.35;
+    const floor = Math.round(([0, 1200, 2400, 5200, 9600, 14000][c.tier] || 4000) * m);
+    const refSal = Math.max(safeNum(ret.peakSalary, 0), Math.round(28000 * m));
+    const earned = Math.round(refSal * replMax * (yrs / 35));
+    return yrs >= 5 ? Math.max(floor, earned) : (c.tier >= 4 ? Math.round(floor * 0.65) : 0);
+  }
+
+  function canRetireNow(s) {
+    if (!s || s.age < 55 || isServingMilitary(s) || (s.retirement && s.retirement.retired)) return false;
+    const c = getCountry(s.country);
+    const retAge = getRetirementAge(c);
+    if (s.age >= retAge) return true;
+    const m = tierMult(c.tier);
+    return isElite(s) || netWorth(s) >= Math.round(250000 * m) || safeNum(s.retirement && s.retirement.fund, 0) >= Math.round(200000 * m);
+  }
+
+  function getVehicleTuneCost(s) {
+    if (!s || !s.vehicle || s.vehicle.tier === 0) return 0;
+    const c = getCountry(s.country);
+    const v = VEHICLES[s.vehicle.tier] || VEHICLES[1];
+    const wearFrac = Math.max(0.15, (100 - s.vehicle.condition) / 100);
+    return Math.max(80, Math.round(v.upkeep * 0.9 * wearFrac * tierMult(c.tier)));
+  }
+
+  function getPetVetCost(s, pet) {
+    const c = getCountry(s.country);
+    const base = pet && pet.sick ? 420 : 140;
+    return Math.max(30, Math.round(base * tierMult(c.tier)));
+  }
 
   // ==================== PROCEDURAL AGING SVG PORTRAITS (ZERO-CDN) ====================
   const SKIN_TONES = [
@@ -1209,6 +1329,7 @@
     else if (s.job && (s.job.id === 'exec' || s.job.id === 'tech')) outfit = 'Modern Blazer';
     else if (s.job && s.job.id === 'trades') outfit = 'Skilled Trades Gear';
     else if (age <= 4) outfit = 'Soft Infant Onesie';
+    else if (s.retirement && s.retirement.retired) outfit = 'Retired Leisure Cardigan';
     else if (age <= 17) outfit = 'Youth Hoodie / Collar';
 
     return {
@@ -1829,10 +1950,12 @@
   function netWorth(s) {
     if (!s) return 0;
     const portVal = Object.values(s.portfolio || {}).reduce((sum, v) => sum + safeNum(v, 0), 0);
+    const retFund = safeNum(s.retirement && s.retirement.fund, 0);
+    const vehVal = (s.vehicle && s.vehicle.tier > 0) ? safeNum(s.vehicle.value, 0) : 0;
     let homeEq = 0;
     if (s.housing === 4) homeEq = Math.max(0, safeNum(s.homeValue, 0) - safeNum(s.mortgage, 0));
     else if (s.housing === 5 && s.elite !== 'royal') homeEq = safeNum(s.homeValue, 0);
-    return Math.round(safeNum(s.cash, 0) + portVal + homeEq - safeNum(s.debt, 0) - safeNum(s.medicalDebt, 0));
+    return Math.round(safeNum(s.cash, 0) + portVal + retFund + vehVal + homeEq - safeNum(s.debt, 0) - safeNum(s.medicalDebt, 0));
   }
 
   function clampStats() {
@@ -2082,6 +2205,9 @@
         world: nextWorld,
         military: normalizeMilitary({}),
         civic: normalizeCivic({ reputation: legacy ? Math.max(10, Math.min(35, safeNum(legacy.inheritCivicRep, 10))) : (elite ? 22 : 10) }),
+        retirement: normalizeRetirement({}),
+        vehicle: normalizeVehicle(elite && (!legacy || legacy.age >= 18) ? { tier: 3, condition: 100, value: Math.round(VEHICLES[3].price * m), age: 0 } : {}),
+        pets: normalizePets([]),
         appearance: generateAppearance(c.code, gender, legacy ? legacy.parentAppearance : null)
       });
 
@@ -2228,6 +2354,9 @@
       }
       if (state.civic && state.civic.office) {
         pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('office')">🏛️ ${state.civic.office.title} <span class="info-dot">ⓘ</span></button>`);
+      }
+      if (state.retirement && state.retirement.retired) {
+        pills.push(`<button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('retirement')">🏖️ Retired <span class="info-dot">ⓘ</span></button>`);
       }
       if (pills.length) {
         alertBox.style.display = 'flex';
@@ -2746,7 +2875,49 @@
       ? `<button type="button" class="btn btn-sm" style="margin-top:8px;width:100%;" ${state.ap < 1 || state.cash < uniCost ? 'disabled' : ''} onclick="studyNext(${uniCost})">🎓 Enroll in ${eduNames[nextEdu]} (${money(uniCost)}${mil.veteran ? ' • GI Bill -60%' : ''}, 1 AP)</button>`
       : '';
 
-    return `${militaryCardHtml}<div class="card"><h3>💼 Career &amp; Income</h3>${jobCard}</div><div class="card"><h3>🎓 Education &amp; Credentials</h3><div class="row"><span>Level: <strong>${eduNames[state.edu]}</strong></span><span class="badge">Fluency ${state.fluency}%</span></div>${eduAction}</div>`;
+    // Wave 7A: State Pensions & Retirement Card (Age 18+)
+    let retirementCardHtml = '';
+    if (state.age >= 18) {
+      const ret = state.retirement;
+      const retAge = getRetirementAge(c);
+      const projPension = calcStatePension(state);
+      const activePension = (ret.retired && state.age >= retAge) ? (ret.statePension || projPension) : 0;
+      const annualDraw = ret.retired ? Math.round(ret.fund * 0.04) : 0;
+      const canRet = canRetireNow(state);
+      const tenPctCash = state.cash >= 20000 ? Math.floor(state.cash * 0.10) : 0;
+      const earlyPen = (!ret.retired && state.age < 60);
+      retirementCardHtml = `
+        <div class="card" ${ret.retired ? 'style="border-color:var(--good);"' : ''}>
+          <div class="row" style="margin-bottom:6px;">
+            <h3 style="margin:0;">🏖️ Retirement &amp; State Pension</h3>
+            <button type="button" class="badge ${ret.retired ? 'badge-good' : ''} badge-tap" onclick="openDetailPopup('retirement')">${ret.retired ? 'Retired' : `Target Age ${retAge}`} <span class="info-dot">ⓘ</span></button>
+          </div>
+          <div class="small" style="margin-bottom:6px;">
+            Career History: <strong>${ret.workYears} yr(s)</strong> • ${ret.retired ? (state.age >= retAge ? `State Pension: <strong>${money(activePension)}/yr</strong>` : `Early Retired (State Pension ${money(projPension)}/yr starts at ${retAge})`) : `Est. State Pension at ${retAge}: <strong>${money(projPension)}/yr</strong>`}
+          </div>
+          <div class="card-sub">
+            <div class="row" style="margin-bottom:6px;">
+              <strong class="small">🏦 Private Retirement Fund (401k/IRA)</strong>
+              <span class="badge badge-good">${money(ret.fund)}</span>
+            </div>
+            <div class="muted small" style="margin-bottom:8px;">
+              ${ret.retired ? `Auto-drawing 4%/yr (<strong>${money(annualDraw)}/yr</strong>). Penalty-free withdrawals.` : `Compounds tax-advantaged each year. ${earlyPen ? '10% penalty if withdrawn before Age 60.' : 'Penalty-free withdrawals unlocked (Age 60+).'}`}
+            </div>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-sm btn-good" ${state.cash < 1000 ? 'disabled' : ''} onclick="contributeRetirement(1000)">+$1k (0 AP)</button>
+              <button type="button" class="btn btn-sm btn-good" ${state.cash < 5000 ? 'disabled' : ''} onclick="contributeRetirement(5000)">+$5k (0 AP)</button>
+              ${tenPctCash > 0 ? `<button type="button" class="btn btn-sm btn-gold" onclick="contributeRetirement(${tenPctCash})">+10% (${moneyShort(tenPctCash)})</button>` : ''}
+              <button type="button" class="btn btn-sm" ${ret.fund <= 0 ? 'disabled' : ''} onclick="withdrawRetirement(5000)">-$5k${earlyPen ? ' (-10%)' : ''}</button>
+              <button type="button" class="btn btn-sm" ${ret.fund <= 0 ? 'disabled' : ''} onclick="withdrawRetirement(-1)">Withdraw All</button>
+            </div>
+          </div>
+          ${ret.retired
+            ? `<button type="button" class="btn btn-sm" style="width:100%;" onclick="toggleRetire()">💼 Unretire / Return to Work (0 AP)</button>`
+            : `<button type="button" class="btn btn-sm ${canRet ? 'btn-good' : ''}" style="width:100%;" ${canRet ? '' : 'disabled'} onclick="toggleRetire()">${canRet ? `🏖️ Officially Retire (0 AP${state.age < retAge ? ' — Early Retirement' : ''})` : `🏖️ Retire Unlocks at Age ${retAge} (or Age 55+ with Savings)`}</button>`}
+        </div>`;
+    }
+
+    return `${militaryCardHtml}<div class="card"><h3>💼 Career &amp; Income</h3>${jobCard}</div>${retirementCardHtml}<div class="card"><h3>🎓 Education &amp; Credentials</h3><div class="row"><span>Level: <strong>${eduNames[state.edu]}</strong></span><span class="badge">Fluency ${state.fluency}%</span></div>${eduAction}</div>`;
   }
 
   function takeJob(id) {
@@ -2774,6 +2945,10 @@
       pay = Math.round(pay * 1.06);
     }
     state.ap -= 1; state.job = j; state.salary = pay; state.careerExp = 0;
+    if (state.retirement && state.retirement.retired) {
+      state.retirement.retired = false;
+      addJournal(`Returned from retirement to accept a position as ${j.title}.`, 'retirement');
+    }
     addJournal(`Hired as ${j.title} earning ${money(pay)}/yr.${aiWave && j.aiClass === 'resilient' ? ' (AI-wave demand boost)' : ''}`);
     saveActive(); renderGame();
   }
@@ -2839,6 +3014,57 @@
     if (state.ap < 1 || state.cash < cost || state.edu >= 3) return;
     state.ap -= 1; state.cash -= cost; state.edu += 1;
     addJournal(`Completed ${['None','Secondary School','University Degree','Postgraduate'][state.edu]} (-${money(cost)}${state.military.veteran ? ', GI Bill discount' : ''}).`);
+    saveActive(); renderGame();
+  }
+
+  // ==================== WAVE 7A: RETIREMENT ACTIONS ====================
+  function contributeRetirement(amt) {
+    const a = Math.round(safeNum(amt, 0));
+    if (state.age < 18 || a <= 0 || state.cash < a) return;
+    state.cash -= a;
+    state.retirement.fund = Math.round(safeNum(state.retirement.fund, 0) + a);
+    toast(`Contributed ${money(a)} to Private Retirement Fund (0 AP).`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function withdrawRetirement(amt) {
+    const cur = safeNum(state.retirement.fund, 0);
+    if (cur <= 0) return;
+    const req = amt < 0 ? cur : Math.min(cur, Math.round(safeNum(amt, 0)));
+    if (req <= 0) return;
+    const earlyPen = (!state.retirement.retired && state.age < 60);
+    const penalty = earlyPen ? Math.round(req * 0.10) : 0;
+    state.retirement.fund = Math.max(0, cur - req);
+    state.cash += (req - penalty);
+    addJournal(`Withdrew ${money(req)} from Private Retirement Fund${penalty > 0 ? ` (-${money(penalty)} early withdrawal penalty)` : ' (penalty-free)'}.`, 'retirement');
+    toast(`Withdrew ${money(req - penalty)} net (0 AP).`, penalty > 0 ? 'warn' : 'good');
+    saveActive(); renderGame();
+  }
+
+  function toggleRetire() {
+    if (!state || state.age < 18) return;
+    const c = getCountry(state.country);
+    const retAge = getRetirementAge(c);
+    if (state.retirement.retired) {
+      state.retirement.retired = false;
+      addJournal(`Unretired and re-entered the workforce at Age ${state.age}.`, 'retirement');
+      toast('Returned to the workforce!', 'good');
+    } else {
+      if (!canRetireNow(state)) return;
+      if (state.job) {
+        addJournal(`Retired from ${state.job.title} after ${state.retirement.workYears} total career year(s)!`, 'retirement');
+        state.job = null; state.salary = 0;
+      }
+      state.retirement.retired = true;
+      state.retirement.statePension = calcStatePension(state);
+      state.happy = Math.min(100, state.happy + 10);
+      state.stress = Math.max(0, state.stress - 14);
+      const pMsg = state.age >= retAge
+        ? `State Pension: ${money(state.retirement.statePension)}/yr.`
+        : `Early Retirement active — State Pension (${money(state.retirement.statePension)}/yr) begins at Age ${retAge}.`;
+      addJournal(`🏖️ OFFICIALLY RETIRED at Age ${state.age}! ${pMsg}`, 'retirement');
+      toast('Congratulations on retiring!', 'gold');
+    }
     saveActive(); renderGame();
   }
 
@@ -3010,10 +3236,151 @@
     return `
       <div class="sub-tabs">
         <button type="button" class="sub-tab ${peopleSub === 'family' ? 'active' : ''}" onclick="setPeopleSub('family')">👨‍👩‍👧‍👦 Family</button>
-        <button type="button" class="sub-tab ${peopleSub === 'social' ? 'active' : ''}" onclick="setPeopleSub('social')">🤝 Social Circle (${state.social.length}/6)</button>
+        <button type="button" class="sub-tab ${peopleSub === 'social' ? 'active' : ''}" onclick="setPeopleSub('social')">🤝 Social (${state.social.length}/6)</button>
+        <button type="button" class="sub-tab ${peopleSub === 'pets' ? 'active' : ''}" onclick="setPeopleSub('pets')">🐾 Pets (${state.pets.length}/3)</button>
         <button type="button" class="sub-tab ${peopleSub === 'lineage' ? 'active' : ''}" onclick="setPeopleSub('lineage')">🌳 Dynasty (${state.dynasty.length})</button>
       </div>
-      ${peopleSub === 'family' ? renderFamilySub() : (peopleSub === 'social' ? renderSocialSub() : renderLineageSub())}`;
+      ${peopleSub === 'family' ? renderFamilySub() : (peopleSub === 'social' ? renderSocialSub() : (peopleSub === 'pets' ? renderPetsSub() : renderLineageSub()))}`;
+  }
+
+  function renderPetsSub() {
+    const c = getCountry(state.country), m = tierMult(c.tier);
+    const bondedPets = state.pets.filter(p => !p.sick && p.bond >= 60);
+    const hasDogBuff = bondedPets.some(p => p.species === 'dog');
+    const buffBadge = bondedPets.length
+      ? `<button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('pets')">🐾 Companion Buffer: +2 Happy, -3 Stress${hasDogBuff ? ', +1 Health' : ''}/yr <span class="info-dot">ⓘ</span></button>`
+      : `<span class="muted small">Maintain a healthy pet at Bond 60+ for a passive annual Happiness &amp; Stress buffer.</span>`;
+
+    const activePetsHtml = state.pets.length
+      ? state.pets.map((p, idx) => {
+          const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
+          const vetCost = getPetVetCost(state, p);
+          const upkeep = state.age >= 18 ? Math.round(sp.upkeep * m) : 0;
+          const hpCol = p.health < 45 ? 'var(--bad)' : (p.health < 75 ? 'var(--warn)' : 'var(--good)');
+          return `
+            <div class="card-sub" ${p.sick ? 'style="border-color:var(--bad);"' : ''}>
+              <div class="row" style="margin-bottom:4px;">
+                <strong>${sp.icon} ${escapeHtml(p.name)} <span class="muted small">(${sp.label}, Age ${p.age})</span></strong>
+                <span class="badge ${p.sick ? 'badge-bad' : 'badge-good'}">${p.sick ? '🤒 Sick' : `Bond ${p.bond}/100`}</span>
+              </div>
+              <div class="row small"><span>Pet Health</span><strong style="color:${hpCol};">${p.health}/100</strong></div>
+              <div class="bar-bg" style="margin-bottom:6px;"><div class="bar-fill" style="width:${p.health}%;background:${hpCol};"></div></div>
+              <div class="muted small" style="margin-bottom:8px;">Annual Care: <strong>${upkeep === 0 ? 'Parents Cover' : money(upkeep) + '/yr'}</strong> • Bond: <strong>${p.bond}/100</strong></div>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="playWithPet(${idx})">${sp.id === 'dog' ? '🎾 Walk &amp; Play' : '🧸 Play &amp; Care'} (1 AP)</button>
+                <button type="button" class="btn btn-sm ${p.sick ? 'btn-warn' : ''}" ${state.cash < vetCost && state.age >= 18 ? 'disabled' : ''} onclick="vetPet(${idx})">🩺 Vet (${state.age < 18 ? 'Free' : money(vetCost)}, 0 AP)</button>
+                <button type="button" class="btn btn-sm btn-bad" onclick="rehomePet(${idx})">Rehome (0 AP)</button>
+              </div>
+            </div>`;
+        }).join('')
+      : '<p class="muted small">No companion pets yet.</p>';
+
+    const canAdopt = state.age >= 6 && state.housing >= 1 && state.pets.length < 3;
+    const adoptCard = `
+      <div class="card">
+        <h3>🏡 Adopt a Companion Pet (${state.pets.length}/3)</h3>
+        ${!canAdopt
+          ? `<p class="muted small">${state.age < 6 ? 'Pet adoption unlocks at Age 6.' : (state.housing < 1 ? 'Requires stable housing (Shared Room or better) to adopt.' : 'Pet household limit reached (3/3).')}</p>`
+          : `
+            <input id="pet-name-input" type="text" maxlength="22" placeholder="Optional custom pet name (or leave blank for random)..." style="margin-bottom:9px;">
+            ${PET_SPECIES.map(sp => {
+              const fee = state.age < 18 ? 0 : Math.max(40, Math.round(sp.adoptCost * m));
+              const up = Math.round(sp.upkeep * m);
+              return `<div class="card-sub row">
+                <div>
+                  <strong>${sp.icon} ${sp.label}</strong> <span class="muted small">(${sp.minLife}–${sp.maxLife} yr lifespan)</span>
+                  <div class="muted small">Adopt: ${fee === 0 ? 'Parents Pay' : money(fee)} • Upkeep: ${money(up)}/yr • ${sp.desc}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-good" ${state.cash < fee ? 'disabled' : ''} onclick="adoptPet('${sp.id}')">Adopt (0 AP)</button>
+              </div>`;
+            }).join('')}`}
+      </div>`;
+
+    const ctxHtml = showContext
+      ? `<div class="card"><details class="ctx-details"><summary>🐾 Real-World Context: Human-Animal Bond</summary><p>${CONTEXT_NOTES.pets}</p></details></div>`
+      : '';
+
+    return `
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;"><h3>🐾 My Companion Pets</h3></div>
+        <div style="margin-bottom:10px;">${buffBadge}</div>
+        ${activePetsHtml}
+      </div>
+      ${adoptCard}
+      ${ctxHtml}`;
+  }
+
+  function adoptPet(speciesId) {
+    if (state.age < 6 || state.housing < 1 || state.pets.length >= 3) return;
+    const sp = PET_SPECIES.find(x => x.id === speciesId);
+    if (!sp) return;
+    const m = tierMult(getCountry(state.country).tier);
+    const fee = state.age < 18 ? 0 : Math.max(40, Math.round(sp.adoptCost * m));
+    if (state.cash < fee) { toast(`Adoption requires ${money(fee)}.`, 'bad'); return; }
+
+    const inp = document.getElementById('pet-name-input');
+    const customName = inp ? inp.value.trim().slice(0, 22) : '';
+    const used = new Set(state.pets.map(p => p.name.toLowerCase()));
+    const avail = PET_NAMES.filter(n => !used.has(n.toLowerCase()));
+    const petName = customName || (avail.length ? pick(avail) : pick(PET_NAMES));
+
+    state.cash -= fee;
+    state.pets.push({
+      id: Date.now() + Math.random(),
+      species: sp.id,
+      name: petName,
+      age: 0,
+      maxAge: randInt(sp.minLife, sp.maxLife),
+      health: 96,
+      bond: 76,
+      sick: false,
+      lastPlayAge: state.age
+    });
+    state.happy = Math.min(100, state.happy + 8);
+    state.stress = Math.max(0, state.stress - 5);
+    addJournal(`${sp.icon} Adopted a ${sp.label.toLowerCase()} named ${petName}${fee > 0 ? ` (-${money(fee)})` : ''}!`, 'pets');
+    toast(`Welcomed ${petName} the ${sp.label}!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function playWithPet(idx) {
+    if (state.ap < 1 || !state.pets[idx]) return;
+    const p = state.pets[idx];
+    const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
+    state.ap -= 1;
+    p.bond = Math.min(100, p.bond + 16);
+    p.health = Math.min(100, p.health + 8);
+    p.lastPlayAge = state.age;
+    state.happy = Math.min(100, state.happy + 7);
+    state.stress = Math.max(0, state.stress - 8);
+    if (sp.id === 'dog') state.health = Math.min(100, state.health + 2);
+    addJournal(`${sp.icon} Spent quality time ${sp.id === 'dog' ? 'walking and playing with' : 'caring for'} ${p.name} (Bond ${p.bond}/100, -8 Stress).`);
+    toast(`Bonded with ${p.name} (+7 Happy, -8 Stress)!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function vetPet(idx) {
+    const p = state.pets[idx];
+    if (!p) return;
+    const cost = state.age < 18 ? 0 : getPetVetCost(state, p);
+    if (state.cash < cost) { toast(`Vet visit requires ${money(cost)}.`, 'bad'); return; }
+    state.cash -= cost;
+    p.health = 100;
+    p.sick = false;
+    p.bond = Math.min(100, p.bond + 5);
+    addJournal(`🩺 Took ${p.name} to the veterinarian (${cost === 0 ? 'covered' : '-' + money(cost)}); restored to full health.`, 'pets');
+    toast(`${p.name} is back to 100% health!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function rehomePet(idx) {
+    const p = state.pets[idx];
+    if (!p) return;
+    state.pets.splice(idx, 1);
+    state.happy = Math.max(0, state.happy - 6);
+    addJournal(`Found a caring new home for ${p.name}.`, 'pets');
+    toast(`Rehomed ${p.name}.`, 'warn');
+    saveActive(); renderGame();
   }
   function setPeopleSub(sub) { peopleSub = sub; renderGame(); }
 
@@ -3273,7 +3640,7 @@
   function renderLiving() {
     return `
       <div class="sub-tabs">
-        <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">🏠 Housing</button>
+        <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">🏠 Home &amp; Auto</button>
         <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets</button>
         <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Migration</button>
         <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World</button>
@@ -3665,6 +4032,52 @@
     }
 
     const lockedPalace = (state.housing === 5 && state.elite === 'royal');
+    const veh = state.vehicle;
+    const curV = VEHICLES[veh.tier] || VEHICLES[0];
+    const tuneCost = getVehicleTuneCost(state);
+    const vCondCol = veh.condition < 40 ? 'var(--bad)' : (veh.condition < 70 ? 'var(--warn)' : 'var(--good)');
+
+    let vehCard = '';
+    if (state.age < 18) {
+      vehCard = `<div class="card"><h3>🚗 Vehicles &amp; Transit</h3><p class="muted small">Vehicle ownership unlocks at Age 18.</p></div>`;
+    } else {
+      const ownedBox = veh.tier > 0 ? `
+        <div class="card-sub">
+          <div class="row" style="margin-bottom:4px;">
+            <strong>${curV.icon} ${curV.name}</strong>
+            <span class="badge badge-good">Value: ${money(veh.value)}</span>
+          </div>
+          <div class="row small"><span>Condition (${veh.age} yr old)</span><strong style="color:${vCondCol};">${veh.condition}%</strong></div>
+          <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${veh.condition}%;background:${vCondCol};"></div></div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-sm btn-primary" ${veh.condition >= 95 || state.cash < tuneCost ? 'disabled' : ''} onclick="maintainVehicle()">🔧 Tune-Up (${money(tuneCost)}, 0 AP)</button>
+            <button type="button" class="btn btn-sm btn-warn" onclick="sellVehicle()">💰 Sell (${money(veh.value)}, 0 AP)</button>
+          </div>
+        </div>` : '';
+
+      vehCard = `
+        <div class="card">
+          <div class="row" style="margin-bottom:6px;">
+            <h3 style="margin:0;">🚗 Vehicles &amp; Commute</h3>
+            <button type="button" class="badge badge-tap" onclick="openDetailPopup('vehicle')">${curV.icon} ${curV.name} <span class="info-dot">ⓘ</span></button>
+          </div>
+          <p class="muted small" style="margin-bottom:8px;">${curV.desc} Annual upkeep: <strong>${money(Math.round(curV.upkeep * m))}/yr</strong>.</p>
+          ${ownedBox}
+          ${VEHICLES.filter(v => v.tier >= 1).map(v => {
+            const pCost = Math.round(v.price * m), upk = Math.round(v.upkeep * m);
+            const isCur = veh.tier === v.tier;
+            return `<div class="card-sub row">
+              <div>
+                <strong>${v.icon} ${v.name}</strong>
+                <div class="muted small">Buy: ${money(pCost)} • Upkeep: ${money(upk)}/yr • ${v.stressMod} Stress, +${v.happyMod} Happy/yr</div>
+              </div>
+              <button type="button" class="btn btn-sm ${v.tier === 3 ? 'btn-gold' : 'btn-primary'}" ${isCur || state.housing === 0 || state.cash < pCost ? 'disabled' : ''} onclick="buyVehicle(${v.tier})">${isCur ? 'Owned' : 'Buy (0 AP)'}</button>
+            </div>`;
+          }).join('')}
+          ${showContext ? `<details class="ctx-details"><summary>🚗 Real-World Context: Mobility &amp; Upkeep</summary><p>${CONTEXT_NOTES.vehicles}</p></details>` : ''}
+        </div>`;
+    }
+
     return `
       <div class="card">
         <h3>🏠 Current Shelter: ${curTitle}</h3>
@@ -3674,7 +4087,50 @@
           const rent = Math.round(h.rent * m), price = Math.round(h.price * m), down = Math.round(price * 0.2);
           return `<div class="card-sub row"><div><strong>${h.name}</strong><div class="muted small">${h.tier === 4 ? `Price ${money(price)} (${money(down)} down)` : `Rent ${money(rent)}/mo`}</div></div><button type="button" class="btn btn-sm" ${lockedPalace || state.housing === h.tier || (h.tier === 4 && (state.cash < down || state.status === 'undocumented')) ? 'disabled' : ''} onclick="changeHousing(${h.tier})">${lockedPalace ? 'Palace Resident' : (state.housing === h.tier ? 'Current' : (h.tier === 4 ? 'Buy (0 AP)' : 'Move (0 AP)'))}</button></div>`;
         }).join('')}
-      </div>`;
+      </div>
+      ${vehCard}`;
+  }
+
+  function buyVehicle(tier) {
+    if (state.age < 18 || state.housing === 0) return;
+    const v = VEHICLES[tier];
+    if (!v || v.tier === 0) return;
+    const m = tierMult(getCountry(state.country).tier);
+    const price = Math.round(v.price * m);
+    if (state.cash < price) { toast(`Need ${money(price)} to purchase ${v.name}.`, 'bad'); return; }
+    let tradeIn = 0;
+    if (state.vehicle.tier > 0 && state.vehicle.value > 0) {
+      tradeIn = state.vehicle.value;
+      state.cash += tradeIn;
+    }
+    state.cash -= price;
+    state.vehicle = { tier: v.tier, condition: 100, value: Math.round(price * 0.88), age: 0 };
+    if (v.tier === 3 && isElite(state)) modStanding(state, 3);
+    addJournal(`${v.icon} Purchased a ${v.name} for ${money(price)}${tradeIn > 0 ? ` (traded in previous vehicle for ${money(tradeIn)})` : ''}.`, 'vehicles');
+    toast(`Purchased ${v.name}!`, v.tier === 3 ? 'gold' : 'good');
+    saveActive(); renderGame();
+  }
+
+  function maintainVehicle() {
+    if (!state.vehicle || state.vehicle.tier === 0 || state.vehicle.condition >= 95) return;
+    const cost = getVehicleTuneCost(state);
+    if (state.cash < cost) { toast(`Tune-up requires ${money(cost)}.`, 'bad'); return; }
+    state.cash -= cost;
+    state.vehicle.condition = 100;
+    addJournal(`🔧 Completed vehicle maintenance & tune-up (-${money(cost)}). Condition restored to 100%.`, 'vehicles');
+    toast('Vehicle restored to 100% condition!', 'good');
+    saveActive(); renderGame();
+  }
+
+  function sellVehicle() {
+    if (!state.vehicle || state.vehicle.tier === 0) return;
+    const curV = VEHICLES[state.vehicle.tier] || VEHICLES[1];
+    const sale = Math.max(0, safeNum(state.vehicle.value, 0));
+    state.cash += sale;
+    state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 };
+    addJournal(`Sold ${curV.name} for ${money(sale)} and switched to Public Transit.`, 'vehicles');
+    toast(`Sold ${curV.name} for ${money(sale)}!`, 'good');
+    saveActive(); renderGame();
   }
 
   function changeHousing(tier) {
@@ -3880,6 +4336,13 @@
       state.mortgage = 0;
       state.homeValue = 0;
       addJournal(`Sold property prior to emigrating, netting ${money(equity)} in home equity.`, 'housing');
+    }
+    if (state.vehicle && state.vehicle.tier > 0) {
+      const vSale = Math.max(0, safeNum(state.vehicle.value, 0));
+      const vName = (VEHICLES[state.vehicle.tier] || VEHICLES[1]).name;
+      state.cash += vSale;
+      state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 };
+      addJournal(`Sold ${vName} prior to emigrating for ${money(vSale)}.`, 'vehicles');
     }
 
     state.ap -= 1; state.cash -= cost;
@@ -4221,6 +4684,13 @@
         state.portfolio[a.id] = Math.max(0, Math.round(curVal * swing));
       }
     });
+    // Wave 7A: Private Retirement Fund balanced target-date compounding
+    if (state.retirement && state.retirement.fund > 0) {
+      let rSwing = 1 + ((mac.mult - 1) * 0.72) + 0.015;
+      if (worldEvents.pandemicStarted) rSwing = 0.88;
+      else if (worldEvents.pandemicEnded) rSwing = Math.max(rSwing, 1.11);
+      state.retirement.fund = Math.max(0, Math.round(state.retirement.fund * rSwing));
+    }
 
     // 3. Medical Debt 5% APR
     if (state.medicalDebt > 0) state.medicalDebt = Math.round(state.medicalDebt * 1.05);
@@ -4238,12 +4708,24 @@
       }
     }
 
-    // 5. Income, Housing, Insurance & Living Costs (Age 18+) + Wave 6B Military & Civic Stipends/Pensions
+    // 5. Income, Housing, Insurance & Living Costs (Age 18+) + Wave 6B/7A Pensions, Vehicles & Pets
     if (state.age >= 18) {
       let annualIn = inPrison ? 0 : state.salary;
       if (!inPrison && isServingMilitary(state)) annualIn += getMilitaryAnnualPay(state);
       if (!inPrison && state.military.pension > 0) annualIn += state.military.pension;
       if (!inPrison && state.civic.office) annualIn += state.civic.office.stipend;
+      if (!inPrison && state.retirement && state.retirement.retired) {
+        const retAge = getRetirementAge(c);
+        if (state.age >= retAge) {
+          if (state.retirement.statePension <= 0) state.retirement.statePension = calcStatePension(state);
+          annualIn += state.retirement.statePension;
+        }
+        if (state.retirement.fund > 0) {
+          const draw = Math.min(state.retirement.fund, Math.max(500, Math.round(state.retirement.fund * 0.04)));
+          state.retirement.fund -= draw;
+          annualIn += draw;
+        }
+      }
       if (!inPrison && state.hobby && state.hobbyMonetized && state.hobbySkill >= 65) {
         annualIn += Math.round(state.hobbySkill * 110 * m * (state.traits.includes('Creative') ? 1.25 : 1));
       }
@@ -4255,8 +4737,14 @@
       const insCost = (!inPrison && !elite && !isServingMilitary(state) && state.privateInsurance && c.hc !== 'univ' && !(c.hc === 'emp' && (state.job || state.civic.office))) ? getPrivatePlanAnnualCost(c) : 0;
       const chronicCount = state.conditions.filter(x => x.type === 'chronic').length;
       const medUpkeep = (chronicCount > 0 && !inPrison && !elite && !isServingMilitary(state)) ? Math.round(chronicCount * (c.hc === 'univ' ? 40 : (hasCoverage(state) ? 260 : 1200)) * m) : 0;
+      const curVehObj = VEHICLES[state.vehicle ? state.vehicle.tier : 0] || VEHICLES[0];
+      const vehUpkeep = inPrison ? 0 : Math.round(curVehObj.upkeep * m * inflMult);
+      const petUpkeep = (inPrison || !state.pets.length) ? 0 : state.pets.reduce((sum, pt) => {
+        const sp = PET_SPECIES.find(x => x.id === pt.species) || PET_SPECIES[0];
+        return sum + Math.round(sp.upkeep * m * inflMult);
+      }, 0);
 
-      state.cash += (annualIn - rentCost - livingCost - insCost - medUpkeep - (state.childSupport || 0));
+      state.cash += (annualIn - rentCost - livingCost - insCost - medUpkeep - vehUpkeep - petUpkeep - (state.childSupport || 0));
 
       if (state.housing === 4) {
         state.mortgage = Math.max(0, state.mortgage - Math.round(rentCost * 0.45));
@@ -4345,6 +4833,43 @@
     state.social = state.social.filter(n => n.age < 96 && n.bond > 0);
     if (!inPrison && closeSocialCount >= 2) { state.stress = Math.max(0, state.stress - 3); state.happy = Math.min(100, state.happy + 2); }
 
+    // Wave 7A: Companion Pets Lifecycle & Passive Companion Buffer
+    if (Array.isArray(state.pets) && state.pets.length) {
+      let hasBondedPet = false, hasBondedDog = false;
+      const survivingPets = [];
+      state.pets.forEach(p => {
+        const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
+        p.age += 1;
+        if (inPrison || state.age - p.lastPlayAge >= 2) p.bond = Math.max(15, p.bond - (inPrison ? 7 : 5));
+        if (p.age >= Math.floor(p.maxAge * 0.72)) p.health = Math.max(5, p.health - randInt(5, 11));
+        if (!p.sick && Math.random() < (p.age >= Math.floor(p.maxAge * 0.65) ? 0.16 : 0.05)) {
+          p.sick = true;
+          p.health = Math.max(10, p.health - 12);
+          if (!inPrison) addJournal(`🤒 ${p.name} (${sp.label}) isn't feeling well—visit the Vet in People → Pets.`, 'pets');
+        }
+        if (p.sick) p.health = Math.max(0, p.health - 10);
+        const passRisk = p.health <= 0 ? 1 : (p.age >= p.maxAge ? 0.48 : (p.age >= p.maxAge - 2 ? 0.14 : 0.01));
+        if (Math.random() < passRisk) {
+          state.happy = Math.max(0, state.happy - 10);
+          state.stress = Math.min(100, state.stress + 5);
+          addJournal(`🌈 ${sp.icon} Your beloved ${sp.label.toLowerCase()} ${p.name} passed away peacefully at Age ${p.age}.`, 'pets');
+          toast(`${p.name} passed away peacefully at Age ${p.age}.`, 'warn');
+        } else {
+          if (!p.sick && p.bond >= 60) {
+            hasBondedPet = true;
+            if (p.species === 'dog') hasBondedDog = true;
+          }
+          survivingPets.push(p);
+        }
+      });
+      state.pets = survivingPets;
+      if (!inPrison && hasBondedPet) {
+        state.happy += 2;
+        state.stress = Math.max(0, state.stress - 3);
+        if (hasBondedDog) state.health += 1;
+      }
+    }
+
     if (isAbroad) {
       state.yearsAbroad += 1;
       if (!inPrison && state.status === 'undocumented' && Math.random() < 0.08) {
@@ -4412,7 +4937,29 @@
           addJournal(`⚡ Laid off from ${oldTitle} during the ${c.region} Regional Recession.`, 'world_shock');
           toast(`Recession layoff from ${oldTitle}!`, 'bad');
         }
-      } else if (state.age >= 22 && !isElite(state) && !isServingMilitary(state) && !(state.civic && state.civic.office)) { state.happy -= 6; state.stress += 5; }
+      } else if (state.age >= 22 && !isElite(state) && !isServingMilitary(state) && !(state.civic && state.civic.office) && !(state.retirement && state.retirement.retired)) { state.happy -= 6; state.stress += 5; }
+
+      // Wave 7A: Career Work Years, Retired Lifestyle Buffer & Vehicle Commute/Aging
+      if (state.job || isServingMilitary(state) || (state.civic && state.civic.office)) {
+        state.retirement.workYears += 1;
+        const curEarn = Math.max(state.salary, isServingMilitary(state) ? getMilitaryAnnualPay(state) : 0, state.civic.office ? state.civic.office.stipend : 0);
+        if (curEarn > state.retirement.peakSalary) state.retirement.peakSalary = curEarn;
+      }
+      if (state.retirement && state.retirement.retired) {
+        state.happy += 3;
+        state.stress = Math.max(0, state.stress - 4);
+      }
+      if (state.vehicle && state.vehicle.tier > 0) {
+        const vObj = VEHICLES[state.vehicle.tier] || VEHICLES[1];
+        state.vehicle.age += 1;
+        state.vehicle.condition = Math.max(10, state.vehicle.condition - vObj.wear);
+        const minFloor = Math.round(vObj.price * m * 0.18);
+        state.vehicle.value = Math.max(minFloor, Math.round(state.vehicle.value * 0.90));
+        if (state.job || (state.civic && state.civic.office)) state.stress = Math.max(0, state.stress + vObj.stressMod);
+        else if (vObj.tier === 3) state.stress = Math.max(0, state.stress - 3);
+        state.happy += vObj.happyMod;
+        if (vObj.tier === 3 && state.civic) state.civic.reputation = Math.min(100, state.civic.reputation + 2);
+      }
 
       // Wave 6B: Active Military Service Tick
       if (isServingMilitary(state)) {
@@ -4735,6 +5282,36 @@
       });
     }
 
+    // Wave 7A: Vehicle Breakdown & Pet Emergency Events
+    if (state.vehicle && state.vehicle.tier > 0 && state.vehicle.condition < 45 && state.age >= 18) {
+      const vObj = VEHICLES[state.vehicle.tier] || VEHICLES[1];
+      const repCost = Math.max(180, Math.round(vObj.upkeep * 1.15 * m));
+      pool.push({
+        title: `${vObj.icon} ${vObj.name} Breakdown!`,
+        desc: `Your ${vObj.name} stalled mid-commute at ${state.vehicle.condition}% condition and needs urgent mechanical repairs.`,
+        ctx: 'vehicles',
+        choices: [
+          { label: `Pay Mechanic (${money(repCost)} — Restores 100% Condition)`, disabled: state.cash < repCost, fn: () => { state.cash -= repCost; state.vehicle.condition = 100; addJournal(`Paid ${money(repCost)} to repair your ${vObj.name} (100% condition).`, 'vehicles'); } },
+          { label: `Sell As-Is (+${money(Math.round(state.vehicle.value * 0.75))}, Switch to Transit)`, fn: () => { const got = Math.round(state.vehicle.value * 0.75); state.cash += got; state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 }; state.stress += 5; addJournal(`Sold broken-down ${vObj.name} as-is for ${money(got)}.`, 'vehicles'); } }
+        ]
+      });
+    }
+
+    const unwellPet = (state.pets || []).find(p => p.sick || p.age >= Math.floor(p.maxAge * 0.65));
+    if (unwellPet && state.age >= 12) {
+      const sp = PET_SPECIES.find(x => x.id === unwellPet.species) || PET_SPECIES[0];
+      const vetFee = state.age < 18 ? 0 : Math.max(120, Math.round(520 * m));
+      pool.push({
+        title: `🩺 Vet Emergency: ${escapeHtml(unwellPet.name)}`,
+        desc: `Your ${sp.label.toLowerCase()} ${escapeHtml(unwellPet.name)} (Age ${unwellPet.age}) needs prompt veterinary attention.`,
+        ctx: 'pets',
+        choices: [
+          { label: `Full Veterinary Care (${vetFee === 0 ? 'Parents Cover' : money(vetFee)}, Restores 100% Health &amp; +10 Bond)`, disabled: state.cash < vetFee, fn: () => { state.cash -= vetFee; unwellPet.health = 100; unwellPet.sick = false; unwellPet.bond = Math.min(100, unwellPet.bond + 10); state.happy += 5; addJournal(`Paid ${vetFee === 0 ? 'for' : money(vetFee) + ' for'} emergency vet care for ${unwellPet.name}—full recovery!`, 'pets'); } },
+          { label: 'Home Comfort Care Only (Free, Pet Health -15)', fn: () => { unwellPet.health = Math.max(10, unwellPet.health - 15); unwellPet.sick = true; state.stress += 5; addJournal(`Tried home care for ${unwellPet.name} to avoid vet bills.`, 'pets'); } }
+        ]
+      });
+    }
+
     const crisis = pick(['Sudden Appendicitis', 'Broken Collarbone', 'Severe Viral Fever']);
     const rawBill = Math.round((c.hc === 'univ' ? 140 : 8500) * m);
     const bill = elite ? 0 : (c.hc === 'univ' ? rawBill : (covered ? Math.round(rawBill * 0.18) : rawBill));
@@ -4887,6 +5464,7 @@
       if (ho) civicNotes.push(`🏛️ Former ${ho.title}`);
     }
     if (state.civic.totalDonated > 0) civicNotes.push(`💛 Donated ${money(state.civic.totalDonated)}`);
+    if (state.retirement && state.retirement.retired) civicNotes.push(`🏖️ Retired (${state.retirement.workYears} career yrs)`);
     const civicLine = civicNotes.length ? `<div class="row-wrap" style="margin-bottom:10px;">${civicNotes.map(t => `<span class="badge">${t}</span>`).join('')}</div>` : '';
 
     const obitPort = `<div class="portrait-frame" style="width:92px;height:92px;">${renderPortraitSVG(state, 92, true)}</div>`;
@@ -5222,6 +5800,46 @@
             <li><strong>Military Pension:</strong> ${mil.pension > 0 ? `<strong>${money(mil.pension)}/yr</strong> lifetime` : 'Unlocked at 12+ total years served'}</li>
           </ul></div>`;
       }
+    } else if (kind === 'retirement') {
+      const ret = state.retirement;
+      const retAge = getRetirementAge(c);
+      const proj = calcStatePension(state);
+      badgeCls = ret.retired ? 'badge badge-good' : 'badge';
+      badgeTxt = `${ret.retired ? 'Officially Retired' : 'Retirement Planning'} • ${c.name}`;
+      title = ret.retired ? '🏖️ Retirement Benefits' : `🏖️ Target Retirement Age: ${retAge}`;
+      body = `
+        <div class="card-sub"><ul class="detail-list">
+          <li>Normal State Pension Age (${c.name}, Tier ${c.tier}): <strong>Age ${retAge}</strong></li>
+          <li>Recorded Career Tenure: <strong>${ret.workYears} yr(s)</strong> • Peak Salary: <strong>${money(ret.peakSalary)}/yr</strong></li>
+          <li>State Pension (${state.status === 'undocumented' ? 'Ineligible while Undocumented' : 'Starts at Age ' + retAge}): <strong>${money(ret.retired && ret.statePension > 0 ? ret.statePension : proj)}/yr</strong></li>
+          <li>Private Retirement Fund: <strong>${money(ret.fund)}</strong> (auto-draws 4%/yr = ${money(Math.round(ret.fund * 0.04))}/yr once retired; penalty-free at 60+ or retired)</li>
+          <li>Retired Lifestyle Buff: Removes adult unemployment penalty &amp; grants <strong>+3 Happy / -4 Stress/yr</strong></li>
+        </ul></div>`;
+    } else if (kind === 'vehicle') {
+      const vObj = VEHICLES[state.vehicle ? state.vehicle.tier : 0] || VEHICLES[0];
+      badgeCls = state.vehicle.tier === 3 ? 'badge badge-gold' : 'badge';
+      badgeTxt = 'Vehicle &amp; Commute • 0 AP';
+      title = `${vObj.icon} ${vObj.name}`;
+      body = `
+        <p class="muted small">${vObj.desc}</p>
+        <div class="card-sub"><ul class="detail-list">
+          <li>Annual Upkeep (fuel/insurance/transit): <strong>${money(Math.round(vObj.upkeep * m))}/yr</strong></li>
+          ${state.vehicle.tier > 0 ? `<li>Current Resale Value: <strong>${money(state.vehicle.value)}</strong> (counts toward Net Worth &amp; auto-sells on emigration)</li><li>Condition: <strong>${state.vehicle.condition}%</strong> (wears -${vObj.wear}%/yr; low condition risks Breakdown events)</li>` : ''}
+          <li>Annual Lifestyle Effect: <strong>${vObj.stressMod} Stress/yr</strong> (while working) &amp; <strong>+${vObj.happyMod} Happy/yr</strong>${vObj.tier === 3 ? ' + <strong>+2 Civic Rep/yr</strong>' : ''}</li>
+        </ul></div>`;
+    } else if (kind === 'pets') {
+      const bonded = state.pets.filter(p => !p.sick && p.bond >= 60);
+      const hasDog = bonded.some(p => p.species === 'dog');
+      badgeCls = 'badge badge-good';
+      badgeTxt = `Companion Pets (${state.pets.length}/3) • 0 AP`;
+      title = '🐾 Companion Buffer &amp; Care';
+      body = `
+        <div class="card-sub"><ul class="detail-list">
+          <li>Active Pets: <strong>${state.pets.map(p => escapeHtml(p.name)).join(', ') || 'None'}</strong></li>
+          <li>Companion Buffer: <strong>${bonded.length ? `+2 Happy, -3 Stress${hasDog ? ', +1 Health (Dog walks)' : ''}/yr ACTIVE` : 'Inactive (need 1+ healthy pet at Bond 60+)'}</strong></li>
+          <li>Total Annual Pet Upkeep: <strong>${state.age < 18 ? 'Parents cover' : money(state.pets.reduce((s, pt) => s + Math.round((PET_SPECIES.find(x => x.id === pt.species) || PET_SPECIES[0]).upkeep * m), 0)) + '/yr'}</strong></li>
+          <li>Pets relocate with you automatically if you emigrate abroad.</li>
+        </ul></div>`;
     } else if (kind === 'office' && state.civic && state.civic.office) {
       const off = state.civic.office;
       badgeCls = 'badge badge-gold';
@@ -5332,6 +5950,9 @@
     pickHobby, practiceHobby, toggleHobbyMonetize,
     takeJob, quitJob, workHard, doUpskillRetrain, useCareerReferral, studyNext,
     enlistMilitary, doMilitaryDrill, doMilitaryStudy, reenlistMilitary, resolveConscription,
+    contributeRetirement, withdrawRetirement, toggleRetire,
+    buyVehicle, maintainVehicle, sellVehicle,
+    adoptPet, playWithPet, vetPet, rehomePet,
     runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
     meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial,
     bondParent, findPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid,
