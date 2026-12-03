@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 7A)</title>
+<title>Worldborn — Global Life Simulator (Wave 7B)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -245,15 +245,20 @@
   <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
   <div class="card" style="text-align:center;padding:24px 16px;">
-    <div class="badge" style="margin-bottom:8px;">Wave 7A • 195 UN Nations • Offline Ready</div>
+    <div class="badge" style="margin-bottom:8px;">Wave 7B • 195 UN Nations • Offline Ready</div>
     <div class="hero-title">WORLDBORN</div>
     <p class="muted" style="margin:8px auto 18px;max-width:395px;">
-      Population-weighted global life simulator. Navigate geopolitics, pandemics, AI waves, military service, local politics, retirement pensions, vehicles, pets, healthcare, markets, and multi-generation dynasties.
+      Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
     </p>
 
     <button id="btn-start-new" type="button" class="btn btn-primary" style="padding:13px;font-size:1rem;margin-bottom:10px;" onclick="startNewLife()">
-      🌍 Begin New Life
+      🌍 Begin Random Life
     </button>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button type="button" class="btn" onclick="openCustomBirthModal()">🎛️ Custom Birth</button>
+      <button type="button" class="btn btn-gold" onclick="openChallengesModal()">🏆 Challenges (<span id="chal-count">0</span>/6)</button>
+    </div>
 
     <button id="btn-resume" type="button" class="btn btn-good" style="display:none;margin-bottom:10px;" onclick="resumeActiveLife()">
       ▶️ Resume Active Life
@@ -410,13 +415,85 @@
       <h3>❓ Worldborn Help Guide (0 AP)</h3>
       <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
     </div>
-    <input id="help-search" type="text" placeholder="Search retirement, pensions, vehicles, pets, conscription, civic, pandemics, AI waves, Elite..." oninput="renderHelpList()">
+    <input id="help-search" type="text" placeholder="Search custom birth, challenges, retirement, vehicles, pets, conscription, civic, pandemics..." oninput="renderHelpList()">
     <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
   </div>
 </div>
 
 <div id="modal-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-detail')">
   <div class="modal-box" id="modal-detail-body"></div>
+</div>
+
+<div id="modal-custom-birth" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-custom-birth')">
+  <div class="modal-box">
+    <div class="row" style="margin-bottom:10px;">
+      <h3>🎛️ Custom Birth Setup</h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modal-custom-birth')">Close</button>
+    </div>
+    <p class="muted small" style="margin-bottom:10px;">Customize your starting nation, name, gender, innate trait, birth background, and World Pace.</p>
+
+    <div class="small muted" style="margin-bottom:4px;">Birth Country (All 195 UN Nations):</div>
+    <input id="cb-country-search" type="text" autocomplete="off" placeholder="Filter countries by name or region..." style="margin-bottom:6px;" oninput="filterCustomCountries()">
+    <select id="cb-country" style="margin-bottom:10px;" onchange="updateCustomBirthPreview()"></select>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">First Name (Optional):</div>
+        <input id="cb-first" type="text" maxlength="20" placeholder="Random cultural name">
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Last Name (Optional):</div>
+        <input id="cb-last" type="text" maxlength="20" placeholder="Random surname">
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Gender:</div>
+        <select id="cb-gender">
+          <option value="random">🎲 Random</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">World Pace:</div>
+        <select id="cb-pace">
+          <option value="calm">Calm</option>
+          <option value="realistic">Realistic</option>
+          <option value="turbulent">Turbulent</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="small muted" style="margin-bottom:4px;">Innate Trait:</div>
+    <select id="cb-trait" style="margin-bottom:6px;" onchange="updateCustomBirthPreview()"></select>
+    <div id="cb-trait-desc" class="muted small" style="margin-bottom:10px;"></div>
+
+    <div class="small muted" style="margin-bottom:4px;">Birth Background:</div>
+    <select id="cb-elite" style="margin-bottom:6px;" onchange="updateCustomBirthPreview()">
+      <option value="standard">🎲 Standard Roll (1% Elite Odds)</option>
+      <option value="regular">Regular Birth (Guaranteed)</option>
+      <option value="rich">💎 Mega-Rich Billionaire Heir</option>
+      <option value="royal">👑 Born Royalty (27 Monarchies)</option>
+    </select>
+    <div id="cb-royal-note" class="muted small" style="margin-bottom:12px;"></div>
+
+    <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.95rem;" onclick="launchCustomBirth()">
+      🌍 Start Custom Life
+    </button>
+  </div>
+</div>
+
+<div id="modal-challenges" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-challenges')">
+  <div class="modal-box">
+    <div class="row" style="margin-bottom:10px;">
+      <h3>🏆 Challenge Scenarios</h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modal-challenges')">Close</button>
+    </div>
+    <div id="challenges-summary" class="muted small" style="margin-bottom:10px;"></div>
+    <div id="challenges-list" style="max-height:64vh;overflow-y:auto;"></div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -839,6 +916,131 @@
     'Oliver','Sadie','Buddy','Maddie','Comet','Penny','Leo','Chloe','Teddy','Nala'
   ];
 
+  // ==================== WAVE 7B: CHALLENGE SCENARIOS ====================
+  const CHALLENGES = [
+    {
+      id: 't1_to_t5',
+      icon: '🌍',
+      name: 'Tier 1 to Tier 5 Immigrant',
+      diff: 'Hard',
+      diffBadge: 'badge-bad',
+      setupDesc: 'Start at Age 0 in a random Tier 1 nation (Regular birth).',
+      desc: 'Rise from one of the world’s lowest-income economies, migrate to a Tier 5 nation, naturalize as a citizen, and build lasting prosperity.',
+      ctx: 'challenge_mobility',
+      buildSetup: function() {
+        const t1 = COUNTRIES.filter(x => x[2] === 1);
+        return { country: pick(t1)[0], eliteMode: 'regular', challengeId: 't1_to_t5' };
+      },
+      goals: [
+        { label: 'Emigrate to a Tier 5 nation', check: s => s.country !== s.birthCountry && getCountry(s.country).tier === 5 },
+        { label: 'Naturalize as a Citizen in that Tier 5 nation', check: s => s.country !== s.birthCountry && getCountry(s.country).tier === 5 && s.status === 'citizen' },
+        { label: 'Reach $250,000+ Net Worth', check: s => netWorth(s) >= 250000 },
+        { label: 'No violent felony conviction', check: s => !s.violentRecord }
+      ],
+      failCheck: s => s.violentRecord ? 'Violent felony conviction disqualified this run.' : null
+    },
+    {
+      id: 'self_made',
+      icon: '💰',
+      name: 'Self-Made Millionaire',
+      diff: 'Medium',
+      diffBadge: 'badge-warn',
+      setupDesc: 'Start in a random Tier 2–3 nation with $250 cash (Regular birth).',
+      desc: 'Build a seven-figure fortune without Elite inheritance, own your home free and clear, and retire cleanly.',
+      ctx: 'markets',
+      buildSetup: function() {
+        const t23 = COUNTRIES.filter(x => x[2] === 2 || x[2] === 3);
+        return { country: pick(t23)[0], eliteMode: 'regular', startCashOverride: 250, challengeId: 'self_made' };
+      },
+      goals: [
+        { label: 'Reach $1,000,000+ Net Worth', check: s => netWorth(s) >= 1000000 },
+        { label: 'Own a Debt-Free Home (Tier 5)', check: s => s.housing === 5 && !isElite(s) },
+        { label: 'Officially Retire', check: s => Boolean(s.retirement && s.retirement.retired) },
+        { label: 'Maintain a Clean Criminal Record', check: s => !s.record }
+      ],
+      failCheck: s => s.violentRecord ? 'Violent felony conviction ended the Self-Made challenge.' : null
+    },
+    {
+      id: 'political_outsider',
+      icon: '🏛️',
+      name: 'Political Outsider',
+      diff: 'Hard',
+      diffBadge: 'badge-bad',
+      setupDesc: 'Start in a random Tier 2–3 nation with the Introverted innate trait (Regular birth).',
+      desc: 'Overcome cold-networking hurdles through deep 1-on-1 alliances, climb to National Legislator, pass major reforms, and leave a Civic Foundation.',
+      ctx: 'civic_politics',
+      buildSetup: function() {
+        const t23 = COUNTRIES.filter(x => x[2] === 2 || x[2] === 3);
+        return { country: pick(t23)[0], eliteMode: 'regular', trait: 'Introverted', challengeId: 'political_outsider' };
+      },
+      goals: [
+        { label: 'Win election as National Legislator', check: s => Boolean(s.civic && (s.civic.highestOffice === 'mp' || (s.civic.office && s.civic.office.id === 'mp'))) },
+        { label: 'Pass 3+ Policy Reforms', check: s => Boolean(s.civic && s.civic.reformsPassed >= 3) },
+        { label: 'Establish a Civic Foundation', check: s => Boolean(s.civic && s.civic.foundation) }
+      ],
+      failCheck: s => s.violentRecord ? 'Violent felony permanently barred public office.' : null
+    },
+    {
+      id: 'officer_statesman',
+      icon: '🎖️',
+      name: 'Career Officer & Statesman',
+      diff: 'Medium',
+      diffBadge: 'badge-warn',
+      setupDesc: 'Start in one of the 60 real-world mandatory conscription nations (Regular birth).',
+      desc: 'Serve a full military career to earn a 12-year pension, use GI Bill education to earn a University Degree, and serve in elected office.',
+      ctx: 'veterans',
+      buildSetup: function() {
+        const consCodes = Object.keys(CONSCRIPTION_MAP);
+        return { country: pick(consCodes), eliteMode: 'regular', challengeId: 'officer_statesman' };
+      },
+      goals: [
+        { label: 'Earn a University Degree (or higher)', check: s => s.edu >= 2 },
+        { label: 'Unlock a 12-Year Military Pension', check: s => Boolean(s.military && s.military.veteran && s.military.pension > 0) },
+        { label: 'Win Elected Public Office', check: s => Boolean(s.civic && (s.civic.office || s.civic.highestOffice)) }
+      ],
+      failCheck: s => (s.military && s.military.dishonorable) ? 'Dishonorable discharge failed the Officer & Statesman challenge.' : (s.violentRecord ? 'Violent felony disqualified this run.' : null)
+    },
+    {
+      id: 'gilded_survivor',
+      icon: '👑',
+      name: 'Surviving the Gilded Cage',
+      diff: 'Hard',
+      diffBadge: 'badge-bad',
+      setupDesc: 'Born Royalty in a random monarchy under Turbulent World Pace.',
+      desc: 'Hold the crown together across decades of turbulent shocks, tabloid ambushes, and parliamentary scrutiny to secure the dynasty.',
+      ctx: 'elite_royal',
+      buildSetup: function() {
+        return { country: pick(MONARCHY_CODES), eliteMode: 'royal', pace: 'turbulent', challengeId: 'gilded_survivor' };
+      },
+      goals: [
+        { label: 'Ascend as Reigning Monarch', check: s => s.elite === 'royal' && Boolean(s.reigning) },
+        { label: 'Reach Age 65+ with Crown Approval ≥ 75', check: s => s.age >= 65 && s.elite === 'royal' && s.crownApproval >= 75 },
+        { label: 'Secure 1+ non-estranged Royal Heir', check: s => Array.isArray(s.kids) && s.kids.some(k => !k.estranged) }
+      ],
+      failCheck: s => s.elite !== 'royal' ? 'Lost royal status via Abdication or Exile.' : null
+    },
+    {
+      id: 'turbulent_survivor',
+      icon: '🌪️',
+      name: 'Turbulent World Survivor',
+      diff: 'Hard',
+      diffBadge: 'badge-bad',
+      setupDesc: 'Random global birth under Turbulent World Pace with the Anxious trait (-1 Max AP).',
+      desc: 'Weather rapid geopolitical shifts, shocks, and pandemics on reduced Action Points while staying debt-free, supported, and financially secure into your 70s.',
+      ctx: 'challenge_mobility',
+      buildSetup: function() {
+        return { country: 'random', eliteMode: 'regular', pace: 'turbulent', trait: 'Anxious', challengeId: 'turbulent_survivor' };
+      },
+      goals: [
+        { label: 'Reach Age 70+', check: s => s.age >= 70 },
+        { label: 'Zero Medical Debt', check: s => s.medicalDebt === 0 },
+        { label: 'Bonded Pet (60+) OR Strong Circle (2+ Bond 70+)', check: s => (s.pets || []).some(p => !p.sick && p.bond >= 60) || (s.social || []).filter(n => n.role !== 'Rival' && n.bond >= 70).length >= 2 },
+        { label: 'Officially Retire OR $100k+ Retirement Fund', check: s => Boolean(s.retirement && (s.retirement.retired || s.retirement.fund >= 100000)) }
+      ],
+      failCheck: () => null
+    }
+  ];
+
   const CONTEXT_NOTES = {
     birth_t1: 'World Bank: Over 700 million people globally live in extreme poverty (<$2.15/day), where early healthcare and schooling access heavily shape lifetime earnings.',
     birth_t5: 'UN Data: Fewer than 15% of the world’s population is born into Tier 5 high-income economies with strong social safety nets and passport mobility.',
@@ -874,10 +1076,13 @@
     philanthropy: 'Global Philanthropy Index: Sustained charitable endowments and local relief grants strengthen community safety nets and elevate public standing across generations.',
     retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
     vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
-    pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.'
+    pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.',
+    challenge_mobility: 'World Bank (July 2026 FY27) & UNHCR (Nov 2026): While six economies climbed income classifications in 2026, 1 in 70 people globally (1.4%) are forcibly displaced—making cross-border legal mobility and long-term asset building one of the steepest climbs in the modern world.'
   };
 
   const HELP_TOPICS = [
+    {cat:'Wave 7B: Custom & Challenges', title:'Custom Birth Setup (Start Screen)', body:'Tap 🎛️ Custom Birth on the Start Screen to pick any of the 195 UN nations, set an optional custom name, choose gender, pick your innate trait (with live effects preview), choose World Pace, and select Regular, Billionaire Heir, Born Royalty, or Standard 1% Elite Odds.'},
+    {cat:'Wave 7B: Custom & Challenges', title:'Challenge Scenarios (6 Curated Runs)', body:'Tap 🏆 Challenges on the Start Screen to launch structured runs (Tier 1 to Tier 5 Immigrant, Self-Made Millionaire, Political Outsider, Career Officer & Statesman, Surviving the Gilded Cage, and Turbulent World Survivor). Tap the live 🏆 Challenge pill in the top header anytime (0 AP) to track checklist progress; completed challenges save persistently and sync with JSON backups.'},
     {cat:'Wave 7A: Everyday Life', title:'State Pensions & Retirement (Career Tab)', body:'Normal retirement age scales by country tier (60 in Tiers 1–2, 62 in Tier 3, 64 in Tier 4, 65 in Tier 5). Every year worked builds your State Pension entitlement. Contribute 0 AP to a Private Retirement Fund (401k/IRA) for tax-advantaged growth and automatic 4% annual retirement draws. Official Retirement removes the adult unemployment penalty and grants -4 Stress / +3 Happy/yr.'},
     {cat:'Wave 7A: Everyday Life', title:'Vehicles & Commuting (Living → Home & Auto)', body:'Upgrade from Public Transit to a Used Sedan, Reliable SUV, or Luxury EV (0 AP, Age 18+). Vehicles reduce work commute stress (-2 to -6/yr) and boost Happiness, count toward Net Worth, wear down over time (0 AP Tune-Up), and auto-liquidate at depreciated market value when emigrating.'},
     {cat:'Wave 7A: Everyday Life', title:'Companion Pets (People → Pets)', body:'Adopt up to 3 companion pets (Dog, Cat, Parrot, Rabbit) from Age 6+ with optional custom names. Walk/Play (1 AP) builds Bond and restores Mood/Health; Vet Checkups (0 AP) keep aging pets healthy. Maintaining a healthy bonded pet (Bond 60+) grants a passive +2 Happy / -3 Stress/yr Companion Buffer (+1 Health/yr for Dogs).'},
@@ -1000,6 +1205,8 @@
     s.retirement = normalizeRetirement(s.retirement);
     s.vehicle = normalizeVehicle(s.vehicle);
     s.pets = normalizePets(s.pets);
+    s.customBirth = Boolean(s.customBirth);
+    s.challenge = normalizeChallenge(s.challenge);
     s.appearance = normalizeAppearance(s.appearance, s.birthCountry || s.country, s.gender, s.name);
 
     s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
@@ -1089,6 +1296,214 @@
     return Math.max(0.12, Math.min(0.92, odds));
   }
 
+
+  // ==================== WAVE 7B: CUSTOM BIRTH & CHALLENGE HELPERS ====================
+  function normalizeChallenge(ch) {
+    if (!ch || typeof ch !== 'object' || !ch.id) return null;
+    const def = CHALLENGES.find(x => x.id === ch.id);
+    if (!def) return null;
+    return {
+      id: def.id,
+      name: def.name,
+      icon: def.icon,
+      won: Boolean(ch.won),
+      wonAge: Math.max(0, Math.round(safeNum(ch.wonAge, 0))),
+      failed: Boolean(ch.failed),
+      failReason: ch.failReason ? String(ch.failReason) : ''
+    };
+  }
+
+  function getCompletedChallenges() {
+    const arr = window.Store.getChain(['wb_challenges_v6'], []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function markChallengeCompleted(id) {
+    const done = getCompletedChallenges();
+    if (!done.includes(id)) {
+      done.push(id);
+      window.Store.set('wb_challenges_v6', done);
+    }
+  }
+
+  function getChallengeProgress(s) {
+    if (!s || !s.challenge) return null;
+    const def = CHALLENGES.find(x => x.id === s.challenge.id);
+    if (!def) return null;
+    const items = def.goals.map(g => ({ label: g.label, done: Boolean(g.check(s)) }));
+    const met = items.filter(x => x.done).length;
+    return { def, items, met, total: items.length };
+  }
+
+  function evaluateChallengeState(silent) {
+    if (!state || !state.challenge || state.challenge.won || state.challenge.failed) return;
+    const prog = getChallengeProgress(state);
+    if (!prog) return;
+    const failMsg = prog.def.failCheck ? prog.def.failCheck(state) : null;
+    if (failMsg) {
+      state.challenge.failed = true;
+      state.challenge.failReason = failMsg;
+      if (!silent) {
+        addJournal(`❌ CHALLENGE FAILED (${prog.def.name}): ${failMsg}`, prog.def.ctx || null);
+        toast(`Challenge Failed: ${prog.def.name}`, 'bad');
+      }
+      saveActive();
+      return;
+    }
+    if (prog.met === prog.total) {
+      state.challenge.won = true;
+      state.challenge.wonAge = state.age;
+      markChallengeCompleted(prog.def.id);
+      if (!silent) {
+        addJournal(`🏆 CHALLENGE COMPLETED: Conquered "${prog.def.name}" at Age ${state.age}!`, prog.def.ctx || null);
+        toast(`🏆 Challenge Completed: ${prog.def.name}!`, 'gold');
+      }
+      saveActive();
+    }
+  }
+
+  function openCustomBirthModal() {
+    const searchEl = document.getElementById('cb-country-search');
+    if (searchEl) searchEl.value = '';
+    filterCustomCountries();
+    const fnEl = document.getElementById('cb-first');
+    const lnEl = document.getElementById('cb-last');
+    if (fnEl) fnEl.value = '';
+    if (lnEl) lnEl.value = '';
+    const gEl = document.getElementById('cb-gender');
+    if (gEl) gEl.value = 'random';
+    const pEl = document.getElementById('cb-pace');
+    if (pEl) pEl.value = worldPace;
+    const eEl = document.getElementById('cb-elite');
+    if (eEl) eEl.value = 'standard';
+
+    const tEl = document.getElementById('cb-trait');
+    if (tEl) {
+      const innates = TRAITS.filter(t => t.cat === 'innate');
+      tEl.innerHTML = `<option value="random">🎲 Random Innate Trait</option>` +
+        innates.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+      tEl.value = 'random';
+    }
+    updateCustomBirthPreview();
+    openModal('modal-custom-birth', false);
+  }
+
+  function filterCustomCountries() {
+    const qEl = document.getElementById('cb-country-search');
+    const sel = document.getElementById('cb-country');
+    if (!sel) return;
+    const prev = sel.value || 'random';
+    const q = (qEl ? qEl.value : '').trim().toLowerCase();
+    const sorted = COUNTRIES.slice().sort((a, b) => a[1].localeCompare(b[1]));
+    const opts = [`<option value="random">🎲 Random (Population-Weighted)</option>`];
+    let keptPrev = prev === 'random';
+    for (let i = 0; i < sorted.length; i++) {
+      const c = sorted[i];
+      if (q && c[1].toLowerCase().indexOf(q) === -1 && c[5].toLowerCase().indexOf(q) === -1) continue;
+      if (c[0] === prev) keptPrev = true;
+      const mon = MONARCHY_MAP[c[0]] ? ' 👑' : '';
+      opts.push(`<option value="${c[0]}">${c[1]}${mon} (Tier ${c[2]} • ${c[5]})</option>`);
+    }
+    sel.innerHTML = opts.join('');
+    sel.value = keptPrev ? prev : 'random';
+    updateCustomBirthPreview();
+  }
+
+  function updateCustomBirthPreview() {
+    const tSel = document.getElementById('cb-trait');
+    const tDesc = document.getElementById('cb-trait-desc');
+    if (tSel && tDesc) {
+      if (tSel.value === 'random') {
+        tDesc.textContent = 'Randomly rolls 1 of the 7 innate traits at birth.';
+      } else {
+        const obj = TRAITS.find(t => t.name === tSel.value);
+        tDesc.textContent = obj ? obj.desc : '';
+      }
+    }
+    const eSel = document.getElementById('cb-elite');
+    const cSel = document.getElementById('cb-country');
+    const rNote = document.getElementById('cb-royal-note');
+    if (eSel && cSel && rNote) {
+      if (eSel.value === 'royal') {
+        if (cSel.value !== 'random' && !MONARCHY_MAP[cSel.value]) {
+          rNote.innerHTML = '<span style="color:var(--warn);">⚠️ Selected nation is not one of the 27 monarchies — Born Royalty will spawn in a random monarchy instead (look for 👑 in the country list).</span>';
+        } else if (cSel.value !== 'random' && MONARCHY_MAP[cSel.value]) {
+          rNote.innerHTML = `<span style="color:#fcd34d;">👑 ${MONARCHY_MAP[cSel.value].house} confirmed!</span>`;
+        } else {
+          rNote.textContent = 'Spawns in a random nation from the 27 resident hereditary monarchies.';
+        }
+      } else if (eSel.value === 'rich') {
+        rNote.textContent = 'Starts with $25M–$75M Family Trust, Private Estate, and Concierge Healthcare.';
+      } else if (eSel.value === 'regular') {
+        rNote.textContent = 'Standard non-elite birth (bypasses the 1% Elite Birth roll).';
+      } else {
+        rNote.textContent = eliteTestMode ? 'Uses active Start Screen Test 100% Elite Roll.' : 'Uses standard 1% Elite Birth roll (0.5% Rich / 0.5% Royal).';
+      }
+    }
+  }
+
+  function launchCustomBirth() {
+    const country = (document.getElementById('cb-country') || {}).value || 'random';
+    const first = ((document.getElementById('cb-first') || {}).value || '').trim().slice(0, 20);
+    const last = ((document.getElementById('cb-last') || {}).value || '').trim().slice(0, 20);
+    const gender = (document.getElementById('cb-gender') || {}).value || 'random';
+    const trait = (document.getElementById('cb-trait') || {}).value || 'random';
+    const eliteMode = (document.getElementById('cb-elite') || {}).value || 'standard';
+    const pace = (document.getElementById('cb-pace') || {}).value || worldPace;
+
+    closeModal('modal-custom-birth');
+    startNewLife(null, {
+      isCustom: true,
+      country,
+      firstName: first,
+      lastName: last,
+      gender,
+      trait,
+      eliteMode,
+      pace
+    });
+  }
+
+  function openChallengesModal() {
+    const doneSet = new Set(getCompletedChallenges());
+    const sumEl = document.getElementById('challenges-summary');
+    if (sumEl) {
+      const pct = Math.round((doneSet.size / CHALLENGES.length) * 100);
+      sumEl.innerHTML = `
+        <div class="row small"><span>Completed Challenges</span><strong>${doneSet.size}/${CHALLENGES.length} (${pct}%)</strong></div>
+        <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--gold);"></div></div>`;
+    }
+    const listEl = document.getElementById('challenges-list');
+    if (listEl) {
+      listEl.innerHTML = CHALLENGES.map(ch => {
+        const isDone = doneSet.has(ch.id);
+        return `
+          <div class="card-sub" ${isDone ? 'style="border-color:var(--gold);"' : ''}>
+            <div class="row" style="margin-bottom:5px;">
+              <strong>${ch.icon} ${ch.name}</strong>
+              <span class="badge ${isDone ? 'badge-gold' : ch.diffBadge}">${isDone ? '✅ Completed' : ch.diff}</span>
+            </div>
+            <div class="muted small" style="margin-bottom:5px;">${ch.desc}</div>
+            <div class="small" style="margin-bottom:6px;color:#cbd5e1;"><strong>Setup:</strong> ${ch.setupDesc}</div>
+            <ul class="detail-list" style="margin-bottom:9px;">
+              ${ch.goals.map(g => `<li>${g.label}</li>`).join('')}
+            </ul>
+            <button type="button" class="btn btn-sm ${isDone ? 'btn-gold' : 'btn-primary'}" style="width:100%;" onclick="startChallenge('${ch.id}')">
+              ${isDone ? '🔄 Replay Challenge' : '🚀 Launch Challenge'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+    openModal('modal-challenges', false);
+  }
+
+  function startChallenge(id) {
+    const ch = CHALLENGES.find(x => x.id === id);
+    if (!ch) return;
+    closeModal('modal-challenges');
+    const setup = ch.buildSetup();
+    startNewLife(null, setup);
+  }
 
   // ==================== WAVE 7A: RETIREMENT, VEHICLES & PETS HELPERS ====================
   function escapeHtml(str) {
@@ -1983,8 +2398,10 @@
 
     const atlasEl = document.getElementById('atlas-count');
     const savedEl = document.getElementById('saved-count');
+    const chalEl = document.getElementById('chal-count');
     if (atlasEl) atlasEl.textContent = atlas.length;
     if (savedEl) savedEl.textContent = saved.length;
+    if (chalEl) chalEl.textContent = getCompletedChallenges().length;
 
     const resBtn = document.getElementById('btn-resume');
     if (resBtn) {
@@ -2081,18 +2498,26 @@
     }
   }
 
-  // ==================== START NEW LIFE (STANDARD 1% ELITE ROLL) ====================
-  function startNewLife(legacy) {
+  // ==================== START NEW LIFE (RANDOM, CUSTOM BIRTH & CHALLENGES) ====================
+  function startNewLife(legacy, custom) {
+    const prevStateRef = state;
     try {
-      const nextWorld = (legacy && legacy.world) ? normalizeWorld(_wbClone(legacy.world)) : createDefaultWorld(worldPace);
+      const cfg = (!legacy && custom && typeof custom === 'object') ? custom : null;
+      const runPace = (cfg && cfg.pace && PACE_CONFIG[cfg.pace]) ? cfg.pace : worldPace;
+      const nextWorld = (legacy && legacy.world) ? normalizeWorld(_wbClone(legacy.world)) : createDefaultWorld(runPace);
       // Temporarily bind world on a lightweight lookup context so legacy tier carries over into start cash/housing
-      const prevStateRef = state;
       state = { world: nextWorld };
 
       let elite = null, royalHouse = '', royalTitle = '', reigning = false;
       let trustFund = 0, sovereignStipend = 0, trustStanding = 0, crownApproval = 0;
       let c = null;
-      const gender = legacy ? legacy.gender : (Math.random() < 0.5 ? 'M' : 'F');
+      const gender = legacy
+        ? legacy.gender
+        : ((cfg && (cfg.gender === 'M' || cfg.gender === 'F')) ? cfg.gender : (Math.random() < 0.5 ? 'M' : 'F'));
+
+      const pickRequestedCountry = () => (cfg && cfg.country && cfg.country !== 'random' && COUNTRY_MAP[cfg.country])
+        ? getCountry(cfg.country)
+        : weightedBirthCountry();
 
       if (legacy) {
         c = getCountry(legacy.country);
@@ -2109,25 +2534,31 @@
           crownApproval = 76;
         }
       } else {
-        const rollChance = eliteTestMode ? 1.0 : 0.01;
-        if (Math.random() < rollChance) {
-          if (Math.random() < 0.5) {
-            elite = 'rich';
-            c = weightedBirthCountry();
-            trustFund = randInt(25, 75) * 1000000;
-            trustStanding = 78;
-          } else {
-            elite = 'royal';
-            const monCode = pick(MONARCHY_CODES);
-            c = getCountry(monCode);
-            royalHouse = MONARCHY_MAP[monCode].house;
-            reigning = false;
-            royalTitle = getRoyalTitle(monCode, gender, false);
-            sovereignStipend = Math.round(600000 + ((c.tier - 1) / 4) * 1800000);
-            crownApproval = 76;
-          }
+        const eliteMode = (cfg && cfg.eliteMode) ? cfg.eliteMode : 'standard';
+        let chosenElite = null;
+        if (eliteMode === 'rich') chosenElite = 'rich';
+        else if (eliteMode === 'royal') chosenElite = 'royal';
+        else if (eliteMode === 'standard') {
+          const rollChance = eliteTestMode ? 1.0 : 0.01;
+          if (Math.random() < rollChance) chosenElite = Math.random() < 0.5 ? 'rich' : 'royal';
+        }
+
+        if (chosenElite === 'rich') {
+          elite = 'rich';
+          c = pickRequestedCountry();
+          trustFund = randInt(25, 75) * 1000000;
+          trustStanding = 78;
+        } else if (chosenElite === 'royal') {
+          elite = 'royal';
+          const monCode = (cfg && cfg.country && MONARCHY_MAP[cfg.country]) ? cfg.country : pick(MONARCHY_CODES);
+          c = getCountry(monCode);
+          royalHouse = MONARCHY_MAP[monCode].house;
+          reigning = false;
+          royalTitle = getRoyalTitle(monCode, gender, false);
+          sovereignStipend = Math.round(600000 + ((c.tier - 1) / 4) * 1800000);
+          crownApproval = 76;
         } else {
-          c = weightedBirthCountry();
+          c = pickRequestedCountry();
         }
       }
 
@@ -2136,7 +2567,12 @@
         nm = { first: legacy.firstName, last: legacy.lastName, full: legacy.name };
         parentsArr = legacy.parents;
       } else {
-        nm = genPersonName(c.pool, gender, null, []);
+        const genNm = genPersonName(c.pool, gender, null, []);
+        const cleanFirst = (cfg && cfg.firstName) ? escapeHtml(cfg.firstName.trim().slice(0, 20)) : '';
+        const cleanLast = (cfg && cfg.lastName) ? escapeHtml(cfg.lastName.trim().slice(0, 20)) : '';
+        const fName = cleanFirst || genNm.first;
+        const lName = cleanLast || genNm.last;
+        nm = { first: fName, last: lName, full: fName + ' ' + lName };
         const mother = genPersonName(c.pool, 'F', nm.last, [nm.first]);
         const father = genPersonName(c.pool, 'M', nm.last, [nm.first, mother.first]);
         parentsArr = [
@@ -2145,7 +2581,10 @@
         ];
       }
 
-      const innate = pick(TRAITS.filter(t => t.cat === 'innate')).name;
+      const innatePool = TRAITS.filter(t => t.cat === 'innate');
+      const innate = (cfg && cfg.trait && cfg.trait !== 'random' && innatePool.some(t => t.name === cfg.trait))
+        ? cfg.trait
+        : pick(innatePool).name;
       const m = tierMult(c.tier);
 
       let startCash, startHousing, startHomeVal = 0;
@@ -2167,9 +2606,13 @@
         startHousing = 5;
         startHomeVal = 0;
       } else {
-        startCash = Math.round((750 + Math.random() * 1400) * m);
+        startCash = (cfg && Number.isFinite(cfg.startCashOverride))
+          ? Math.max(0, Math.round(cfg.startCashOverride))
+          : Math.round((750 + Math.random() * 1400) * m);
         startHousing = (c.tier <= 1 && Math.random() < 0.35) ? 1 : 2;
       }
+
+      const chalDef = (cfg && cfg.challengeId) ? CHALLENGES.find(x => x.id === cfg.challengeId) : null;
 
       const startConditions = [];
       if (legacy && Array.isArray(legacy.inheritedConditions) && legacy.inheritedConditions.length) {
@@ -2208,6 +2651,8 @@
         retirement: normalizeRetirement({}),
         vehicle: normalizeVehicle(elite && (!legacy || legacy.age >= 18) ? { tier: 3, condition: 100, value: Math.round(VEHICLES[3].price * m), age: 0 } : {}),
         pets: normalizePets([]),
+        customBirth: Boolean(cfg && cfg.isCustom),
+        challenge: chalDef ? { id: chalDef.id, name: chalDef.name, icon: chalDef.icon, won: false, wonAge: 0, failed: false, failReason: '' } : null,
         appearance: generateAppearance(c.code, gender, legacy ? legacy.parentAppearance : null)
       });
 
@@ -2225,7 +2670,14 @@
         addJournal(`👑 ELITE BIRTH: Born ${royalTitle} ${state.name} of the ${royalHouse} in ${c.name} (${c.region}, Tier ${c.tier})! Residence: Royal Palace, Royal Physicians, and ${moneyShort(sovereignStipend)}/yr Sovereign Stipend at 18. Innate trait: ${innate}.${condNote}`, 'elite_royal');
         toast(`👑 Elite Birth! ${royalTitle} of ${c.name} (${royalHouse})!`, 'gold');
       } else {
-        addJournal(`Born in ${c.name} (${c.region}, Tier ${c.tier}) as ${state.name}. Innate trait: ${innate}.${condNote}`, c.tier <= 2 ? 'birth_t1' : 'birth_t5');
+        const customTag = state.customBirth ? ' [Custom Birth]' : '';
+        addJournal(`Born in ${c.name} (${c.region}, Tier ${c.tier}) as ${state.name}.${customTag} Innate trait: ${innate}.${condNote}`, c.tier <= 2 ? 'birth_t1' : 'birth_t5');
+      }
+      if (chalDef) {
+        addJournal(`🏆 CHALLENGE STARTED: ${chalDef.name} — ${chalDef.desc}`, chalDef.ctx || null);
+        toast(`🏆 Challenge Started: ${chalDef.name}!`, 'gold');
+      } else if (state.customBirth && !elite) {
+        toast(`🎛️ Custom Birth in ${c.name}!`, 'good');
       }
 
       activeTab = 'life'; peopleSub = 'family'; livingSub = 'housing'; emigQuery = '';
@@ -2338,9 +2790,21 @@
     const tierArrow = c.tierDelta > 0 ? ' ↑' : (c.tierDelta < 0 ? ' ↓' : '');
     document.getElementById('hdr-loc').textContent = `📍 ${c.name} (Tier ${c.tier}${tierArrow})${abroadTag} • Gen ${state.gen} • ${state.world.year}`;
 
+    evaluateChallengeState(false);
+
     const alertBox = document.getElementById('hdr-world-alerts');
     if (alertBox) {
       const pills = [];
+      if (state.challenge) {
+        const prog = getChallengeProgress(state);
+        if (state.challenge.won) {
+          pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('challenge')">🏆 ${state.challenge.name} WON! <span class="info-dot">ⓘ</span></button>`);
+        } else if (state.challenge.failed) {
+          pills.push(`<button type="button" class="badge badge-bad badge-tap" onclick="openDetailPopup('challenge')">❌ Challenge Failed <span class="info-dot">ⓘ</span></button>`);
+        } else if (prog) {
+          pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('challenge')">🏆 Challenge (${prog.met}/${prog.total}) <span class="info-dot">ⓘ</span></button>`);
+        }
+      }
       if (hasActivePandemic(state)) pills.push(`<button type="button" class="badge badge-bad badge-tap" onclick="openDetailPopup('pandemic')">🦠 Pandemic (${state.world.pandemic.active.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`);
       const aiW = getActiveAiWave(state);
       if (aiW) pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('ai')">🤖 AI Wave (${aiW.yearsLeft}y)${isAiProtected(state) ? ' • Shielded' : ''} <span class="info-dot">ⓘ</span></button>`);
@@ -5465,6 +5929,11 @@
     }
     if (state.civic.totalDonated > 0) civicNotes.push(`💛 Donated ${money(state.civic.totalDonated)}`);
     if (state.retirement && state.retirement.retired) civicNotes.push(`🏖️ Retired (${state.retirement.workYears} career yrs)`);
+    if (state.challenge) {
+      civicNotes.push(state.challenge.won
+        ? `🏆 Completed: ${state.challenge.name} (Age ${state.challenge.wonAge})`
+        : `🏆 Challenge: ${state.challenge.name} (${state.challenge.failed ? 'Failed' : 'Incomplete'})`);
+    }
     const civicLine = civicNotes.length ? `<div class="row-wrap" style="margin-bottom:10px;">${civicNotes.map(t => `<span class="badge">${t}</span>`).join('')}</div>` : '';
 
     const obitPort = `<div class="portrait-frame" style="width:92px;height:92px;">${renderPortraitSVG(state, 92, true)}</div>`;
@@ -5800,6 +6269,24 @@
             <li><strong>Military Pension:</strong> ${mil.pension > 0 ? `<strong>${money(mil.pension)}/yr</strong> lifetime` : 'Unlocked at 12+ total years served'}</li>
           </ul></div>`;
       }
+    } else if (kind === 'challenge' && state.challenge) {
+      const prog = getChallengeProgress(state);
+      if (!prog) return;
+      badgeCls = state.challenge.won ? 'badge badge-gold' : (state.challenge.failed ? 'badge badge-bad' : 'badge badge-warn');
+      badgeTxt = state.challenge.won
+        ? `🏆 Completed at Age ${state.challenge.wonAge} • 0 AP`
+        : (state.challenge.failed ? '❌ Challenge Failed • 0 AP' : `Challenge Progress: ${prog.met}/${prog.total} • 0 AP`);
+      title = `${prog.def.icon} ${prog.def.name}`;
+      body = `
+        <p class="muted small">${prog.def.desc}</p>
+        ${state.challenge.failed ? `<div class="card-sub small" style="border-color:var(--bad);color:var(--bad);"><strong>Failed:</strong> ${escapeHtml(state.challenge.failReason)}</div>` : ''}
+        <div class="card-sub">
+          <strong class="small">Scenario Objectives (${prog.met}/${prog.total})</strong>
+          <ul class="detail-list" style="list-style:none;padding-left:2px;">
+            ${prog.items.map(it => `<li>${it.done ? '✅' : '⬜'} <span style="${it.done ? 'color:var(--good);' : ''}">${it.label}</span></li>`).join('')}
+          </ul>
+        </div>
+        ${showContext && prog.def.ctx && CONTEXT_NOTES[prog.def.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[prog.def.ctx]}</p></details>` : ''}`;
     } else if (kind === 'retirement') {
       const ret = state.retirement;
       const retAge = getRetirementAge(c);
@@ -5877,9 +6364,10 @@
 
   function buildBackupPayload() {
     return JSON.stringify({
-      v: 6,
+      v: 7,
       atlas: window.Store.getChain(['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'], []),
       saved: window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []),
+      challenges: getCompletedChallenges(),
       active: window.Store.getChain(['wb_active_v6', 'wb_active_v5', 'wb_active_v4'], null)
     });
   }
@@ -5919,6 +6407,7 @@
       const data = JSON.parse(document.getElementById('backup-text').value);
       const curA = window.Store.getChain(['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'], []);
       const curS = window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []);
+      const curC = getCompletedChallenges();
 
       // FIX #3: Flush cache before writing restored data
       window.Store.flushCache();
@@ -5926,9 +6415,11 @@
       if (merge) {
         window.Store.set('wb_atlas_v6', Array.from(new Set([...curA, ...(data.atlas || [])])));
         window.Store.set('wb_saved_v6', [...(data.saved || []), ...curS].slice(0, 60));
+        window.Store.set('wb_challenges_v6', Array.from(new Set([...curC, ...(data.challenges || [])])));
       } else {
         window.Store.set('wb_atlas_v6', data.atlas || []);
         window.Store.set('wb_saved_v6', data.saved || []);
+        window.Store.set('wb_challenges_v6', Array.isArray(data.challenges) ? data.challenges : []);
         if (data.active) window.Store.set('wb_active_v6', normalizeState(data.active));
         else window.Store.remove('wb_active_v6');
       }
@@ -5944,6 +6435,8 @@
   // Expose interactive handlers globally
   Object.assign(window, {
     startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, toggleEliteOdds,
+    openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
+    openChallengesModal, startChallenge,
     switchTab, setPeopleSub, setLivingSub, ageUp,
     doFamilyBoardGala, doPrivateJetRetreat, doRoyalGala, doPalaceRetreat, openAbdicateModal, confirmAbdicate,
     togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
