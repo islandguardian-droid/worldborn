@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 6A)</title>
+<title>Worldborn — Global Life Simulator (Wave 6B)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -222,10 +222,10 @@
   <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
   <div class="card" style="text-align:center;padding:24px 16px;">
-    <div class="badge" style="margin-bottom:8px;">Wave 6A • 195 UN Nations • Offline Ready</div>
+    <div class="badge" style="margin-bottom:8px;">Wave 6B • 195 UN Nations • Offline Ready</div>
     <div class="hero-title">WORLDBORN</div>
     <p class="muted" style="margin:8px auto 18px;max-width:395px;">
-      Population-weighted global life simulator. Navigate evolving geopolitics, pandemics, AI career waves, borders, healthcare, markets, social circles, elite legacies, and multi-generation dynasties.
+      Population-weighted global life simulator. Navigate evolving geopolitics, pandemics, AI waves, military service, local politics, borders, healthcare, markets, elite legacies, and multi-generation dynasties.
     </p>
 
     <button id="btn-start-new" type="button" class="btn btn-primary" style="padding:13px;font-size:1rem;margin-bottom:10px;" onclick="startNewLife()">
@@ -386,7 +386,7 @@
       <h3>❓ Worldborn Help Guide (0 AP)</h3>
       <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
     </div>
-    <input id="help-search" type="text" placeholder="Search World Pace, pandemics, AI waves, shocks, Elite Births, AP, healthcare, visas..." oninput="renderHelpList()">
+    <input id="help-search" type="text" placeholder="Search conscription, military, veterans, civic, politics, pandemics, AI waves, Elite Births..." oninput="renderHelpList()">
     <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
   </div>
 </div>
@@ -675,6 +675,42 @@
     'Cognitive AI Labor Transition'
   ];
 
+  // ==================== WAVE 6B: MILITARY CONSCRIPTION & CIVIC DATA ====================
+  // Real-world active mandatory conscription nations (term in years, bothGenders flag)
+  const CONSCRIPTION_MAP = {
+    KR:{term:2, both:false}, IL:{term:2, both:true}, SG:{term:2, both:false}, FI:{term:1, both:false},
+    NO:{term:1, both:true}, SE:{term:1, both:true}, DK:{term:1, both:false}, CH:{term:1, both:false},
+    AT:{term:1, both:false}, GR:{term:1, both:false}, CY:{term:1, both:false}, EE:{term:1, both:false},
+    LT:{term:1, both:false}, LV:{term:1, both:false}, TR:{term:1, both:false}, RU:{term:1, both:false},
+    UA:{term:2, both:false}, BY:{term:2, both:false}, AM:{term:2, both:false}, AZ:{term:2, both:false},
+    GE:{term:1, both:false}, KZ:{term:1, both:false}, UZ:{term:1, both:false}, TM:{term:2, both:false},
+    TJ:{term:2, both:false}, KG:{term:1, both:false}, IR:{term:2, both:false}, EG:{term:2, both:false},
+    DZ:{term:1, both:false}, TN:{term:1, both:false}, MA:{term:1, both:false}, AE:{term:1, both:false},
+    QA:{term:1, both:false}, KW:{term:1, both:false}, SY:{term:2, both:false}, KP:{term:3, both:true},
+    MM:{term:2, both:false}, TH:{term:2, both:false}, VN:{term:2, both:false}, LA:{term:2, both:false},
+    KH:{term:2, both:false}, ER:{term:3, both:true}, AO:{term:2, both:false}, SN:{term:2, both:false},
+    BJ:{term:1, both:true}, ML:{term:2, both:true}, MZ:{term:2, both:false}, SS:{term:2, both:false},
+    SD:{term:2, both:false}, TD:{term:2, both:true}, CU:{term:2, both:false}, BR:{term:1, both:false},
+    CO:{term:1, both:false}, MX:{term:1, both:false}, CL:{term:1, both:false}, PY:{term:1, both:false},
+    BO:{term:1, both:false}, GT:{term:1, both:false}, SV:{term:1, both:false}, VE:{term:2, both:false}
+  };
+
+  const MIL_RANKS = [
+    { name:'Private / Conscript', pay:24000 },
+    { name:'Corporal', pay:31000 },
+    { name:'Sergeant', pay:41000 },
+    { name:'Second Lieutenant', pay:54000 },
+    { name:'Captain', pay:72000 },
+    { name:'Major', pay:94000 },
+    { name:'Colonel', pay:122000 }
+  ];
+
+  const CIVIC_OFFICES = [
+    { id:'council', title:'City Councilor', minAge:21, minRep:25, cost:1800, stipend:24000, prevReq:null, stabBonus:3 },
+    { id:'mayor', title:'Mayor / Regional Governor', minAge:26, minRep:50, cost:9000, stipend:68000, prevReq:'council', stabBonus:4 },
+    { id:'mp', title:'National Legislator', minAge:30, minRep:72, cost:28000, stipend:118000, prevReq:'mayor', stabBonus:5 }
+  ];
+
   const CONTEXT_NOTES = {
     birth_t1: 'World Bank: Over 700 million people globally live in extreme poverty (<$2.15/day), where early healthcare and schooling access heavily shape lifetime earnings.',
     birth_t5: 'UN Data: Fewer than 15% of the world’s population is born into Tier 5 high-income economies with strong social safety nets and passport mobility.',
@@ -702,10 +738,18 @@
     world_shock: 'IMF & Global Risk Benchmarks: Regional inflation spikes, sovereign recessions, and civil unrest typically persist 2–4 years, reshaping local purchasing power, labor markets, and emigration flows.',
     asylum_unrest: 'UNHCR Global Trends: Active armed conflict, civil unrest, and severe institutional breakdown are the primary legal grounds elevating refugee and asylum recognition rates under the 1951 Convention.',
     pandemic: 'WHO & IMF Pandemic Studies: Major global pandemics occur roughly every 35–50 years, straining hospitals, triggering sharp Year-1 equity drawdowns followed by fiscal recovery, and halting cross-border visas.',
-    ai_wave: 'WEF Future of Jobs & IMF AI Exposure: Automation waves disproportionately displace routine clerical and retail tasks while boosting demand for technical, clinical, and physical skilled trades—making reskilling and peer referrals key buffers.'
+    ai_wave: 'WEF Future of Jobs & IMF AI Exposure: Automation waves disproportionately displace routine clerical and retail tasks while boosting demand for technical, clinical, and physical skilled trades—making reskilling and peer referrals key buffers.',
+    conscription: 'Global Defense Data: Roughly 60 UN member states enforce active mandatory military service (including South Korea, Finland, Israel, Singapore, and Switzerland), with many high-income states offering civilian alternative service.',
+    veterans: 'Veteran Transition Studies: Education grants (such as GI Bill models), healthcare coverage, and structured transition programs significantly improve post-service earnings and civic leadership while mitigating deployment stress.',
+    civic_politics: 'World Bank Governance Indicators: Accountable local councils, mayors, and national legislators measurably improve institutional stability, infrastructure resilience, and long-term economic tier mobility.',
+    activism: 'Civic Space Monitoring: Community organizing and volunteering build social trust everywhere, though public protest carries heightened legal and policing risks in low-stability regimes.',
+    philanthropy: 'Global Philanthropy Index: Sustained charitable endowments and local relief grants strengthen community safety nets and elevate public standing across generations.'
   };
 
   const HELP_TOPICS = [
+    {cat:'Wave 6B: Military & Civic', title:'Mandatory Conscription (Ages 18–20)', body:'Citizens in ~60 real-world conscription countries receive a Draft Notice between Ages 18–20 (respecting gender rules like universal conscription in Israel, Norway & Sweden). Choose Active Duty (free barracks, military healthcare, Veteran perks), Deferment (University/Health), Civilian Alternative Service (Tier 3+), Draft Evasion (Heat/Record risk), or Elite Rich quiet exemption.'},
+    {cat:'Wave 6B: Military & Civic', title:'Voluntary Military Service & Veterans', body:'Adults Age 18–32 in any of the 195 nations can enlist in the Enlisted or Officer (Uni Degree) track via Career. Serving grants military pay, free healthcare, barracks housing, and deployment hazard pay/risk. Honorable Discharge unlocks Veteran status: -60% University/Postgrad tuition (GI Bill), +10% civilian hiring pay, +15% election win odds, and a lifetime Pension after 12+ yrs served.'},
+    {cat:'Wave 6B: Military & Civic', title:'Living → Civic (Politics, Activism, Philanthropy)', body:'Build Civic Reputation (0–100) via volunteering, rallies, and philanthropy. Citizens Age 21+ (non-Royal) can run for City Councilor → Mayor/Governor → National Legislator. Passing Policy Reforms (1 AP) directly boosts your nation’s Wave 6A Stability! Establish a Civic Foundation for lasting reputation and stability.'},
     {cat:'Wave 6A: Dynamic World', title:'World Pace (Calm / Realistic / Turbulent)', body:'Set on the Start Screen before beginning a Gen-1 life (carries over across Continue as Child). Controls geopolitical tier drift speed, regional shock frequency, pandemic risk, and AI wave cadence.'},
     {cat:'Wave 6A: Dynamic World', title:'Evolving Country Tiers & Regional Shocks', body:'All 195 nations gradually drift in stability (0-100) and can rise or fall in Economic Tier across decades and generations. Periodic 2-4 yr Regional Shocks (Inflation, Recession, Civil Unrest) alter costs, wages, and stability—and active Unrest/Crisis significantly boosts Asylum approval odds in Migration.'},
     {cat:'Wave 6A: Dynamic World', title:'Global Pandemics', body:'Under Realistic pace (~2-2.5%/yr, 2-3 yr duration, 15-yr cooldown), pandemics double acute illness odds (Wave 5B), freeze Legal Visas worldwide (Wave 3A), trigger a Year-1 market dip followed by a post-pandemic recovery (Wave 2A), and accelerate social circle drift (Wave 5A).'},
@@ -817,9 +861,94 @@
     s.networkShieldWaveId = Math.max(0, Math.round(safeNum(s.networkShieldWaveId, 0)));
     s.referralJobBoost = Boolean(s.referralJobBoost);
     s.world = normalizeWorld(s.world);
+    s.military = normalizeMilitary(s.military);
+    s.civic = normalizeCivic(s.civic);
 
     s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
     return s;
+  }
+
+  // ==================== WAVE 6B: MILITARY & CIVIC HELPERS ====================
+  function normalizeMilitary(m) {
+    const src = (m && typeof m === 'object') ? m : {};
+    return {
+      active: Boolean(src.active),
+      type: (src.type === 'conscript' || src.type === 'volunteer' || src.type === 'alt') ? src.type : null,
+      rankIdx: Math.max(0, Math.min(MIL_RANKS.length - 1, Math.round(safeNum(src.rankIdx, 0)))),
+      yearsLeft: Math.max(0, Math.round(safeNum(src.yearsLeft, 0))),
+      yearsServed: Math.max(0, Math.round(safeNum(src.yearsServed, 0))),
+      promoProg: Math.max(0, Math.min(100, Math.round(safeNum(src.promoProg, 0)))),
+      veteran: Boolean(src.veteran),
+      dishonorable: Boolean(src.dishonorable),
+      draftResolved: Boolean(src.draftResolved),
+      draftDeferredUntil: Math.max(0, Math.round(safeNum(src.draftDeferredUntil, 0))),
+      pension: Math.max(0, Math.round(safeNum(src.pension, 0))),
+      commendations: Math.max(0, Math.round(safeNum(src.commendations, 0)))
+    };
+  }
+
+  function normalizeCivic(cv) {
+    const src = (cv && typeof cv === 'object') ? cv : {};
+    let office = null;
+    if (src.office && typeof src.office === 'object' && src.office.id) {
+      office = {
+        id: src.office.id,
+        title: src.office.title || 'Public Official',
+        termLeft: Math.max(1, Math.round(safeNum(src.office.termLeft, 4))),
+        stipend: Math.max(0, Math.round(safeNum(src.office.stipend, 20000))),
+        approval: Math.max(0, Math.min(100, Math.round(safeNum(src.office.approval, 60)))),
+        stabBonus: Math.max(1, Math.round(safeNum(src.office.stabBonus, 3)))
+      };
+    }
+    return {
+      reputation: Math.max(0, Math.min(100, Math.round(safeNum(src.reputation, 10)))),
+      office,
+      highestOffice: src.highestOffice || null,
+      termsServed: Math.max(0, Math.round(safeNum(src.termsServed, 0))),
+      totalDonated: Math.max(0, Math.round(safeNum(src.totalDonated, 0))),
+      foundation: Boolean(src.foundation),
+      electionCooldown: Math.max(0, Math.round(safeNum(src.electionCooldown, 0))),
+      reformsPassed: Math.max(0, Math.round(safeNum(src.reformsPassed, 0)))
+    };
+  }
+
+  function isServingMilitary(s) {
+    const st = s || state;
+    return Boolean(st && st.military && st.military.active);
+  }
+
+  function getMilitaryAnnualPay(s) {
+    const st = s || state;
+    if (!isServingMilitary(st)) return 0;
+    const c = getCountry(st.country);
+    const mult = tierMult(c.tier);
+    if (st.military.type === 'alt') return Math.round(16000 * mult);
+    const rank = MIL_RANKS[st.military.rankIdx] || MIL_RANKS[0];
+    const base = st.military.type === 'conscript' ? Math.round(rank.pay * 0.65) : rank.pay;
+    return Math.round(base * mult);
+  }
+
+  function boostCountryStability(code, delta) {
+    if (!state || !state.world) return;
+    const base = getBaseCountry(code);
+    const cur = getCountryStability(base.code, state.world);
+    const next = Math.max(8, Math.min(98, cur + delta));
+    state.world.stability[base.code] = next;
+    if (delta > 0) state.world.tierTrends[base.code] = 'rising';
+  }
+
+  function getElectionWinOdds(offObj) {
+    if (!state || !offObj) return 0.25;
+    let odds = 0.26 + ((state.civic.reputation - offObj.minRep) * 0.009);
+    if (state.traits.includes('Charismatic')) odds += 0.12;
+    if (state.traits.includes('Empathic')) odds += 0.06;
+    if (state.military.veteran) odds += 0.15;
+    const closeNet = state.social.filter(n => n.role !== 'Rival' && n.bond >= 65).length;
+    odds += Math.min(0.14, closeNet * 0.06);
+    if (state.civic.foundation) odds += 0.08;
+    if (state.elite === 'rich') odds += 0.10;
+    if (state.civic.termsServed > 0) odds += 0.08;
+    return Math.max(0.12, Math.min(0.92, odds));
   }
 
   // ==================== WAVE 6A: WORLD STATE HELPERS ====================
@@ -1056,6 +1185,9 @@
         ? { label:'Royal Physicians (Elite)', badge:'badge-gold', desc:'Private palace medical team provides top-tier clinic, specialist, and rehab care at zero cost.' }
         : { label:'Concierge Healthcare (Elite)', badge:'badge-gold', desc:'Private retainer physicians cover all clinic, specialist, and rehab visits with zero medical debt.' };
     }
+    if (isServingMilitary(s)) {
+      return { label:'Military Medical Corps', badge:'badge-good', desc:'Active service members receive full clinical, specialist, and rehab care at zero out-of-pocket cost.' };
+    }
     const hc = getCountry(s.country).hc;
     if (hc === 'univ') return { label:'Universal / Single-Payer', badge:'badge-good', desc:'Public coverage keeps copays very low, though non-urgent specialist waitlists can occur.' };
     if (hc === 'emp') return { label:'Employer / Mixed Insurance', badge:'badge-warn', desc:'Employed workers receive coverage; unemployed adults must enroll in a Private Plan or risk high bills.' };
@@ -1063,30 +1195,30 @@
   }
 
   function hasCoverage(s) {
-    if (isElite(s)) return true;
+    if (isElite(s) || isServingMilitary(s)) return true;
     const c = getCountry(s.country);
     if (c.hc === 'univ') return true;
-    if (c.hc === 'emp') return Boolean(s.job || s.privateInsurance || s.age < 18);
+    if (c.hc === 'emp') return Boolean(s.job || (s.civic && s.civic.office) || s.privateInsurance || s.age < 18);
     return Boolean(s.privateInsurance);
   }
 
   function getPrivatePlanAnnualCost(c) { return Math.round((c.hc === 'emp' ? 2800 : 1200) * tierMult(c.tier)); }
   function getClinicVisitCost(s) {
-    if (isElite(s)) return 0;
+    if (isElite(s) || isServingMilitary(s)) return 0;
     const c = getCountry(s.country), m = tierMult(c.tier);
     if (c.hc === 'univ') return Math.round(25 * m);
     if (c.hc === 'emp') return hasCoverage(s) ? Math.round(95 * m) : Math.round(520 * m);
     return Math.round(260 * m);
   }
   function getSpecialistCost(s) {
-    if (isElite(s)) return 0;
+    if (isElite(s) || isServingMilitary(s)) return 0;
     const c = getCountry(s.country), m = tierMult(c.tier);
     if (c.hc === 'univ') return Math.round(45 * m);
     if (c.hc === 'emp') return hasCoverage(s) ? Math.round(220 * m) : Math.round(1400 * m);
     return Math.round(600 * m);
   }
   function getRehabCost(s) {
-    if (isElite(s)) return 0;
+    if (isElite(s) || isServingMilitary(s)) return 0;
     const c = getCountry(s.country), m = tierMult(c.tier);
     if (c.hc === 'univ') return Math.round(80 * m);
     if (c.hc === 'emp') return hasCoverage(s) ? Math.round(650 * m) : Math.round(3800 * m);
@@ -1370,7 +1502,9 @@
         elite, trustFund, trustStanding, crownApproval, sovereignStipend,
         royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
         upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
-        world: nextWorld
+        world: nextWorld,
+        military: normalizeMilitary({}),
+        civic: normalizeCivic({ reputation: legacy ? Math.max(10, Math.min(35, safeNum(legacy.inheritCivicRep, 10))) : (elite ? 22 : 10) })
       });
 
       state.ap = getMaxAp(state);
@@ -1506,6 +1640,15 @@
       if (aiW) pills.push(`<span class="badge badge-violet">🤖 AI Wave (${aiW.yearsLeft}y)${isAiProtected(state) ? ' • Shielded' : ''}</span>`);
       const locShocks = getRegionShocks(c.region);
       locShocks.forEach(sh => pills.push(`<span class="badge badge-warn">⚡ ${sh.name} (${sh.yearsLeft}y)</span>`));
+      if (isServingMilitary(state)) {
+        const rName = state.military.type === 'alt' ? 'Alt. Service' : (MIL_RANKS[state.military.rankIdx] || MIL_RANKS[0]).name;
+        pills.push(`<span class="badge badge-good">🪖 ${rName} (${state.military.yearsLeft}y)</span>`);
+      } else if (state.military.veteran) {
+        pills.push(`<span class="badge">🎖️ Veteran</span>`);
+      }
+      if (state.civic && state.civic.office) {
+        pills.push(`<span class="badge badge-gold">🏛️ ${state.civic.office.title}</span>`);
+      }
       if (pills.length) {
         alertBox.style.display = 'flex';
         alertBox.innerHTML = pills.join('');
@@ -1961,13 +2104,66 @@
         <div class="muted small" style="margin-top:6px;">${closeNetwork.length === 0 ? 'Build a Friend or Mentor to Bond 65+ in People → Social Circle to unlock Referrals &amp; AI Shield.' : (state.referralCooldown > 0 ? `Referral cooldown: ${state.referralCooldown} yr(s)` : `Ready: ${closeNetwork[0].name} (${closeNetwork[0].role}) can vouch for a promotion${aiWave ? ' & shield against AI layoffs' : ''}.`)}</div>`;
     }
 
+    // Wave 6B: Active Military Service & Voluntary Enlistment Card
+    const mil = state.military;
+    const consInfo = CONSCRIPTION_MAP[c.code];
+    let militaryCardHtml = '';
+    if (mil.active) {
+      const rankObj = MIL_RANKS[mil.rankIdx] || MIL_RANKS[0];
+      const milPay = getMilitaryAnnualPay(state);
+      const isAlt = mil.type === 'alt';
+      militaryCardHtml = `
+        <div class="card" style="border-color:var(--good);">
+          <div class="row" style="margin-bottom:6px;">
+            <h3>🪖 ${isAlt ? 'Civilian Alternative Service' : (mil.type === 'conscript' ? 'Mandatory Military Service' : 'Active Military Duty')}</h3>
+            <span class="badge badge-good">${mil.yearsLeft} yr${mil.yearsLeft === 1 ? '' : 's'} left</span>
+          </div>
+          <div class="small" style="margin-bottom:6px;">
+            ${isAlt ? 'Assignment: <strong>Public Hospital &amp; Relief Corps</strong>' : `Rank: <strong>${rankObj.name}</strong>`} • Stipend: <strong>${money(milPay)}/yr</strong> • Total Served: <strong>${mil.yearsServed} yr(s)</strong>
+          </div>
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <span class="badge badge-good">Free Military Healthcare</span>
+            ${state.housing <= 3 ? '<span class="badge">Free Barracks Housing</span>' : ''}
+            ${mil.commendations > 0 ? `<span class="badge badge-gold">🎖️ ${mil.commendations} Commendation${mil.commendations > 1 ? 's' : ''}</span>` : ''}
+          </div>
+          ${!isAlt ? `
+            <div class="row small"><span>Promotion Readiness</span><strong>${mil.promoProg}%</strong></div>
+            <div class="bar-bg" style="margin-bottom:10px;"><div class="bar-fill" style="width:${mil.promoProg}%;background:var(--good);"></div></div>
+          ` : ''}
+          <div class="grid-2">
+            <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doMilitaryDrill()">${isAlt ? '🏥 Community Shift (1 AP)' : '🎖️ Military Drills (1 AP)'}</button>
+            <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="doMilitaryStudy()">📚 Service Course (1 AP)</button>
+          </div>
+          ${!isAlt && mil.yearsLeft <= 1 ? `<button type="button" class="btn btn-sm btn-good" style="margin-top:8px;width:100%;" onclick="reenlistMilitary()">🔄 Re-enlist +4 Years (0 AP — Build 12-Yr Pension)</button>` : ''}
+        </div>`;
+      jobCard = `<p class="muted small">Civilian employment is paused while serving on active ${isAlt ? 'alternative' : 'military'} duty. Complete your term to unlock Veteran hiring &amp; GI Bill tuition benefits.</p>`;
+    } else if (state.age >= 18) {
+      const canEnlist = state.age <= 32 && state.status !== 'undocumented' && !state.violentRecord && !mil.dishonorable;
+      const enlistEst = Math.round(MIL_RANKS[0].pay * tierMult(c.tier));
+      const officerEst = Math.round(MIL_RANKS[3].pay * tierMult(c.tier));
+      const vetSummary = mil.veteran
+        ? `<div class="card-sub small" style="border-color:var(--accent);margin-bottom:8px;">🎖️ <strong>Honorable Veteran</strong> (${mil.yearsServed} yrs served${mil.pension > 0 ? ` • Pension: <strong>${money(mil.pension)}/yr</strong>` : ''}). Active perks: <strong>-60% Uni Tuition (GI Bill)</strong>, <strong>+10% Civilian Starting Pay</strong>, <strong>+15% Election Odds</strong>.</div>`
+        : '';
+      const consNote = (consInfo && !mil.draftResolved && state.age <= 20 && state.status === 'citizen' && (consInfo.both || state.gender === 'M'))
+        ? `<div class="muted small" style="margin-bottom:8px;">⚠️ ${c.name} maintains mandatory conscription (${consInfo.term} yr term) for eligible citizens ages 18–20.</div>`
+        : '';
+      const enlistControls = canEnlist
+        ? `<div class="grid-2">
+             <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="enlistMilitary('enlisted')">🪖 Enlist 4 Yrs (${money(enlistEst)}/yr, 1 AP)</button>
+             <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.edu < 2 ? 'disabled' : ''} onclick="enlistMilitary('officer')">⭐ Officer 4 Yrs (${money(officerEst)}/yr, Uni, 1 AP)</button>
+           </div>`
+        : `<p class="muted small">${mil.dishonorable ? 'Ineligible for military service due to prior dishonorable discharge.' : (state.age > 32 ? 'Voluntary enlistment window (Ages 18–32) has closed.' : 'Requires legal residency and no violent felony record.')}</p>`;
+      militaryCardHtml = `<div class="card"><h3>🪖 Military Service &amp; Veterans</h3>${vetSummary}${consNote}${enlistControls}</div>`;
+    }
+
     const nextEdu = state.edu + 1;
-    const uniCost = Math.round((c.tier >= 4 ? 14000 : 3500) * tierMult(c.tier));
+    const rawUniCost = Math.round((c.tier >= 4 ? 14000 : 3500) * tierMult(c.tier));
+    const uniCost = mil.veteran ? Math.round(rawUniCost * 0.40) : rawUniCost;
     const eduAction = (state.age >= 18 && state.edu < 3)
-      ? `<button type="button" class="btn btn-sm" style="margin-top:8px;width:100%;" ${state.ap < 1 || state.cash < uniCost ? 'disabled' : ''} onclick="studyNext(${uniCost})">🎓 Enroll in ${eduNames[nextEdu]} (${money(uniCost)}, 1 AP)</button>`
+      ? `<button type="button" class="btn btn-sm" style="margin-top:8px;width:100%;" ${state.ap < 1 || state.cash < uniCost ? 'disabled' : ''} onclick="studyNext(${uniCost})">🎓 Enroll in ${eduNames[nextEdu]} (${money(uniCost)}${mil.veteran ? ' • GI Bill -60%' : ''}, 1 AP)</button>`
       : '';
 
-    return `<div class="card"><h3>💼 Career &amp; Income</h3>${jobCard}</div><div class="card"><h3>🎓 Education &amp; Credentials</h3><div class="row"><span>Level: <strong>${eduNames[state.edu]}</strong></span><span class="badge">Fluency ${state.fluency}%</span></div>${eduAction}</div>`;
+    return `${militaryCardHtml}<div class="card"><h3>💼 Career &amp; Income</h3>${jobCard}</div><div class="card"><h3>🎓 Education &amp; Credentials</h3><div class="row"><span>Level: <strong>${eduNames[state.edu]}</strong></span><span class="badge">Fluency ${state.fluency}%</span></div>${eduAction}</div>`;
   }
 
   function takeJob(id) {
@@ -1986,6 +2182,7 @@
       if (j.aiClass === 'resilient') pay = Math.round(pay * 1.15);
       else if (j.aiClass === 'routine' && !isAiProtected(state)) pay = Math.round(pay * 0.85);
     }
+    if (state.military && state.military.veteran) pay = Math.round(pay * 1.10);
     if (state.referralJobBoost) {
       pay = Math.round(pay * 1.15);
       state.referralJobBoost = false;
@@ -2058,8 +2255,171 @@
   function studyNext(cost) {
     if (state.ap < 1 || state.cash < cost || state.edu >= 3) return;
     state.ap -= 1; state.cash -= cost; state.edu += 1;
-    addJournal(`Completed ${['None','Secondary School','University Degree','Postgraduate'][state.edu]} (-${money(cost)}).`);
+    addJournal(`Completed ${['None','Secondary School','University Degree','Postgraduate'][state.edu]} (-${money(cost)}${state.military.veteran ? ', GI Bill discount' : ''}).`);
     saveActive(); renderGame();
+  }
+
+  // ==================== WAVE 6B: MILITARY ACTIONS & CONSCRIPTION MODAL ====================
+  function enlistMilitary(track) {
+    if (state.ap < 1 || state.age < 18 || state.age > 32 || isServingMilitary(state)) return;
+    if (state.status === 'undocumented' || state.violentRecord || state.military.dishonorable) return;
+    if (track === 'officer' && state.edu < 2) { toast('Officer track requires a University Degree.', 'bad'); return; }
+    state.ap -= 1;
+    state.job = null; state.salary = 0;
+    state.military.active = true;
+    state.military.type = 'volunteer';
+    state.military.rankIdx = track === 'officer' ? 3 : 0;
+    state.military.yearsLeft = 4;
+    state.military.promoProg = 0;
+    state.military.draftResolved = true;
+    const rankName = MIL_RANKS[state.military.rankIdx].name;
+    addJournal(`🪖 Voluntarily enlisted in the armed forces (${track === 'officer' ? 'Officer Corps' : 'Enlisted Track'}, 4-yr contract) as ${rankName}.`, 'veterans');
+    toast(`Enlisted as ${rankName} (4-yr term)!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function doMilitaryDrill() {
+    if (state.ap < 1 || !isServingMilitary(state)) return;
+    state.ap -= 1;
+    if (state.military.type === 'alt') {
+      state.civic.reputation = Math.min(100, state.civic.reputation + 5);
+      state.happy = Math.min(100, state.happy + 4);
+      state.stress = Math.min(100, state.stress + 3);
+      addJournal(`Completed an extra public hospital shift during Civilian Alternative Service (+5 Civic Rep).`, 'conscription');
+      toast('Public service shift complete (+5 Civic Rep)!', 'good');
+    } else {
+      state.health = Math.min(100, state.health + 6);
+      state.stress = Math.min(100, state.stress + 4);
+      state.military.promoProg = Math.min(100, state.military.promoProg + 28);
+      if (state.military.promoProg >= 100 && state.military.rankIdx < MIL_RANKS.length - 1) {
+        state.military.rankIdx += 1;
+        state.military.promoProg = 0;
+        const nextRank = MIL_RANKS[state.military.rankIdx].name;
+        addJournal(`🎖️ Promoted to ${nextRank} during active duty!`, 'veterans');
+        toast(`Promoted to ${nextRank}!`, 'gold');
+      } else {
+        addJournal(`Completed intensive military drills (+6 Health, Promotion Readiness ${state.military.promoProg}%).`);
+        toast(`Drills complete (Promotion ${state.military.promoProg}%).`, 'good');
+      }
+    }
+    saveActive(); renderGame();
+  }
+
+  function doMilitaryStudy() {
+    if (state.ap < 1 || !isServingMilitary(state)) return;
+    state.ap -= 1;
+    state.stress = Math.max(0, state.stress - 5);
+    state.happy = Math.min(100, state.happy + 5);
+    state.military.promoProg = Math.min(100, state.military.promoProg + 14);
+    if (state.edu < 1) {
+      state.edu = 1;
+      addJournal(`Earned Secondary School equivalency through Military Education!`, 'veterans');
+      toast('Earned Secondary School diploma via Service Course!', 'good');
+    } else {
+      state.civic.reputation = Math.min(100, state.civic.reputation + 3);
+      addJournal(`Completed Military Leadership & Technical Course (+3 Civic Rep, -5 Stress).`, 'veterans');
+      toast('Service Course completed (+3 Civic Rep)!', 'good');
+    }
+    saveActive(); renderGame();
+  }
+
+  function reenlistMilitary() {
+    if (!isServingMilitary(state) || state.military.type === 'alt') return;
+    state.military.type = 'volunteer';
+    state.military.yearsLeft += 4;
+    const bonus = Math.round(4500 * tierMult(getCountry(state.country).tier));
+    state.cash += bonus;
+    addJournal(`Re-enlisted for an additional 4-year military contract (+${money(bonus)} signing bonus).`, 'veterans');
+    toast(`Re-enlisted +4 yrs (+${money(bonus)} bonus)!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function openConscriptionModal() {
+    const c = getCountry(state.country);
+    const info = CONSCRIPTION_MAP[c.code];
+    if (!info) return;
+    const hasDeferGrounds = state.edu >= 2 || state.health < 65 || state.conditions.some(x => x.type === 'chronic');
+    const canAlt = c.tier >= 3;
+    const isRich = state.elite === 'rich';
+    document.getElementById('modal-event-body').innerHTML = `
+      <div class="badge badge-warn" style="margin-bottom:6px;">National Defense Notice • Age ${state.age}</div>
+      <h3>🪖 Mandatory Conscription Call-Up (${c.name})</h3>
+      <p class="muted small" style="margin-bottom:11px;">
+        ${c.name} requires eligible citizens ages 18–20 to complete <strong>${info.term} year${info.term > 1 ? 's' : ''}</strong> of national service. Choose how you respond:
+      </p>
+      <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="resolveConscription('serve')">🪖 Report for Active Duty (${info.term} yr${info.term > 1 ? 's' : ''} — Barracks, Healthcare, Veteran Perks${state.elite === 'royal' ? ', +12 Approval' : ''})</button>
+      ${canAlt ? `<button type="button" class="btn btn-good" style="margin-bottom:8px;" onclick="resolveConscription('alt')">🏥 Choose Civilian Alternative Service (${info.term} yr${info.term > 1 ? 's' : ''} — No Combat Risk, +8 Civic Rep)</button>` : ''}
+      <button type="button" class="btn" style="margin-bottom:8px;" onclick="resolveConscription('defer')">📄 Request Medical / University Deferment (${hasDeferGrounds ? 'High Approval Odds' : 'Low Odds'})</button>
+      ${isRich ? `<button type="button" class="btn btn-gold" style="margin-bottom:8px;" ${state.cash < 150000 ? 'disabled' : ''} onclick="resolveConscription('bribe')">💎 Quiet Family Exemption ($150,000 — Exempt, -10 Trust Standing)</button>` : ''}
+      <button type="button" class="btn btn-bad" onclick="resolveConscription('evade')">🏃 Evade the Draft (+35 Police Heat, Non-Violent Record Risk)</button>
+      ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES.conscription}</p></details>` : ''}`;
+    openModal('modal-event', true);
+  }
+
+  function resolveConscription(choice) {
+    try {
+      const c = getCountry(state.country);
+      const info = CONSCRIPTION_MAP[c.code] || { term: 1 };
+      if (choice === 'serve') {
+        state.job = null; state.salary = 0;
+        state.military.active = true;
+        state.military.type = 'conscript';
+        state.military.rankIdx = state.edu >= 2 ? 3 : 0;
+        state.military.yearsLeft = info.term;
+        state.military.promoProg = 0;
+        state.military.draftResolved = true;
+        if (state.elite === 'royal') modStanding(state, 12);
+        addJournal(`🪖 Reported for ${info.term}-year mandatory military service in ${c.name}.${state.elite === 'royal' ? ' (+12 Crown Approval for royal duty!)' : ''}`, 'conscription');
+        toast(`Inducted into ${c.name} Armed Forces (${info.term} yr)!`, 'good');
+      } else if (choice === 'alt') {
+        state.job = null; state.salary = 0;
+        state.military.active = true;
+        state.military.type = 'alt';
+        state.military.yearsLeft = info.term;
+        state.military.draftResolved = true;
+        state.civic.reputation = Math.min(100, state.civic.reputation + 8);
+        addJournal(`🏥 Elected ${info.term}-year Civilian Alternative Service in ${c.name} (+8 Civic Rep).`, 'conscription');
+        toast(`Entered Civilian Alternative Service (${info.term} yr)!`, 'good');
+      } else if (choice === 'defer') {
+        const medExempt = state.health < 65 || state.conditions.some(x => x.type === 'chronic');
+        if (medExempt) {
+          state.military.draftResolved = true;
+          addJournal(`Granted permanent medical exemption from mandatory military service in ${c.name}.`, 'conscription');
+          toast('Medical exemption granted!', 'good');
+        } else if (state.edu >= 2 && state.age < 20 && Math.random() < 0.70) {
+          state.military.draftDeferredUntil = state.age + 1;
+          addJournal(`Received a 1-year academic deferment from ${c.name}'s draft board.`, 'conscription');
+          toast('1-year deferment approved!', 'warn');
+        } else if (Math.random() < 0.22) {
+          state.military.draftResolved = true;
+          addJournal(`Draft board granted an administrative exemption in ${c.name}.`, 'conscription');
+          toast('Exemption approved!', 'good');
+        } else {
+          state.job = null; state.salary = 0;
+          state.military.active = true; state.military.type = 'conscript';
+          state.military.rankIdx = 0; state.military.yearsLeft = info.term; state.military.draftResolved = true;
+          addJournal(`Deferment request denied—inducted for ${info.term}-year mandatory service in ${c.name}.`, 'conscription');
+          toast('Deferment denied — inducted into service!', 'warn');
+        }
+      } else if (choice === 'bribe' && state.elite === 'rich' && state.cash >= 150000) {
+        state.cash -= 150000;
+        state.military.draftResolved = true;
+        modStanding(state, -10);
+        addJournal(`💎 Arranged a quiet private exemption from conscription (-$150,000, -10 Trust Standing).`, 'conscription');
+        toast('Quiet exemption arranged (-10 Trust Standing).', 'gold');
+      } else if (choice === 'evade') {
+        state.military.draftResolved = true;
+        state.heat = Math.min(100, state.heat + 35);
+        state.record = true; state.cleanYears = 0;
+        state.civic.reputation = Math.max(0, state.civic.reputation - 20);
+        if (isElite(state)) modStanding(state, -18);
+        addJournal(`🏃 Evaded mandatory conscription in ${c.name} (+35 Police Heat, Non-Violent Record, -20 Civic Rep).`, 'conscription');
+        toast('Draft evasion logged (+35 Heat & Criminal Record)!', 'bad');
+      }
+    } finally {
+      closeModal('modal-event');
+      clampStats(); saveActive(); renderGame();
+    }
   }
 
   // ==================== TAB 3: PEOPLE ====================
@@ -2321,16 +2681,262 @@
     saveActive(); renderGame();
   }
 
-  // ==================== TAB 4: LIVING (HOUSING, MARKETS, MIGRATION, WORLD) ====================
+  // ==================== TAB 4: LIVING (HOUSING, MARKETS, MIGRATION, WORLD, CIVIC) ====================
   function renderLiving() {
     return `
       <div class="sub-tabs">
         <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">🏠 Housing</button>
-        <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets &amp; Crypto</button>
-        <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Borders &amp; Migration</button>
+        <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets</button>
+        <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Migration</button>
         <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World</button>
+        <button type="button" class="sub-tab ${livingSub === 'civic' ? 'active' : ''}" onclick="setLivingSub('civic')">🏛️ Civic</button>
       </div>
-      ${livingSub === 'housing' ? renderHousingSub() : (livingSub === 'markets' ? renderMarketsSub() : (livingSub === 'migration' ? renderMigrationSub() : renderWorldSub()))}`;
+      ${livingSub === 'housing' ? renderHousingSub() : (livingSub === 'markets' ? renderMarketsSub() : (livingSub === 'migration' ? renderMigrationSub() : (livingSub === 'world' ? renderWorldSub() : renderCivicSub())))}`;
+  }
+
+  function renderCivicSub() {
+    const c = getCountry(state.country);
+    const m = tierMult(c.tier);
+    const cv = state.civic;
+    const repColor = cv.reputation >= 70 ? 'var(--good)' : (cv.reputation >= 35 ? 'var(--accent)' : 'var(--warn)');
+    const isRoyal = state.elite === 'royal';
+
+    // Politics Section
+    let politicsHtml = '';
+    if (isRoyal) {
+      politicsHtml = `<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;">👑 Constitutional convention bars reigning/royal house members from partisan elections. Channel public influence through Royal Patronage &amp; Philanthropy below (+50% Civic Reputation bonus).</div>`;
+    } else if (cv.office) {
+      const off = cv.office;
+      const appColor = off.approval < 35 ? 'var(--bad)' : (off.approval < 60 ? 'var(--warn)' : 'var(--good)');
+      politicsHtml = `
+        <div class="card-sub" style="border-color:var(--gold);">
+          <div class="row" style="margin-bottom:5px;">
+            <strong>🏛️ ${off.title} (${c.name})</strong>
+            <span class="badge badge-gold">${off.termLeft} yr${off.termLeft === 1 ? '' : 's'} left</span>
+          </div>
+          <div class="small muted" style="margin-bottom:6px;">Public Stipend: <strong>${money(off.stipend)}/yr</strong> • Reforms Passed: <strong>${cv.reformsPassed}</strong></div>
+          <div class="row small"><span>Public Approval</span><strong style="color:${appColor};">${off.approval}/100</strong></div>
+          <div class="bar-bg" style="margin-bottom:10px;"><div class="bar-fill" style="width:${off.approval}%;background:${appColor};"></div></div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doCivicReform()">📜 Pass Reform (+${off.stabBonus} Stability, 1 AP)</button>
+            <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 ? 'disabled' : ''} onclick="doCivicTownHall()">🎤 Town Hall (+10 Approval, 1 AP)</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-bad" style="width:100%;" onclick="resignOffice()">Step Down from Office (0 AP)</button>
+        </div>`;
+    } else if (state.age < 21) {
+      politicsHtml = `<p class="muted small">Running for local public office unlocks at Age 21 (citizens with clean records).</p>`;
+    } else if (state.status !== 'citizen' || state.record || isServingMilitary(state)) {
+      politicsHtml = `<p class="muted small">Public office requires full citizenship in ${c.name}, a clean criminal record, and civilian status.</p>`;
+    } else {
+      politicsHtml = (cv.electionCooldown > 0 ? `<div class="muted small" style="margin-bottom:8px;">Campaign cooldown: ${cv.electionCooldown} yr(s) remaining.</div>` : '') +
+        CIVIC_OFFICES.map(o => {
+          const cost = Math.round(o.cost * m);
+          const stip = Math.round(o.stipend * m);
+          const oddsPct = Math.round(getElectionWinOdds(o) * 100);
+          const meetsAge = state.age >= o.minAge;
+          const meetsRep = cv.reputation >= o.minRep || (o.prevReq && cv.highestOffice === o.prevReq) || (o.prevReq === 'council' && cv.highestOffice === 'mayor');
+          const locked = !meetsAge || !meetsRep || cv.electionCooldown > 0 || state.cash < cost || state.ap < 1;
+          return `<div class="card-sub row">
+            <div>
+              <strong>${o.title}</strong> <span class="badge">${oddsPct}% Win Odds</span>
+              <div class="muted small">Stipend ${money(stip)}/yr • Cost ${money(cost)} • Req: Age ${o.minAge}+, Rep ${o.minRep}+</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" ${locked ? 'disabled' : ''} onclick="runForOffice('${o.id}')">Run (1 AP)</button>
+          </div>`;
+        }).join('');
+    }
+
+    // Philanthropy Costs
+    const smallGift = Math.max(100, Math.round(500 * m));
+    const medGift = Math.max(600, Math.round(5000 * m));
+    const foundCost = isElite(state) ? 250000 : Math.max(15000, Math.round(120000 * m));
+
+    const ctxHtml = showContext ? `
+      <div class="card">
+        <h3>📚 Civic Context Notes</h3>
+        <details class="ctx-details"><summary>🏛️ Local Governance &amp; Stability</summary><p>${CONTEXT_NOTES.civic_politics}</p></details>
+        <details class="ctx-details"><summary>📢 Activism &amp; Civic Space</summary><p>${CONTEXT_NOTES.activism}</p></details>
+        <details class="ctx-details"><summary>💛 Philanthropy &amp; Endowments</summary><p>${CONTEXT_NOTES.philanthropy}</p></details>
+      </div>` : '';
+
+    return `
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <h3>🏛️ Civic Standing • ${c.name}</h3>
+          ${cv.foundation ? '<span class="badge badge-gold">💛 Civic Foundation</span>' : `<span class="badge">${cv.termsServed} Term${cv.termsServed === 1 ? '' : 's'}</span>`}
+        </div>
+        <div class="row small"><span>Civic Reputation</span><strong style="color:${repColor};">${cv.reputation}/100</strong></div>
+        <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${cv.reputation}%;background:${repColor};"></div></div>
+        <div class="muted small">
+          Lifetime Philanthropy: <strong>${money(cv.totalDonated)}</strong> • ${c.name} Stability: <strong>${c.stability}/100</strong>${state.military.veteran ? ' • <strong style="color:var(--good);">Veteran +15% Campaign Bonus</strong>' : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🗳️ Local &amp; National Politics</h3>
+        ${politicsHtml}
+      </div>
+
+      <div class="card">
+        <h3>📢 Activism &amp; Community Organizing</h3>
+        <p class="muted small" style="margin-bottom:9px;">Grassroots action builds Civic Reputation and helps stabilize your country during Wave 6A shocks (Age 16+).</p>
+        <div class="grid-2">
+          <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.age < 16 ? 'disabled' : ''} onclick="doCivicRally()">📢 Organize Rally (1 AP)</button>
+          <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 || state.age < 12 ? 'disabled' : ''} onclick="doCivicVolunteer()">🤝 Volunteer (1 AP)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💛 Philanthropy &amp; Foundations</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" ${state.age < 18 || state.cash < smallGift ? 'disabled' : ''} onclick="doPhilanthropy('small')">🎁 Local Gift (${money(smallGift)}, 0 AP)</button>
+          <button type="button" class="btn btn-sm btn-good" ${state.age < 18 || state.cash < medGift ? 'disabled' : ''} onclick="doPhilanthropy('med')">🌍 Relief Grant (${money(medGift)}, 0 AP)</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-gold" style="width:100%;" ${cv.foundation || state.ap < 1 || state.age < 18 || state.cash < foundCost ? 'disabled' : ''} onclick="doPhilanthropy('foundation')">
+          ${cv.foundation ? '✅ Civic Foundation Active (+3 Civic Rep/yr)' : `🏛️ Establish Civic Foundation (${money(foundCost)}, 1 AP)`}
+        </button>
+      </div>
+      ${ctxHtml}`;
+  }
+
+  function runForOffice(id) {
+    if (state.ap < 1 || state.age < 21 || state.elite === 'royal' || state.civic.office || state.civic.electionCooldown > 0) return;
+    if (state.status !== 'citizen' || state.record || isServingMilitary(state)) return;
+    const o = CIVIC_OFFICES.find(x => x.id === id);
+    if (!o) return;
+    const c = getCountry(state.country), m = tierMult(c.tier);
+    const cost = Math.round(o.cost * m);
+    if (state.cash < cost) { toast(`Campaign requires ${money(cost)}.`, 'bad'); return; }
+    state.ap -= 1; state.cash -= cost;
+    const odds = getElectionWinOdds(o);
+    state.stress = Math.min(100, state.stress + 8);
+    if (Math.random() < odds) {
+      const stip = Math.round(o.stipend * m);
+      state.civic.office = { id: o.id, title: o.title, termLeft: 4, stipend: stip, approval: 64, stabBonus: o.stabBonus };
+      const order = { council: 1, mayor: 2, mp: 3 };
+      if (!state.civic.highestOffice || order[o.id] > (order[state.civic.highestOffice] || 0)) state.civic.highestOffice = o.id;
+      state.civic.reputation = Math.min(100, state.civic.reputation + 10);
+      state.happy = Math.min(100, state.happy + 12);
+      addJournal(`🗳️ ELECTED: Won the race for ${o.title} in ${c.name} (${money(stip)}/yr stipend, 4-yr term)!`, 'civic_politics');
+      toast(`Elected as ${o.title}!`, 'gold');
+    } else {
+      state.civic.electionCooldown = 2;
+      state.civic.reputation = Math.min(100, state.civic.reputation + 3);
+      state.happy = Math.max(0, state.happy - 6);
+      addJournal(`Ran for ${o.title} in ${c.name} (-${money(cost)}) and fell short—gained +3 name recognition.`, 'civic_politics');
+      toast(`Lost the ${o.title} race (+3 Civic Rep).`, 'warn');
+    }
+    saveActive(); renderGame();
+  }
+
+  function doCivicReform() {
+    if (state.ap < 1 || !state.civic.office) return;
+    state.ap -= 1;
+    const off = state.civic.office, c = getCountry(state.country);
+    boostCountryStability(c.code, off.stabBonus);
+    off.approval = Math.min(100, off.approval + 8);
+    state.civic.reputation = Math.min(100, state.civic.reputation + 6);
+    state.civic.reformsPassed += 1;
+    state.stress = Math.min(100, state.stress + 5);
+    addJournal(`📜 Passed a local policy reform as ${off.title} (+${off.stabBonus} ${c.name} Stability, +8 Approval).`, 'civic_politics');
+    toast(`Reform passed! +${off.stabBonus} ${c.name} Stability!`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function doCivicTownHall() {
+    if (state.ap < 1 || !state.civic.office) return;
+    state.ap -= 1;
+    const off = state.civic.office;
+    off.approval = Math.min(100, off.approval + 10);
+    state.civic.reputation = Math.min(100, state.civic.reputation + 5);
+    if (state.traits.includes('Empathic')) state.stress = Math.max(0, state.stress - 4);
+    else state.stress = Math.min(100, state.stress + 3);
+    addJournal(`🎤 Hosted a constituent Town Hall as ${off.title} (+10 Approval, +5 Civic Rep).`, 'civic_politics');
+    toast('Town Hall boosted Approval +10!', 'good');
+    saveActive(); renderGame();
+  }
+
+  function resignOffice() {
+    if (!state.civic.office) return;
+    const old = state.civic.office.title;
+    state.civic.office = null;
+    state.stress = Math.max(0, state.stress - 10);
+    addJournal(`Stepped down from office as ${old}.`, 'civic_politics');
+    toast(`Stepped down from ${old}.`, 'warn');
+    saveActive(); renderGame();
+  }
+
+  function doCivicRally() {
+    if (state.ap < 1 || state.age < 16) return;
+    state.ap -= 1;
+    const c = getCountry(state.country);
+    const repGain = state.traits.includes('Charismatic') ? 9 : 7;
+    state.civic.reputation = Math.min(100, state.civic.reputation + repGain);
+    state.happy = Math.min(100, state.happy + 5);
+    state.stress = Math.min(100, state.stress + 4);
+    boostCountryStability(c.code, 2);
+    let riskMsg = '';
+    if (c.tier <= 2 && c.stability < 45 && !isElite(state) && Math.random() < 0.22) {
+      state.heat = Math.min(100, state.heat + 12);
+      riskMsg = ' Authorities monitored the rally (+12 Police Heat).';
+    }
+    addJournal(`📢 Organized a grassroots community petition & rally in ${c.name} (+${repGain} Civic Rep, +2 Stability).${riskMsg}`, 'activism');
+    toast(riskMsg ? 'Rally succeeded, but drew police scrutiny (+12 Heat).' : `Community rally boosted Civic Rep +${repGain}!`, riskMsg ? 'warn' : 'good');
+    saveActive(); renderGame();
+  }
+
+  function doCivicVolunteer() {
+    if (state.ap < 1 || state.age < 12) return;
+    state.ap -= 1;
+    const repGain = state.traits.includes('Empathic') ? 8 : 6;
+    state.civic.reputation = Math.min(100, state.civic.reputation + repGain);
+    state.happy = Math.min(100, state.happy + 7);
+    state.stress = Math.max(0, state.stress - 6);
+    state.social.forEach(n => { if (n.role === 'Friend') { n.bond = Math.min(100, n.bond + 4); n.lastContactAge = state.age; } });
+    addJournal(`🤝 Volunteered at a local clinic & community shelter (+${repGain} Civic Rep, +7 Happy, -6 Stress).`, 'activism');
+    toast(`Volunteered! +${repGain} Civic Rep & -6 Stress.`, 'good');
+    saveActive(); renderGame();
+  }
+
+  function doPhilanthropy(tier) {
+    if (state.age < 18) return;
+    const c = getCountry(state.country), m = tierMult(c.tier);
+    const royalMult = state.elite === 'royal' ? 1.5 : 1.0;
+    if (tier === 'small') {
+      const amt = Math.max(100, Math.round(500 * m));
+      if (state.cash < amt) return;
+      state.cash -= amt; state.civic.totalDonated += amt;
+      const g = Math.round(4 * royalMult);
+      state.civic.reputation = Math.min(100, state.civic.reputation + g);
+      state.happy = Math.min(100, state.happy + 4);
+      addJournal(`🎁 Donated ${money(amt)} to a local community charity (+${g} Civic Rep).`, 'philanthropy');
+      toast(`Donated ${money(amt)} (+${g} Civic Rep)!`, 'good');
+    } else if (tier === 'med') {
+      const amt = Math.max(600, Math.round(5000 * m));
+      if (state.cash < amt) return;
+      state.cash -= amt; state.civic.totalDonated += amt;
+      const g = Math.round(9 * royalMult);
+      state.civic.reputation = Math.min(100, state.civic.reputation + g);
+      state.happy = Math.min(100, state.happy + 7);
+      boostCountryStability(c.code, 2);
+      if (isElite(state)) modStanding(state, 6);
+      addJournal(`🌍 Funded a ${money(amt)} Regional Relief Grant (+${g} Civic Rep, +2 ${c.name} Stability${isElite(state) ? ', +6 Standing' : ''}).`, 'philanthropy');
+      toast(`Relief Grant funded (+${g} Civic Rep, +2 Stability)!`, 'good');
+    } else if (tier === 'foundation') {
+      if (state.ap < 1 || state.civic.foundation) return;
+      const amt = isElite(state) ? 250000 : Math.max(15000, Math.round(120000 * m));
+      if (state.cash < amt) return;
+      state.ap -= 1; state.cash -= amt; state.civic.totalDonated += amt;
+      state.civic.foundation = true;
+      const g = Math.round(18 * royalMult);
+      state.civic.reputation = Math.min(100, state.civic.reputation + g);
+      state.happy = Math.min(100, state.happy + 10);
+      boostCountryStability(c.code, 5);
+      if (isElite(state)) modStanding(state, 12);
+      addJournal(`💛 Established a permanent Civic Foundation with ${money(amt)} (+${g} Civic Rep, +5 ${c.name} Stability, +3 Civic Rep/yr)!`, 'philanthropy');
+      toast('Civic Foundation established!', 'gold');
+    }
+    saveActive(); renderGame();
   }
 
   function renderWorldSub() {
@@ -2646,9 +3252,13 @@
     listEl.innerHTML = parts.length ? parts.join('') : '<p class="muted small">No matching countries found.</p>';
   }
 
-  // FIX #2: Auto-liquidate owned/mortgaged property equity on emigration; Wave 6A pandemic visa freeze & asylum roll
+  // FIX #2: Auto-liquidate owned/mortgaged property equity on emigration; Wave 6A pandemic visa freeze & asylum roll; Wave 6B active service guard
   function migrateTo(code) {
     if (state.ap < 1 || state.age < 18) return;
+    if (isServingMilitary(state)) {
+      toast('Cannot emigrate while on active military / national service duty!', 'bad');
+      return;
+    }
     if (emigMode === 'legal' && hasActivePandemic(state)) {
       toast('Legal Visas are frozen during the Global Pandemic!', 'bad');
       return;
@@ -2690,6 +3300,10 @@
     state.fluency = samePool ? 90 : (elite ? 65 : 30);
     state.recertified = elite || (dest.tier <= getCountry(state.birthCountry).tier);
     state.job = null; state.salary = 0; state.privateInsurance = false;
+    if (state.civic && state.civic.office) {
+      addJournal(`Resigned from ${state.civic.office.title} upon emigrating.`, 'civic_politics');
+      state.civic.office = null;
+    }
 
     if (elite) {
       state.housing = 3; // Comfortable Apartment abroad
@@ -2784,6 +3398,16 @@
         state.prisonYears = yrs; state.record = true;
         if (kind === 'viol') state.violentRecord = true;
         state.cleanYears = 0; state.job = null; state.salary = 0;
+        if (state.civic && state.civic.office) {
+          addJournal(`Removed from public office (${state.civic.office.title}) following criminal conviction.`, 'civic_politics');
+          state.civic.office = null;
+        }
+        state.civic.reputation = Math.max(0, state.civic.reputation - 25);
+        if (isServingMilitary(state)) {
+          state.military.active = false; state.military.yearsLeft = 0;
+          state.military.dishonorable = true; state.military.veteran = false; state.military.pension = 0;
+          addJournal(`Dishonorably discharged from military service following conviction.`, 'veterans');
+        }
         addJournal(`Convicted and sentenced to ${yrs} years in prison.`, 'crime');
         toast(`Sentenced to ${yrs} years in prison.`, 'bad');
 
@@ -2975,6 +3599,7 @@
     const paceCfg = PACE_CONFIG[state.world.pace] || PACE_CONFIG.realistic;
 
     if (state.referralCooldown > 0) state.referralCooldown -= 1;
+    if (state.civic && state.civic.electionCooldown > 0) state.civic.electionCooldown -= 1;
 
     // 1. Prison countdown (world & family always keep aging)
     if (inPrison) {
@@ -3025,19 +3650,23 @@
       }
     }
 
-    // 5. Income, Housing, Insurance & Living Costs (Age 18+)
+    // 5. Income, Housing, Insurance & Living Costs (Age 18+) + Wave 6B Military & Civic Stipends/Pensions
     if (state.age >= 18) {
       let annualIn = inPrison ? 0 : state.salary;
+      if (!inPrison && isServingMilitary(state)) annualIn += getMilitaryAnnualPay(state);
+      if (!inPrison && state.military.pension > 0) annualIn += state.military.pension;
+      if (!inPrison && state.civic.office) annualIn += state.civic.office.stipend;
       if (!inPrison && state.hobby && state.hobbyMonetized && state.hobbySkill >= 65) {
         annualIn += Math.round(state.hobbySkill * 110 * m * (state.traits.includes('Creative') ? 1.25 : 1));
       }
       const h = HOUSING[state.housing] || HOUSING[0];
       const inflMult = hasInflation ? 1.18 : 1.0;
-      const rentCost = state.housing === 4 ? Math.round(state.mortgage * 0.075) : (inPrison || (state.housing === 5 && elite) ? 0 : Math.round(h.rent * 12 * m * inflMult));
+      const freeBarracks = isServingMilitary(state) && state.housing <= 3;
+      const rentCost = state.housing === 4 ? Math.round(state.mortgage * 0.075) : (inPrison || freeBarracks || (state.housing === 5 && elite) ? 0 : Math.round(h.rent * 12 * m * inflMult));
       const livingCost = inPrison ? 0 : Math.round((4200 + state.kids.filter(k => k.age < 18).length * 2400) * m * inflMult * (state.traits.includes('Pragmatic') ? 0.85 : 1));
-      const insCost = (!inPrison && !elite && state.privateInsurance && c.hc !== 'univ' && !(c.hc === 'emp' && state.job)) ? getPrivatePlanAnnualCost(c) : 0;
+      const insCost = (!inPrison && !elite && !isServingMilitary(state) && state.privateInsurance && c.hc !== 'univ' && !(c.hc === 'emp' && (state.job || state.civic.office))) ? getPrivatePlanAnnualCost(c) : 0;
       const chronicCount = state.conditions.filter(x => x.type === 'chronic').length;
-      const medUpkeep = (chronicCount > 0 && !inPrison && !elite) ? Math.round(chronicCount * (c.hc === 'univ' ? 40 : (hasCoverage(state) ? 260 : 1200)) * m) : 0;
+      const medUpkeep = (chronicCount > 0 && !inPrison && !elite && !isServingMilitary(state)) ? Math.round(chronicCount * (c.hc === 'univ' ? 40 : (hasCoverage(state) ? 260 : 1200)) * m) : 0;
 
       state.cash += (annualIn - rentCost - livingCost - insCost - medUpkeep - (state.childSupport || 0));
 
@@ -3195,7 +3824,88 @@
           addJournal(`⚡ Laid off from ${oldTitle} during the ${c.region} Regional Recession.`, 'world_shock');
           toast(`Recession layoff from ${oldTitle}!`, 'bad');
         }
-      } else if (state.age >= 22 && !isElite(state)) { state.happy -= 6; state.stress += 5; }
+      } else if (state.age >= 22 && !isElite(state) && !isServingMilitary(state) && !(state.civic && state.civic.office)) { state.happy -= 6; state.stress += 5; }
+
+      // Wave 6B: Active Military Service Tick
+      if (isServingMilitary(state)) {
+        const mil = state.military;
+        mil.yearsServed += 1;
+        mil.yearsLeft -= 1;
+        state.stress += (mil.type === 'alt' ? 3 : 5);
+        if (mil.type !== 'alt') {
+          mil.promoProg = Math.min(100, mil.promoProg + 22);
+          if (mil.promoProg >= 100 && mil.rankIdx < MIL_RANKS.length - 1) {
+            mil.rankIdx += 1; mil.promoProg = 0;
+            addJournal(`🎖️ Promoted to ${MIL_RANKS[mil.rankIdx].name}!`, 'veterans');
+          }
+          // Deployment hazard check (elevated during Wave 6A Civil Unrest or low stability)
+          const deployOdds = hasUnrest ? 0.34 : (c.stability < 45 ? 0.22 : 0.10);
+          if (Math.random() < deployOdds) {
+            const hazardPay = Math.round(3500 * m);
+            state.cash += hazardPay;
+            const rDep = Math.random();
+            if (rDep < 0.35) {
+              mil.commendations += 1;
+              state.civic.reputation = Math.min(100, state.civic.reputation + 8);
+              state.happy += 6;
+              addJournal(`🎖️ Earned a Service Commendation during deployment (+${money(hazardPay)} hazard pay, +8 Civic Rep)!`, 'veterans');
+            } else if (rDep < 0.62) {
+              state.health -= 10; state.stress += 12;
+              addCondition({ name: 'Service Injury', type: 'acute', years: 2 });
+              addJournal(`🚑 Sustained a Service Injury on deployment (+${money(hazardPay)} hazard pay, -10 Health, +12 Stress).`, 'veterans');
+            } else {
+              state.stress += 8;
+              addJournal(`Completed an overseas/regional deployment (+${money(hazardPay)} hazard pay, +8 Stress).`, 'veterans');
+            }
+          }
+        }
+        if (mil.yearsLeft <= 0) {
+          const wasAlt = mil.type === 'alt';
+          mil.active = false; mil.yearsLeft = 0;
+          if (!wasAlt) {
+            mil.veteran = true;
+            state.civic.reputation = Math.min(100, state.civic.reputation + 10);
+            if (mil.yearsServed >= 12 && mil.pension === 0) {
+              mil.pension = Math.round(getMilitaryAnnualPay({ country: state.country, military: { active: true, type: 'volunteer', rankIdx: mil.rankIdx } }) * 0.45);
+              addJournal(`🎖️ HONORABLE DISCHARGE & PENSION: Completed ${mil.yearsServed} yrs of military service! Unlocked Veteran GI Bill (-60% tuition), +10% civilian pay, and ${money(mil.pension)}/yr lifetime pension!`, 'veterans');
+            } else {
+              addJournal(`🎖️ HONORABLE DISCHARGE: Completed ${mil.yearsServed} yr(s) of service! Unlocked Veteran perks (-60% GI Bill tuition, +10% hiring pay, +15% election odds).`, 'veterans');
+            }
+            if (state.elite === 'rich') modStanding(state, 8);
+            toast('Honorable Discharge — Veteran perks unlocked!', 'gold');
+          } else {
+            state.civic.reputation = Math.min(100, state.civic.reputation + 8);
+            addJournal(`✅ Completed Civilian Alternative Service (+8 Civic Rep).`, 'conscription');
+            toast('Completed Civilian Alternative Service!', 'good');
+          }
+        }
+      }
+
+      // Wave 6B: Public Office & Civic Foundation Tick
+      if (state.civic) {
+        if (state.civic.foundation) {
+          state.civic.reputation = Math.min(100, state.civic.reputation + 3);
+          if (state.age % 3 === 0) boostCountryStability(c.code, 1);
+        }
+        if (state.civic.office) {
+          const off = state.civic.office;
+          state.stress += 3;
+          off.termLeft -= 1;
+          off.approval = Math.max(0, Math.min(100, off.approval + (hasUnrest ? -6 : (hasRecession ? -4 : randInt(-3, 2)))));
+          if (off.approval < 20) {
+            addJournal(`📉 Recalled from ${off.title} after public approval collapsed (${off.approval}/100).`, 'civic_politics');
+            toast(`Recalled from ${off.title}!`, 'bad');
+            state.civic.office = null;
+            state.civic.reputation = Math.max(0, state.civic.reputation - 10);
+          } else if (off.termLeft <= 0) {
+            state.civic.termsServed += 1;
+            state.civic.reputation = Math.min(100, state.civic.reputation + 8);
+            addJournal(`🏛️ Completed a full 4-year term as ${off.title} (Final Approval ${off.approval}/100, +8 Civic Rep).`, 'civic_politics');
+            toast(`Completed term as ${off.title}!`, 'gold');
+            state.civic.office = null;
+          }
+        }
+      }
     }
     if (!inPrison) {
       if (hasInflation) state.stress += 3;
@@ -3274,6 +3984,23 @@
     if (state.prisonYears === 0 && state.age === 13 && state.traits.length === 1) {
       openFormativeModal();
       milestoneFired = true;
+    }
+
+    // Wave 6B: Mandatory Conscription Notice (Ages 18–20 in ~60 conscription nations)
+    const consRule = CONSCRIPTION_MAP[c.code];
+    if (
+      state.prisonYears === 0 && !milestoneFired && !blockingModalOpen &&
+      consRule && state.status === 'citizen' &&
+      state.age >= 18 && state.age <= 20 &&
+      !state.military.active && !state.military.draftResolved &&
+      state.age >= state.military.draftDeferredUntil &&
+      (consRule.both || state.gender === 'M')
+    ) {
+      const callOdds = (state.age === 20 || hasUnrest) ? 1.0 : 0.68;
+      if (Math.random() < callOdds) {
+        openConscriptionModal();
+        milestoneFired = true;
+      }
     }
 
     if (state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.age >= 6 && Math.random() < 0.60) {
@@ -3389,6 +4116,33 @@
         choices: [
           { label: `Build Emergency Reserve (-${money(shockCost)}, -6 Stress, +4 Health)`, disabled: state.cash < shockCost, fn: () => { state.cash -= shockCost; state.stress = Math.max(0, state.stress - 6); state.health = Math.min(100, state.health + 4); addJournal(`Stocked essentials and hedged against ${sh.name} (-${money(shockCost)}).`, 'world_shock'); } },
           { label: 'Ride Out the Volatility (+7 Stress, Preserve Cash)', fn: () => { state.stress += 7; addJournal(`Weathered ${sh.name} without extra spending (+7 Stress).`, 'world_shock'); } }
+        ]
+      });
+    }
+
+    // Wave 6B: Military & Civic Random Events
+    if (isServingMilitary(state) && state.military.type !== 'alt') {
+      pool.push({
+        title: '🪖 Humanitarian Airlift & Border Exercise',
+        desc: `Command is requesting volunteers for a high-visibility humanitarian logistics mission in ${c.region}.`,
+        ctx: 'veterans',
+        choices: [
+          { label: 'Volunteer for Leadership Role (+25% Promotion, +8 Civic Rep, +7 Stress)', fn: () => { state.military.promoProg = Math.min(100, state.military.promoProg + 25); state.civic.reputation = Math.min(100, state.civic.reputation + 8); state.stress += 7; addJournal(`Led a military humanitarian logistics mission (+25% Promotion, +8 Civic Rep).`, 'veterans'); } },
+          { label: 'Stay at Base Garrison (+4 Health, -5 Stress)', fn: () => { state.health = Math.min(100, state.health + 4); state.stress = Math.max(0, state.stress - 5); addJournal(`Remained on standard garrison rotation (-5 Stress).`, 'veterans'); } }
+        ]
+      });
+    }
+
+    if (state.civic && state.civic.office) {
+      const off = state.civic.office;
+      const bribe = Math.round(18000 * m);
+      pool.push({
+        title: `🏛️ ${off.title}: Developer Lobbying Dilemma`,
+        desc: `A powerful real-estate syndicate offers a ${money(bribe)} "consulting retainer" if you quietly fast-track their zoning waiver.`,
+        ctx: 'civic_politics',
+        choices: [
+          { label: 'Reject Publicly & Push Transparency (+12 Approval, +8 Civic Rep, +3 Stability)', fn: () => { off.approval = Math.min(100, off.approval + 12); state.civic.reputation = Math.min(100, state.civic.reputation + 8); boostCountryStability(c.code, 3); addJournal(`Exposed a lobbying bribe as ${off.title} (+12 Approval, +8 Civic Rep, +3 Stability)!`, 'civic_politics'); } },
+          { label: `Accept Quietly (+${money(bribe)}, +28 Police Heat, Scandal Risk)`, fn: () => { state.cash += bribe; state.heat = Math.min(100, state.heat + 28); if (Math.random() < 0.45) { off.approval = Math.max(0, off.approval - 30); state.civic.reputation = Math.max(0, state.civic.reputation - 18); addJournal(`Investigative reporters leaked your zoning kickback (-30 Approval, -18 Civic Rep)!`, 'civic_politics'); } else { addJournal(`Quietly pocketed a ${money(bribe)} developer retainer (+28 Police Heat).`, 'crime'); } } }
         ]
       });
     }
@@ -3538,10 +4292,20 @@
       ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${k.name} (Age ${k.age})</strong><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
       : '<p class="muted small">No eligible non-estranged heirs to continue the dynasty.</p>';
 
+    const civicNotes = [];
+    if (state.military.veteran) civicNotes.push(`🎖️ Veteran (${state.military.yearsServed} yrs)`);
+    if (state.civic.highestOffice) {
+      const ho = CIVIC_OFFICES.find(x => x.id === state.civic.highestOffice);
+      if (ho) civicNotes.push(`🏛️ Former ${ho.title}`);
+    }
+    if (state.civic.totalDonated > 0) civicNotes.push(`💛 Donated ${money(state.civic.totalDonated)}`);
+    const civicLine = civicNotes.length ? `<div class="row-wrap" style="margin-bottom:10px;">${civicNotes.map(t => `<span class="badge">${t}</span>`).join('')}</div>` : '';
+
     document.getElementById('obituary-body').innerHTML = `
       <div class="badge ${isElite(state) ? 'badge-gold' : 'badge-warn'}" style="margin-bottom:8px;">In Memoriam • Generation ${state.gen}</div>
       <h2>${dispName} (Age ${state.age})</h2>
       <p class="muted">Lived in ${c.name}. Final Net Worth: <strong>${money(finalNet)}</strong></p>
+      ${civicLine}
       <details class="ctx-details" open style="margin-bottom:12px;"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES.legacy}</p></details>
       <h4>🌳 Legacy &amp; Heirs</h4>${heirsHtml}
       <button type="button" class="btn" style="margin-top:12px;" onclick="returnToStart()">🏠 Return to Start Screen</button>`;
@@ -3570,7 +4334,8 @@
       parents, inheritedConditions,
       elite: prev.elite, trustFund: prev.trustFund, royalHouse: prev.royalHouse,
       sovereignStipend: prev.sovereignStipend, ascendOnStart: prev.elite === 'royal' && prev.reigning,
-      world: prev.world
+      world: prev.world,
+      inheritCivicRep: prev.civic ? Math.round(prev.civic.reputation * 0.25) + (prev.civic.foundation ? 10 : 0) : 10
     });
   }
 
@@ -3676,6 +4441,8 @@
     togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
     pickHobby, practiceHobby, toggleHobbyMonetize,
     takeJob, quitJob, workHard, doUpskillRetrain, useCareerReferral, studyNext,
+    enlistMilitary, doMilitaryDrill, doMilitaryStudy, reenlistMilitary, resolveConscription,
+    runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
     meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial,
     bondParent, findPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid,
     changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
