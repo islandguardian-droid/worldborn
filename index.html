@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 11A)</title>
+<title>Worldborn — Global Life Simulator (Wave 11A.1)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -333,7 +333,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 11A</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 11A.1</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -1250,7 +1250,7 @@
  {cat:'Wave 8B: Entrepreneurship', title:'Launching & Scaling Businesses (Career → 🏢 Business)', body:'Adults Age 18+ (no violent felony, not on active military duty) can launch 1 of 5 ventures (2 AP, 1/yr cap): Neighborhood Café, Local Trades Co., E-Commerce Studio, SaaS Tech Startup, or Boutique Consulting. Scale with Grow & Market (1 AP, 1/yr), Hire Staff (1 AP), Pivot & Stabilize (1 AP), or Cash Injection / Sell Business / Close Down (0 AP). Active businesses count toward Net Worth & Retirement work years and unlock a CEO/Founder portrait blazer.'},
  {cat:'Wave 8B: Entrepreneurship', title:'Multi-Generation Family Businesses', body:'If you own an active company when you pass away, choosing Continue as Child passes ownership directly to your heir as a 2nd-Gen / 3rd-Gen Family Business—retaining its Name, Staff, and Valuation with a +10% generational brand loyalty bonus! Remote digital ventures (E-Commerce & SaaS) travel with you if you emigrate; local brick-and-mortar shops auto-liquidate on emigration.'},
  {cat:'Wave 8A: 4-Seasons AP', title:'4-Seasons Cycle, 2-AP Heavyweights & 1/yr Caps', body:'Base Max AP is 4/yr (3 AP in prison; Health < 35, Stress > 85 or Burnout, and Anxious trait each apply -1 with a 1 AP floor). Remaining AP drives the live season pill (🌸 Spring → ☀️ Summer → 🍂 Fall → ❄️ Winter), scaling cleanly across reduced-AP builds. Heavyweight 2-AP actions: Emigration, Political Campaigns (Run for Office), Degree Enrollment, and Clinical Rehab. Annual 1/yr grind caps reset on Age Up for Push Promotion, Pass Reform, Crime, and Degree Enrollment. Use 1-AP Batch Actions (Family Outing & Social Mixer) to bond households or circles together.'},
- {cat:'Wave 9C.1: 180-Species Ultimate Fishing', title:'0-AP Global Fishing (4 Casts/Yr), 3-Tap Meter & Discovery Tackle', body:'Unlocks at Age 6+ in Life and Living → 🎣 Dock (0 AP, 4 free casts/yr reset on Age Up — 1 per season if paced, plus +2 bonus casts from Tourism Vacation Excursions). Land 3 clean taps in the colored sweet spot, choose Keep & Sell or Catch & Release, and upgrade 4 Tackle Tiers (0 AP) — Pro Carbon Rod (+20%) and Offshore Charter Pass (+40%) also boost bite odds toward uncaught species!'},
+ {cat:'Wave 9C.1: 180-Species Ultimate Fishing', title:'0-AP Global Fishing (4 Casts/Yr), 3-Tap Meter & Discovery Tackle', body:'Unlocks at Age 6+ in Life and Living → 🎣 Dock (0 AP, 4 free casts/yr reset on Age Up, plus +2 bonus casts from Tourism Vacation Excursions). You can also spend 1 AP at the Dock anytime for an Extended Fishing Trip (+2 casts locked to your choice of Spring/Summer/Fall/Winter, targeting your active Vacation Excursion region if you traveled this year!). Land 3 clean taps in the sweet spot, choose Keep & Sell or Catch & Release, and upgrade 4 Tackle Tiers (0 AP) — Pro Carbon Rod (+20%) and Offshore Charter Pass (+40%) also boost bite odds toward uncaught species!'},
  {cat:'Wave 9C.1: 180-Species Ultimate Fishing', title:'180 Real-Life Species: Season-Locked, Weather & 6 Ultimate Apex Giants', body:'Catch 180 real-life species across all 6 global regions (30 per region: 14 Year-Round, 9 Single-Season Exclusive, 6 Weather-Exclusive, and 1 Ultimate Apex Legendary requiring BOTH its exact season and active extreme weather for a 6× bite surge & +12 Fame!). Filter the persistent 0/180 Fishopedia by All / Season / Weather / Apex / Uncaught and earn Regional Master Angler 🏆 badges at 30/30 per continent.'},
  {cat:'Wave 7B: Custom & Challenges', title:'Custom Birth Setup (Start Screen)', body:'Tap 🎛️ Custom Birth on the Start Screen to pick any of the 195 UN nations, set an optional custom name, choose gender, pick your innate trait (with live effects preview), choose World Pace, and select Regular, Billionaire Heir, Born Royalty, or Standard 1% Elite Odds.'},
  {cat:'Wave 7B: Custom & Challenges', title:'Challenge Scenarios (6 Curated Runs)', body:'Tap 🏆 Challenges on the Start Screen to launch structured runs (Tier 1 to Tier 5 Immigrant, Self-Made Millionaire, Political Outsider, Career Officer & Statesman, Surviving the Gilded Cage, and Turbulent World Survivor). Tap the live 🏆 Challenge pill in the top header anytime (0 AP) to track checklist progress; completed challenges save persistently and sync with JSON backups.'},
@@ -1752,12 +1752,12 @@
  function normalizeTourism(t) {
  const src = (t && typeof t === 'object') ? t : {};
  let exc = null;
- if (src.excursion && typeof src.excursion === 'object' && src.excursion.region && safeNum(src.excursion.castsLeft, 0) > 0) {
+ if (src.excursion && typeof src.excursion === 'object' && src.excursion.region && REGIONS.includes(src.excursion.region)) {
  exc = {
  region: String(src.excursion.region),
- countryName: String(src.excursion.countryName || 'Abroad'),
- landmarkName: String(src.excursion.landmarkName || 'Excursion'),
- castsLeft: Math.max(0, Math.min(4, Math.round(safeNum(src.excursion.castsLeft, 2))))
+ countryName: String(src.excursion.countryName || 'Abroad').slice(0, 40),
+ landmarkName: String(src.excursion.landmarkName || 'Excursion').slice(0, 40),
+ castsLeft: Math.max(0, Math.min(8, Math.round(safeNum(src.excursion.castsLeft, 0))))
  };
  }
  return {
@@ -1827,11 +1827,56 @@
 
  function getActiveFishingWaters() {
  const c = getCountry(state.country);
+ const q = (state.fishing && Array.isArray(state.fishing.bonusQueue)) ? state.fishing.bonusQueue : [];
  const exc = state.tourism && state.tourism.excursion;
- if (exc && exc.castsLeft > 0) {
- return { region: exc.region, countryName: exc.countryName, isExcursion: true, landmarkName: exc.landmarkName, castsLeft: exc.castsLeft };
+ const excFree = (exc && exc.castsLeft > 0) ? exc.castsLeft : 0;
+ const homeFree = state.fishing ? safeNum(state.fishing.castsLeft, 0) : 0;
+ const totalCasts = q.length + excFree + homeFree;
+ if (q.length > 0) {
+ const next = q[0];
+ const sObj = SEASONS.find(x => x.id === next.season) || getCurrentSeason(state);
+ return {
+ region: next.region,
+ countryName: next.countryName,
+ isExcursion: Boolean(next.isExcursion),
+ landmarkName: next.landmarkName || '',
+ castsLeft: q.length,
+ isCharter: true,
+ seasonObj: sObj,
+ totalCasts
+ };
  }
- return { region: c.region, countryName: c.name, isExcursion: false, landmarkName: '', castsLeft: state.fishing.castsLeft };
+ if (exc && exc.castsLeft > 0) {
+ return {
+ region: exc.region,
+ countryName: exc.countryName,
+ isExcursion: true,
+ landmarkName: exc.landmarkName,
+ castsLeft: exc.castsLeft,
+ isCharter: false,
+ seasonObj: getCurrentSeason(state),
+ totalCasts
+ };
+ }
+ return {
+ region: c.region,
+ countryName: c.name,
+ isExcursion: false,
+ landmarkName: '',
+ castsLeft: homeFree,
+ isCharter: false,
+ seasonObj: getCurrentSeason(state),
+ totalCasts
+ };
+ }
+
+ function getCharterTargetWaters() {
+ const c = getCountry(state.country);
+ const exc = state.tourism && state.tourism.excursion;
+ if (exc && exc.region) {
+ return { region: exc.region, countryName: exc.countryName, isExcursion: true, landmarkName: exc.landmarkName };
+ }
+ return { region: c.region, countryName: c.name, isExcursion: false, landmarkName: '' };
  }
 
  function openBucketModal(regionFilter) {
@@ -2188,8 +2233,22 @@
 
  function normalizeFishing(fg) {
  const src = (fg && typeof fg === 'object') ? fg : {};
+ const validSeasons = new Set(SEASONS.map(x => x.id));
+ const bonusQueue = Array.isArray(src.bonusQueue)
+ ? src.bonusQueue
+ .filter(q => q && typeof q === 'object' && validSeasons.has(q.season) && REGIONS.includes(q.region))
+ .slice(0, 16)
+ .map(q => ({
+ season: q.season,
+ region: q.region,
+ countryName: String(q.countryName || q.region).slice(0, 40),
+ landmarkName: String(q.landmarkName || '').slice(0, 40),
+ isExcursion: Boolean(q.isExcursion)
+ }))
+ : [];
  return {
- castsLeft: Math.max(0, Math.min(4, Math.round(safeNum(src.castsLeft, 4)))),
+ castsLeft: Math.max(0, Math.min(12, Math.round(safeNum(src.castsLeft, 4)))),
+ bonusQueue,
  tackleTier: Math.max(0, Math.min(3, Math.round(safeNum(src.tackleTier, 0)))),
  totalCaught: Math.max(0, Math.round(safeNum(src.totalCaught, 0))),
  totalEarned: Math.max(0, Math.round(safeNum(src.totalEarned, 0)))
@@ -2574,19 +2633,52 @@
  if (document.getElementById('modal-fishing').classList.contains('open')) renderFishingModal();
  }
 
+ function bookSeasonalCasts(seasonId) {
+ if (!state || state.age < 6 || state.prisonYears > 0) return;
+ if (state.ap < 1) { toast('Need 1 AP to book an Extended Fishing Trip!', 'bad'); return; }
+ const sObj = SEASONS.find(x => x.id === seasonId);
+ if (!sObj) return;
+ const target = getCharterTargetWaters();
+ if (!Array.isArray(state.fishing.bonusQueue)) state.fishing.bonusQueue = [];
+
+ state.ap -= 1;
+ state.stress = Math.max(0, state.stress - 4);
+ for (let i = 0; i < 2; i++) {
+ state.fishing.bonusQueue.push({
+ season: sObj.id,
+ region: target.region,
+ countryName: target.countryName,
+ landmarkName: target.landmarkName,
+ isExcursion: target.isExcursion
+ });
+ }
+ if (fishSession && fishSession.phase === 'escaped') {
+ stopFishLoop();
+ fishSession = null;
+ }
+ addJournal(`🎣 Booked an Extended Fishing Trip in ${target.region} (${sObj.label} • +2 casts, -4 Stress, 1 AP).`, 'fishing_global');
+ toast(`Booked +2 ${sObj.label} casts in ${target.region} (-1 AP)!`, 'good');
+ clampStats();
+ saveActive();
+ renderGame();
+ if (document.getElementById('modal-fishing').classList.contains('open')) renderFishingModal();
+ }
+
  function startFishingCast() {
  if (!state || state.age < 6 || state.prisonYears > 0) return;
  const waters = getActiveFishingWaters();
- if (waters.castsLeft <= 0) { toast('No casts left this year — Age Up to refresh 4 casts!', 'warn'); return; }
+ if (waters.castsLeft <= 0) { toast('No casts left — spend 1 AP for +2 chosen-season casts or Age Up!', 'warn'); return; }
  stopFishLoop();
- if (waters.isExcursion && state.tourism && state.tourism.excursion) {
+ if (waters.isCharter && Array.isArray(state.fishing.bonusQueue) && state.fishing.bonusQueue.length > 0) {
+ state.fishing.bonusQueue.shift();
+ } else if (waters.isExcursion && state.tourism && state.tourism.excursion) {
  state.tourism.excursion.castsLeft -= 1;
  } else {
  state.fishing.castsLeft -= 1;
  }
  saveActive();
 
- const season = getCurrentSeason(state);
+ const season = waters.seasonObj || getCurrentSeason(state);
  const roll = rollRegionalFish(waters.region, season.id, state.fishing.tackleTier);
  const rm = FISH_RARITY_META[roll.species.rarity] || FISH_RARITY_META.Common;
  const tInfo = TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0];
@@ -2604,6 +2696,7 @@
  isApex: roll.isApex,
  isShiny: Boolean(roll.isShiny),
  senseActive: senseUnlocked,
+ seasonObj: season,
  countryName: waters.countryName,
  hits: 0,
  missesLeft: 2,
@@ -2726,12 +2819,31 @@
  renderFishingModal();
  }
 
+ function renderCharterBoxHtml(compact) {
+ const target = getCharterTargetWaters();
+ const maxAp = getMaxAp(state);
+ const disabledAttr = state.ap < 1 ? 'disabled' : '';
+ return `
+ <div class="card-sub" style="margin-top:${compact ? '10px' : '0'};margin-bottom:${compact ? '0' : '9px'};text-align:left;border-color:rgba(56,189,248,0.4);">
+ <div class="row" style="margin-bottom:4px;">
+ <strong class="small">🎯 Extended Fishing Trip (+2 Casts • 1 AP)</strong>
+ <span class="badge">⚡ ${state.ap}/${maxAp} AP</span>
+ </div>
+ <div class="muted small" style="margin-bottom:7px;">
+ Pick any season for 2 targeted casts in <strong>${target.isExcursion ? '✈️ Excursion: ' + target.region + ' (' + target.countryName + ')' : target.region + ' (' + target.countryName + ')'}</strong> (-4 Stress).
+ </div>
+ <div class="grid-2">
+ ${SEASONS.map(s => `<button type="button" class="btn btn-sm" ${disabledAttr} onclick="bookSeasonalCasts('${s.id}')">${s.icon} ${s.name} (+2 • 1 AP)</button>`).join('')}
+ </div>
+ </div>`;
+ }
+
  function renderFishingModal() {
  const box = document.getElementById('modal-fishing-body');
  if (!box || !state) return;
  const c = getCountry(state.country);
  const waters = getActiveFishingWaters();
- const season = getCurrentSeason(state);
+ const season = (fishSession && fishSession.seasonObj) ? fishSession.seasonObj : (waters.seasonObj || getCurrentSeason(state));
  const tInfo = TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0];
  const book = getFishopedia();
  const regFish = FISH_SPECIES.filter(f => f[2] === waters.region).map(f => FISH_MAP[f[0]]);
@@ -2812,7 +2924,8 @@
  <div class="badge ${showShinyEscape ? 'badge-shiny' : rm.cls}" style="margin-bottom:6px;">${showShinyEscape ? '✨ Shiny ' : ''}${fishSession.species.rarity} Bite Lost</div>
  <h3 style="margin-bottom:6px;">💦 ${showShinyEscape ? 'A Shimmering Shiny Got Away!' : 'The Fish Got Away!'}</h3>
  <p class="muted small" style="margin-bottom:12px;">Your line snapped before you could land 3 clean strikes. Upgrade your Tackle Tier to widen the sweet spot.</p>
- <button type="button" class="btn btn-primary" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">🎣 Cast Again (${waters.isExcursion ? waters.castsLeft + ' Excursion left' : waters.castsLeft + '/4 left'} • 0 AP)</button>
+ <button type="button" class="btn btn-primary" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast Again (${waters.seasonObj.icon} ${waters.seasonObj.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast Again (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Again (${waters.castsLeft} left • 0 AP)`)) : '⏳ Out of Free Casts'}</button>
+ ${waters.castsLeft <= 0 || state.ap >= 1 ? renderCharterBoxHtml(true) : ''}
  </div>`;
  } else {
  const nextTackle = state.fishing.tackleTier < 3 ? TACKLE_TIERS[state.fishing.tackleTier + 1] : null;
@@ -2821,11 +2934,11 @@
  <div class="fish-stage">
  <div class="row" style="margin-bottom:6px;">
  <strong>${waters.isExcursion ? '✈️ Excursion: ' : '📍 '}${waters.region} Waters (${waters.countryName})</strong>
- <span class="badge ${season.badgeCls}">${season.label}</span>
+ <span class="badge ${season.badgeCls}">${waters.isCharter ? '🎯 ' + season.label + ' Charter' : season.label}</span>
  </div>
- ${waters.isExcursion ? `<div class="badge badge-gold" style="margin-bottom:6px;">🌴 Vacation Excursion (${waters.landmarkName}) • ${waters.castsLeft} Bonus Cast${waters.castsLeft === 1 ? '' : 's'} Left</div>` : ''}
+ ${waters.isCharter ? `<div class="badge badge-violet" style="margin-bottom:6px;">🎯 Seasonal Charter Active: ${season.icon} ${season.name} (${waters.castsLeft} queued cast${waters.castsLeft === 1 ? '' : 's'})</div>` : (waters.isExcursion ? `<div class="badge badge-gold" style="margin-bottom:6px;">🌴 Vacation Excursion (${waters.landmarkName}) • ${waters.castsLeft} Bonus Cast${waters.castsLeft === 1 ? '' : 's'} Left</div>` : '')}
  <div class="small muted" style="margin-bottom:8px;">
- Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆' : ''}</strong> • Casts Left: <strong>${waters.isExcursion ? waters.castsLeft + ' Excursion' : state.fishing.castsLeft + '/4'}</strong>
+ Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆' : ''}</strong> • Total Casts: <strong>${waters.totalCasts}</strong>${state.fishing.castsLeft > 0 && waters.isCharter ? ` (${state.fishing.castsLeft} free home)` : ''}
  </div>
  ${activeApexFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fcd34d;"><strong>⚡ APEX WINDOW OPEN:</strong> ${activeApexFish.map(f => f.name).join(', ')} (${season.icon} ${season.name} + ${activeWxList[0].icon} Weather • 6× surge!)</div>` : ''}
  ${activeWxFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--bad);color:#fca5a5;"><strong>${activeWxList[0].icon} Weather-Exclusive Bites Active:</strong> ${activeWxFish.map(f => f.name).join(', ')} (3.8× odds)</div>` : ''}
@@ -2834,9 +2947,10 @@
  <strong>${season.icon} Year-Round Peaks (${season.name}):</strong> ${peakNames.join(', ')}
  </div>
  <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.96rem;" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
- ${waters.castsLeft > 0 ? (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft}/4 left • 0 AP)`) : '⏳ Out of Casts (Resets on Age Up)'}
+ ${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast in ${waters.region} (${season.icon} ${season.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft} left • 0 AP)`)) : '⏳ Out of Free Casts — Book +2 Below (1 AP) or Age Up'}
  </button>
  </div>
+ ${renderCharterBoxHtml(false)}
  ${nextTackle ? `
  <div class="card-sub row">
  <div>
@@ -2945,7 +3059,7 @@
  0 AP mini-game • <strong>${state.fishing.castsLeft}/4</strong> casts remaining this year • Equipped: <strong>${tInfo.icon} ${tInfo.name}</strong> • ${c.region} Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆 Master Angler!' : ''}</strong>
  </p>
  <div class="grid-2">
- <button type="button" class="btn btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Cast in ${getActiveFishingWaters().region} (${getActiveFishingWaters().castsLeft} Bonus)` : '🎣 Open Dock &amp; Cast (0 AP)'}</button>
+ <button type="button" class="btn btn-primary" ${getActiveFishingWaters().castsLeft <= 0 && state.ap < 1 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isCharter ? `🎯 Cast ${getActiveFishingWaters().seasonObj.icon} ${getActiveFishingWaters().seasonObj.name} (${getActiveFishingWaters().castsLeft})` : (getActiveFishingWaters().castsLeft > 0 ? (getActiveFishingWaters().isExcursion ? `✈️ Cast in ${getActiveFishingWaters().region} (${getActiveFishingWaters().castsLeft} Bonus)` : '🎣 Open Dock &amp; Cast (0 AP)') : '🎯 Book +2 Casts (1 AP)')}</button>
  <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(book).length}/180)</button>
  </div>
  </div>
@@ -6133,7 +6247,7 @@
  ? '<p class="muted small">Unlocks at Age 6 (0 AP, 4 casts/yr, 180 real-life species across 6 regions).</p>'
  : `<p class="muted small" style="margin-bottom:8px;">${c.region} Waters • Casts Left: <strong>${state.fishing.castsLeft}/4</strong> (0 AP) • Tackle: <strong>${(TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0]).name}</strong></p>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Excursion Cast (${getActiveFishingWaters().castsLeft})` : '🎣 Cast at Dock (0 AP)'}</button>
+ <button type="button" class="btn btn-sm btn-primary" ${getActiveFishingWaters().castsLeft <= 0 && state.ap < 1 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isCharter ? `🎯 ${getActiveFishingWaters().seasonObj.icon} Charter (${getActiveFishingWaters().castsLeft})` : (getActiveFishingWaters().castsLeft > 0 ? (getActiveFishingWaters().isExcursion ? `✈️ Excursion Cast (${getActiveFishingWaters().castsLeft})` : '🎣 Cast at Dock (0 AP)') : '🎯 Extra Casts (1 AP)')}</button>
  <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(getFishopedia()).length}/180)</button>
  </div>`}
  </div>
@@ -8739,10 +8853,10 @@
  const done = new Set(getBucketList());
  const exc = state.tourism && state.tourism.excursion;
 
- const excBanner = (exc && exc.castsLeft > 0)
+ const excBanner = (exc && exc.region)
  ? `<div class="card-sub row" style="border-color:var(--gold);margin-bottom:10px;">
- <div><strong class="small" style="color:#fcd34d;">🎣 Active Fishing Excursion: ${exc.region} (${exc.countryName})</strong><div class="muted small">${exc.castsLeft} bonus 0-AP cast${exc.castsLeft === 1 ? '' : 's'} remaining this year!</div></div>
- <button type="button" class="btn btn-sm btn-gold" onclick="openFishingDock()">Cast Now</button>
+ <div><strong class="small" style="color:#fcd34d;">🎣 Active Fishing Excursion: ${exc.region} (${exc.countryName})</strong><div class="muted small">${exc.castsLeft > 0 ? `${exc.castsLeft} bonus 0-AP cast${exc.castsLeft === 1 ? '' : 's'} remaining` : `Free casts used`} • 1-AP Extended Trips also target ${exc.region} this year!</div></div>
+ <button type="button" class="btn btn-sm btn-gold" onclick="openFishingDock()">Open Dock</button>
  </div>`
  : '';
 
@@ -9289,9 +9403,38 @@
  return { pandemicStarted, pandemicEnded };
  }
 
- // ==================== AGE UP ENGINE (FIXES #1 & #6 + WAVE 6A) ====================
- function ageUp() {
+ // ==================== AGE UP ENGINE (FIXES #1 & #6 + WAVE 6A + 11A.1 AP CONFIRM) ====================
+ function openAgeUpConfirmModal() {
+ if (!state) return;
+ const maxAp = getMaxAp(state);
+ const season = getCurrentSeason(state);
+ const waters = getActiveFishingWaters();
+ const fishNote = (state.age >= 6 && state.prisonYears === 0 && waters.totalCasts > 0)
+ ? `<div class="card-sub small" style="margin-bottom:10px;">🎣 You also have <strong>${waters.totalCasts}</strong> unused fishing cast${waters.totalCasts === 1 ? '' : 's'} left this year.</div>`
+ : '';
+ document.getElementById('modal-event-body').innerHTML = `
+ <div class="badge badge-warn" style="margin-bottom:6px;">⏳ Unused Action Points • Age ${state.age}</div>
+ <h3>Are you sure you want to Age Up?</h3>
+ <p class="muted small" style="margin-bottom:10px;">
+ You still have <strong style="color:var(--text);">${state.ap}/${maxAp} AP</strong> remaining this year (${season.label}). Unused AP does not carry over into Age ${state.age + 1}.
+ </p>
+ ${fishNote}
+ <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="confirmAgeUp()">✅ Yes, Age Up to Age ${state.age + 1}</button>
+ <button type="button" class="btn" onclick="closeModal('modal-event')">Stay &amp; Spend AP</button>`;
+ openModal('modal-event', true);
+ }
+
+ function confirmAgeUp() {
+ closeModal('modal-event');
+ ageUp(true);
+ }
+
+ function ageUp(forceConfirmed) {
  if (!state || blockingModalOpen) return;
+ if (!forceConfirmed && state.ap > 0) {
+ openAgeUpConfirmModal();
+ return;
+ }
  const yrStartCash = Math.round(safeNum(state.cash, 0));
  const yrInc = [];
  const yrExp = [];
@@ -9999,6 +10142,7 @@
  state.ap = getMaxAp(state);
  state.yearCaps = createYearCaps();
  state.fishing.castsLeft = 4;
+ state.fishing.bonusQueue = [];
  if (state.tourism) state.tourism.excursion = null;
  if (state.dating) { state.dating.rerollsLeft = 2; state.dating.decks = {}; }
  if (!inPrison) addJournal(`Turned ${state.age}.`);
@@ -12307,7 +12451,7 @@
  function downloadBackup() {
  const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
  const a = document.createElement('a');
- a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v11a.json'; a.click();
+ a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v11a1.json'; a.click();
  toast('Backup file downloaded!', 'good');
  }
 
@@ -12396,7 +12540,7 @@
  startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, cycleEventCadence, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge,
- switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp,
+ switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp, confirmAgeUp,
  doFamilyBoardGala, doPrivateJetRetreat, doRoyalGala, doPalaceRetreat, openAbdicateModal, confirmAbdicate,
  togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
  pickHobby, practiceHobby, toggleHobbyMonetize,
@@ -12408,7 +12552,7 @@
  runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
  bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, bondSibling, bondGrandkid, setWillMode, setWillSoleHeir, setWillCharity, toggleWillBizPass, toggleDisasterIns, doDisasterRelief, doFamilyOuting,
- openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
+ openFishingDock, closeFishingDock, buyTackleTier, bookSeasonalCasts, startFishingCast, tapFishingMeter, resolveFishCatch,
  openFishopediaModal, setFishopediaRegion, setFishopediaFilter, toggleFishArt, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
  setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
