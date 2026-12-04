@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 9C.1)</title>
+<title>Worldborn — Global Life Simulator (Wave 10)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -315,7 +315,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 9C.1 • 180-Species Ultimate Fishing &amp; Extended Dynasty</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 10 • 130 Life Events, Story Chains &amp; 180-Species Fishing</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -361,6 +361,16 @@
  </div>
  <p id="pace-desc" class="muted small" style="margin:6px 0 0;">
  Realistic World Bank tier drift, ~2–2.5%/yr pandemic odds (1–2/life), periodic regional shocks &amp; targeted AI waves.
+ </p>
+ </div>
+
+ <div class="card">
+ <div class="row">
+ <strong class="small">🎲 Annual Event Cadence (Wave 10)</strong>
+ <button id="btn-toggle-cadence" type="button" class="btn btn-sm btn-primary" onclick="cycleEventCadence()">Balanced (70%)</button>
+ </div>
+ <p id="cadence-desc" class="muted small" style="margin:6px 0 0;">
+ Recommended ~70%/yr event chance starting Age 3 across 130 handcrafted events, 8 multi-year Story Chains, and anti-repeat memory.
  </p>
  </div>
 
@@ -491,7 +501,7 @@
  <h3>❓ Worldborn Help Guide (0 AP)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
  </div>
- <input id="help-search" type="text" placeholder="Search siblings, grandkids, will, climate, weather, pet portraits, dating, rentals..." oninput="renderHelpList()">
+ <input id="help-search" type="text" placeholder="Search events, story chains, cadence, gambles, fishing, apex, will, dating, rentals..." oninput="renderHelpList()">
  <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
  </div>
 </div>
@@ -1205,6 +1215,8 @@
  };
 
  const HELP_TOPICS = [
+ {cat:'Wave 10: Grand Event Overhaul', title:'130 Handcrafted Events, Age 3 Start & Event Cadence (50/70/90%)', body:'Annual Life Events begin at Age 3 and span every system: Toddler/Childhood/Teens, Extended Dynasty & Will, Dating/Marriage/Social, Careers/Majors/AI, Businesses/Rentals/Markets, 180-Species Fishing, Pets, Vehicles, Tourism, Fame, Military, Civic, Crime, Climate, and Retirement. Toggle Event Cadence on the Start Screen anytime between Calm (50%/yr), Balanced (70%/yr default), and Eventful (90%/yr).'},
+ {cat:'Wave 10: Grand Event Overhaul', title:'Gamble Choices, Trait/Major Bonuses, Anti-Repeat & 8 Story Chains', body:'Events feature a balanced mix of Good Windfalls, Life Crises, and Wildcard Gambles with explicit 🎲 dice-roll odds (big payoffs vs. messy backfires), plus highlighted Trait, University Major, and Tackle bonus choices. Anti-repeat memory prevents back-to-back repeats (one-shots fire once/life; repeatables carry a 12-year cooldown). Watch for 8 Multi-Year Story Chains (Mysterious Neighbor, Garage Side-Project, Haunted Rental, Local Fishing Legend, Corporate Whistleblower, Sibling Venture, Stray at the Door, and Dusty Attic Trunk) that remember your earlier choices years later!'},
  {cat:'Wave 9B: Extended Dynasty & Will', title:'Siblings, Grandchildren & Continue as Grandchild', body:'Characters can spawn with 0–3 Siblings (and welcome a younger sibling while under Age 10); when you Continue as Child, your previous character’s other non-estranged kids automatically carry over as your new character’s Siblings! Non-estranged adult children (Ages 22–42) can start families of their own, adding Grandchildren you can spoil/visit (1 AP) or bond via Family Outing. If no eligible children remain when you die, you can Continue as Grandchild to keep your dynasty alive.'},
  {cat:'Wave 9B: Extended Dynasty & Will', title:'Will & Estate Planner (People → Dynasty, 0 AP)', body:'Configure Equal Split vs. Sole Beneficiary (100% to 1 designated heir), Charitable Estate Split (0% / 25% / 50% / 100% — boosts heir starting Civic Rep & Fame), and whether an active Family Business passes to your heir or liquidates. Rental properties always auto-liquidate net of mortgages & cap gains tax into the estate pool. Warning: cutting kids out via Sole Beneficiary or 50%+ Charity can cause passed-over children to find out while you are alive, costing Bond!'},
  {cat:'Wave 9B: Portraits & Climate', title:'Family, Social & Pet Procedural SVG Portraits', body:'Parents, Siblings, Partner, Children, Grandchildren, and Social Circle NPCs (Friends, Mentors, Rivals) all display live aging procedural SVG portraits alongside color-coded ♂ M / ♀ F gender pills. Companion Pets (Dogs, Cats, Parrots, Rabbits) feature custom zero-CDN SVG portraits with randomized coats/plumage, sick states, and graying senior muzzles.'},
@@ -1258,8 +1270,16 @@
  let emigMode = 'legal';
  let emigQuery = '';
  let showContext = window.Store.getChain(['wb_ctx_v6', 'wb_ctx_v5', 'wb_ctx_v4'], true);
+ const EVENT_CADENCE_ORDER = ['calm', 'balanced', 'eventful'];
+ const EVENT_CADENCE_CONFIG = {
+ calm: { label:'Calm (50%)', odds:0.50, btnCls:'btn btn-sm btn-good', desc:'Quieter pacing (~50%/yr, ~38–42 events/life) for fast-forwarding multi-gen runs.' },
+ balanced: { label:'Balanced (70%)', odds:0.70, btnCls:'btn btn-sm btn-primary', desc:'Recommended ~70%/yr event chance starting Age 3 across 130 handcrafted events, 8 multi-year Story Chains, and anti-repeat memory.' },
+ eventful: { label:'Eventful (90%)', odds:0.90, btnCls:'btn btn-sm btn-gold', desc:'Action-packed (~90%/yr, ~68–72 events/life) — almost every Age Up delivers a fresh event, gamble, or story chain.' }
+ };
  let worldPace = window.Store.getChain(['wb_pace_v6'], 'realistic');
  if (!PACE_CONFIG[worldPace]) worldPace = 'realistic';
+ let eventCadence = window.Store.getChain(['wb_evcad_v10'], 'balanced');
+ if (!EVENT_CADENCE_CONFIG[eventCadence]) eventCadence = 'balanced';
  let eliteTestMode = false; // Defaults to STANDARD 1%
  let currentEvent = null;
  let blockingModalOpen = false;
@@ -1910,6 +1930,33 @@
  appearance: normalizeAppearance(x.appearance, x.countryCode || countryCode || 'US', g, x.name)
  };
  });
+ }
+
+ function normalizeEventMemory(em) {
+ const src = (em && typeof em === 'object') ? em : {};
+ const seen = {};
+ if (src.seen && typeof src.seen === 'object') {
+ Object.keys(src.seen).forEach(k => {
+ const v = Math.round(safeNum(src.seen[k], -1));
+ if (v >= 0) seen[String(k).slice(0, 40)] = v;
+ });
+ }
+ const chains = {};
+ if (src.chains && typeof src.chains === 'object') {
+ Object.keys(src.chains).forEach(k => {
+ const ch = src.chains[k];
+ if (ch && typeof ch === 'object') {
+ chains[String(k).slice(0, 32)] = {
+ stage: Math.max(1, Math.round(safeNum(ch.stage, 1))),
+ choice: String(ch.choice || '').slice(0, 32),
+ dueAge: Math.max(0, Math.round(safeNum(ch.dueAge, 999))),
+ done: Boolean(ch.done),
+ meta: String(ch.meta || '').slice(0, 48)
+ };
+ }
+ });
+ }
+ return { seen, chains, totalFired: Math.max(0, Math.round(safeNum(src.totalFired, 0))) };
  }
 
  function normalizeWill(w) {
@@ -3880,6 +3927,7 @@
  s.grandkids = normalizeGrandkids(s.grandkids, s.country, s.appearance);
  s.will = normalizeWill(s.will);
  s.disasterIns = Boolean(s.disasterIns);
+ s.eventMemory = normalizeEventMemory(s.eventMemory);
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -5147,6 +5195,15 @@
  }
  if (paceDesc) paceDesc.textContent = pCfg.desc;
 
+ const cadBtn = document.getElementById('btn-toggle-cadence');
+ const cadDesc = document.getElementById('cadence-desc');
+ const cCfg = EVENT_CADENCE_CONFIG[eventCadence] || EVENT_CADENCE_CONFIG.balanced;
+ if (cadBtn) {
+ cadBtn.textContent = cCfg.label;
+ cadBtn.className = cCfg.btnCls;
+ }
+ if (cadDesc) cadDesc.textContent = cCfg.desc;
+
  const eliteBtn = document.getElementById('btn-toggle-elite');
  if (eliteBtn) {
  if (eliteTestMode) {
@@ -5171,6 +5228,14 @@
  window.Store.set('wb_pace_v6', worldPace);
  refreshStartScreen();
  toast(`World Pace set to ${PACE_CONFIG[worldPace].label}`, worldPace === 'turbulent' ? 'warn' : 'good');
+ }
+
+ function cycleEventCadence() {
+ const idx = EVENT_CADENCE_ORDER.indexOf(eventCadence);
+ eventCadence = EVENT_CADENCE_ORDER[(idx + 1) % EVENT_CADENCE_ORDER.length];
+ window.Store.set('wb_evcad_v10', eventCadence);
+ refreshStartScreen();
+ toast(`Annual Event Cadence: ${EVENT_CADENCE_CONFIG[eventCadence].label}`, eventCadence === 'eventful' ? 'gold' : 'good');
  }
 
  function toggleEliteOdds() {
@@ -5391,7 +5456,7 @@
  hwWallet: false, macroIdx: 0, macroHint: false,
  heat: 0, record: false, violentRecord: false, cleanYears: 0, prisonYears: 0,
  traits: [innate], hobby: null, hobbySkill: 0, hobbyMonetized: false,
- conditions: startConditions, parents: parentsArr, siblings: siblingsArr, partner: null, kids: [], grandkids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({ score: legacy ? safeNum(legacy.inheritFame, 0) : 0 }), tourism: normalizeTourism({}), dating: normalizeDating({}, gender), will: normalizeWill({}), disasterIns: false,
+ conditions: startConditions, parents: parentsArr, siblings: siblingsArr, partner: null, kids: [], grandkids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({ score: legacy ? safeNum(legacy.inheritFame, 0) : 0 }), tourism: normalizeTourism({}), dating: normalizeDating({}, gender), will: normalizeWill({}), disasterIns: false, eventMemory: normalizeEventMemory({}),
  elite, trustFund, trustStanding, crownApproval, sovereignStipend,
  royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
@@ -9771,7 +9836,8 @@
  }
  }
 
- if (state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.age >= 6 && Math.random() < 0.60) {
+ const evCfg = EVENT_CADENCE_CONFIG[eventCadence] || EVENT_CADENCE_CONFIG.balanced;
+ if (state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.age >= 3 && Math.random() < evCfg.odds) {
  triggerAnnualEvent();
  }
 
@@ -9779,319 +9845,1618 @@
  renderGame();
  }
 
- // ==================== YEARLY RANDOM EVENT ENGINE ====================
- function triggerAnnualEvent() {
- const c = getCountry(state.country), m = tierMult(c.tier), covered = hasCoverage(state), elite = isElite(state);
- const pool = [];
-
- if (elite && state.age >= 14) {
- pool.push({
- elite: true, title: '📸 Tabloid Paparazzi Ambush',
- desc: `Photographers cornered you outside a private venue, baiting you into a confrontation for tomorrow's front page.`,
- ctx: state.elite === 'royal' ? 'elite_royal' : 'elite_rich',
- choices: [
- { label: 'Smile & Issue Polished PR Statement (+6 Standing, +9 Stress)', fn: () => { modStanding(state, 6); state.stress += 9; addJournal(`Handled a paparazzi ambush with poise (+6 Standing, +9 Stress).`, state.elite === 'royal' ? 'elite_royal' : 'elite_rich'); } },
- { label: 'Snap Back at the Cameras (-14 Standing, -6 Stress, +5 Happy)', fn: () => { modStanding(state, -14); state.stress = Math.max(0, state.stress - 6); state.happy += 5; addJournal(`Lashed out at paparazzi—tabloid frenzy cost -14 Standing!`, state.elite === 'royal' ? 'elite_royal' : 'elite_rich'); if (getStanding(state) <= 0) { if (state.elite === 'rich') triggerDisinheritance('Tabloid scandal was the final straw for the Trust Board.'); else triggerRoyalExile('Front-page scandal collapsed Crown Approval.'); } } }
- ]
- });
-
- if (state.partner && !state.partner.prenup && state.age >= 18) {
- pool.push({
- elite: true, title: '💍 Opportunist Romance & Ironclad Prenup',
- desc: `Your family’s lawyers flagged suspicious leaks linking ${state.partner.name} to tabloid brokers and insist on an Ironclad Prenup.`,
- ctx: 'divorce',
- choices: [
- { label: 'Insist on Ironclad Prenup (-10 Partner Bond, +10 Standing)', fn: () => { state.partner.prenup = true; state.partner.bond = Math.max(15, state.partner.bond - 10); modStanding(state, 10); addJournal(`Required ${state.partner.name} to sign an Ironclad Prenup (+10 Standing).`, 'divorce'); } },
- { label: 'Trust Your Partner & Refuse Lawyers (+12 Partner Bond, -12 Standing)', fn: () => { state.partner.bond = Math.min(100, state.partner.bond + 12); modStanding(state, -12); addJournal(`Refused the prenup for ${state.partner.name} (+12 Bond, -12 Standing).`, 'divorce'); } }
- ]
- });
- }
-
- if (state.elite === 'rich' && state.age >= 18) {
- pool.push({
- elite: true, title: '🏛️ Family Trust Board Ultimatum',
- desc: `Trustees are auditing heir lifestyles and demand a $120,000 philanthropic pledge to signal responsible stewardship.`,
- ctx: 'elite_rich',
- choices: [
- { label: 'Fund $120,000 Foundation Pledge (+14 Trust Standing, +5 Happy)', disabled: state.cash < 120000, fn: () => { state.cash -= 120000; modStanding(state, 14); state.happy += 5; addJournal(`Funded a $120,000 charity endowment for the Family Trust Board (+14 Standing).`, 'elite_rich'); } },
- { label: 'Defy the Trustees (-16 Trust Standing, +6 Stress)', fn: () => { modStanding(state, -16); state.stress += 6; addJournal(`Defied the Family Trust Board’s audit (-16 Trust Standing).`, 'elite_rich'); if (getStanding(state) <= 0) triggerDisinheritance('Defiance against the Trustees triggered formal Disinheritance.'); } }
- ]
- });
- }
-
- if (state.elite === 'royal' && state.age >= 18) {
- pool.push({
- elite: true, title: '🏛️ Parliamentary Budget Scrutiny',
- desc: `Lawmakers are debating a 15% cut to the ${state.royalHouse} Sovereign Stipend amid public cost-of-living frustration.`,
- ctx: 'elite_royal',
- choices: [
- { label: 'Voluntarily Trim Stipend by 10% (+16 Crown Approval, -4 Stress)', fn: () => { state.sovereignStipend = Math.round(state.sovereignStipend * 0.90); modStanding(state, 16); state.stress = Math.max(0, state.stress - 4); addJournal(`Voluntarily trimmed Sovereign Stipend by 10% (+16 Crown Approval).`, 'elite_royal'); } },
- { label: 'Defend Full Crown Grant (-15 Crown Approval, Keep Stipend)', fn: () => { modStanding(state, -15); state.stress += 6; addJournal(`Lobbied to protect the full Sovereign Stipend (-15 Crown Approval).`, 'elite_royal'); if (getStanding(state) <= 0) triggerRoyalExile('Parliamentary revolt over royal spending forced your abdication.'); } }
- ]
- });
- }
-
- if (state.age >= 18) {
- pool.push({
- elite: true, title: '💼 Private Equity Insider Deal',
- desc: `A billionaire syndicate offers you a $250,000 private placement ahead of a rumored acquisition—massive upside, but regulators are watching.`,
- ctx: 'markets',
- choices: [
- { label: 'Invest $250,000 (High Upside, Regulatory Heat Risk)', disabled: state.cash < 250000, fn: () => { state.cash -= 250000; if (Math.random() < 0.72) { const p = randInt(480, 900) * 1000; state.cash += p; addJournal(`Private Equity deal exited spectacularly (+${money(p)} return)!`, 'markets'); } else { state.heat = Math.min(100, state.heat + 32); modStanding(state, -14); state.stress += 12; addJournal(`Regulators subpoenaed the Private Equity syndicate (+32 Heat, -14 Standing, lost $250k).`, 'crime'); } } },
- { label: 'Pass & Stay Compliant (+5 Standing, -3 Stress)', fn: () => { modStanding(state, 5); state.stress = Math.max(0, state.stress - 3); addJournal(`Declined a risky insider placement (+5 Standing).`, 'markets'); } }
- ]
- });
+ // ==================== WAVE 10: GRAND ANNUAL EVENT ENGINE (130 EVENTS + 8 STORY CHAINS) ====================
+ function evMod(d) {
+ if (!state || !d) return;
+ if (d.cash) state.cash += Math.round(d.cash);
+ if (d.health) state.health += d.health;
+ if (d.happy) state.happy += d.happy;
+ if (d.stress) state.stress += d.stress;
+ if (d.fame) modFame(d.fame);
+ if (d.rep && state.civic) state.civic.reputation = Math.max(0, Math.min(100, state.civic.reputation + d.rep));
+ if (d.heat) state.heat = Math.max(0, Math.min(100, state.heat + d.heat));
+ if (d.stand && isElite(state)) {
+ modStanding(state, d.stand);
+ if (getStanding(state) <= 0) {
+ if (state.elite === 'rich') triggerDisinheritance('Public scandal exhausted the Family Trust Board.');
+ else triggerRoyalExile('Public scandal collapsed Crown Approval.');
  }
  }
-
- // Wave 6A Dynamic World Events
- if (hasActivePandemic(state) && state.age >= 12) {
- const pName = state.world.pandemic.active.name;
- pool.push({
- title: `🦠 ${pName}: Lockdown & Response`,
- desc: `Health authorities ordered strict distancing protocols across ${c.name} as hospitals surge.`,
- ctx: 'pandemic',
- choices: [
- { label: 'Strict Isolation & Virtual Check-Ins (+5 Health, +5 Stress, protects contacts)', fn: () => { state.health = Math.min(100, state.health + 5); state.stress += 5; state.social.forEach(n => { if (n.role !== 'Rival') n.lastContactAge = state.age; }); addJournal(`Stayed isolated during ${pName} and kept in touch virtually (+5 Health).`, 'pandemic'); } },
- { label: 'Volunteer for Community Aid (+10 Happy, +8 Social Bonds, Infection Risk)', fn: () => { state.happy += 10; state.social.forEach(n => { if (n.role !== 'Rival') { n.bond = Math.min(100, n.bond + 8); n.lastContactAge = state.age; } }); if (Math.random() < 0.35) { addCondition({ name: 'Pandemic Respiratory Virus', type: 'acute', years: 2 }); state.health -= 8; addJournal(`Volunteered during ${pName} (+10 Happy), but contracted the virus (-8 Health).`, 'pandemic'); } else { addJournal(`Volunteered for community relief during ${pName} (+10 Happy, stronger circle).`, 'pandemic'); } } }
- ]
- });
+ if (d.casts && state.fishing) state.fishing.castsLeft = Math.min(8, state.fishing.castsLeft + d.casts);
+ if (d.hobby && state.hobby) state.hobbySkill = Math.min(100, state.hobbySkill + d.hobby);
+ if (d.salPct && state.job) state.salary = Math.max(1000, Math.round(state.salary * (1 + d.salPct)));
+ if (d.partnerBond && state.partner) state.partner.bond = Math.max(0, Math.min(100, state.partner.bond + d.partnerBond));
+ if (d.parentBond) state.parents.forEach(p => { if (p.alive) p.bond = Math.max(0, Math.min(100, p.bond + d.parentBond)); });
+ if (d.sibBond) (state.siblings || []).forEach(sb => { if (sb.alive) sb.bond = Math.max(0, Math.min(100, sb.bond + d.sibBond)); });
+ if (d.kidBond) (state.kids || []).forEach(k => { if (!k.estranged) k.bond = Math.max(0, Math.min(100, k.bond + d.kidBond)); });
+ if (d.gkBond) (state.grandkids || []).forEach(g => { g.bond = Math.max(0, Math.min(100, g.bond + d.gkBond)); });
+ if (d.socBond) (state.social || []).forEach(n => { if (n.role !== 'Rival') { n.bond = Math.max(0, Math.min(100, n.bond + d.socBond)); n.lastContactAge = state.age; } });
+ if (d.cond) addCondition(d.cond);
  }
 
- const activeAi = getActiveAiWave(state);
- if (activeAi && state.job && state.age >= 18) {
- pool.push({
- title: `🤖 ${activeAi.name}: Workplace Restructuring`,
- desc: `Management is deploying new automation tools across your department and auditing headcount.`,
- ctx: 'ai_wave',
- choices: [
- { label: 'Lead the AI Tooling Pilot (Grants AI Shield, +6% Pay, +8 Stress)', fn: () => { state.upskilledWaveId = activeAi.id; const bump = Math.round(state.salary * 0.06); state.salary += bump; state.stress += 8; addJournal(`Led the AI pilot at work—secured AI Shield and +${money(bump)}/yr raise!`, 'ai_wave'); } },
- { label: 'Keep Your Head Down (-4 Stress, Remains Exposed)', fn: () => { state.stress = Math.max(0, state.stress - 4); addJournal(`Avoided the workplace AI restructuring committee (-4 Stress).`, 'ai_wave'); } }
- ]
- });
- }
-
- const curShocks = getRegionShocks(c.region);
- if (curShocks.length && state.age >= 16) {
- const sh = curShocks[0];
- const shockCost = Math.round(900 * m);
- pool.push({
- title: `⚡ ${sh.region}: ${sh.name}`,
- desc: sh.type === 'unrest'
- ? `Protests and institutional turmoil are disrupting daily life across ${c.name}.`
- : `Economic pressures from ${sh.name} are squeezing households across ${c.region}.`,
- ctx: sh.type === 'unrest' ? 'asylum_unrest' : 'world_shock',
- choices: [
- { label: `Build Emergency Reserve (-${money(shockCost)}, -6 Stress, +4 Health)`, disabled: state.cash < shockCost, fn: () => { state.cash -= shockCost; state.stress = Math.max(0, state.stress - 6); state.health = Math.min(100, state.health + 4); addJournal(`Stocked essentials and hedged against ${sh.name} (-${money(shockCost)}).`, 'world_shock'); } },
- { label: 'Ride Out the Volatility (+7 Stress, Preserve Cash)', fn: () => { state.stress += 7; addJournal(`Weathered ${sh.name} without extra spending (+7 Stress).`, 'world_shock'); } }
- ]
- });
- }
-
- // Wave 6B: Military & Civic Random Events
- if (isServingMilitary(state) && state.military.type !== 'alt') {
- pool.push({
- title: '🪖 Humanitarian Airlift & Border Exercise',
- desc: `Command is requesting volunteers for a high-visibility humanitarian logistics mission in ${c.region}.`,
- ctx: 'veterans',
- choices: [
- { label: 'Volunteer for Leadership Role (+25% Promotion, +8 Civic Rep, +7 Stress)', fn: () => { state.military.promoProg = Math.min(100, state.military.promoProg + 25); state.civic.reputation = Math.min(100, state.civic.reputation + 8); state.stress += 7; addJournal(`Led a military humanitarian logistics mission (+25% Promotion, +8 Civic Rep).`, 'veterans'); } },
- { label: 'Stay at Base Garrison (+4 Health, -5 Stress)', fn: () => { state.health = Math.min(100, state.health + 4); state.stress = Math.max(0, state.stress - 5); addJournal(`Remained on standard garrison rotation (-5 Stress).`, 'veterans'); } }
- ]
- });
- }
-
- if (state.civic && state.civic.office) {
- const off = state.civic.office;
- const bribe = Math.round(18000 * m);
- pool.push({
- title: `🏛️ ${off.title}: Developer Lobbying Dilemma`,
- desc: `A powerful real-estate syndicate offers a ${money(bribe)} "consulting retainer" if you quietly fast-track their zoning waiver.`,
- ctx: 'civic_politics',
- choices: [
- { label: 'Reject Publicly & Push Transparency (+12 Approval, +8 Civic Rep, +3 Stability)', fn: () => { off.approval = Math.min(100, off.approval + 12); state.civic.reputation = Math.min(100, state.civic.reputation + 8); boostCountryStability(c.code, 3); addJournal(`Exposed a lobbying bribe as ${off.title} (+12 Approval, +8 Civic Rep, +3 Stability)!`, 'civic_politics'); } },
- { label: `Accept Quietly (+${money(bribe)}, +28 Police Heat, Scandal Risk)`, fn: () => { state.cash += bribe; state.heat = Math.min(100, state.heat + 28); if (Math.random() < 0.45) { off.approval = Math.max(0, off.approval - 30); state.civic.reputation = Math.max(0, state.civic.reputation - 18); addJournal(`Investigative reporters leaked your zoning kickback (-30 Approval, -18 Civic Rep)!`, 'civic_politics'); } else { addJournal(`Quietly pocketed a ${money(bribe)} developer retainer (+28 Police Heat).`, 'crime'); } } }
- ]
- });
- }
-
- // Wave 7A: Vehicle Breakdown & Pet Emergency Events
- if (state.vehicle && state.vehicle.tier > 0 && state.vehicle.condition < 45 && state.age >= 18) {
- const vObj = VEHICLES[state.vehicle.tier] || VEHICLES[1];
- const repCost = Math.max(180, Math.round(vObj.upkeep * 1.15 * m));
- pool.push({
- title: `${vObj.icon} ${vObj.name} Breakdown!`,
- desc: `Your ${vObj.name} stalled mid-commute at ${state.vehicle.condition}% condition and needs urgent mechanical repairs.`,
- ctx: 'vehicles',
- choices: [
- { label: `Pay Mechanic (${money(repCost)} — Restores 100% Condition)`, disabled: state.cash < repCost, fn: () => { state.cash -= repCost; state.vehicle.condition = 100; addJournal(`Paid ${money(repCost)} to repair your ${vObj.name} (100% condition).`, 'vehicles'); } },
- { label: `Sell As-Is (+${money(Math.round(state.vehicle.value * 0.75))}, Switch to Transit)`, fn: () => { const got = Math.round(state.vehicle.value * 0.75); state.cash += got; state.vehicle = { tier: 0, condition: 100, value: 0, age: 0 }; state.stress += 5; addJournal(`Sold broken-down ${vObj.name} as-is for ${money(got)}.`, 'vehicles'); } }
- ]
- });
- }
-
- const unwellPet = (state.pets || []).find(p => p.sick || p.age >= Math.floor(p.maxAge * 0.65));
- if (unwellPet && state.age >= 12) {
- const sp = PET_SPECIES.find(x => x.id === unwellPet.species) || PET_SPECIES[0];
- const vetFee = state.age < 18 ? 0 : Math.max(120, Math.round(520 * m));
- pool.push({
- title: `🩺 Vet Emergency: ${escapeHtml(unwellPet.name)}`,
- desc: `Your ${sp.label.toLowerCase()} ${escapeHtml(unwellPet.name)} (Age ${unwellPet.age}) needs prompt veterinary attention.`,
- ctx: 'pets',
- choices: [
- { label: `Full Veterinary Care (${vetFee === 0 ? 'Parents Cover' : money(vetFee)}, Restores 100% Health &amp; +10 Bond)`, disabled: vetFee > 0 && state.cash < vetFee, fn: () => { state.cash -= vetFee; unwellPet.health = 100; unwellPet.sick = false; unwellPet.bond = Math.min(100, unwellPet.bond + 10); state.happy += 5; addJournal(`Paid ${vetFee === 0 ? 'for' : money(vetFee) + ' for'} emergency vet care for ${unwellPet.name}—full recovery!`, 'pets'); } },
- { label: 'Home Comfort Care Only (Free, Pet Health -15)', fn: () => { unwellPet.health = Math.max(10, unwellPet.health - 15); unwellPet.sick = true; state.stress += 5; addJournal(`Tried home care for ${unwellPet.name} to avoid vet bills.`, 'pets'); } }
- ]
- });
- }
-
- const crisis = pick(['Sudden Appendicitis', 'Broken Collarbone', 'Severe Viral Fever']);
- const rawBill = Math.round((c.hc === 'univ' ? 140 : 8500) * m);
- const bill = elite ? 0 : (c.hc === 'univ' ? rawBill : (covered ? Math.round(rawBill * 0.18) : rawBill));
- const hcChoices = [];
- if (elite || c.hc === 'univ') {
- hcChoices.push({ label: elite ? `Call ${state.elite === 'royal' ? 'Royal Physicians' : 'Concierge Doctors'} (Free, +6 Health)` : `Use Public Hospital (${money(bill)} copay, full recovery)`, fn: () => { state.cash -= bill; state.health = Math.min(100, state.health + (elite ? 6 : 4)); addJournal(`Treated for ${crisis} via ${elite ? 'elite medical care' : 'universal healthcare'} (${bill === 0 ? 'free' : '-' + money(bill)}).`, 'who_uhc'); } });
- if (!elite) {
- const priv = Math.round(1400 * m);
- hcChoices.push({ label: `Pay Private Clinic (${money(priv)}) to Skip Waitlist (+8 Health)`, disabled: state.cash < priv, fn: () => { state.cash -= priv; state.health = Math.min(100, state.health + 8); addJournal(`Paid private clinic to bypass waitlist for ${crisis}.`, 'who_uhc'); } });
- }
+ function evGamble(odds, winMod, winMsg, loseMod, loseMsg, ctx) {
+ if (Math.random() < odds) {
+ evMod(winMod);
+ addJournal(winMsg, ctx || null);
+ toast(winMsg.slice(0, 74), 'gold');
+ return true;
  } else {
- hcChoices.push({ label: `Pay Upfront (${money(bill)}) for Full Treatment`, disabled: bill > 0 && state.cash < bill, fn: () => { state.cash -= bill; state.health = Math.min(100, state.health + 5); addJournal(`Paid ${money(bill)} upfront for ${crisis}.`, 'med_debt'); } });
- hcChoices.push({ label: `Get Treatment & Take Medical Debt (+${money(bill)} Debt)`, fn: () => { state.medicalDebt += bill; state.health = Math.min(100, state.health + 3); state.stress = Math.min(100, state.stress + 8); addJournal(`Treated for ${crisis}; ${money(bill)} billed to Medical Debt.`, 'med_debt'); } });
- hcChoices.push({ label: 'Refuse Care to Avoid Bills (-16 Health)', fn: () => { state.health = Math.max(5, state.health - 16); addCondition({ name: 'Untreated Complication', type: 'acute', years: 2 }); addJournal(`Left urgent care during ${crisis} to avoid ${money(bill)} bill (-16 Health).`, 'who_uhc'); } });
+ evMod(loseMod);
+ addJournal(loseMsg, ctx || null);
+ toast(loseMsg.slice(0, 74), 'bad');
+ return false;
  }
- pool.push({ title: `🚑 Medical Emergency: ${crisis}`, desc: `${crisis} requires urgent medical attention. Under ${getHealthcareInfo(state).label}, your out-of-pocket bill is ${bill === 0 ? 'Free' : money(bill)}.`, ctx: covered ? 'who_uhc' : 'med_debt', choices: hcChoices });
+ }
 
- if (state.age >= 6 && state.age <= 17) {
- pool.push({
- title: '🎒 Youth Tryouts & School Screening',
- desc: 'Your school is hosting regional athletic tryouts alongside a preventive health check.',
- ctx: 'who_uhc',
- choices: [
- { label: 'Push Hard in Tryouts (+9 Happy, small injury risk)', fn: () => { if (Math.random() < 0.28) { addCondition({ name: 'Workplace/Sports Injury', type: 'acute', years: 1 }); state.health -= 6; addJournal(`Sprained an ankle during school tryouts (-6 Health).`); } else { state.happy += 9; if (state.hobby) state.hobbySkill = Math.min(100, state.hobbySkill + 6); addJournal(`Shined at school tryouts (+9 Happy)!`); } } },
- { label: 'Complete Preventive Screening (+6 Health, -4 Stress)', fn: () => { state.health += 6; state.stress = Math.max(0, state.stress - 4); addJournal(`Completed school preventive screening (+6 Health).`, 'who_uhc'); } }
+ function setChainState(id, stage, delayYrs, choice, meta) {
+ if (!state.eventMemory) state.eventMemory = normalizeEventMemory({});
+ state.eventMemory.chains[id] = {
+ stage,
+ choice: choice || '',
+ dueAge: state.age + Math.max(1, delayYrs || 2),
+ done: false,
+ meta: meta || ''
+ };
+ }
+
+ function finishChain(id) {
+ if (state.eventMemory && state.eventMemory.chains && state.eventMemory.chains[id]) {
+ state.eventMemory.chains[id].done = true;
+ }
+ }
+
+ function canFireEv(ev) {
+ const em = state.eventMemory || normalizeEventMemory({});
+ const last = em.seen[ev.id];
+ if (ev.once) return last === undefined;
+ return last === undefined || (state.age - last) >= (ev.cd || 12);
+ }
+
+ function buildAnnualEventPool() {
+ const c = getCountry(state.country), m = tierMult(c.tier), covered = hasCoverage(state), elite = isElite(state);
+ const age = state.age;
+ const em = state.eventMemory || normalizeEventMemory({});
+ const chains = em.chains || {};
+ const pool = [];
+ const add = (ev) => {
+ if (!ev || !ev.id) return;
+ if (!ev.isChainStep && !canFireEv(ev)) return;
+ pool.push(ev);
+ };
+
+ // Handy live entity references
+ const livingParents = (state.parents || []).filter(p => p.alive);
+ const livingSib = (state.siblings || []).find(s => s.alive);
+ const adultKid = (state.kids || []).find(k => !k.estranged && k.age >= 18);
+ const youngKid = (state.kids || []).find(k => !k.estranged && k.age < 18);
+ const anyGk = (state.grandkids || [])[0] || null;
+ const friendNpc = (state.social || []).find(n => n.role === 'Friend');
+ const mentor = (state.social || []).find(n => n.role === 'Mentor');
+ const rival = (state.social || []).find(n => n.role === 'Rival');
+ const anyPet = (state.pets || [])[0] || null;
+ const unwellPet = (state.pets || []).find(p => p.sick || p.health < 55);
+ const anyRental = (state.rentals || [])[0] || null;
+ const activeWx = getRegionWeather(c.region);
+ const curShocks = getRegionShocks(c.region);
+ const activeAi = getActiveAiWave(state);
+ const hasTrait = (t) => state.traits.includes(t);
+ const scaled = (base, floor) => Math.max(floor || 150, Math.round(base * m));
+ const mjObj = (state.edu >= 2 && state.education && state.education.major && MAJOR_MAP[state.education.major]) ? MAJOR_MAP[state.education.major] : null;
+
+ // ==================== A. 8 MULTI-YEAR STORY CHAINS (18 CHAPTERS) ====================
+ // Chain 1: The Mysterious Neighbor (3 chapters)
+ const chNb = chains.neighbor;
+ if (!chNb && age >= 18 && state.housing >= 2) {
+ add({
+ id:'ch_nb_1', isChainStep:true, tone:'chain', w:2.0, title:'🏠 The Reclusive Neighbor Next Door',
+ desc:'An eccentric older neighbor moved in next door. They never answer deliveries, yet strange violin music drifts from their shutters every dusk.',
+ choices:[
+ { label:'Bake a Pie & Introduce Yourself (+4 Happy, starts friendship)', style:'primary', fn:()=>{ evMod({happy:4}); setChainState('neighbor',2,3,'friend'); addJournal('Dropped off a warm pie for your reclusive neighbor — they cracked a rare smile.'); } },
+ { label:'🎲 Peek Over the Back Fence (55% Odds: Find Rare Antique Clue)', style:'warn', fn:()=>{ const ok=evGamble(0.55,{happy:5},'Spotted crates of rare vintage art in your neighbor’s shed!',{stress:6,rep:-3},'Your neighbor caught you snooping and slammed the blinds (-3 Civic Rep, +6 Stress)!'); setChainState('neighbor',2,3,ok?'snoop_ok':'snoop_caught'); } },
+ { label:'Respect Their Privacy Completely (-2 Stress)', fn:()=>{ evMod({stress:-2}); setChainState('neighbor',2,4,'quiet'); addJournal('Decided to give your mysterious neighbor total peace and quiet.'); } }
+ ]
+ });
+ } else if (chNb && !chNb.done && chNb.stage === 2 && age >= chNb.dueAge) {
+ add({
+ id:'ch_nb_2', isChainStep:true, tone:'chain', w:4.5, title:'🎻 Chapter 2: Knock at Midnight',
+ desc:chNb.choice === 'friend'
+ ? 'Your eccentric neighbor knocks late at night carrying a locked velvet case, asking you to hold onto it while they travel abroad.'
+ : 'Your reclusive neighbor suddenly asks for help hauling a heavy sealed crate into a taxi before vanishing for months.',
+ choices:[
+ { label:'Help Without Asking Questions (+6 Happy, continues chain)', style:'good', fn:()=>{ evMod({happy:6}); setChainState('neighbor',3,3,chNb.choice === 'snoop_caught' ? 'forgiven' : 'loyal'); addJournal('Helped your mysterious neighbor without hesitation.'); } },
+ { label:'🎲 Demand a Finder’s Fee First (50% Odds: Quick Cash or Burn Bridge)', style:'warn', fn:()=>{ const fee=scaled(1800,300); const ok=evGamble(0.50,{cash:fee,happy:4},`Your neighbor peeled off ${money(fee)} without blinking!`,{happy:-4,stress:4},'Your neighbor scoffed, closed the door, and ended the friendship.'); if(ok) setChainState('neighbor',3,3,'paid'); else finishChain('neighbor'); } },
+ { label:'Decline Politely & Close the Story (-3 Stress)', fn:()=>{ evMod({stress:-3}); finishChain('neighbor'); addJournal('Stepped back from your neighbor’s secret errands.'); } }
+ ]
+ });
+ } else if (chNb && !chNb.done && chNb.stage === 3 && age >= chNb.dueAge) {
+ const windfall = scaled(18000, 3500);
+ add({
+ id:'ch_nb_3', isChainStep:true, tone:'chain', w:5.0, title:'🎻 Finale: The Violinist’s Will',
+ desc:'A courier arrives with a waxed envelope: your mysterious neighbor was a retired symphony prodigy who recently passed away peacefully abroad.',
+ choices:[
+ { label:`Accept Their Surprise Legacy (+${money(windfall)}, +10 Happy, +4 Fame)`, style:'gold', fn:()=>{ evMod({cash:windfall,happy:10,fame:4}); finishChain('neighbor'); addJournal(`🎻 Your eccentric neighbor left you ${money(windfall)} and a signed violin bow in gratitude!`); toast(`Neighbor left you ${money(windfall)}!`,'gold'); } },
+ { label:'Donate the Bequest to Youth Music Schools (+14 Civic Rep, +8 Fame, +12 Happy)', style:'good', fn:()=>{ evMod({rep:14,fame:8,happy:12}); finishChain('neighbor'); addJournal('Donated your mysterious neighbor’s estate to local youth orchestras (+14 Civic Rep, +8 Fame)!','philanthropy'); } }
  ]
  });
  }
 
- const mentor = state.social.find(n => n.role === 'Mentor');
- if (mentor && state.age >= 18) {
- const bonus = Math.round(3500 * m);
- pool.push({
- title: `🌟 Mentor Opportunity: ${mentor.name}`,
- desc: `Your mentor ${mentor.name} invites you to co-present at a high-profile summit.`,
- ctx: 'networking',
- choices: [
- { label: `Accept & Prepare (${state.job ? '+8% Salary' : '+' + money(bonus)}, +8 Stress)`, fn: () => { if (state.job) state.salary = Math.round(state.salary * 1.08); else state.cash += bonus; state.stress += 8; mentor.bond = Math.min(100, mentor.bond + 10); mentor.lastContactAge = state.age; addJournal(`Co-presented with mentor ${mentor.name}—strong career boost!`, 'networking'); } },
- { label: 'Decline Politely to Recharge (-5 Stress)', fn: () => { state.stress = Math.max(0, state.stress - 5); addJournal(`Declined ${mentor.name}'s summit invite to recharge.`); } }
+ // Chain 2: The Garage Side-Project (2 chapters)
+ const chGar = chains.garage;
+ if (!chGar && age >= 18 && (state.hobby || hasMajor(state,'cs') || hasMajor(state,'eng'))) {
+ const seedCost = scaled(2200, 350);
+ add({
+ id:'ch_gar_1', isChainStep:true, tone:'chain', w:2.2, title:'🛠️ The Midnight Garage Prototype',
+ desc:`Inspired by late-night tinkering${state.hobby ? ' in ' + state.hobby : ''}, you sketch a clever prototype that could actually sell online.`,
+ choices:[
+ { label:`Bankroll the Prototype (-${money(seedCost)}, +6 Stress, pays off in 3 yrs)`, disabled:state.cash<seedCost, style:'primary', fn:()=>{ evMod({cash:-seedCost,stress:6,hobby:6}); setChainState('garage',2,3,'funded'); addJournal(`Invested ${money(seedCost)} into building your garage prototype!`); } },
+ { label:'Build It Scrappy on Spare Parts (Free, +9 Stress)', fn:()=>{ evMod({stress:9,hobby:5}); setChainState('garage',2,3,'scrappy'); addJournal('Assembled a scrappy garage prototype out of spare parts.'); } },
+ { label:'Keep It a Weekend Sketch (-3 Stress)', fn:()=>{ evMod({stress:-3,happy:3}); finishChain('garage'); addJournal('Kept your garage idea as a relaxing doodle.'); } }
+ ]
+ });
+ } else if (chGar && !chGar.done && chGar.stage === 2 && age >= chGar.dueAge) {
+ const bigPay = scaled(24000, 4500);
+ const okOdds = chGar.choice === 'funded' ? 0.70 : 0.45;
+ add({
+ id:'ch_gar_2', isChainStep:true, tone:'chain', w:5.0, title:'🚀 Finale: Prototype Launch Day',
+ desc:'Your garage side-project just hit the front page of a niche tech & maker forum, and orders are starting to roll in!',
+ choices:[
+ { label:`🎲 Push Viral Launch (${Math.round(okOdds*100)}% Odds: +${money(bigPay)} & +10 Fame, or Flop)`, style:'gold', fn:()=>{ evGamble(okOdds,{cash:bigPay,fame:10,happy:14},`🚀 Your garage prototype went viral (+${money(bigPay)}, +10 Fame)!`,{happy:-6,stress:10},'Supply-chain defects tanked launch reviews — tough break (+10 Stress).','entrepreneurship'); finishChain('garage'); } },
+ { label:`License the Patent Safely (+${money(Math.round(bigPay*0.35))}, +6 Happy)`, style:'good', fn:()=>{ const p=Math.round(bigPay*0.35); evMod({cash:p,happy:6,fame:3}); finishChain('garage'); addJournal(`Licensed your garage prototype cleanly for ${money(p)}!`); } }
  ]
  });
  }
 
- const rival = state.social.find(n => n.role === 'Rival');
- if (rival && state.age >= 18) {
- pool.push({
- title: `🐍 Rival Sabotage: ${rival.name}`,
- desc: `${rival.name} leaked unflattering claims about you to key peers.`,
- ctx: 'networking',
- choices: [
- { label: 'Present Receipts Publicly (+6 Happy, +7 Stress)', fn: () => { state.happy += 6; state.stress += 7; if (state.job) state.salary = Math.round(state.salary * 1.05); addJournal(`Exposed ${rival.name}’s sabotage with hard evidence.`); } },
- { label: 'Ignore & Stay Above It (-6 Happy)', fn: () => { state.happy -= 6; addJournal(`Brushed off ${rival.name}’s public jab.`); } }
+ // Chain 3: The Haunted Rental Unit (2 chapters)
+ const chHnt = chains.haunted;
+ if (!chHnt && anyRental) {
+ const insp = scaled(1400, 300);
+ add({
+ id:'ch_hnt_1', isChainStep:true, tone:'chain', w:2.5, title:`👻 Strange Noises at ${escapeHtml(anyRental.name)}`,
+ desc:`Tenants at ${escapeHtml(anyRental.name)} swear the walls groan at 3 AM and threaten to break their lease early!`,
+ choices:[
+ { label:`Hire a Master Inspector (-${money(insp)}, investigates root cause)`, disabled:state.cash<insp, style:'primary', fn:()=>{ evMod({cash:-insp}); setChainState('haunted',2,2,'inspected',anyRental.name); addJournal(`Hired an inspector to investigate eerie noises at ${anyRental.name}.`,'rentals'); } },
+ { label:'🎲 Rebrand It as a "Haunted Boutique Stay" (+5 Fame, wildcard payoff)', style:'warn', fn:()=>{ evMod({fame:5,happy:4}); setChainState('haunted',2,2,'branded',anyRental.name); addJournal(`Leaned into ghost rumors and marketed ${anyRental.name} as a haunted stay!`,'rentals'); } },
+ { label:'Ignore the Rumors (-10% Unit Condition)', fn:()=>{ anyRental.condition=Math.max(20,anyRental.condition-10); finishChain('haunted'); addJournal(`Dismissed tenant complaints at ${anyRental.name} (-10% Condition).`,'rentals'); } }
+ ]
+ });
+ } else if (chHnt && !chHnt.done && chHnt.stage === 2 && age >= chHnt.dueAge) {
+ const bonus = scaled(14000, 3000);
+ const fixBill = scaled(5200, 1200);
+ add({
+ id:'ch_hnt_2', isChainStep:true, tone:'chain', w:5.0, title:'👻 Finale: Mystery of the Groaning Walls',
+ desc:chHnt.choice === 'branded'
+ ? `Paranormal vloggers booked ${escapeHtml(chHnt.meta || 'your rental')} back-to-back all autumn!`
+ : `Your inspector opened the crawlspace at ${escapeHtml(chHnt.meta || 'your rental')} and traced the groaning to an antique hidden cellar.`,
+ choices:[
+ { label:chHnt.choice==='branded' ? `🎲 Double Nightly Rates (65% Odds: +${money(bonus)} & +8 Fame)` : `🎲 Restore Hidden Wine Cellar (-${money(fixBill)} • 70% Odds: +15% Rental Value)`, disabled:chHnt.choice!=='branded' && state.cash<fixBill, style:'gold', fn:()=>{
+ if (chHnt.choice==='branded') evGamble(0.65,{cash:bonus,fame:8,happy:10},`Viral ghost-hunter bookings netted ${money(bonus)} and +8 Fame!`,{stress:10,happy:-5},'Ghost hunters exposed noisy pipes on stream — embarrassing (+10 Stress)!','rentals');
+ else { state.cash-=fixBill; evGamble(0.70,{happy:10},'Restored the hidden cellar — property appraisal jumped +15%!',{stress:8},'Turned out to be a corroded water main — costly repair!','rentals'); if(anyRental) anyRental.value=Math.round(anyRental.value*1.12); }
+ finishChain('haunted');
+ } },
+ { label:'Fix the Pipes Quietly & Move On (+4 Happy)', style:'good', fn:()=>{ evMod({happy:4,stress:-4}); if(anyRental) anyRental.condition=Math.min(100,anyRental.condition+10); finishChain('haunted'); addJournal('Resolved the noisy-wall mystery and stabilized tenant satisfaction.','rentals'); } }
+ ]
+ });
+ }
+
+ // Chain 4: The Local Fishing Legend (2 chapters)
+ const chFsh = chains.fishlegend;
+ if (!chFsh && age >= 12) {
+ const mapCost = scaled(260, 60);
+ add({
+ id:'ch_fsh_1', isChainStep:true, tone:'chain', w:2.4, title:'🗺️ The Old Pier Captain’s Chart',
+ desc:`A weathered harbor captain in ${c.name} leans over the railing and offers to sell you a hand-drawn depth chart to a mythical local monster fish.`,
+ choices:[
+ { label:`Buy the Weathered Chart (-${money(mapCost)}, +1 Bonus Cast now + Follow-Up Hunt)`, disabled:state.cash<mapCost, style:'gold', fn:()=>{ evMod({cash:-mapCost,casts:1,happy:5}); setChainState('fishlegend',2,2,'bought'); addJournal(`Bought the old captain’s secret depth chart (-${money(mapCost)}, +1 Bonus Cast)!`,'fishing_global'); } },
+ { label:'Buy Him a Hot Coffee & Swap Stories (+4 Happy, -4 Stress)', style:'good', fn:()=>{ evMod({happy:4,stress:-4}); setChainState('fishlegend',2,3,'coffee'); addJournal('Shared dockside stories with the old harbor captain.'); } },
+ { label:'Laugh Off the Tall Tale', fn:()=>{ finishChain('fishlegend'); addJournal('Politely passed on the harbor captain’s fish tale.'); } }
+ ]
+ });
+ } else if (chFsh && !chFsh.done && chFsh.stage === 2 && age >= chFsh.dueAge) {
+ const purse = scaled(3200, 600);
+ const odds = state.fishing.tackleTier >= 2 ? 0.78 : (chFsh.choice === 'bought' ? 0.62 : 0.45);
+ add({
+ id:'ch_fsh_2', isChainStep:true, tone:'chain', w:5.0, title:'🎣 Finale: Dawn at the Secret Drop-Off',
+ desc:'Fog rolls across the water right where the captain’s landmarks align — a massive shadow just boiled under your bobber!',
+ choices:[
+ { label:`🎲 Fight the Leviathan (${Math.round(odds*100)}% Odds: +${money(purse)}, +2 Bonus Casts & +8 Fame)`, style:'gold', fn:()=>{ evGamble(odds,{cash:purse,casts:2,fame:8,happy:14},`🏆 Landed the harbor legend on film (+${money(purse)}, +2 Bonus Casts, +8 Fame)!`,{stress:7,casts:1},'The monster snapped your leader at the boat — thrilling story (+1 Bonus Cast)!','fishing_global'); finishChain('fishlegend'); } },
+ { label:'Snap a Legendary Photo & Let It Swim (+6 Fame, -8 Stress, +1 Cast)', style:'good', fn:()=>{ evMod({fame:6,stress:-8,happy:9,casts:1}); finishChain('fishlegend'); addJournal('Captured rare footage of the harbor legend and let it swim free (+6 Fame, -8 Stress)!','fishing_global'); } }
+ ]
+ });
+ }
+
+ // Chain 5: The Corporate Whistleblower (3 chapters)
+ const chWh = chains.whistle;
+ if (!chWh && state.job && age >= 22) {
+ add({
+ id:'ch_wh_1', isChainStep:true, tone:'chain', w:2.2, title:'📁 Cooked Books in Accounting',
+ desc:`While auditing files as a ${state.job.title}, you discover your executives have been hiding massive compliance violations.`,
+ choices:[
+ { label:'Quietly Copy Evidence for Regulators (+6 Stress, continues chain)', style:'primary', fn:()=>{ evMod({stress:6}); setChainState('whistle',2,2,'report'); addJournal('Copied internal compliance records to prepare a whistleblower filing.'); } },
+ { label:`🎲 Accept Executive Hush Bonus (+${money(scaled(9000,1500))}, +20 Police Heat)`, style:'warn', fn:()=>{ const h=scaled(9000,1500); evMod({cash:h,heat:20,stress:8}); setChainState('whistle',2,3,'hush'); addJournal(`Took a quiet ${money(h)} retention bonus to look the other way (+20 Heat).`,'crime'); } },
+ { label:'Keep Your Head Down & Stay Out of It (-2 Stress)', fn:()=>{ evMod({stress:-2}); finishChain('whistle'); addJournal('Stayed clear of executive accounting drama.'); } }
+ ]
+ });
+ } else if (chWh && !chWh.done && chWh.stage === 2 && age >= chWh.dueAge) {
+ add({
+ id:'ch_wh_2', isChainStep:true, tone:'chain', w:4.5, title:'📰 Chapter 2: Subpoenas & Headlines',
+ desc:chWh.choice === 'hush'
+ ? 'Federal investigators just raided your former firm — and your name is on the hush-bonus ledger!'
+ : 'Investigative journalists and federal regulators both reached out about the files you documented.',
+ choices:[
+ { label:chWh.choice==='hush' ? '🎲 Cooperate as State Witness (65% Odds: Clear Heat)' : 'Testify Publicly Before Regulators (+8 Fame, +10 Civic Rep, +9 Stress)', style:'gold', fn:()=>{
+ if (chWh.choice==='hush') { const ok=evGamble(0.65,{heat:-20,stress:6},'Cooperated with prosecutors and secured full immunity (-20 Heat)!',{heat:22,stress:14,cash:-scaled(6000,1000)},'Prosecutors fined you for late disclosure (+22 Heat)!'); setChainState('whistle',3,2,ok?'immune':'fined'); }
+ else { evMod({fame:8,rep:10,stress:9}); setChainState('whistle',3,2,'hero'); addJournal('Testified publicly on corporate fraud (+8 Fame, +10 Civic Rep)!'); }
+ } },
+ { label:'Submit Anonymously & Protect Your Peace (+5 Civic Rep)', style:'good', fn:()=>{ evMod({rep:5,stress:-4}); setChainState('whistle',3,2,'anon'); addJournal('Submitted anonymous testimony to federal regulators.'); } }
+ ]
+ });
+ } else if (chWh && !chWh.done && chWh.stage === 3 && age >= chWh.dueAge) {
+ const award = scaled(32000, 6000);
+ add({
+ id:'ch_wh_3', isChainStep:true, tone:'chain', w:5.0, title:'⚖️ Finale: Whistleblower Settlement',
+ desc:chWh.choice === 'hero' || chWh.choice === 'anon'
+ ? 'The regulatory settlement just closed — and your tip qualified for a statutory whistleblower award!'
+ : 'The corporate scandal finally settled, closing a tense chapter of your career.',
+ choices:[
+ { label:(chWh.choice==='hero'||chWh.choice==='anon') ? `Collect Whistleblower Award (+${money(award)}, +12 Happy)` : 'Move Forward With Hard-Earned Wisdom (+6 Happy, -8 Stress)', style:'gold', fn:()=>{
+ if (chWh.choice==='hero'||chWh.choice==='anon') { evMod({cash:award,happy:12,fame:chWh.choice==='hero'?6:0}); addJournal(`⚖️ Received a ${money(award)} federal whistleblower reward!`); toast(`Whistleblower award: +${money(award)}!`,'gold'); }
+ else { evMod({happy:6,stress:-8}); addJournal('Put the corporate scandal behind you.'); }
+ finishChain('whistle');
+ } }
+ ]
+ });
+ }
+
+ // Chain 6: The Sibling Venture (2 chapters)
+ const chSib = chains.sibbiz;
+ if (!chSib && livingSib && age >= 20) {
+ const stake = scaled(6500, 1200);
+ add({
+ id:'ch_sib_1', isChainStep:true, tone:'chain', w:2.4, title:`🧑‍🤝‍🧑 ${escapeHtml(livingSib.name)}’s Bold Franchise Pitch`,
+ desc:`Your ${livingSib.gender==='F'?'sister':'brother'} ${escapeHtml(livingSib.name)} wants to open a trendy local shop and asks if you’ll co-invest ${money(stake)}.`,
+ choices:[
+ { label:`Invest ${money(stake)} in ${escapeHtml(livingSib.firstName)} (+14 Sibling Bond, pays off in 3 yrs)`, disabled:state.cash<stake, style:'gold', fn:()=>{ evMod({cash:-stake,sibBond:14,happy:5}); setChainState('sibbiz',2,3,'invested',livingSib.name); addJournal(`Backed your sibling ${livingSib.name}’s new venture with ${money(stake)}!`,'extended_family'); } },
+ { label:'✨ [Pragmatic / Business] Review Their Books First (Free, +8 Bond)', disabled:!(hasTrait('Pragmatic')||hasMajor(state,'biz')), style:'good', fn:()=>{ evMod({sibBond:8,happy:6}); setChainState('sibbiz',2,3,'advised',livingSib.name); addJournal(`Helped ${livingSib.name} tighten their business plan before launch!`,'extended_family'); } },
+ { label:'Decline Gently to Protect Family Peace (-4 Sibling Bond)', fn:()=>{ evMod({sibBond:-4}); finishChain('sibbiz'); addJournal(`Politely declined to co-invest in ${livingSib.name}’s shop.`); } }
+ ]
+ });
+ } else if (chSib && !chSib.done && chSib.stage === 2 && age >= chSib.dueAge) {
+ const payout = scaled(19500, 3600);
+ const odds = chSib.choice === 'advised' ? 0.80 : 0.58;
+ add({
+ id:'ch_sib_2', isChainStep:true, tone:'chain', w:5.0, title:`🏪 Finale: ${escapeHtml(chSib.meta || 'Sibling')}’s Shop Turns Three`,
+ desc:`Three years in, ${escapeHtml(chSib.meta || 'your sibling')}’s venture is facing its make-or-break expansion audit.`,
+ choices:[
+ { label:`🎲 See How the Venture Performed (${Math.round(odds*100)}% Odds: Big Payday!)`, style:'gold', fn:()=>{ evGamble(odds,{cash:chSib.choice==='invested'?payout:Math.round(payout*0.35),happy:12,sibBond:12},`🎉 ${chSib.meta || 'Your sibling'}’s shop took off — they cut you a generous profit check!`,{happy:-5,sibBond:-6,stress:6},`${chSib.meta || 'Your sibling'}’s shop folded quietly — awkward holiday dinners ahead.`,'extended_family'); finishChain('sibbiz'); } }
+ ]
+ });
+ }
+
+ // Chain 7: The Stray at the Door (2 chapters)
+ const chStray = chains.stray;
+ if (!chStray && age >= 8 && state.housing >= 1 && (state.pets || []).length < 3) {
+ add({
+ id:'ch_stray_1', isChainStep:true, tone:'chain', w:2.3, title:'🐾 A Scruffy Stray on the Porch',
+ desc:'During a heavy rainstorm, a shivering stray dog curls up on your doorstep wearing a faded, unreadable collar.',
+ choices:[
+ { label:'Adopt the Stray Right Now (Free Dog Added! +10 Happy)', style:'good', fn:()=>{
+ const nm = pick(PET_NAMES.filter(n => !state.pets.some(p => p.name === n))) || 'Lucky';
+ state.pets.push({ id:Date.now()+Math.random(), species:'dog', name:nm, age:1, maxAge:randInt(12,15), health:90, bond:86, sick:false, coat:3, lastPlayAge:state.age });
+ evMod({happy:10,stress:-6}); setChainState('stray',2,2,'adopted',nm); addJournal(`🐶 Took in a stray dog from the rain and named them ${nm}!`,'pets');
+ } },
+ { label:'Post Flyers & Track Down the Owner (+6 Civic Rep, follow-up)', style:'primary', fn:()=>{ evMod({rep:6,happy:5}); setChainState('stray',2,1,'flyers'); addJournal('Sheltered a lost dog overnight and posted flyers across the neighborhood.','pets'); } },
+ { label:'Call Local Animal Rescue (-2 Stress)', fn:()=>{ evMod({stress:-2}); finishChain('stray'); addJournal('Called local animal rescue to safely shelter a stray.'); } }
+ ]
+ });
+ } else if (chStray && !chStray.done && chStray.stage === 2 && age >= chStray.dueAge) {
+ const rew = scaled(2800, 450);
+ add({
+ id:'ch_stray_2', isChainStep:true, tone:'chain', w:5.0, title:'🐾 Finale: A Familiar Whistle',
+ desc:chStray.choice === 'flyers'
+ ? 'A tearful family arrives at your door — you found their beloved missing pup!'
+ : `Out on a walk, ${escapeHtml(chStray.meta || 'your rescue dog')} heroically alerts neighbors to a smoldering garage electrical fire!`,
+ choices:[
+ { label:chStray.choice==='flyers' ? `Accept Grateful Reward (+${money(rew)}, +10 Happy, +5 Civic Rep)` : 'Celebrate Your Heroic Pup (+8 Fame, +12 Happy, +6 Civic Rep)', style:'gold', fn:()=>{
+ if (chStray.choice==='flyers') evMod({cash:rew,happy:10,rep:5}); else evMod({fame:8,happy:12,rep:6});
+ addJournal(chStray.choice==='flyers' ? `Reunited a lost pup with their family (+${money(rew)} reward)!` : `🐶 ${chStray.meta || 'Your rescue dog'} made local news as a neighborhood hero (+8 Fame)!`,'pets');
+ finishChain('stray');
+ } }
+ ]
+ });
+ }
+
+ // Chain 8: The Dusty Attic Trunk (2 chapters)
+ const chTrk = chains.trunk;
+ if (!chTrk && (age >= 30 || state.gen >= 2)) {
+ const appFee = scaled(650, 120);
+ add({
+ id:'ch_trk_1', isChainStep:true, tone:'chain', w:2.0, title:'📦 The Locked Family Attic Trunk',
+ desc:'Cleaning out an old storage closet, you uncover a brass-bound trunk stamped with your family surname and a rusted padlock.',
+ choices:[
+ { label:`Hire a Professional Appraiser (-${money(appFee)}, guarantees clean valuation)`, disabled:state.cash<appFee, style:'primary', fn:()=>{ evMod({cash:-appFee}); setChainState('trunk',2,2,'appraised'); addJournal('Sent a locked family heirloom trunk to a historical appraiser.'); } },
+ { label:'🎲 Pry It Open Yourself Right Now (55% Odds: Hidden Keepsake)', style:'warn', fn:()=>{ const ok=evGamble(0.55,{happy:8},'Inside were old stock certificates & yellowed letters! Sending them for verification...',{happy:-4,stress:4},'Snapped the lock and damaged a fragile photo album, though a strange deed sits at the bottom.'); setChainState('trunk',2,2,ok?'pried_ok':'pried_rough'); } },
+ { label:`Sell Unopened to an Antique Picker (+${money(scaled(900,200))})`, style:'good', fn:()=>{ const p=scaled(900,200); evMod({cash:p,happy:3}); finishChain('trunk'); addJournal(`Sold an unopened attic trunk to an antique dealer for ${money(p)}.`); } }
+ ]
+ });
+ } else if (chTrk && !chTrk.done && chTrk.stage === 2 && age >= chTrk.dueAge) {
+ const jackpot = scaled(22000, 4000);
+ const odds = chTrk.choice === 'appraised' ? 0.78 : (chTrk.choice === 'pried_ok' ? 0.60 : 0.38);
+ add({
+ id:'ch_trk_2', isChainStep:true, tone:'chain', w:5.0, title:'📜 Finale: What Was Inside the Trunk',
+ desc:'The archival verification report on your family trunk just came back!',
+ choices:[
+ { label:`🎲 Open the Archival Report (${Math.round(odds*100)}% Odds: +${money(jackpot)} Windfall!)`, style:'gold', fn:()=>{ evGamble(odds,{cash:jackpot,happy:14,fame:4},`📜 Forgotten dividend shares & collectibles from the trunk cashed out for ${money(jackpot)}!`,{happy:4},'Mostly sentimental 1980s trinkets and love letters — worthless in cash, priceless in warmth.'); finishChain('trunk'); } }
+ ]
+ });
+ }
+
+ // ==================== B. TODDLER, CHILDHOOD & TEENS (AGES 3-17, 14 EVENTS) ====================
+ if (age >= 3 && age <= 5) {
+ add({
+ id:'kid_fingerpaint', once:true, tone:'good', w:2.6, title:'🎨 Toddler Finger-Paint Masterpiece',
+ desc:'You covered the kitchen wall in a wildly colorful mural using washable paints and pure enthusiasm.',
+ choices:[
+ { label:'Proudly Sign Your Name (+10 Happy, +6 Parent Bond)', style:'good', fn:()=>{ evMod({happy:10,parentBond:6}); addJournal('Your parents framed a photo of your toddler finger-paint masterpiece!'); } },
+ { label:'🎲 Blame the Imaginary Monster (60% Odds: Parents Laugh)', style:'warn', fn:()=>{ evGamble(0.60,{happy:12,parentBond:4},'Your parents burst out laughing at your tall tale (+12 Happy)!',{happy:-4,parentBond:-3},'You got a gentle timeout and a sponge to help scrub.'); } }
+ ]
+ });
+ add({
+ id:'kid_hide_seek', once:true, tone:'gamble', w:2.6, title:'🙈 Hide-and-Seek Champion',
+ desc:'You found the ultimate hiding spot inside the laundry hamper — and accidentally dozed off for an hour.',
+ choices:[
+ { label:'Pop Out Yelling "BOO!" (+10 Happy, -4 Stress)', style:'primary', fn:()=>{ evMod({happy:10,stress:-4}); addJournal('Won toddler hide-and-seek by napping in the laundry hamper.'); } },
+ { label:'🎲 Stay Hidden for the World Record (50% Odds: Legendary Giggle Fit)', style:'warn', fn:()=>{ evGamble(0.50,{happy:14,parentBond:4},'Pulled off the greatest hide-and-seek victory in family history (+14 Happy)!',{stress:5,parentBond:-4},'Your panicked parents grounded the laundry basket permanently.'); } }
+ ]
+ });
+ add({
+ id:'kid_toyswap', once:true, tone:'good', w:2.4, title:'🧸 Playdate Toy Swap',
+ desc:'A neighborhood toddler wants to trade their shiny red dump truck for your plush dinosaur.',
+ choices:[
+ { label:'Share Both Toys Together (+8 Happy, +6 Social Skill)', style:'good', fn:()=>{ evMod({happy:8,stress:-3}); addJournal('Shared toys kindly during a neighborhood playdate (+8 Happy).'); } },
+ { label:'🎲 Drive a Hard Bargain for Two Toys (55% Odds: Toy Tycoon)', style:'warn', fn:()=>{ evGamble(0.55,{happy:11,cash:25},'Your parents laughed and dropped $25 into your piggy bank for future-CEO energy!',{happy:-4},'Ended up in a toddler tug-of-war until nap time.'); } }
+ ]
+ });
+ }
+
+ if (age >= 6 && age <= 12) {
+ add({
+ id:'kid_ramp_dare', once:true, tone:'gamble', w:2.2, title:'🚲 The Backyard Ramp Dare',
+ desc:'Neighborhood friends built a rickety wooden bike ramp over three trash cans and are daring you to jump it first.',
+ choices:[
+ { label:'🎲 Send It Full Speed (55% Odds: +14 Happy & +4 Fame, or Wipeout)', style:'warn', fn:()=>{ evGamble(0.55,{happy:14,fame:4},'🚲 Stuck the landing over all three trash cans — neighborhood legend (+14 Happy, +4 Fame)!',{health:-12,cond:{name:'Scraped & Bruised',type:'acute',years:1}},'Wiped out mid-air and skidded into the bushes (-12 Health)!'); } },
+ { label:'✨ [Pragmatic] Reinforce the Ramp First (85% Odds: Clean Jump)', disabled:!hasTrait('Pragmatic'), style:'good', fn:()=>{ evGamble(0.85,{happy:12,fame:2},'Reinforced the plywood and nailed a textbook jump (+12 Happy)!',{health:-5},'Still wobbled on landing, but walked away with a grin.'); } },
+ { label:'Pass & Hold the Camera (+4 Happy, -3 Stress)', fn:()=>{ evMod({happy:4,stress:-3}); addJournal('Filmed your friends attempting the backyard bike ramp.'); } }
+ ]
+ });
+ add({
+ id:'kid_science_fair', once:true, tone:'good', w:2.2, title:'🔬 Regional Science Fair',
+ desc:'Your school science fair is this Friday and your baking-soda volcano is ready for judging.',
+ choices:[
+ { label:'🎲 Add Extra Catalyst for a Mega-Eruption (60% Odds: 1st Place Prize)', style:'gold', fn:()=>{ const p=scaled(300,60); evGamble(0.60,{cash:p,happy:12,fame:3},`🔬 Won 1st place at the Science Fair (+${money(p)}, +12 Happy)!`,{happy:-4,stress:5},'Foamed all over the principal’s shoes — hilarious disaster (+5 Stress)!'); } },
+ { label:'Give a Calm, Well-Researched Demo (+8 Happy, +4 Parent Bond)', style:'good', fn:()=>{ evMod({happy:8,parentBond:4}); addJournal('Earned an honorable ribbon at the school science fair (+8 Happy).'); } }
+ ]
+ });
+ add({
+ id:'kid_lemonade', once:true, tone:'good', w:2.2, title:'🍋 Scorching Hot Lemonade Stand',
+ desc:'A summer heatwave turned your sidewalk lemonade stand into the hottest spot on the block.',
+ choices:[
+ { label:'🎲 Double Prices During Peak Foot Traffic (55% Odds: Big Jar of Cash)', style:'warn', fn:()=>{ const big=scaled(450,90); evGamble(0.55,{cash:big,happy:10},`🍋 Neighborhood joggers cleared you out at double price (+${money(big)})!`,{happy:-3,rep:-2},'Neighbors grumbled about "price gouging" and walked past.'); } },
+ { label:`Keep Fair Prices (+${money(scaled(160,35))}, +6 Happy, +3 Civic Rep)`, style:'good', fn:()=>{ const p=scaled(160,35); evMod({cash:p,happy:6,rep:3}); addJournal(`Ran a cheerful neighborhood lemonade stand (+${money(p)}, +3 Civic Rep).`); } }
+ ]
+ });
+ add({
+ id:'kid_window', once:true, tone:'bad', w:2.0, title:'⚾ Shattered Neighbor Window',
+ desc:'A line drive sailed straight through Mr. Henderson’s garage window — and nobody else saw who hit it.',
+ choices:[
+ { label:'Own Up & Help Sweep Glass (+6 Civic Rep, +5 Parent Bond, -5 Happy)', style:'good', fn:()=>{ evMod({rep:6,parentBond:5,happy:-5}); addJournal('Owned up to breaking a neighbor’s window and earned real respect (+6 Civic Rep).'); } },
+ { label:'🎲 Sprint Home & Pretend Nothing Happened (50% Odds: Get Away Clean)', style:'warn', fn:()=>{ evGamble(0.50,{stress:4},'Got away clean — though guilt lingered for weeks.',{parentBond:-10,happy:-8,stress:8},'A doorbell camera caught the whole thing — grounded for a month (-10 Parent Bond)!'); } }
+ ]
+ });
+ add({
+ id:'kid_cards', once:true, tone:'gamble', w:2.0, title:'🃏 Schoolyard Trading Card Frenzy',
+ desc:'An older kid offers three flashy commons for your shiny foil holographic card.',
+ choices:[
+ { label:'🎲 Counter-Offer & Flip Cards All Lunch (55% Odds: Rare Collector Cash)', style:'gold', fn:()=>{ const p=scaled(520,100); evGamble(0.55,{cash:p,happy:11},`🃏 Traded up to a mint-condition chase card worth ${money(p)}!`,{happy:-7},'Got hustled out of your best foil card (-7 Happy).'); } },
+ { label:'Keep Your Foil Safe in a Sleeve (+5 Happy)', style:'good', fn:()=>{ evMod({happy:5}); addJournal('Held onto your favorite holographic trading card.'); } }
+ ]
+ });
+ }
+
+ if (age >= 6 && age <= 17) {
+ add({
+ id:'youth_tryouts', cd:6, tone:'good', w:1.8, title:'🎒 Youth Tryouts & School Screening',
+ desc:'Your school is hosting regional athletic tryouts alongside a preventive health check.',
+ ctx:'who_uhc',
+ choices:[
+ { label:'🎲 Push Hard in Tryouts (72% Odds: +10 Happy & Hobby Skill, or Sprain)', style:'primary', fn:()=>{ evGamble(0.72,{happy:10,hobby:6},'Shined at school tryouts (+10 Happy)!',{health:-6,cond:{name:'Workplace/Sports Injury',type:'acute',years:1}},'Sprained an ankle during school tryouts (-6 Health).','who_uhc'); } },
+ { label:'Complete Preventive Screening (+6 Health, -4 Stress)', style:'good', fn:()=>{ evMod({health:6,stress:-4}); addJournal('Completed school preventive screening (+6 Health).','who_uhc'); } }
+ ]
+ });
+ add({
+ id:'youth_bully', cd:8, tone:'bad', w:1.9, title:'💢 Schoolyard Bully Confrontation',
+ desc:'A notoriously loud classmate corners a younger kid near the lockers and starts mocking them.',
+ choices:[
+ { label:'✨ [Charismatic / Empathic] Defuse With Humor (+10 Happy, +7 Civic Rep)', disabled:!(hasTrait('Charismatic')||hasTrait('Empathic')), style:'good', fn:()=>{ evMod({happy:10,rep:7,fame:2}); addJournal('Defused a schoolyard bully with wit and empathy (+7 Civic Rep, +10 Happy).'); } },
+ { label:'🎲 Stand Up Face-to-Face (60% Odds: Bully Backs Down, or Black Eye)', style:'warn', fn:()=>{ evGamble(0.60,{happy:12,rep:6,fame:3},'Stood your ground and the bully backed off immediately (+12 Happy, +6 Civic Rep)!',{health:-8,stress:8,rep:4},'Took a bruised cheek standing up for a classmate (-8 Health, +4 Civic Rep).'); } },
+ { label:'Alert a Teacher Quietly (+3 Civic Rep, -2 Stress)', fn:()=>{ evMod({rep:3,stress:-2}); addJournal('Alerted school staff to stop a locker-room confrontation.'); } }
+ ]
+ });
+ add({
+ id:'youth_gifted', once:true, tone:'good', w:2.0, title:'📚 Honors & Gifted Program Invite',
+ desc:'Teachers invited you into an accelerated honors seminar that looks great on future scholarship apps.',
+ choices:[
+ { label:'Join the Honors Track (+6 Stress, +8 Happy, +6 Civic Rep)', style:'primary', fn:()=>{ evMod({stress:6,happy:8,rep:6}); addJournal('Joined the school Honors & Gifted Seminar (+8 Happy, +6 Civic Rep).','edu_loans'); } },
+ { label:'Decline to Keep Free Time With Friends (-6 Stress, +5 Social Bonds)', style:'good', fn:()=>{ evMod({stress:-6,socBond:5}); addJournal('Kept your afternoons free for friends and hobbies (-6 Stress).'); } }
+ ]
+ });
+ }
+
+ if (age >= 13 && age <= 17) {
+ add({
+ id:'teen_hustle', once:true, tone:'good', w:2.2, title:'💵 Teen Weekend Side Hustle',
+ desc:'Local families are hiring dependable teens to mow lawns, tutor, and walk dogs all summer.',
+ choices:[
+ { label:`Work Every Weekend (+${money(scaled(1400,250))}, +7 Stress)`, style:'good', fn:()=>{ const p=scaled(1400,250); evMod({cash:p,stress:7,happy:4}); addJournal(`Worked a busy teen weekend hustle and banked ${money(p)}!`); } },
+ { label:'🎲 Recruit Friends & Take a 20% Cut (55% Odds: Double Earnings)', style:'gold', fn:()=>{ const p=scaled(2800,500); evGamble(0.55,{cash:p,happy:10,fame:2},`Turned teen lawn-mowing into a mini crew (+${money(p)})!`,{stress:8,socBond:-6},'Friends bailed mid-summer and you had to refund angry neighbors (-6 Social Bond).'); } },
+ { label:'Enjoy Your Teen Summer (-8 Stress, +8 Happy)', fn:()=>{ evMod({stress:-8,happy:8}); addJournal('Spent the summer recharging with friends (-8 Stress, +8 Happy).'); } }
+ ]
+ });
+ add({
+ id:'teen_prom', once:true, tone:'gamble', w:2.2, title:'🎉 School Formal Dilemma',
+ desc:'The big school formal is tonight — your crush is standing by the punch bowl, and tickets cost a chunk of allowance.',
+ choices:[
+ { label:'🎲 Ask Your Crush to Dance (60% Odds: Unforgettable Night)', style:'gold', fn:()=>{ evGamble(0.60,{happy:16,stress:-6},'🎉 They said yes — you danced until the lights came up (+16 Happy)!',{happy:-6,stress:6},'Awkward rejection by the punch bowl — still laughed about it later.'); } },
+ { label:'Go Stag With Your Best Friends (+9 Happy, +6 Social Bonds)', style:'good', fn:()=>{ evMod({happy:9,socBond:6}); addJournal('Owned the dance floor with your friends at the school formal (+9 Happy).'); } }
+ ]
+ });
+ add({
+ id:'teen_concert', once:true, tone:'gamble', w:2.2, title:'🎸 Midnight Secret Concert',
+ desc:'Your favorite indie band announced a secret warehouse show tonight — right past your curfew.',
+ choices:[
+ { label:'🎲 Sneak Out the Bedroom Window (55% Odds: Best Night Ever or Grounded)', style:'warn', fn:()=>{ evGamble(0.55,{happy:15,hobby:5},'🎸 Snuck back in before dawn after an unforgettable secret gig (+15 Happy)!',{parentBond:-12,stress:9,happy:-4},'Caught climbing back through the window by your parents (-12 Parent Bond)!'); } },
+ { label:'Ask Parents Honestly for a Late Curfew (+5 Parent Bond, +5 Happy)', style:'good', fn:()=>{ evMod({parentBond:5,happy:5}); addJournal('Earned trust by asking honestly about curfew (+5 Parent Bond).'); } }
+ ]
+ });
+ }
+
+ // ==================== C. EXTENDED DYNASTY, SIBLINGS, KIDS, GRANDKIDS & WILL (12 EVENTS) ====================
+ if (livingSib && age >= 14) {
+ add({
+ id:'dyn_sib_cover', cd:14, tone:'good', w:2.0, title:`🎁 ${escapeHtml(livingSib.name)}’s Surprise Kindness`,
+ desc:`Out of nowhere, your ${livingSib.gender==='F'?'sister':'brother'} ${escapeHtml(livingSib.name)} sends a care package and covers a surprise utility bill for you.`,
+ ctx:'extended_family',
+ choices:[
+ { label:`Thank Them Warmly (+${money(scaled(900,150))}, +10 Sibling Bond, +8 Happy)`, style:'good', fn:()=>{ const g=scaled(900,150); evMod({cash:g,sibBond:10,happy:8}); addJournal(`${livingSib.name} surprised you with ${money(g)} and heartfelt support!`,'extended_family'); } },
+ { label:'Insist on Taking Them Out to Dinner Instead (+14 Sibling Bond, -5 Stress)', style:'primary', fn:()=>{ evMod({sibBond:14,stress:-5,happy:9}); addJournal(`Celebrated with ${livingSib.name} over a long family dinner (+14 Sibling Bond).`,'extended_family'); } }
+ ]
+ });
+ add({
+ id:'dyn_holiday_feud', cd:12, tone:'bad', w:1.9, title:'🦃 Holiday Dinner Blowup',
+ desc:`Old grudges boil over at the holiday table between ${escapeHtml(livingSib.name)} and the rest of the family.`,
+ ctx:'extended_family',
+ choices:[
+ { label:'✨ [Empathic] Mediate Calmly (+10 Family Bonds, -4 Stress)', disabled:!hasTrait('Empathic'), style:'good', fn:()=>{ evMod({sibBond:10,parentBond:8,stress:-4,happy:8}); addJournal('Mediated a tense holiday dinner with empathy (+10 Sibling & +8 Parent Bonds).','extended_family'); } },
+ { label:'🎲 Crack a Bold Joke to Break the Ice (55% Odds: Everyone Laughs)', style:'warn', fn:()=>{ evGamble(0.55,{sibBond:8,parentBond:6,happy:9},'Your joke broke the tension and saved holiday dinner!',{sibBond:-10,stress:9},'The joke landed flat and made the dinner table even icier (-10 Sibling Bond)!','extended_family'); } },
+ { label:'Slip Into the Kitchen & Wash Dishes (-2 Stress, -4 Sibling Bond)', fn:()=>{ evMod({stress:-2,sibBond:-4}); addJournal('Stayed neutral during a heated family holiday argument.'); } }
+ ]
+ });
+ add({
+ id:'dyn_sib_cosign', once:true, tone:'gamble', w:2.0, title:`✍️ Co-Sign Loan for ${escapeHtml(livingSib.name)}?`,
+ desc:`${escapeHtml(livingSib.name)} is short on credit history for a car loan and begs you to co-sign.`,
+ ctx:'extended_family',
+ choices:[
+ { label:`🎲 Co-Sign the Loan (62% Odds: +15 Bond & Rep, or Eat -${money(scaled(4500,800))})`, style:'warn', fn:()=>{ const hit=scaled(4500,800); evGamble(0.62,{sibBond:15,happy:8,rep:4},`${livingSib.name} made every payment on time and thanked you profusely (+15 Bond)!`,{cash:-hit,sibBond:-10,stress:12},`${livingSib.name} missed payments and lenders pulled ${money(hit)} from you!`,'extended_family'); } },
+ { label:`Gift ${money(scaled(1000,200))} Toward Down Payment Instead (+8 Sibling Bond)`, disabled:state.cash<scaled(1000,200), style:'good', fn:()=>{ const g=scaled(1000,200); evMod({cash:-g,sibBond:8,happy:4}); addJournal(`Gifted ${money(g)} to help ${livingSib.name} without co-signing risk.`,'extended_family'); } },
+ { label:'Refuse Firmly (-8 Sibling Bond, Zero Risk)', fn:()=>{ evMod({sibBond:-8}); addJournal(`Refused to co-sign a loan for ${livingSib.name} (-8 Bond).`); } }
+ ]
+ });
+ }
+
+ if (adultKid) {
+ const wedCost = scaled(6500, 1200);
+ add({
+ id:'dyn_kid_wedding', once:true, tone:'good', w:2.4, title:`💐 ${escapeHtml(adultKid.name)}’s Wedding Day`,
+ desc:`Your adult child ${escapeHtml(adultKid.name)} is getting married and asks if you can chip in toward the reception.`,
+ ctx:'extended_family',
+ choices:[
+ { label:`Host a Memorable Reception (-${money(wedCost)}, +18 Kid Bond, +14 Happy)`, disabled:state.cash<wedCost, style:'gold', fn:()=>{ evMod({cash:-wedCost,happy:14}); adultKid.bond=Math.min(100,adultKid.bond+18); addJournal(`💐 Helped fund ${adultKid.name}’s unforgettable wedding (-${money(wedCost)}, +18 Bond)!`,'extended_family'); } },
+ { label:'Deliver a Tear-Jerking Toast & Modest Gift (+10 Kid Bond, +10 Happy)', style:'good', fn:()=>{ evMod({happy:10}); adultKid.bond=Math.min(100,adultKid.bond+10); addJournal(`Gave a heartfelt speech at ${adultKid.name}’s wedding (+10 Bond, +10 Happy).`,'extended_family'); } }
+ ]
+ });
+ const bail = scaled(4200, 800);
+ add({
+ id:'dyn_kid_bailout', cd:14, tone:'bad', w:2.0, title:`💸 ${escapeHtml(adultKid.name)} Hits a Financial Rough Patch`,
+ desc:`${escapeHtml(adultKid.name)} had an unexpected car repair and rent shortfall and asks for ${money(bail)}.`,
+ ctx:'extended_family',
+ choices:[
+ { label:`Help Cover the Shortfall (-${money(bail)}, +12 Kid Bond, +4 Happy)`, disabled:state.cash<bail, style:'primary', fn:()=>{ evMod({cash:-bail,happy:4}); adultKid.bond=Math.min(100,adultKid.bond+12); addJournal(`Helped ${adultKid.name} through a rough financial patch (-${money(bail)}).`,'extended_family'); } },
+ { label:'🎲 Lend It With a Strict Repayment Schedule (60% Odds: Paid Back + Interest)', disabled:state.cash<bail, style:'warn', fn:()=>{ evGamble(0.60,{cash:Math.round(bail*0.15),happy:8},`${adultKid.name} bounced back and repaid you in full with gratitude!`,{cash:-bail,stress:6},`${adultKid.name} couldn’t pay it back — you forgave the balance (-${money(bail)}).`,'extended_family'); } },
+ { label:'Offer Budgeting Advice Only (-9 Kid Bond)', fn:()=>{ adultKid.bond=Math.max(0,adultKid.bond-9); addJournal(`Encouraged ${adultKid.name} to work through their budget independently (-9 Bond).`); } }
+ ]
+ });
+ }
+
+ if (anyGk) {
+ add({
+ id:'dyn_gk_recital', cd:10, tone:'good', w:2.3, title:`🎻 ${escapeHtml(anyGk.name)}’s Big Performance`,
+ desc:`Your ${anyGk.gender==='F'?'granddaughter':'grandson'} ${escapeHtml(anyGk.name)} has a starring solo at the community recital tonight!`,
+ ctx:'extended_family',
+ choices:[
+ { label:'Front-Row Seat & Ice Cream After (+16 Grandkid Bond, +12 Happy, -8 Stress)', style:'gold', fn:()=>{ evMod({gkBond:16,happy:12,stress:-8}); addJournal(`Cheered from the front row at ${anyGk.name}’s recital (+16 Bond, +12 Happy)!`,'extended_family'); } },
+ { label:`Start a College Savings Gift (-${money(scaled(2000,400))}, +18 Bond, +6 Civic Rep)`, disabled:state.cash<scaled(2000,400), style:'good', fn:()=>{ const g=scaled(2000,400); evMod({cash:-g,gkBond:18,rep:6,happy:10}); addJournal(`Started an education gift fund for ${anyGk.name} (-${money(g)})!`,'extended_family'); } }
+ ]
+ });
+ }
+
+ if (state.will && (state.will.mode === 'sole' || state.will.charityPct >= 50) && state.kids.filter(k => !k.estranged && k.age >= 16).length >= 2) {
+ add({
+ id:'dyn_will_leak', cd:14, tone:'bad', w:2.5, title:'📜 Rumors About Your Will',
+ desc:'Overheard gossip at a family gathering sparked heated whispers among your children about how your Will is structured.',
+ ctx:'estate_will',
+ choices:[
+ { label:'Hold a Transparent Family Meeting (+6 Kid Bonds, +7 Stress)', style:'primary', fn:()=>{ evMod({kidBond:6,stress:7}); addJournal('Held a candid estate conversation with your children to clear the air.','estate_will'); } },
+ { label:'Reset Will to Equal Split on the Spot (+14 Kid Bonds, -5 Stress)', style:'good', fn:()=>{ state.will.mode='equal'; state.will.charityPct=0; evMod({kidBond:14,stress:-5}); addJournal('Updated your Will to an Equal Split to restore family harmony (+14 Kid Bonds).','estate_will'); } },
+ { label:'Tell Everyone It’s None of Their Business (-12 Kid Bonds, +4 Stress)', style:'bad', fn:()=>{ evMod({kidBond:-12,stress:4}); addJournal('Refused to discuss your Will — resentment deepened (-12 Kid Bonds).','estate_will'); } }
+ ]
+ });
+ }
+
+ if (livingParents.length && age >= 16) {
+ add({
+ id:'dyn_heirloom', once:true, tone:'good', w:1.8, title:'⌚ Grandparent’s Keepsake Watch',
+ desc:`${escapeHtml(livingParents[0].name)} hands you a vintage pocket watch passed down in the family for three generations.`,
+ ctx:'legacy',
+ choices:[
+ { label:'Treasure It Forever (+10 Happy, +10 Parent Bond)', style:'good', fn:()=>{ evMod({happy:10,parentBond:10}); addJournal('Received a treasured family keepsake watch (+10 Happy, +10 Parent Bond).','legacy'); } },
+ { label:`🎲 Have an Auction House Appraise It (45% Odds: +${money(scaled(8500,1500))} Rare Find)`, style:'warn', fn:()=>{ const v=scaled(8500,1500); evGamble(0.45,{cash:v,happy:9,parentBond:-4},`Sold a rare collector’s timepiece for ${money(v)}!`,{parentBond:-8,happy:-3},'Appraiser said it was a replica — and your parent felt hurt you tried to sell it (-8 Bond).','legacy'); } }
+ ]
+ });
+ }
+
+ if (age >= 24 && (livingParents.length || livingSib || adultKid)) {
+ add({
+ id:'dyn_reunion', cd:16, tone:'good', w:1.6, title:'🧺 Grand Family Reunion Weekend',
+ desc:'Relatives from across the country want to rent a lakeside lodge for a huge family reunion.',
+ ctx:'extended_family',
+ choices:[
+ { label:`Chip In for the Lodge (-${money(scaled(1200,200))}, +10 All Family Bonds, +10 Happy)`, disabled:state.cash<scaled(1200,200), style:'good', fn:()=>{ const p=scaled(1200,200); evMod({cash:-p,parentBond:10,sibBond:10,kidBond:10,gkBond:10,happy:10,stress:-6}); addJournal(`Hosted a heartwarming family reunion weekend (-${money(p)})!`,'extended_family'); } },
+ { label:'Attend & Bring Famous Homemade Sides (+6 Family Bonds, +6 Happy)', style:'primary', fn:()=>{ evMod({parentBond:6,sibBond:6,kidBond:6,happy:6}); addJournal('Enjoyed catching up with everyone at the family reunion.'); } }
+ ]
+ });
+ add({
+ id:'dyn_cookbook', once:true, tone:'good', w:1.6, title:'📖 Preserving Family Recipes',
+ desc:'Your family’s handwritten recipe cards are fading — someone suggested printing a keepsake family cookbook.',
+ choices:[
+ { label:'✨ [Creative / Arts] Design & Publish It (+8 Family Bonds, +5 Fame, +10 Happy)', disabled:!(hasTrait('Creative')||hasMajor(state,'arts')), style:'gold', fn:()=>{ evMod({parentBond:8,sibBond:8,fame:5,happy:10,hobby:5}); addJournal('Published a beloved illustrated family cookbook (+5 Fame, +10 Happy)!'); } },
+ { label:'Spend a Sunday Digitizing Every Card (+8 Family Bonds, -5 Stress)', style:'good', fn:()=>{ evMod({parentBond:8,sibBond:8,stress:-5,happy:7}); addJournal('Digitized generations of family recipes (-5 Stress, +8 Family Bonds).'); } }
+ ]
+ });
+ }
+
+ if (age >= 28 && !elite) {
+ add({
+ id:'dyn_estranged_est', once:true, tone:'gamble', w:1.5, title:'✉️ Letter From a Distant Great-Uncle’s Lawyer',
+ desc:'A probate lawyer writes that a distant relative left a contested cottage — but legal filing fees are required upfront.',
+ choices:[
+ { label:`🎲 Pay Legal Filing Fee (-${money(scaled(1500,300))} • 52% Odds: +${money(scaled(12500,2500))})`, disabled:state.cash<scaled(1500,300), style:'warn', fn:()=>{ const f=scaled(1500,300), w=scaled(12500,2500); state.cash-=f; evGamble(0.52,{cash:w,happy:12},`Probate cleared! Inherited ${money(w)} from your great-uncle’s estate!`,{stress:7},'Turns out unpaid back taxes ate the whole cottage value — lost the filing fee!'); } },
+ { label:'Decline & Avoid Probate Drama (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Declined to chase a contested distant estate.'); } }
+ ]
+ });
+ }
+
+ if (youngKid) {
+ add({
+ id:'dyn_kid_talent', cd:10, tone:'good', w:2.0, title:`🌟 ${escapeHtml(youngKid.name)}’s Hidden Talent`,
+ desc:`${escapeHtml(youngKid.name)}’s coach says your child has serious natural flair and recommends weekend lessons.`,
+ choices:[
+ { label:`Enroll in Lessons (-${money(scaled(950,180))}, +14 Kid Bond, +9 Happy)`, disabled:state.cash<scaled(950,180), style:'good', fn:()=>{ const p=scaled(950,180); evMod({cash:-p,happy:9}); youngKid.bond=Math.min(100,youngKid.bond+14); addJournal(`Enrolled ${youngKid.name} in weekend enrichment lessons (+14 Bond)!`); } },
+ { label:'Practice Together in the Backyard (Free, +10 Kid Bond, -4 Stress)', style:'primary', fn:()=>{ evMod({stress:-4,happy:7}); youngKid.bond=Math.min(100,youngKid.bond+10); addJournal(`Practiced with ${youngKid.name} every weekend (+10 Bond, -4 Stress).`); } }
+ ]
+ });
+ }
+
+ // ==================== D. DATING, MARRIAGE & SOCIAL CIRCLE (12 EVENTS) ====================
+ if (state.partner && age >= 18) {
+ const tripCost = scaled(1800, 350);
+ add({
+ id:'rom_getaway', cd:12, tone:'good', w:2.2, title:`🌹 Spontaneous Getaway With ${escapeHtml(state.partner.name)}`,
+ desc:`${escapeHtml(state.partner.name)} found last-minute deals for a cozy weekend cabin escape.`,
+ ctx:'dating_dual',
+ choices:[
+ { label:`Book the Cabin (-${money(tripCost)}, +16 Partner Bond, -12 Stress, +10 Happy)`, disabled:state.cash<tripCost, style:'gold', fn:()=>{ evMod({cash:-tripCost,partnerBond:16,stress:-12,happy:10}); addJournal(`Whisked ${state.partner.name} away for a weekend cabin escape (+16 Bond, -12 Stress)!`,'dating_dual'); } },
+ { label:'Plan a Romantic Staycation at Home (+9 Partner Bond, -6 Stress)', style:'good', fn:()=>{ evMod({partnerBond:9,stress:-6,happy:7}); addJournal(`Turned the living room into a cozy staycation with ${state.partner.name}.`,'dating_dual'); } }
+ ]
+ });
+ add({
+ id:'rom_inlaws', cd:14, tone:'bad', w:2.0, title:'🍽️ In-Law Boundary Clash',
+ desc:`${escapeHtml(state.partner.name)}’s parents showed up unannounced for a week and started rearranging your kitchen.`,
+ ctx:'dating_dual',
+ choices:[
+ { label:'✨ [Charismatic / Empathic] Set Warm Boundaries (+10 Partner Bond, -3 Stress)', disabled:!(hasTrait('Charismatic')||hasTrait('Empathic')), style:'good', fn:()=>{ evMod({partnerBond:10,stress:-3,happy:6}); addJournal('Handled an unexpected in-law visit with warmth and clear boundaries (+10 Bond).'); } },
+ { label:'🎲 Confront Them Directly (50% Odds: Respect Earned or Big Argument)', style:'warn', fn:()=>{ evGamble(0.50,{partnerBond:8,stress:-5},'They respected your honesty and backed off (+8 Partner Bond)!',{partnerBond:-12,stress:11},'Sparked an icy standoff — your partner was caught in the middle (-12 Bond)!'); } },
+ { label:'Bite Your Tongue All Week (+10 Stress, +6 Partner Bond)', fn:()=>{ evMod({stress:10,partnerBond:6}); addJournal('Endured a chaotic in-law visit to keep the peace (+6 Partner Bond, +10 Stress).'); } }
+ ]
+ });
+ add({
+ id:'rom_spouse_promo', cd:14, tone:'good', w:2.2, title:`💼 ${escapeHtml(state.partner.name)}’s Big Career Offer`,
+ desc:`${escapeHtml(state.partner.name)} received an ambitious promotion offer as a senior ${escapeHtml(state.partner.jobTitle || 'specialist')} — demanding longer hours for a +18% raise!`,
+ ctx:'dating_dual',
+ choices:[
+ { label:'Cheer Them On (+18% Partner Salary, +10 Partner Bond, +5 Stress)', style:'gold', fn:()=>{ state.partner.salary=Math.round(safeNum(state.partner.salary,30000)*1.18); evMod({partnerBond:10,stress:5,happy:7}); addJournal(`Supported ${state.partner.name}’s big promotion (+18% partner salary, +10 Bond)!`,'dating_dual'); } },
+ { label:'Ask Them to Prioritize Home Balance (-6 Partner Bond, -6 Stress)', fn:()=>{ evMod({partnerBond:-6,stress:-6}); addJournal(`${state.partner.name} passed on extra hours to protect home life.`); } }
+ ]
+ });
+ add({
+ id:'rom_double_date', cd:14, tone:'gamble', w:1.8, title:'🍷 Double-Date Venture Pitch',
+ desc:`Over dinner, another couple pitches you and ${escapeHtml(state.partner.name)} on a trendy pop-up wine bar.`,
+ choices:[
+ { label:`🎲 Split a Minor Stake (-${money(scaled(2500,450))} • 55% Odds: +${money(scaled(7500,1300))})`, disabled:state.cash<scaled(2500,450), style:'warn', fn:()=>{ const s=scaled(2500,450), w=scaled(7500,1300); state.cash-=s; evGamble(0.55,{cash:w,partnerBond:8,happy:10},`The pop-up bar was packed all season — cashed out ${money(w)}!`,{partnerBond:-6,stress:7},'The pop-up fizzled after a month — awkward double dates ahead.'); } },
+ { label:'Laugh & Stick to Enjoying Dessert (+6 Partner Bond, +4 Happy)', style:'good', fn:()=>{ evMod({partnerBond:6,happy:4}); addJournal('Enjoyed a lively double date without risking your savings.'); } }
+ ]
+ });
+ }
+
+ if (mentor && age >= 18) {
+ const bonus = scaled(3500, 600);
+ add({
+ id:'soc_mentor_summit', cd:12, tone:'good', w:2.3, title:`🌟 Mentor Opportunity: ${escapeHtml(mentor.name)}`,
+ desc:`Your mentor ${escapeHtml(mentor.name)} invites you to co-present at a high-profile industry summit.`,
+ ctx:'networking',
+ choices:[
+ { label:`Accept & Prepare (${state.job ? '+8% Salary' : '+' + money(bonus)}, +8 Stress)`, style:'primary', fn:()=>{ if(state.job) state.salary=Math.round(state.salary*1.08); else state.cash+=bonus; state.stress+=8; mentor.bond=Math.min(100,mentor.bond+10); mentor.lastContactAge=state.age; addJournal(`Co-presented with mentor ${mentor.name}—strong career boost!`,'networking'); } },
+ { label:'🎲 Pitch an Unscripted Bold Keynote (55% Odds: +12% Pay & +6 Fame)', style:'gold', fn:()=>{ const ok=evGamble(0.55,{salPct:0.12,cash:state.job?0:Math.round(bonus*1.5),fame:6,happy:10},`Standing ovation alongside ${mentor.name} (+6 Fame)!`,{stress:10,happy:-5},`Went off-script and fumbled the Q&A with ${mentor.name} (+10 Stress).`,'networking'); if(ok) mentor.bond=Math.min(100,mentor.bond+12); } },
+ { label:'Decline Politely to Recharge (-5 Stress)', fn:()=>{ evMod({stress:-5}); addJournal(`Declined ${mentor.name}’s summit invite to recharge.`); } }
+ ]
+ });
+ add({
+ id:'soc_mentor_gala', once:true, tone:'good', w:2.0, title:`🥂 ${escapeHtml(mentor.name)}’s Retirement Roast`,
+ desc:`Industry legends are throwing a retirement dinner for ${escapeHtml(mentor.name)} and asked you to deliver the tribute.`,
+ ctx:'networking',
+ choices:[
+ { label:'Deliver a Heartfelt Tribute (+14 Mentor Bond, +5 Fame, +6 Civic Rep)', style:'gold', fn:()=>{ mentor.bond=Math.min(100,mentor.bond+14); mentor.lastContactAge=state.age; evMod({fame:5,rep:6,happy:10}); addJournal(`Delivered a moving tribute at ${mentor.name}’s retirement gala (+5 Fame, +6 Civic Rep)!`,'networking'); } },
+ { label:'Attend Quietly & Network (+6 Mentor Bond, +5 Social Bonds)', style:'good', fn:()=>{ mentor.bond=Math.min(100,mentor.bond+6); evMod({socBond:5,happy:5}); addJournal(`Celebrated ${mentor.name}’s career with industry peers.`); } }
+ ]
+ });
+ }
+
+ if (rival && age >= 18) {
+ add({
+ id:'soc_rival_sabotage', cd:12, tone:'bad', w:2.3, title:`🐍 Rival Sabotage: ${escapeHtml(rival.name)}`,
+ desc:`${escapeHtml(rival.name)} leaked unflattering claims about you to key peers.`,
+ ctx:'networking',
+ choices:[
+ { label:'Present Receipts Publicly (+6 Happy, +7 Stress, +5% Pay)', style:'primary', fn:()=>{ evMod({happy:6,stress:7,salPct:0.05}); addJournal(`Exposed ${rival.name}’s sabotage with hard evidence.`); } },
+ { label:'🎲 Ambush Their Next Event to Steal the Spotlight (50% Odds: +8 Fame)', style:'warn', fn:()=>{ evGamble(0.50,{fame:8,happy:12},`Upstaged ${rival.name} in front of everyone (+8 Fame, +12 Happy)!`,{fame:-4,stress:11,rep:-5},`Security escorted you out of ${rival.name}’s reception (-5 Civic Rep, +11 Stress)!`,'networking'); } },
+ { label:'Ignore & Stay Above It (-6 Happy)', fn:()=>{ evMod({happy:-6}); addJournal(`Brushed off ${rival.name}’s public jab.`); } }
+ ]
+ });
+ }
+
+ if (friendNpc && age >= 18) {
+ const pitch = scaled(2800, 450);
+ add({
+ id:'soc_friend_startup', cd:14, tone:'gamble', w:2.0, title:`🚀 ${escapeHtml(friendNpc.name)}’s App Pitch`,
+ desc:`Your friend ${escapeHtml(friendNpc.name)} corners you with a slide deck for a "revolutionary" side app and asks for ${money(pitch)}.`,
+ choices:[
+ { label:`🎲 Back Your Friend (-${money(pitch)} • 48% Odds: +${money(pitch*3)} Exit!)`, disabled:state.cash<pitch, style:'gold', fn:()=>{ state.cash-=pitch; const ok=evGamble(0.48,{cash:pitch*3,happy:14},`🚀 ${friendNpc.name}’s app got acquired — returned ${money(pitch*3)}!`,{stress:7},`${friendNpc.name}’s app ran out of runway — lost ${money(pitch)}.`,'social'); friendNpc.bond=Math.min(100,friendNpc.bond+(ok?12:-4)); friendNpc.lastContactAge=state.age; } },
+ { label:'Offer Free Feedback Over Pizza (+8 Friend Bond, +5 Happy)', style:'good', fn:()=>{ friendNpc.bond=Math.min(100,friendNpc.bond+8); friendNpc.lastContactAge=state.age; evMod({happy:5}); addJournal(`Brainstormed with ${friendNpc.name} over pizza (+8 Bond).`,'social'); } }
+ ]
+ });
+ add({
+ id:'soc_friend_party', cd:14, tone:'good', w:1.8, title:`🎂 Surprise Party From ${escapeHtml(friendNpc.name)}`,
+ desc:`You opened your front door to confetti and cheers — ${escapeHtml(friendNpc.name)} organized a surprise celebration for you!`,
+ ctx:'social',
+ choices:[
+ { label:'Celebrate Late Into the Night (+14 Happy, -10 Stress, +10 Social Bonds)', style:'good', fn:()=>{ evMod({happy:14,stress:-10,socBond:10}); addJournal(`${friendNpc.name} threw you an unforgettable surprise party (+14 Happy, -10 Stress)!`,'social'); } },
+ { label:'Keep It Cozy & Heartfelt (+9 Happy, -12 Stress, +6 Friend Bond)', style:'primary', fn:()=>{ evMod({happy:9,stress:-12}); friendNpc.bond=Math.min(100,friendNpc.bond+6); addJournal(`Shared a warm, low-key evening with ${friendNpc.name}.`,'social'); } }
+ ]
+ });
+ add({
+ id:'soc_couch_crash', cd:14, tone:'bad', w:1.8, title:`🛋️ ${escapeHtml(friendNpc.name)} Needs a Couch`,
+ desc:`${escapeHtml(friendNpc.name)}’s lease fell through and they ask to crash on your couch for a couple of months.`,
+ choices:[
+ { label:'Welcome Them In (+14 Friend Bond, +6 Stress)', style:'good', fn:()=>{ friendNpc.bond=Math.min(100,friendNpc.bond+14); friendNpc.lastContactAge=state.age; evMod({stress:6,happy:4}); addJournal(`Let ${friendNpc.name} stay on your couch during a tough move (+14 Bond).`,'social'); } },
+ { label:`Help With Hotel Cash Instead (-${money(scaled(600,120))}, +8 Bond, -2 Stress)`, disabled:state.cash<scaled(600,120), style:'primary', fn:()=>{ const h=scaled(600,120); evMod({cash:-h,stress:-2}); friendNpc.bond=Math.min(100,friendNpc.bond+8); addJournal(`Helped ${friendNpc.name} cover a short-term stay (-${money(h)}, +8 Bond).`); } },
+ { label:'Say Your Space Is Too Tight (-10 Friend Bond)', fn:()=>{ friendNpc.bond=Math.max(0,friendNpc.bond-10); addJournal(`Turned down ${friendNpc.name}’s request to crash (-10 Bond).`); } }
+ ]
+ });
+ }
+
+ if (age >= 18) {
+ add({
+ id:'soc_potluck', cd:14, tone:'good', w:1.4, title:'🍲 Block Party & Neighborhood Potluck',
+ desc:'Your street closed off the block for an annual music, grill, and potluck festival.',
+ choices:[
+ { label:'Bring Your Signature Dish (+8 Happy, -6 Stress, +5 Civic Rep)', style:'good', fn:()=>{ evMod({happy:8,stress:-6,rep:5,socBond:5}); addJournal('Connected with neighbors at the annual block party (+5 Civic Rep, -6 Stress).','social'); } },
+ { label:'🎲 Enter the Chili Cook-Off (55% Odds: Prize Cash & Trophy)', style:'gold', fn:()=>{ const p=scaled(650,120); evGamble(0.55,{cash:p,happy:11,fame:2,rep:4},`🌶️ Won the neighborhood chili cook-off (+${money(p)}, +4 Civic Rep)!`,{happy:3},'Your chili was way too spicy — everyone laughed and reached for milk.'); } }
+ ]
+ });
+ add({
+ id:'soc_old_flame', once:true, tone:'gamble', w:1.5, title:'💌 Message From an Old Crush',
+ desc:'Someone you knew years ago slides into your messages out of the blue asking to grab coffee.',
+ choices:[
+ { label:state.partner ? 'Shut It Down Immediately (+8 Partner Bond, +3 Happy)' : '🎲 Meet Up for Nostalgic Coffee (60% Odds: Great Night)', style:state.partner?'good':'primary', fn:()=>{
+ if (state.partner) { evMod({partnerBond:8,happy:3}); addJournal(`Stayed loyal to ${state.partner.name} and declined a message from an old crush (+8 Bond).`); }
+ else evGamble(0.60,{happy:12,stress:-6},'Reconnected over laughs and great coffee (+12 Happy, -6 Stress)!',{happy:-4,stress:4},'Turned out they only wanted to pitch a multi-level marketing scheme!');
+ } },
+ { label:'Leave It on Read (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Ignored a random message from the past.'); } }
+ ]
+ });
+ }
+
+ // ==================== E. CAREERS, MAJORS, LOANS & AI WAVES (14 EVENTS) ====================
+ if (activeAi && state.job && age >= 18) {
+ const curCls = state.job.aiClass || (CAREERS.find(x => x.id === state.job.id) || {}).aiClass || 'neutral';
+ const aiCost = elite ? 0 : scaled(800, 150);
+ add({
+ id:'car_ai_restruct', cd:6, tone:'bad', w:2.8, title:`🤖 ${activeAi.name}: Workplace Restructuring`,
+ desc:`Management is deploying ${activeAi.name} tools across your department (${state.job.title}).`,
+ ctx:'ai_wave',
+ choices:[
+ { label:`Lead Internal AI Pilot (${aiCost===0?'Free':'-'+money(aiCost)}, Shields Job +6% Pay)`, disabled:aiCost>0&&state.cash<aiCost, style:'primary', fn:()=>{ state.cash-=aiCost; state.upskilledWaveId=activeAi.id; state.salary=Math.round(state.salary*1.06); state.stress+=7; addJournal(`Led an AI pilot during ${activeAi.name} (+6% Salary & layoff shield)!`,'ai_wave'); } },
+ { label:`Resist New Tools (${curCls==='routine'?'High Layoff Risk':'-5 Stress'})`, style:'warn', fn:()=>{ if(curCls==='routine'&&!isAiProtected(state)&&Math.random()<0.45){ const lost=state.job.title; state.job=null; state.salary=0; state.stress+=14; addJournal(`Laid off from ${lost} during ${activeAi.name} restructuring!`,'ai_wave'); } else { state.stress=Math.max(0,state.stress-5); addJournal(`Kept workflows traditional during ${activeAi.name}.`,'ai_wave'); } } }
+ ]
+ });
+ }
+
+ if (state.job && age >= 18) {
+ add({
+ id:'car_headhunter', cd:12, tone:'good', w:2.2, title:'📞 Executive Headhunter Call',
+ desc:`A competing firm loves your work as a ${state.job.title} and floats a quiet poaching offer.`,
+ choices:[
+ { label:'🎲 Leverage Offer for a Counter-Raise (60% Odds: +14% Salary, or Burn Trust)', style:'gold', fn:()=>{ evGamble(0.60,{salPct:0.14,happy:10},'Your boss panicked and matched the headhunter with a +14% raise!',{stress:11,happy:-5},'Your boss called your bluff and froze your bonus this year (+11 Stress).'); } },
+ { label:'✨ [Charismatic / Ambitious] Negotiate Signing Bonus (+10% Pay & Bonus)', disabled:!(hasTrait('Charismatic')||hasTrait('Ambitious')), style:'good', fn:()=>{ const b=scaled(3000,500); evMod({salPct:0.10,cash:b,happy:9}); addJournal(`Negotiated a +10% raise and ${money(b)} retention bonus!`); } },
+ { label:'Stay Loyal Without Rocking the Boat (+4 Happy, -4 Stress)', fn:()=>{ evMod({happy:4,stress:-4}); addJournal('Declined a headhunter call and kept a steady work rhythm.'); } }
+ ]
+ });
+ add({
+ id:'car_toxic_boss', cd:12, tone:'bad', w:2.1, title:'😤 Micromanaging New Boss',
+ desc:`A newly hired manager started scheduling 7 AM status calls and taking credit for your ${state.job.title} deliverables.`,
+ choices:[
+ { label:'🎲 Go Over Their Head to HR & VP (55% Odds: Boss Reassigned +8% Pay)', style:'warn', fn:()=>{ evGamble(0.55,{salPct:0.08,happy:11,stress:-8},'Leadership sided with you — the toxic manager was reassigned (+8% Salary)!',{stress:14,happy:-8},'Office politics backfired and your workload doubled (+14 Stress)!'); } },
+ { label:'Document Everything & Quiet-Quit Overtime (-8 Stress, +3 Happy)', style:'good', fn:()=>{ evMod({stress:-8,happy:3}); addJournal('Protected your work-life boundaries under a difficult manager (-8 Stress).'); } }
+ ]
+ });
+ add({
+ id:'car_moonshot', cd:14, tone:'gamble', w:2.0, title:'🚀 Pitch a Radical Moonshot Idea',
+ desc:'Leadership opened an internal innovation showcase — your wildest idea could either fast-track your career or flop on stage.',
+ choices:[
+ { label:'🎲 Pitch the Moonshot to the Board (52% Odds: +16% Salary & +5 Fame)', style:'gold', fn:()=>{ evGamble(0.52,{salPct:0.16,fame:5,happy:13},'🚀 The board greenlit your moonshot (+16% Salary, +5 Fame)!',{stress:10,happy:-5},'The demo froze mid-slide — brutal room (+10 Stress).'); } },
+ { label:'Pitch a Safe Incremental Upgrade (+4% Salary, +4 Happy)', style:'primary', fn:()=>{ evMod({salPct:0.04,happy:4}); addJournal('Pitched a steady operational improvement (+4% Salary).'); } }
+ ]
+ });
+ add({
+ id:'car_lotto_pool', cd:14, tone:'gamble', w:1.8, title:'🎟️ Office Lottery Syndicate',
+ desc:`Coworkers are pooling ${money(scaled(80,20))} each for tonight’s record-breaking national jackpot.`,
+ choices:[
+ { label:`🎲 Chip In (-${money(scaled(80,20))} • 30% Odds: Big Pool Payout!)`, disabled:state.cash<scaled(80,20), style:'gold', fn:()=>{ const cIn=scaled(80,20), win=scaled(7500,1500); state.cash-=cIn; evGamble(0.30,{cash:win,happy:14,socBond:6},`🎟️ The office syndicate matched five numbers — your cut is ${money(win)}!`,{happy:-1},'Zero numbers matched — at least everyone laughed over morning coffee.'); } },
+ { label:'Skip the Ticket & Keep Your Cash (+1 Happy)', fn:()=>{ evMod({happy:1}); addJournal('Passed on the office lottery pool.'); } }
+ ]
+ });
+ add({
+ id:'car_audit', cd:14, tone:'bad', w:1.7, title:'🧾 Surprise Expense Report Audit',
+ desc:'Corporate finance flagged three messy travel receipts from last quarter and is threatening disciplinary action.',
+ choices:[
+ { label:'✨ [Pragmatic / Cautious] Produce Spotless Digital Receipts (+5% Salary, +6 Happy)', disabled:!(hasTrait('Pragmatic')||hasTrait('Cautious')), style:'good', fn:()=>{ evMod({salPct:0.05,happy:6,stress:-4}); addJournal('Aced a corporate expense audit with spotless records (+5% Salary)!'); } },
+ { label:`Reimburse Disputed Receipts (-${money(scaled(850,150))}, +5 Stress)`, disabled:state.cash<scaled(850,150), style:'primary', fn:()=>{ const p=scaled(850,150); evMod({cash:-p,stress:5}); addJournal(`Reimbursed messy travel receipts to close an audit (-${money(p)}).`); } },
+ { label:'🎲 Argue They Were Valid Client Dinners (50% Odds: Cleared or Docked)', style:'warn', fn:()=>{ const p=scaled(1400,250); evGamble(0.50,{happy:6},'Finance accepted your client-dinner explanation cleanly!',{cash:-p,stress:10},`Finance rejected the appeal and deducted ${money(p)} (+10 Stress)!`); } }
+ ]
+ });
+ }
+
+ if (mjObj && age >= 22) {
+ const grant = scaled(4200, 650);
+ add({
+ id:'edu_alumni_grant', cd:14, tone:'good', w:2.2, title:`${mjObj.icon} Alumni Fellowship & Grant (${mjObj.short})`,
+ desc:`Your university’s ${mjObj.name} department invited you to deliver a guest lecture and receive an alumni honorarium.`,
+ ctx:'edu_loans',
+ choices:[
+ { label:`Accept Keynote (+${money(grant)}, +5 Civic Rep, +4 Stress)`, style:'primary', fn:()=>{ evMod({cash:grant,rep:5,stress:4}); addJournal(`Delivered an alumni keynote in ${mjObj.name} (+${money(grant)}, +5 Civic Rep).`,'edu_loans'); } },
+ { label:'Apply Directly to Student Loans / Scholarships (+8 Happy)', style:'good', fn:()=>{ if(state.studentLoan>0){ const cut=Math.min(state.studentLoan,Math.round(grant*1.25)); state.studentLoan-=cut; addJournal(`Directed alumni grant to cut ${money(cut)} off Student Loans!`,'edu_loans'); } else { evMod({rep:7}); addJournal('Donated alumni speaking fee to student scholarships (+7 Civic Rep).','edu_loans'); } evMod({happy:8}); } }
+ ]
+ });
+ if (hasMajor(state,'cs')) {
+ add({
+ id:'maj_cs_bounty', once:true, tone:'good', w:2.4, title:'💻 Zero-Day Bug Bounty Discovery',
+ desc:'While testing open-source libraries, you spot a critical security flaw in a major payment provider.',
+ ctx:'edu_loans',
+ choices:[
+ { label:`Disclose Responsibly (+${money(scaled(9500,1800))}, +6 Fame, +6 Civic Rep)`, style:'gold', fn:()=>{ const p=scaled(9500,1800); evMod({cash:p,fame:6,rep:6,happy:11}); addJournal(`💻 Claimed a ${money(p)} white-hat bug bounty (+6 Fame)!`,'edu_loans'); } },
+ { label:'Publish an Open-Source Patch for Free (+10 Fame, +12 Civic Rep)', style:'good', fn:()=>{ evMod({fame:10,rep:12,happy:12}); addJournal('Published an open-source security fix praised worldwide (+10 Fame, +12 Civic Rep)!'); } }
+ ]
+ });
+ }
+ if (hasMajor(state,'med')) {
+ add({
+ id:'maj_med_paper', once:true, tone:'good', w:2.4, title:'🩺 Clinical Case Study Breakthrough',
+ desc:'A peer-reviewed medical journal wants to publish your innovative patient-care protocol.',
+ ctx:'edu_loans',
+ choices:[
+ { label:`Publish & Speak at Conference (+${money(scaled(6000,1200))}, +7 Fame, +8 Civic Rep)`, style:'gold', fn:()=>{ const p=scaled(6000,1200); evMod({cash:p,fame:7,rep:8,happy:11}); addJournal(`🩺 Published a breakthrough clinical paper (+${money(p)}, +7 Fame)!`,'edu_loans'); } },
+ { label:'Train Local Free Clinics With Your Protocol (+14 Civic Rep, +12 Happy)', style:'good', fn:()=>{ evMod({rep:14,happy:12,stress:-4}); addJournal('Trained community clinics on your new care protocol (+14 Civic Rep)!'); } }
+ ]
+ });
+ }
+ if (hasMajor(state,'law')) {
+ add({
+ id:'maj_law_probono', once:true, tone:'good', w:2.4, title:'⚖️ Landmark Pro Bono Tenants Case',
+ desc:'A grassroots coalition asks you to argue a high-profile housing rights appeal.',
+ ctx:'edu_loans',
+ choices:[
+ { label:'🎲 Argue the Appeal in Court (70% Odds: +14 Civic Rep & +8 Fame)', style:'gold', fn:()=>{ evGamble(0.70,{rep:14,fame:8,happy:12},'⚖️ Won a landmark pro bono ruling (+14 Civic Rep, +8 Fame)!',{stress:8,rep:4},'Narrowly lost on appeal, though the community praised your fight (+4 Civic Rep).','edu_loans'); } },
+ { label:'Advise Behind the Scenes (+6 Civic Rep, -2 Stress)', style:'good', fn:()=>{ evMod({rep:6,stress:-2}); addJournal('Advised a pro bono housing appeal quietly (+6 Civic Rep).'); } }
+ ]
+ });
+ }
+ if (hasMajor(state,'eng')) {
+ add({
+ id:'maj_eng_patent', once:true, tone:'good', w:2.4, title:'⚙️ Green Efficiency Patent Royalty',
+ desc:'A small hardware manufacturer wants to license a mechanical efficiency fixture you designed.',
+ ctx:'edu_loans',
+ choices:[
+ { label:`Take Lump-Sum Licensing Check (+${money(scaled(11000,2000))}, +5 Fame)`, style:'gold', fn:()=>{ const p=scaled(11000,2000); evMod({cash:p,fame:5,happy:11}); addJournal(`⚙️ Licensed your engineering fixture for ${money(p)} (+5 Fame)!`,'edu_loans'); } },
+ { label:'Release Blueprints Open-Source (+12 Civic Rep, +8 Fame)', style:'good', fn:()=>{ evMod({rep:12,fame:8,happy:10}); addJournal('Open-sourced your green engineering blueprint (+12 Civic Rep, +8 Fame)!'); } }
+ ]
+ });
+ }
+ if (hasMajor(state,'arts')) {
+ add({
+ id:'maj_arts_gallery', once:true, tone:'good', w:2.4, title:'🎨 Curated Exhibition Spotlight',
+ desc:'A downtown cultural center wants to headline your creative portfolio at its spring opening.',
+ ctx:'edu_loans',
+ choices:[
+ { label:`Headline the Opening (+${money(scaled(5500,900))}, +9 Fame, +10 Happy)`, style:'gold', fn:()=>{ const p=scaled(5500,900); evMod({cash:p,fame:9,happy:10,hobby:8}); addJournal(`🎨 Headlined a sold-out arts exhibition (+${money(p)}, +9 Fame)!`,'edu_loans'); } },
+ { label:'Donate Auction Proceeds to Youth Arts (+12 Civic Rep, +6 Fame)', style:'good', fn:()=>{ evMod({rep:12,fame:6,happy:11}); addJournal('Donated gallery auction proceeds to youth arts (+12 Civic Rep, +6 Fame)!'); } }
+ ]
+ });
+ }
+ if (hasMajor(state,'biz')) {
+ add({
+ id:'maj_biz_board', once:true, tone:'good', w:2.4, title:'📊 Advisory Board Seat Offer',
+ desc:'A fast-growing regional company invites you to sit on their finance advisory committee.',
+ ctx:'edu_loans',
+ choices:[
+ { label:`Accept Paid Board Seat (+${money(scaled(8500,1500))}, +6 Fame, +5 Stress)`, style:'gold', fn:()=>{ const p=scaled(8500,1500); evMod({cash:p,fame:6,stress:5,happy:8}); addJournal(`📊 Joined a regional corporate advisory board (+${money(p)}, +6 Fame)!`,'edu_loans'); } },
+ { label:'Take Equity Options Gamble (55% Odds: Double Payout)', style:'warn', fn:()=>{ const p=scaled(18000,3000); evGamble(0.55,{cash:p,fame:8,happy:12},`Advisory equity options vested big (+${money(p)})!`,{stress:4},'The firm stayed flat — options expired worthless.'); } }
+ ]
+ });
+ }
+ }
+
+ if (state.studentLoan > 500) {
+ add({
+ id:'edu_loan_glitch', once:true, tone:'good', w:2.3, title:'🏦 Student Loan Servicer Audit',
+ desc:'A national audit uncovered overcharged interest on older student loan accounts — yours might qualify for a credit!',
+ ctx:'edu_loans',
+ choices:[
+ { label:'🎲 File Formal Audit Claim (68% Odds: Slash 25% of Loan Balance!)', style:'gold', fn:()=>{ const cut=Math.min(state.studentLoan,Math.max(400,Math.round(state.studentLoan*0.25))); if(Math.random()<0.68){ state.studentLoan-=cut; evMod({happy:11,stress:-8}); addJournal(`🏦 Loan audit succeeded — slashed ${money(cut)} off your Student Loans!`,'edu_loans'); toast(`Cut ${money(cut)} off Student Loans!`,'gold'); } else { evMod({stress:5}); addJournal('Loan servicer denied the interest adjustment claim (+5 Stress).','edu_loans'); toast('Audit claim denied.','warn'); } } },
+ { label:'Skip the Paperwork (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Skipped filing a student loan audit claim.'); } }
+ ]
+ });
+ }
+
+ // ==================== F. BUSINESSES, RENTALS & MARKETS (14 EVENTS) ====================
+ if (state.business && age >= 20) {
+ const b = state.business;
+ if (b.years >= 2) {
+ const offer = Math.round(b.valuation * (1.28 + Math.random() * 0.22));
+ const tax = Math.round(Math.max(0, offer - b.equityInjected) * 0.15);
+ const netOffer = offer - tax;
+ add({
+ id:'biz_acquisition', cd:8, tone:'good', w:2.6, title:`🏢 Acquisition Offer for ${escapeHtml(b.name)}`,
+ desc:`A strategic buyer offered ${money(offer)} (${money(netOffer)} net after tax) to acquire ${escapeHtml(b.name)} outright!`,
+ ctx:'entrepreneurship',
+ choices:[
+ { label:`Accept Buyout (+${money(netOffer)} Net Cash, +15 Happy)`, style:'gold', fn:()=>{ state.cash+=netOffer; evMod({happy:15,stress:-14,fame:6}); addJournal(`🏆 ACQUISITION EXIT: Sold ${b.name} for ${money(offer)} (${money(netOffer)} net)!`,'entrepreneurship'); state.business=null; } },
+ { label:'Decline & Keep Building Your Empire (+12 Brand Health, +5% Valuation)', style:'primary', fn:()=>{ b.health=Math.min(100,b.health+12); b.valuation=Math.round(b.valuation*1.05); evMod({happy:6}); addJournal(`Turned down a ${money(offer)} buyout to keep scaling ${b.name}!`,'entrepreneurship'); } }
+ ]
+ });
+ }
+ add({
+ id:'biz_viral_review', cd:12, tone:'good', w:2.3, title:`⭐ Viral 5-Star Buzz for ${escapeHtml(b.name)}`,
+ desc:`A beloved creator raved about ${escapeHtml(b.name)} online — orders and foot traffic just spiked overnight!`,
+ ctx:'entrepreneurship',
+ choices:[
+ { label:`Ride the Surge (+${money(scaled(6500,1200))}, +10 Brand, +5 Fame, +6 Stress)`, style:'gold', fn:()=>{ const p=scaled(6500,1200); b.health=Math.min(100,b.health+10); b.valuation=Math.round(b.valuation*1.08); evMod({cash:p,fame:5,stress:6,happy:10}); addJournal(`⭐ Viral buzz boosted ${b.name} (+${money(p)}, +8% Valuation, +5 Fame)!`,'entrepreneurship'); } },
+ { label:'Cap Orders to Guarantee Quality (+15 Brand Health, +4 Happy)', style:'good', fn:()=>{ b.health=Math.min(100,b.health+15); evMod({happy:4,stress:-3}); addJournal(`Protected quality standards during ${b.name}’s viral surge (+15 Brand).`,'entrepreneurship'); } }
+ ]
+ });
+ add({
+ id:'biz_key_quit', cd:12, tone:'bad', w:2.2, title:`🚪 Key Lead Threatens to Quit ${escapeHtml(b.name)}`,
+ desc:`Your top manager at ${escapeHtml(b.name)} got a competing offer and wants a ${money(scaled(4500,800))} retention bonus.`,
+ ctx:'entrepreneurship',
+ choices:[
+ { label:`Pay Retention Bonus (-${money(scaled(4500,800))}, +10 Brand Health)`, disabled:state.cash<scaled(4500,800), style:'primary', fn:()=>{ const p=scaled(4500,800); b.health=Math.min(100,b.health+10); evMod({cash:-p,stress:-3}); addJournal(`Retained your key manager at ${b.name} (-${money(p)}, +10 Brand).`,'entrepreneurship'); } },
+ { label:'🎲 Promote From Within Instead (55% Odds: Save Cash & Boost Morale)', style:'warn', fn:()=>{ const ok=evGamble(0.55,{happy:8},`Promoted a hungry teammate at ${b.name} — morale soared!`,{stress:10},`Transition stumbled at ${b.name} (-12 Brand Health, +10 Stress).`,'entrepreneurship'); b.health=Math.max(15,Math.min(100,b.health+(ok?8:-12))); } }
+ ]
+ });
+ add({
+ id:'biz_untested_launch', cd:14, tone:'gamble', w:2.2, title:`⚡ Rush New Product Line at ${escapeHtml(b.name)}?`,
+ desc:'You can beat a competitor to market this month, though QA testing is only 70% finished.',
+ ctx:'entrepreneurship',
+ choices:[
+ { label:`🎲 Ship Early (55% Odds: +22% Valuation & +${money(scaled(8000,1500))}, or Recall)`, style:'gold', fn:()=>{ const p=scaled(8000,1500); const ok=evGamble(0.55,{cash:p,fame:5,happy:11},`🚀 Early launch at ${b.name} crushed the competition (+22% Val, +${money(p)})!`,{cash:-Math.round(p*0.45),stress:12},`Buggy launch forced refunds at ${b.name} (-15 Brand Health)!`,'entrepreneurship'); b.valuation=Math.round(b.valuation*(ok?1.22:0.90)); b.health=Math.max(15,Math.min(100,b.health+(ok?10:-15))); } },
+ { label:'Finish Full QA First (+8 Brand Health, -3 Stress)', style:'good', fn:()=>{ b.health=Math.min(100,b.health+8); evMod({stress:-3}); addJournal(`Completed full QA before launching at ${b.name} (+8 Brand).`,'entrepreneurship'); } }
+ ]
+ });
+ add({
+ id:'biz_tax_audit', cd:14, tone:'bad', w:1.9, title:`📋 Tax Audit Notice for ${escapeHtml(b.name)}`,
+ desc:`Revenue auditors requested three years of receipts for ${escapeHtml(b.name)}.`,
+ choices:[
+ { label:'✨ [Business Major / Pragmatic] Breeze Through Cleanly (+6 Brand, +5 Happy)', disabled:!(hasMajor(state,'biz')||hasTrait('Pragmatic')), style:'good', fn:()=>{ b.health=Math.min(100,b.health+6); evMod({happy:5,stress:-4}); addJournal(`Passed ${b.name}’s tax audit with zero penalties!`); } },
+ { label:`Hire a CPA to Settle Cleanly (-${money(scaled(2200,400))}, -3 Stress)`, disabled:state.cash<scaled(2200,400), style:'primary', fn:()=>{ const p=scaled(2200,400); evMod({cash:-p,stress:-3}); addJournal(`Hired a CPA to clear ${b.name}’s audit (-${money(p)}).`); } },
+ { label:'🎲 Represent Yourself (52% Odds: $0 Owed, or Steep Fine)', style:'warn', fn:()=>{ const pen=scaled(5800,1000); evGamble(0.52,{happy:8},'Cleared the business tax audit yourself for $0!',{cash:-pen,stress:11},`Auditors assessed ${money(pen)} in back fees & penalties (+11 Stress)!`); } }
+ ]
+ });
+ }
+
+ if (anyRental) {
+ add({
+ id:'rent_gentrify', cd:14, tone:'good', w:2.3, title:`🏙️ Transit Hub Boom Near ${escapeHtml(anyRental.name)}`,
+ desc:`A brand-new transit line and café strip opened two blocks from ${escapeHtml(anyRental.name)} — property demand is surging!`,
+ ctx:'rentals',
+ choices:[
+ { label:'Hold for Appreciation (+14% Property Value, +9 Happy)', style:'gold', fn:()=>{ anyRental.value=Math.round(anyRental.value*1.14); evMod({happy:9}); addJournal(`🏙️ Transit boom lifted ${anyRental.name}’s value by +14% to ${money(anyRental.value)}!`,'rentals'); } },
+ { label:`Offer Long-Term Tenant Discount (+8 Civic Rep, +8% Value, +6 Happy)`, style:'good', fn:()=>{ anyRental.value=Math.round(anyRental.value*1.08); anyRental.occupied=true; evMod({rep:8,happy:6}); addJournal(`Kept rents fair during the neighborhood boom (+8 Civic Rep, +8% value).`,'rentals'); } }
+ ]
+ });
+ add({
+ id:'rent_nightmare', cd:12, tone:'bad', w:2.2, title:`🏚️ Nightmare Tenant at ${escapeHtml(anyRental.name)}`,
+ desc:`Outgoing tenants left ${escapeHtml(anyRental.name)} with punched drywall and a wrecked kitchen.`,
+ ctx:'rentals',
+ choices:[
+ { label:`Full Contractor Turnaround (-${money(scaled(3800,700))}, Restores +15% Cond)`, disabled:state.cash<scaled(3800,700), style:'primary', fn:()=>{ const p=scaled(3800,700); anyRental.condition=Math.min(100,anyRental.condition+15); evMod({cash:-p,stress:4}); addJournal(`Repaired tenant damage at ${anyRental.name} (-${money(p)}).`,'rentals'); } },
+ { label:'🎲 Sue in Small Claims Court (55% Odds: Recover Damages, or Eat Cost)', style:'warn', fn:()=>{ const p=scaled(3400,650); const ok=evGamble(0.55,{cash:scaled(1600,300),happy:6},'Won judgment and collected full repair damages!',{cash:-p,stress:10},`Couldn’t collect — paid ${money(p)} out of pocket (+10 Stress).`,'rentals'); if(!ok) anyRental.condition=Math.max(20,anyRental.condition-12); } }
+ ]
+ });
+ add({
+ id:'rent_bidding', cd:14, tone:'gamble', w:2.0, title:`🔑 Tenant Bidding War at ${escapeHtml(anyRental.name)}`,
+ desc:'Two applicants are competing for your vacant unit — a quiet longtime local vs. a flashy short-term corporate renter offering a cash premium.',
+ ctx:'rentals',
+ choices:[
+ { label:`🎲 Pick Flashy Corporate Offer (+${money(scaled(4200,800))} Upfront, 65% Smooth)`, style:'gold', fn:()=>{ const p=scaled(4200,800); const ok=evGamble(0.65,{cash:p,happy:8},`Corporate tenant paid ${money(p)} upfront and kept the place spotless!`,{cash:Math.round(p*0.3),stress:9},'Corporate tenant threw wild parties — neighbor complaints & wear (-10% Cond)!','rentals'); if(!ok) anyRental.condition=Math.max(20,anyRental.condition-10); } },
+ { label:'Choose the Reliable Local Tenant (+6 Civic Rep, Guaranteed Occupied)', style:'good', fn:()=>{ anyRental.occupied=true; evMod({rep:6,happy:5,stress:-3}); addJournal(`Leased ${anyRental.name} to a dependable local family (+6 Civic Rep).`,'rentals'); } }
+ ]
+ });
+ }
+
+ if (age >= 22 && (state.rentals || []).length < 3 && state.cash >= scaled(18000, 4000)) {
+ const flipCost = scaled(14000, 3000);
+ add({
+ id:'rent_flip_gamble', cd:16, tone:'gamble', w:1.8, title:'🔨 Distressed Estate Auction Flip',
+ desc:`A fixer-upper condo just hit courthouse auction for ${money(flipCost)} — flip it fast for a fat profit or uncover foundation rot.`,
+ ctx:'rentals',
+ choices:[
+ { label:`🎲 Bid & Flip (-${money(flipCost)} • 55% Odds: +${money(Math.round(flipCost*1.75))} Return!)`, disabled:state.cash<flipCost, style:'gold', fn:()=>{ state.cash-=flipCost; evGamble(0.55,{cash:Math.round(flipCost*1.75),happy:13,fame:2},`🔨 Flipped the auction condo for a ${money(Math.round(flipCost*0.75))} net profit!`,{cash:Math.round(flipCost*0.65),stress:11},'Hidden mold killed the resale margin — took a painful loss (+11 Stress).','rentals'); } },
+ { label:'Pass on the Auction (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Passed on a risky courthouse real estate auction.'); } }
  ]
  });
  }
 
  if ((state.portfolio.btc || 0) + (state.portfolio.alt || 0) >= 500) {
- pool.push({
- title: '🚨 Crypto Exchange Collapse!',
- desc: 'A major centralized crypto exchange halted withdrawals amid insolvency.',
- ctx: 'crypto',
- choices: [
- { label: state.hwWallet ? 'Verify Hardware Wallet (100% Protected!)' : 'Check Exchange Balance (Lose 70% Unprotected)', fn: () => { if (state.hwWallet) { state.happy += 7; addJournal(`Exchange collapsed, but your Hardware Wallet protected 100% of your crypto!`, 'crypto'); } else { const lost = Math.round(((state.portfolio.btc || 0) + (state.portfolio.alt || 0)) * 0.7); state.portfolio.btc = Math.round((state.portfolio.btc || 0) * 0.3); state.portfolio.alt = Math.round((state.portfolio.alt || 0) * 0.3); state.stress += 15; addJournal(`Lost ${money(lost)} in a crypto exchange collapse!`, 'crypto'); } } }
+ add({
+ id:'mkt_crypto_collapse', cd:12, tone:'bad', w:2.4, title:'🚨 Crypto Exchange Collapse!',
+ desc:'A major centralized crypto exchange halted withdrawals amid insolvency.',
+ ctx:'crypto',
+ choices:[
+ { label:state.hwWallet ? 'Verify Hardware Wallet (100% Protected!)' : 'Check Exchange Balance (Lose 70% Unprotected)', style:state.hwWallet?'good':'bad', fn:()=>{ if(state.hwWallet){ evMod({happy:7}); addJournal('Exchange collapsed, but your Hardware Wallet protected 100% of your crypto!','crypto'); } else { const lost=Math.round(((state.portfolio.btc||0)+(state.portfolio.alt||0))*0.7); state.portfolio.btc=Math.round((state.portfolio.btc||0)*0.3); state.portfolio.alt=Math.round((state.portfolio.alt||0)*0.3); evMod({stress:15}); addJournal(`Lost ${money(lost)} in a crypto exchange collapse!`,'crypto'); } } }
  ]
  });
  }
 
- const activeLocWx = getRegionWeather(c.region);
- if (activeLocWx.length && (state.housing === 4 || (state.housing === 5 && state.elite !== 'royal') || (state.rentals && state.rentals.length > 0)) && state.age >= 18) {
- const wx = activeLocWx[0];
- const rawRep = Math.max(900, Math.round(6800 * m));
+ const totalPort = Object.values(state.portfolio || {}).reduce((a, b) => a + safeNum(b, 0), 0);
+ if (age >= 22 && totalPort >= 1500) {
+ const bet = scaled(3500, 600);
+ add({
+ id:'mkt_shady_tip', cd:14, tone:'gamble', w:2.1, title:'📉 Shady Tip at the Lounge',
+ desc:'A loose-lipped acquaintance claims a mid-cap tech firm is announcing a surprise merger on Monday.',
+ ctx:'markets',
+ choices:[
+ { label:`🎲 Bet Big on the Tip (-${money(bet)} • 45% Odds: +${money(bet*3)} or Pump-and-Dump +25 Heat)`, disabled:state.cash<bet, style:'warn', fn:()=>{ state.cash-=bet; evGamble(0.45,{cash:bet*3,happy:12},`Merger hit Monday morning — netted ${money(bet*2)} profit!`,{heat:25,stress:13},'Pump-and-dump trap! Lost the stake AND flagged by regulators (+25 Heat)!','markets'); } },
+ { label:'✨ [Cautious / Law Major] Report Tip to Regulators (+8 Civic Rep, +4 Fame)', disabled:!(hasTrait('Cautious')||hasMajor(state,'law')), style:'good', fn:()=>{ evMod({rep:8,fame:4,stress:-4}); addJournal('Reported a suspected insider-trading ring to financial regulators (+8 Civic Rep, +4 Fame)!','markets'); } },
+ { label:'Walk Away & Stick to Index Funds (+3 Happy, -3 Stress)', fn:()=>{ evMod({happy:3,stress:-3}); addJournal('Ignored a shady lounge stock tip.'); } }
+ ]
+ });
+ add({
+ id:'mkt_div_rebate', cd:14, tone:'good', w:1.9, title:'📈 Surprise Special Dividend Windfall',
+ desc:'One of your portfolio holdings just paid out an unexpected special cash dividend!',
+ ctx:'markets',
+ choices:[
+ { label:`Take Special Dividend Cash (+${money(Math.min(scaled(18000,2500),Math.max(250,Math.round(totalPort*0.07))))}, +8 Happy)`, style:'gold', fn:()=>{ const d=Math.min(scaled(18000,2500),Math.max(250,Math.round(totalPort*0.07))); evMod({cash:d,happy:8}); addJournal(`📈 Collected an unexpected ${money(d)} special dividend!`,'markets'); } },
+ { label:'Reinvest Straight Into Global ETF (+7% Boost & +6 Happy)', style:'good', fn:()=>{ const d=Math.min(scaled(20000,3000),Math.max(300,Math.round(totalPort*0.08))); state.portfolio.etf=(state.portfolio.etf||0)+d; state.costBasis.etf=(state.costBasis.etf||0)+d; evMod({happy:6}); addJournal(`Reinvested ${money(d)} special dividend straight into Global Index ETF!`,'markets'); } }
+ ]
+ });
+ add({
+ id:'mkt_meme_frenzy', cd:14, tone:'gamble', w:1.8, title:'🚀 Viral Meme Stock Mania',
+ desc:'Online forums are piling into a nostalgic retail chain — the ticker is up 140% before noon!',
+ ctx:'markets',
+ choices:[
+ { label:`🎲 YOLO a Quick Swing (-${money(scaled(1800,300))} • 42% Odds: 3× Cash, or Crash)`, disabled:state.cash<scaled(1800,300), style:'warn', fn:()=>{ const b=scaled(1800,300); state.cash-=b; evGamble(0.42,{cash:b*3,happy:13},`🚀 Timed the meme-stock squeeze perfectly (+${money(b*2)} net)!`,{stress:9,happy:-5},'Bought the exact top — watched it crater 85% before market close!'); } },
+ { label:'Grab Popcorn & Watch From the Sidelines (+5 Happy, -3 Stress)', style:'good', fn:()=>{ evMod({happy:5,stress:-3}); addJournal('Enjoyed the meme-stock circus safely from the sidelines.'); } }
+ ]
+ });
+ }
+
+ if (age >= 24 && state.cash >= scaled(8000, 1500) && !state.business) {
+ const angel = scaled(5500, 1000);
+ add({
+ id:'mkt_angel_coffee', cd:16, tone:'gamble', w:1.7, title:'☕ Coffee-Shop Angel Pitch',
+ desc:`A sharp local founder spots you reading business news and pitches a ${money(angel)} seed check for their food-delivery startup.`,
+ choices:[
+ { label:`🎲 Write the Seed Check (-${money(angel)} • 45% Odds: 3.5× Return!)`, disabled:state.cash<angel, style:'gold', fn:()=>{ state.cash-=angel; evGamble(0.45,{cash:Math.round(angel*3.5),fame:4,happy:14},`☕ Your coffee-shop angel bet returned ${money(Math.round(angel*3.5))} (+4 Fame)!`,{stress:7},'The startup burned through seed cash in nine months.'); } },
+ { label:'Wish Them Luck & Keep Your Cash (-1 Stress)', fn:()=>{ evMod({stress:-1}); addJournal('Passed on an impromptu coffee-shop startup pitch.'); } }
+ ]
+ });
+ }
+
+ // ==================== G. FISHING (180 SPECIES), PETS & VEHICLES (14 EVENTS) ====================
+ if (age >= 10) {
+ const entry = scaled(350, 75);
+ const pot = scaled(2600, 500);
+ add({
+ id:'fish_derby', cd:10, tone:'gamble', w:2.3, title:'🎣 High-Stakes Pier Fishing Derby',
+ desc:`The local marina in ${c.name} is hosting a weekend winner-take-all derby with a ${money(pot)} grand prize!`,
+ ctx:'fishing_global',
+ choices:[
+ { label:`✨ [Offshore Charter Pass] Enter Pro Bracket (-${money(entry)} • 78% Odds!)`, disabled:state.fishing.tackleTier<3||state.cash<entry, style:'gold', fn:()=>{ state.cash-=entry; evGamble(0.78,{cash:pot,casts:2,fame:8,happy:14},`🏆 Swept the marina derby (+${money(pot)}, +2 Bonus Casts, +8 Fame)!`,{stress:4},'Missed the podium by two ounces — still a great day on the water.','fishing_global'); } },
+ { label:`🎲 Enter Open Bracket (-${money(entry)} • 50% Odds: +${money(pot)} & +2 Casts)`, disabled:state.cash<entry, style:'primary', fn:()=>{ state.cash-=entry; evGamble(0.50,{cash:pot,casts:2,fame:5,happy:12},`🎣 Won the pier fishing derby (+${money(pot)}, +2 Bonus Casts, +5 Fame)!`,{stress:5,happy:-2},'Finished mid-pack at the fishing derby — lost entry fee.','fishing_global'); } },
+ { label:'Watch From the Pier (Free, -6 Stress, +4 Happy)', style:'good', fn:()=>{ evMod({stress:-6,happy:4}); addJournal('Spent a peaceful afternoon watching the local fishing derby (-6 Stress).'); } }
+ ]
+ });
+ add({
+ id:'fish_tackle_heirloom', once:true, tone:'good', w:2.1, title:'🧰 Estate-Sale Tackle Box Treasure',
+ desc:'At a Saturday garage sale, you spot a dusty cedar tackle box packed with hand-carved vintage lures.',
+ ctx:'fishing_global',
+ choices:[
+ { label:`Buy & Fish With It (-${money(scaled(120,25))}, +2 Bonus Casts & Free Tackle Boost!)`, disabled:state.cash<scaled(120,25), style:'gold', fn:()=>{ const p=scaled(120,25); evMod({cash:-p,casts:2,happy:10}); if(state.fishing.tackleTier<2){ state.fishing.tackleTier+=1; addJournal(`🧰 Scored a vintage cedar tackle box (-${money(p)}) — upgraded Tackle Tier + 2 Bonus Casts!`,'fishing_global'); } else { addJournal(`🧰 Scored vintage hand-carved lures (-${money(p)}, +2 Bonus Casts)!`,'fishing_global'); } } },
+ { label:`Flip the Antique Lures to Collectors (+${money(scaled(950,180))}, +6 Happy)`, style:'good', fn:()=>{ const p=scaled(950,180); evMod({cash:p,happy:6}); addJournal(`Flipped rare vintage fishing lures to a collector for ${money(p)}!`,'fishing_global'); } }
+ ]
+ });
+ add({
+ id:'fish_storm_tip', cd:12, tone:'gamble', w:2.1, title:'🌊 Storm-Chaser Angler Radio Tip',
+ desc:'Over harbor radio, a veteran charter skipper hints that trophy fish are stacking right off the outer breakwater.',
+ ctx:'fishing_global',
+ choices:[
+ { label:`🎲 Rent a Skiff Out to the Breakwater (-${money(scaled(220,50))} • 62% Odds: +3 Bonus Casts!)`, disabled:state.cash<scaled(220,50), style:'gold', fn:()=>{ const p=scaled(220,50); state.cash-=p; evGamble(0.62,{casts:3,happy:10,fame:2},'🌊 Found the baitball! Unlocked +3 Bonus Free Casts at the Dock!',{stress:7,health:-4},'Choppy swells soaked the skiff and forced an early turn-back (+7 Stress).','fishing_global'); } },
+ { label:'Fish Safely From Shore (+1 Bonus Cast, -4 Stress)', style:'good', fn:()=>{ evMod({casts:1,stress:-4,happy:4}); addJournal('Picked up +1 Bonus Cast fishing safely from the shore.','fishing_global'); } }
+ ]
+ });
+ add({
+ id:'fish_boat_bet', cd:14, tone:'gamble', w:1.8, title:'🚤 Dockside Big-Fish Side Bet',
+ desc:'A boastful angler on the dock bets you can’t out-fish him before sundown.',
+ choices:[
+ { label:`🎲 Take the Bet (-${money(scaled(400,80))} • ${state.fishing.tackleTier>=2?'72%':'52%'} Odds: Triple Pot)`, disabled:state.cash<scaled(400,80), style:'warn', fn:()=>{ const b=scaled(400,80), o=state.fishing.tackleTier>=2?0.72:0.52; state.cash-=b; evGamble(o,{cash:b*3,happy:11,fame:3,casts:1},`🚤 Out-fished the dock braggart (+${money(b*2)} net, +1 Cast, +3 Fame)!`,{happy:-4,stress:4},'He hooked a lunker at the buzzer — tough dockside loss.','fishing_global'); } },
+ { label:'Shake Hands & Wish Him Tight Lines (+3 Happy)', fn:()=>{ evMod({happy:3}); addJournal('Kept things friendly at the fishing dock.'); } }
+ ]
+ });
+ }
+
+ if (unwellPet && age >= 12) {
+ const vCost = getPetVetCost(state, unwellPet) * 2;
+ add({
+ id:'pet_vet_emerg', cd:8, tone:'bad', w:2.6, title:`🩺 Vet Emergency: ${escapeHtml(unwellPet.name)}`,
+ desc:`${escapeHtml(unwellPet.name)} took a sudden turn for the worse and needs urgent veterinary intervention.`,
+ ctx:'pets',
+ choices:[
+ { label:`Authorize Full Emergency Care (${age<18?'Parents Pay':'-'+money(vCost)}, Full Recovery)`, disabled:age>=18&&state.cash<vCost, style:'primary', fn:()=>{ if(age>=18) state.cash-=vCost; unwellPet.health=100; unwellPet.sick=false; unwellPet.bond=Math.min(100,unwellPet.bond+10); evMod({happy:6}); addJournal(`Emergency vet surgery saved ${unwellPet.name} (${age<18?'covered':'-'+money(vCost)})!`,'pets'); } },
+ { label:'Comfort Care at Home (Free, Risky)', style:'warn', fn:()=>{ if(Math.random()<0.45){ unwellPet.health=Math.min(100,unwellPet.health+22); unwellPet.sick=false; addJournal(`${unwellPet.name} rallied after careful home rest.`,'pets'); } else { unwellPet.health=Math.max(10,unwellPet.health-25); evMod({happy:-8,stress:6}); addJournal(`${unwellPet.name} remains fragile after skipping emergency care.`,'pets'); } } }
+ ]
+ });
+ }
+
+ if (anyPet) {
+ add({
+ id:'pet_buried_ring', once:true, tone:'good', w:2.2, title:`💍 ${escapeHtml(anyPet.name)} Uncovers Buried Treasure`,
+ desc:`While digging enthusiastically in the backyard, ${escapeHtml(anyPet.name)} trots back holding a tarnished antique gold ring!`,
+ ctx:'pets',
+ choices:[
+ { label:`Turn It In & Check Local Lost-and-Found (60% Odds: Reward + Civic Rep)`, style:'good', fn:()=>{ const r=scaled(1600,300); evGamble(0.60,{cash:r,rep:10,happy:11},`Grateful owner rewarded you ${money(r)} for returning their heirloom (+10 Civic Rep)!`,{cash:scaled(2400,450),rep:5,happy:9},'Unclaimed after 90 days — police legally awarded the antique ring to you!','pets'); } },
+ { label:`Pawn the Antique Ring Quietly (+${money(scaled(2200,400))}, +6 Happy)`, style:'gold', fn:()=>{ const p=scaled(2200,400); evMod({cash:p,happy:6}); addJournal(`${anyPet.name}’s backyard find fetched ${money(p)} at an antique buyer!`,'pets'); } }
+ ]
+ });
+ add({
+ id:'pet_escape', cd:12, tone:'bad', w:2.1, title:`🏃 ${escapeHtml(anyPet.name)} Slipped Out the Gate!`,
+ desc:`Someone left the back latch open and ${escapeHtml(anyPet.name)} vanished down the street!`,
+ ctx:'pets',
+ choices:[
+ { label:'Drop Everything & Search Every Alley (+8 Stress, Safe Return +12 Pet Bond)', style:'primary', fn:()=>{ anyPet.bond=Math.min(100,anyPet.bond+12); evMod({stress:8,happy:6}); addJournal(`Found ${anyPet.name} sniffing around the park two blocks over (+12 Bond)!`,'pets'); } },
+ { label:`Post a Cash Reward Online (-${money(scaled(300,60))}, Quick Safe Return)`, disabled:state.cash<scaled(300,60), style:'good', fn:()=>{ const p=scaled(300,60); anyPet.bond=Math.min(100,anyPet.bond+8); evMod({cash:-p,happy:5}); addJournal(`A kind neighbor returned ${anyPet.name} within an hour (-${money(p)}).`,'pets'); } }
+ ]
+ });
+ add({
+ id:'pet_viral', once:true, tone:'good', w:2.1, title:`📱 ${escapeHtml(anyPet.name)} Goes Viral!`,
+ desc:`A hilarious 12-second clip of ${escapeHtml(anyPet.name)} doing zoomies just hit 4 million views overnight!`,
+ ctx:'fame_media',
+ choices:[
+ { label:`License Clip to a Pet-Food Ad (+${money(scaled(4200,750))}, +7 Fame, +10 Happy)`, style:'gold', fn:()=>{ const p=scaled(4200,750); evMod({cash:p,fame:7,happy:10}); addJournal(`📱 ${anyPet.name}’s viral clip landed a ${money(p)} commercial (+7 Fame)!`,'fame_media'); } },
+ { label:'Pin a Shelter Donation Link Instead (+10 Civic Rep, +5 Fame, +12 Happy)', style:'good', fn:()=>{ evMod({rep:10,fame:5,happy:12}); addJournal(`Used ${anyPet.name}’s viral fame to raise funds for animal shelters (+10 Civic Rep)!`,'pets'); } }
+ ]
+ });
+ }
+
+ if (state.vehicle && state.vehicle.tier > 0 && age >= 18) {
+ const vObj = VEHICLES[state.vehicle.tier] || VEHICLES[1];
+ if (state.vehicle.condition < 45) {
+ const towCost = getVehicleTuneCost(state) + scaled(220, 60);
+ add({
+ id:'veh_breakdown', cd:8, tone:'bad', w:2.5, title:`${vObj.icon} ${vObj.name} Breakdown!`,
+ desc:`Your ${vObj.name} stalled mid-commute at ${state.vehicle.condition}% condition and needs towing.`,
+ ctx:'vehicles',
+ choices:[
+ { label:`Tow & Full Overhaul (-${money(towCost)}, Restores 100% Condition)`, disabled:state.cash<towCost, style:'primary', fn:()=>{ state.cash-=towCost; state.vehicle.condition=100; evMod({stress:4}); addJournal(`Towed and overhauled your ${vObj.name} (-${money(towCost)}).`,'vehicles'); } },
+ { label:'Roadside Patch-Up (Free, +10 Stress, -15% Value)', style:'warn', fn:()=>{ state.vehicle.condition=Math.min(55,state.vehicle.condition+15); state.vehicle.value=Math.round(state.vehicle.value*0.85); evMod({stress:10}); addJournal(`Patched up your ${vObj.name} on the roadside (+10 Stress).`,'vehicles'); } }
+ ]
+ });
+ }
+ add({
+ id:'veh_recall_upgrade', once:true, tone:'good', w:2.0, title:`🔧 Free Dealership Recall Upgrade`,
+ desc:`The automaker issued a goodwill recall on your ${vObj.name} — including free replacement parts and a full detail!`,
+ ctx:'vehicles',
+ choices:[
+ { label:'Take the Free Service (+25% Condition, +6 Happy, -4 Stress)', style:'good', fn:()=>{ state.vehicle.condition=Math.min(100,state.vehicle.condition+25); evMod({happy:6,stress:-4}); addJournal(`Got a free dealership recall overhaul on your ${vObj.name} (+25% Condition)!`,'vehicles'); } },
+ { label:`Take a Cash Goodwill Voucher Instead (+${money(scaled(750,150))})`, style:'gold', fn:()=>{ const p=scaled(750,150); evMod({cash:p,happy:5}); addJournal(`Claimed a ${money(p)} automaker goodwill voucher!`,'vehicles'); } }
+ ]
+ });
+ add({
+ id:'veh_fender', cd:14, tone:'bad', w:1.9, title:'💥 Parking Lot Fender-Bender',
+ desc:`You return from groceries to find a fresh dent in your ${vObj.name}’s bumper — and no note on the windshield.`,
+ ctx:'vehicles',
+ choices:[
+ { label:`Pay Body Shop Repair (-${money(scaled(1100,200))}, Keeps 100% Look)`, disabled:state.cash<scaled(1100,200), style:'primary', fn:()=>{ const p=scaled(1100,200); evMod({cash:-p,stress:5}); addJournal(`Repaired a hit-and-run dent on your ${vObj.name} (-${money(p)}).`,'vehicles'); } },
+ { label:'🎲 Ask Store Security for CCTV (60% Odds: Driver’s Insurance Pays + Bonus)', style:'gold', fn:()=>{ evGamble(0.60,{cash:scaled(900,150),happy:8},'Store CCTV caught the plate — their insurer paid for repairs plus rental credit!',{stress:8},'Camera angle missed the spot — left with a bumper dent (-12% Condition).','vehicles'); } }
+ ]
+ });
+ add({
+ id:'veh_diy_rebuild', cd:14, tone:'gamble', w:1.8, title:'🛠️ Weekend DIY Tune-Up Gamble',
+ desc:`Your ${vObj.name} has a ticking noise under the hood — tutorials make the fix look easy enough to try yourself.`,
+ choices:[
+ { label:'✨ [Engineering Major] Fix It Like a Pro (+20% Condition, +8 Happy)', disabled:!hasMajor(state,'eng'), style:'good', fn:()=>{ state.vehicle.condition=Math.min(100,state.vehicle.condition+20); evMod({happy:8,stress:-4}); addJournal(`Fixed your ${vObj.name} yourself using your Engineering skills (+20% Condition)!`,'vehicles'); } },
+ { label:'🎲 Try the DIY Wrench Fix (55% Odds: +18% Cond, or Botched Bill)', style:'warn', fn:()=>{ const bill=scaled(1400,260); const ok=evGamble(0.55,{happy:10},`Nailed the DIY repair on your ${vObj.name} (+18% Condition)!`,{cash:-bill,stress:10},`Snapped a bolt — had to tow it to a mechanic (-${money(bill)})!`,'vehicles'); if(ok) state.vehicle.condition=Math.min(100,state.vehicle.condition+18); } },
+ { label:`Take It Straight to a Trusted Shop (-${money(scaled(450,90))}, +10% Cond)`, disabled:state.cash<scaled(450,90), style:'primary', fn:()=>{ const p=scaled(450,90); state.vehicle.condition=Math.min(100,state.vehicle.condition+10); evMod({cash:-p}); addJournal(`Had a local mechanic silence your ${vObj.name}’s engine tick (-${money(p)}).`,'vehicles'); } }
+ ]
+ });
+ }
+
+ if (age >= 20) {
+ add({
+ id:'veh_barn_find', once:true, tone:'gamble', w:1.5, title:'🏎️ Dusty Rural Barn Find',
+ desc:'While driving a country road, a farmer offers to sell a dusty 1970s sports coupe sitting under a tarp.',
+ choices:[
+ { label:`🎲 Buy & Restore (-${money(scaled(4800,900))} • 52% Odds: Collector Jackpot!)`, disabled:state.cash<scaled(4800,900), style:'gold', fn:()=>{ const b=scaled(4800,900); state.cash-=b; evGamble(0.52,{cash:Math.round(b*3.1),happy:14,fame:3},`🏎️ Numbers-matching classic! Auctioned it for ${money(Math.round(b*3.1))}!`,{stress:8},'Frame was rusted solid — sold it for scrap at a steep loss.'); } },
+ { label:'Snap a Cool Photo & Drive On (+3 Happy)', fn:()=>{ evMod({happy:3}); addJournal('Admired a dusty vintage coupe on a country road.'); } }
+ ]
+ });
+ add({
+ id:'veh_flat_tire', cd:14, tone:'bad', w:1.4, title:'🛞 Rainy Highway Blowout',
+ desc:'A pothole shredded a tire right as a downpour started on your evening commute.',
+ choices:[
+ { label:'Change the Spare in the Rain (+5 Stress, +4 Health)', style:'primary', fn:()=>{ evMod({stress:5,health:4}); addJournal('Swapped a flat tire in the pouring rain like a champ.'); } },
+ { label:`Call Roadside Assistance (-${money(scaled(180,40))}, -2 Stress)`, disabled:state.cash<scaled(180,40), style:'good', fn:()=>{ const p=scaled(180,40); evMod({cash:-p,stress:-2}); addJournal(`Called roadside service for a quick tire change (-${money(p)}).`); } }
+ ]
+ });
+ }
+
+ // ==================== H. ELITE, TOURISM, FAME, CIVIC, MILITARY & CRIME (14 EVENTS) ====================
+ if (elite && age >= 14) {
+ add({
+ id:'el_paparazzi', cd:8, elite:true, tone:'bad', w:2.6, title:'📸 Tabloid Paparazzi Ambush',
+ desc:'Photographers cornered you outside a private venue, baiting you into a confrontation for tomorrow’s front page.',
+ ctx:state.elite==='royal'?'elite_royal':'elite_rich',
+ choices:[
+ { label:'Smile & Issue Polished PR Statement (+6 Standing, +9 Stress)', style:'gold', fn:()=>{ evMod({stand:6,stress:9}); addJournal('Handled a paparazzi ambush with poise (+6 Standing, +9 Stress).',state.elite==='royal'?'elite_royal':'elite_rich'); } },
+ { label:'🎲 Drop a Sharp One-Liner (55% Odds: Viral Charm +10 Standing, or Backlash)', style:'warn', fn:()=>{ evGamble(0.55,{stand:10,fame:5,happy:8},'Your witty remark charmed the press (+10 Standing, +5 Fame)!',{stand:-14,stress:6},'Tabloids spun your remark into a scandal (-14 Standing)!',state.elite==='royal'?'elite_royal':'elite_rich'); } }
+ ]
+ });
+ if (state.partner && !state.partner.prenup && age >= 18) {
+ add({
+ id:'el_prenup', once:true, elite:true, tone:'bad', w:2.6, title:'💍 Opportunist Romance & Ironclad Prenup',
+ desc:`Your family’s lawyers flagged suspicious leaks linking ${escapeHtml(state.partner.name)} to tabloid brokers and insist on an Ironclad Prenup.`,
+ ctx:'divorce',
+ choices:[
+ { label:'Insist on Ironclad Prenup (-10 Partner Bond, +10 Standing)', style:'gold', fn:()=>{ state.partner.prenup=true; evMod({partnerBond:-10,stand:10}); addJournal(`Required ${state.partner.name} to sign an Ironclad Prenup (+10 Standing).`,'divorce'); } },
+ { label:'Trust Your Partner & Refuse Lawyers (+12 Partner Bond, -12 Standing)', style:'primary', fn:()=>{ evMod({partnerBond:12,stand:-12}); addJournal(`Refused the prenup for ${state.partner.name} (+12 Bond, -12 Standing).`,'divorce'); } }
+ ]
+ });
+ }
+ if (state.elite === 'rich' && age >= 18) {
+ add({
+ id:'el_trust_audit', cd:10, elite:true, tone:'bad', w:2.4, title:'🏛️ Family Trust Board Ultimatum',
+ desc:'Trustees are auditing heir lifestyles and demand a $120,000 philanthropic pledge to signal responsible stewardship.',
+ ctx:'elite_rich',
+ choices:[
+ { label:'Fund $120,000 Foundation Pledge (+14 Trust Standing, +5 Happy)', disabled:state.cash<120000, style:'gold', fn:()=>{ evMod({cash:-120000,stand:14,happy:5,rep:6}); addJournal('Funded a $120,000 charity endowment for the Family Trust Board (+14 Standing).','elite_rich'); } },
+ { label:'Defy the Trustees (-16 Trust Standing, +6 Stress)', style:'bad', fn:()=>{ evMod({stand:-16,stress:6}); addJournal('Defied the Family Trust Board’s audit (-16 Trust Standing).','elite_rich'); } }
+ ]
+ });
+ }
+ if (state.elite === 'royal' && age >= 18) {
+ add({
+ id:'el_parl_scrutiny', cd:10, elite:true, tone:'bad', w:2.4, title:'🏛️ Parliamentary Budget Scrutiny',
+ desc:`Lawmakers in ${c.name} are debating trimming the ${state.royalHouse} Sovereign Stipend by 15% unless you accept voluntary austerity.`,
+ ctx:'elite_royal',
+ choices:[
+ { label:'Accept 15% Voluntary Austerity (+14 Crown Approval, -15% Stipend)', style:'gold', fn:()=>{ state.sovereignStipend=Math.round(state.sovereignStipend*0.85); evMod({stand:14,stress:5}); addJournal('Accepted 15% voluntary royal austerity (+14 Crown Approval).','elite_royal'); } },
+ { label:'Defend Full Crown Grant (-15 Crown Approval, Keep Stipend)', style:'bad', fn:()=>{ evMod({stand:-15,stress:8}); addJournal('Defended the full Sovereign Stipend in Parliament (-15 Crown Approval).','elite_royal'); } }
+ ]
+ });
+ }
+ if (age >= 18) {
+ add({
+ id:'el_pe_deal', cd:12, elite:true, tone:'gamble', w:2.2, title:'💼 Private Equity Insider Deal',
+ desc:'An exclusive syndicate offers you a $250,000 private placement ahead of an IPO.',
+ ctx:'markets',
+ choices:[
+ { label:'🎲 Invest $250,000 (60% Odds: +$650,000 Payout, or Regulatory Heat)', disabled:state.cash<250000, style:'gold', fn:()=>{ state.cash-=250000; evGamble(0.60,{cash:650000,happy:10},'Private equity placement surged (+$400,000 net)!',{heat:28,stand:-14,stress:12},'Regulators probed the private placement (+28 Heat, -14 Standing)!','markets'); } },
+ { label:'Decline Quietly (+3 Standing)', style:'good', fn:()=>{ evMod({stand:3}); addJournal('Declined a risky private equity insider placement (+3 Standing).','markets'); } }
+ ]
+ });
+ }
+ }
+
+ if (state.fame && state.fame.score >= 30 && age >= 16) {
+ const prCost = scaled(4500, 800);
+ add({
+ id:'fame_controversy', cd:10, tone:'bad', w:2.3, title:'📸 Viral Controversy & Spotlight Storm',
+ desc:`An out-of-context clip of you went viral online, sparking intense media commentary across ${c.name}.`,
+ ctx:'fame_media',
+ choices:[
+ { label:`Hire PR Crisis Firm (-${money(prCost)}, +6 Fame, -4 Stress)`, disabled:state.cash<prCost, style:'primary', fn:()=>{ evMod({cash:-prCost,fame:6,stress:-4}); addJournal(`Hired a PR firm to defuse a viral controversy (-${money(prCost)}, +6 Fame).`,'fame_media'); } },
+ { label:'Issue Candid Public Apology (-5 Fame, +4 Civic Rep, +5 Stress)', style:'good', fn:()=>{ evMod({fame:-5,rep:4,stress:5}); addJournal('Addressed a viral clip directly (-5 Fame, +4 Civic Rep).','fame_media'); } },
+ { label:'🎲 Lean Into the Drama (50% Odds: +14 Fame, or Civic Backlash)', style:'warn', fn:()=>{ evGamble(0.50,{fame:14,happy:6,stress:6},'Turned the viral clip into a massive trending moment (+14 Fame)!',{fame:-6,rep:-10,stress:11},'The drama backfired hard with sponsors (-10 Civic Rep, -6 Fame)!','fame_media'); } }
+ ]
+ });
+ add({
+ id:'fame_fan_tribute', cd:12, tone:'good', w:2.0, title:'🌟 Heartwarming Fan Encounter',
+ desc:'A stranger approaches you in a café to share how your work inspired them through a tough year.',
+ ctx:'fame_media',
+ choices:[
+ { label:'Buy Their Coffee & Chat (+12 Happy, -6 Stress, +5 Civic Rep, +3 Fame)', style:'gold', fn:()=>{ evMod({happy:12,stress:-6,rep:5,fame:3}); addJournal('Shared an inspiring conversation with a fan (+12 Happy, +5 Civic Rep, +3 Fame)!','fame_media'); } },
+ { label:'Sign a Quick Autograph (+6 Happy, +2 Fame)', style:'good', fn:()=>{ evMod({happy:6,fame:2}); addJournal('Signed an autograph for an appreciative fan.'); } }
+ ]
+ });
+ }
+
+ if (age >= 16 && !hasActivePandemic(state)) {
+ const unvisited = BUCKET_LIST.filter(b => !getBucketList().includes(b[0]));
+ if (unvisited.length) {
+ const lm = BUCKET_MAP[pick(unvisited)[0]];
+ add({
+ id:'tour_standby', cd:14, tone:'gamble', w:2.1, title:`✈️ Mystery Standby Ticket to ${lm.name}!`,
+ desc:`An airline glitch just dropped a dirt-cheap standby seat to ${lm.icon} ${lm.name} (${getBaseCountry(lm.code).name})!`,
+ ctx:'tourism_global',
+ choices:[
+ { label:`🎲 Grab Standby Seat (-${money(scaled(420,90))} • 62% Odds: Bucket Stamp + 2 Casts!)`, disabled:state.cash<scaled(420,90), style:'gold', fn:()=>{ const p=scaled(420,90); state.cash-=p; const ok=evGamble(0.62,{happy:15,stress:-14},`✈️ Cleared standby to ${lm.name}! Stamped Bucket List & +2 Excursion Casts!`,{stress:9,happy:-3},'Flight oversold at the gate — spent 12 hours sleeping on terminal chairs (+9 Stress)!','tourism_global'); if(ok){ unlockBucketLandmark(lm.id); unlockAtlas(lm.code); state.tourism.tripsTaken+=1; state.tourism.excursion={region:lm.region,countryName:getBaseCountry(lm.code).name,landmarkName:lm.name,castsLeft:2}; } } },
+ { label:'Skip the Airport Roulette (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Skipped a chaotic standby flight deal.'); } }
+ ]
+ });
+ }
+ add({
+ id:'tour_upgrade', cd:14, tone:'good', w:1.7, title:'🥂 Surprise First-Class Upgrade',
+ desc:'The gate agent smiled at your boarding pass and bumped you to a lie-flat first-class pod for free!',
+ ctx:'tourism_global',
+ choices:[
+ { label:'Pop Champagne & Relax (+11 Happy, -10 Stress)', style:'gold', fn:()=>{ evMod({happy:11,stress:-10}); addJournal('Scored a complimentary first-class cabin upgrade (+11 Happy, -10 Stress)!','tourism_global'); } },
+ { label:'Swap Seats With an Elderly Passenger (+10 Civic Rep, +10 Happy, +3 Fame)', style:'good', fn:()=>{ evMod({rep:10,happy:10,fame:3}); addJournal('Gave up your first-class upgrade to an elderly traveler (+10 Civic Rep, +3 Fame)!','tourism_global'); } }
+ ]
+ });
+ if (state.tourism && state.tourism.tripsTaken > 0) {
+ add({
+ id:'tour_luggage', cd:14, tone:'bad', w:1.8, title:'🧳 Airline Lost Your Luggage',
+ desc:'Your checked suitcase took an unplanned detour to another continent after your recent trip.',
+ ctx:'tourism_global',
+ choices:[
+ { label:'🎲 Demand Maximum Voucher Compensation (65% Odds: Cash Payout!)', style:'primary', fn:()=>{ const v=scaled(1400,250); evGamble(0.65,{cash:v,happy:7},`Airline found your bag AND issued a ${money(v)} apology voucher!`,{cash:-scaled(450,90),stress:8},'Bag never turned up — had to replace essentials out of pocket (+8 Stress).','tourism_global'); } },
+ { label:'Take the Standard Airline Replacement Kit (-2 Stress)', fn:()=>{ evMod({stress:-2}); addJournal('Accepted a standard airline lost-luggage settlement.'); } }
+ ]
+ });
+ }
+ }
+
+ if (state.civic && state.civic.office) {
+ const off = state.civic.office;
+ const bribe = scaled(14000, 2500);
+ add({
+ id:'civ_lobbying', cd:10, tone:'bad', w:2.5, title:`🏛️ ${off.title}: Developer Lobbying Dilemma`,
+ desc:`A private consortium offers ${money(bribe)} in "consulting fees" to fast-track zoning exemptions.`,
+ ctx:'civic_politics',
+ choices:[
+ { label:'Reject & Expose Publicly (+12 Civic Rep, +10 Approval, +3 Stability)', style:'good', fn:()=>{ evMod({rep:12}); off.approval=Math.min(100,off.approval+10); boostCountryStability(c.code,3); addJournal(`Exposed a lobbying scheme as ${off.title} (+12 Civic Rep, +10 Approval)!`,'civic_politics'); } },
+ { label:`🎲 Accept Quietly (+${money(bribe)}, +28 Heat, 45% Scandal Risk)`, style:'bad', fn:()=>{ evMod({cash:bribe,heat:28}); if(Math.random()<0.45){ off.approval=Math.max(0,off.approval-35); evMod({rep:-20}); addJournal(`SCANDAL: Bribery leak as ${off.title} (-35 Approval, -20 Civic Rep)!`,'civic_politics'); } else addJournal(`Quietly accepted ${money(bribe)} in lobbying fees (+28 Heat).`,'civic_politics'); } }
+ ]
+ });
+ add({
+ id:'civ_heckler', cd:10, tone:'gamble', w:2.2, title:`🎙️ Live Town-Hall Heckler`,
+ desc:`During a televised ${off.title} Q&A, an aggressive heckler interrupts you on live cameras.`,
+ ctx:'civic_politics',
+ choices:[
+ { label:'🎲 Go Off-Script With a Fiery Rebuttal (58% Odds: Viral Applause +12 Approval)', style:'gold', fn:()=>{ const ok=evGamble(0.58,{fame:7,rep:8,happy:9},'Your unscripted rebuttal went viral (+12 Approval, +7 Fame)!',{stress:10,rep:-6},'Lost your cool on camera — pundits pounced (-12 Approval, +10 Stress)!','civic_politics'); off.approval=Math.max(0,Math.min(100,off.approval+(ok?12:-12))); } },
+ { label:'Invite Them to the Mic Respectfully (+8 Approval, +6 Civic Rep)', style:'good', fn:()=>{ off.approval=Math.min(100,off.approval+8); evMod({rep:6,happy:5}); addJournal('Turned a town-hall heckler into a constructive dialogue (+8 Approval).','civic_politics'); } }
+ ]
+ });
+ }
+
+ if (isServingMilitary(state) && state.military.type !== 'alt') {
+ add({
+ id:'mil_airlift', cd:8, tone:'good', w:2.5, title:'🪖 Humanitarian Airlift & Border Exercise',
+ desc:`Your unit in ${c.name} is deploying for an emergency humanitarian airlift with hazard pay and commendation credit.`,
+ ctx:'veterans',
+ choices:[
+ { label:`🎲 Volunteer for Lead Crew (+${money(scaled(2200,450))}, 75% Commendation or Injury)`, style:'gold', fn:()=>{ const hp=scaled(2200,450); const ok=evGamble(0.75,{cash:hp,rep:8,happy:9},`🎖️ Earned a Military Commendation during airlift duty (+${money(hp)}, +8 Civic Rep)!`,{cash:hp,health:-9,stress:10,cond:{name:'Field Sprain',type:'acute',years:1}},`Completed the airlift (+${money(hp)}) but suffered a field injury (-9 Health).`,'veterans'); state.military.promoProg=Math.min(100,state.military.promoProg+25); if(ok) state.military.commendations+=1; } },
+ { label:'Serve in Base Logistics Support (+12% Promotion, +4 Health)', style:'good', fn:()=>{ state.military.promoProg=Math.min(100,state.military.promoProg+12); evMod({health:4}); addJournal('Managed base logistics during a major military exercise (+12% Promotion).','veterans'); } }
+ ]
+ });
+ }
+
+ if (age >= 18 && !elite) {
+ const buyIn = scaled(1200, 220);
+ add({
+ id:'crm_poker', cd:14, tone:'gamble', w:1.6, title:'♠️ Back-Room High-Stakes Poker',
+ desc:`An acquaintance invites you to a smoky late-night poker table with a ${money(buyIn)} buy-in.`,
+ choices:[
+ { label:`🎲 Sit Down & Bluff Hard (-${money(buyIn)} • 46% Odds: 3× Cash, or Bust +10 Heat)`, disabled:state.cash<buyIn, style:'warn', fn:()=>{ state.cash-=buyIn; evGamble(0.46,{cash:buyIn*3,happy:12},`♠️ Swept the back-room poker table (+${money(buyIn*2)} net)!`,{heat:10,stress:9},'Got rivered on the final hand — lost buy-in and dodged a patrol (+10 Heat).','crime'); } },
+ { label:'Politely Pass & Head Home (+3 Happy, -3 Stress)', fn:()=>{ evMod({happy:3,stress:-3}); addJournal('Passed on a shady late-night poker room.'); } }
+ ]
+ });
+ }
+
+ // ==================== I. CLIMATE, WORLD SHOCKS, HEALTH & RETIREMENT (10 EVENTS) ====================
+ if (hasActivePandemic(state) && age >= 12) {
+ const pName = state.world.pandemic.active.name;
+ add({
+ id:'wld_pandemic', cd:6, tone:'bad', w:2.8, title:`🦠 ${pName}: Lockdown & Response`,
+ desc:`Public health restrictions tightened across ${c.name} as ${pName} surges.`,
+ ctx:'pandemic',
+ choices:[
+ { label:'Strict Isolation & Virtual Check-Ins (+5 Health, +5 Stress)', style:'primary', fn:()=>{ evMod({health:5,stress:5,socBond:3}); addJournal(`Followed strict ${pName} protocols (+5 Health, +5 Stress).`,'pandemic'); } },
+ { label:'🎲 Volunteer for Community Aid (70% Odds: +12 Happy & +10 Civic Rep, or Virus)', style:'gold', fn:()=>{ evGamble(0.70,{happy:12,rep:10,socBond:8},`Volunteered safely during ${pName} (+10 Civic Rep, +12 Happy)!`,{health:-10,rep:8,cond:{name:'Pandemic Respiratory Virus',type:'acute',years:2}},`Caught ${pName} while volunteering (-10 Health, +8 Civic Rep)!`,'pandemic'); } }
+ ]
+ });
+ }
+
+ if (curShocks.length && age >= 16) {
+ const sh = curShocks[0];
+ const relief = scaled(1200, 220);
+ add({
+ id:'wld_shock', cd:8, tone:'bad', w:2.4, title:`⚡ ${sh.region}: ${sh.name}`,
+ desc:`${sh.name} is straining households and workplaces across ${c.name}. ${sh.type==='unrest'?'Asylum odds abroad are elevated.':'Prices and hiring remain volatile.'}`,
+ ctx:sh.type==='unrest'?'asylum_unrest':'world_shock',
+ choices:[
+ { label:`Trim Spending & Build Emergency Buffer (+${money(relief)}, +6 Stress)`, style:'primary', fn:()=>{ evMod({cash:relief,stress:6}); addJournal(`Tightened budget during ${sh.name} (+${money(relief)} saved, +6 Stress).`,'world_shock'); } },
+ { label:'Invest in Community Solidarity (-5 Stress, +8 Social Bonds, +5 Civic Rep)', style:'good', fn:()=>{ evMod({stress:-5,socBond:8,rep:5,happy:6}); addJournal(`Supported neighbors during ${sh.name} (+8 Social Bonds, +5 Civic Rep).`,'world_shock'); } }
+ ]
+ });
+ }
+
+ if (activeWx.length && age >= 14) {
+ const wx = activeWx[0];
+ if (age >= 18 && (state.housing === 4 || (state.housing === 5 && state.elite !== 'royal') || (state.rentals && state.rentals.length > 0))) {
+ const rawRep = scaled(6800, 900);
  const repCost = state.disasterIns ? Math.round(rawRep * 0.25) : rawRep;
- pool.push({
- title: `${wx.icon} ${wx.name}: Property Damage!`,
- desc: `${wx.name} battered ${c.name}, causing roof and structural damage to your property.${state.disasterIns ? ' Your Disaster Insurance Rider covers 75% of repairs!' : ''}`,
- ctx: 'climate_shocks',
- choices: [
- { label: `Complete Full Repairs (-${money(repCost)}${state.disasterIns ? ' • Insured -75%' : ''}, -4 Stress)`, disabled: repCost > 0 && state.cash < repCost, fn: () => { state.cash -= repCost; state.stress = Math.max(0, state.stress - 4); (state.rentals || []).forEach(r => { r.condition = Math.min(100, r.condition + 10); }); addJournal(`${wx.icon} Repaired storm damage from ${wx.name} (-${money(repCost)}).`, 'climate_shocks'); } },
- { label: 'Patch It Yourself (Free, -8% Property Value/Cond, +8 Stress)', fn: () => { if (state.homeValue > 0) state.homeValue = Math.max(10000, Math.round(state.homeValue * 0.94)); (state.rentals || []).forEach(r => { r.condition = Math.max(20, r.condition - 8); }); state.stress += 8; addJournal(`Patched ${wx.name} damage on a tight budget (+8 Stress).`, 'climate_shocks'); } }
+ add({
+ id:'wx_prop_dmg', cd:6, tone:'bad', w:2.8, title:`${wx.icon} ${wx.name}: Property Damage!`,
+ desc:`${wx.name} battered ${c.name}, causing structural damage to your property.${state.disasterIns?' Your Disaster Insurance Rider covers 75%!':''}`,
+ ctx:'climate_shocks',
+ choices:[
+ { label:`Complete Full Repairs (-${money(repCost)}${state.disasterIns?' • Insured -75%':''}, -4 Stress)`, disabled:repCost>0&&state.cash<repCost, style:'primary', fn:()=>{ state.cash-=repCost; evMod({stress:-4}); (state.rentals||[]).forEach(r=>{r.condition=Math.min(100,r.condition+10);}); addJournal(`${wx.icon} Repaired storm damage from ${wx.name} (-${money(repCost)}).`,'climate_shocks'); } },
+ { label:'Patch It Yourself (Free, -8% Property Cond/Val, +8 Stress)', style:'warn', fn:()=>{ if(state.homeValue>0) state.homeValue=Math.max(10000,Math.round(state.homeValue*0.94)); (state.rentals||[]).forEach(r=>{r.condition=Math.max(20,r.condition-8);}); evMod({stress:8}); addJournal(`Patched ${wx.name} damage on a tight budget (+8 Stress).`,'climate_shocks'); } }
+ ]
+ });
+ }
+ add({
+ id:'wx_frontline', cd:8, tone:'gamble', w:2.3, title:`${wx.icon} Emergency Neighborhood Response`,
+ desc:`Local coordinators need hands immediately to ${wx.type==='flood'?'stack sandbags along the river':(wx.type==='wildfire'?'clear firebreaks & evacuate elders':'deliver emergency water & generators')} during ${wx.name}.`,
+ ctx:'climate_shocks',
+ choices:[
+ { label:'🎲 Join the Frontline Crew (72% Odds: +12 Civic Rep & +7 Fame, or Injury)', style:'gold', fn:()=>{ evGamble(0.72,{rep:12,fame:7,happy:11},`${wx.icon} Heroic community work during ${wx.name} (+12 Civic Rep, +7 Fame)!`,{health:-8,rep:8,cond:{name:'Weather Exhaustion',type:'acute',years:1}},`Tweaked your back helping neighbors during ${wx.name} (-8 Health, +8 Civic Rep).`,'climate_shocks'); } },
+ { label:'Donate Supplies From Home (+6 Civic Rep, +5 Happy)', style:'good', fn:()=>{ evMod({rep:6,happy:5}); addJournal(`Donated emergency supplies during ${wx.name} (+6 Civic Rep).`,'climate_shocks'); } }
  ]
  });
  }
 
- if (state.fame && state.fame.score >= 35 && state.age >= 16) {
- const prCost = Math.max(800, Math.round(4500 * m));
- pool.push({
- title: '📸 Viral Controversy & Spotlight Storm',
- desc: `An out-of-context clip of you went viral online, sparking intense media commentary across ${c.name}.`,
- ctx: 'fame_media',
- choices: [
- { label: `Hire PR Crisis Firm (-${money(prCost)}, +6 Fame, -4 Stress)`, disabled: state.cash < prCost, fn: () => { state.cash -= prCost; modFame(6); state.stress = Math.max(0, state.stress - 4); addJournal(`Hired a PR firm to defuse a viral controversy (-${money(prCost)}, +6 Fame).`, 'fame_media'); } },
- { label: 'Issue Candid Public Apology (-5 Fame, +4 Civic Rep, +5 Stress)', fn: () => { modFame(-5); state.civic.reputation = Math.min(100, state.civic.reputation + 4); state.stress += 5; addJournal(`Addressed a viral clip directly (-5 Fame, +4 Civic Rep).`, 'fame_media'); } },
- { label: 'Lean Into the Drama (+12 Fame, -8 Civic Rep, +9 Stress)', fn: () => { modFame(12); state.civic.reputation = Math.max(0, state.civic.reputation - 8); state.stress += 9; addJournal(`Turned a viral media storm into trending notoriety (+12 Fame, -8 Civic Rep).`, 'fame_media'); } }
+ // Medical emergency (upgraded existing event)
+ const crisis = pick(['Appendicitis Surgery', 'Emergency ER Stabilization', 'Broken Limb Surgery']);
+ const rawBill = scaled(c.hc==='oop'?4200:9500, 600);
+ const outBill = (elite || c.hc==='univ') ? (elite ? 0 : Math.round(rawBill * 0.04)) : (covered ? Math.round(rawBill * 0.16) : rawBill);
+ add({
+ id:'hlth_emergency', cd:14, tone:'bad', w:1.7, title:`🚑 Medical Emergency: ${crisis}`,
+ desc:`${crisis} requires urgent medical attention. Under ${getHealthcareInfo(state).label}, your share is ${outBill===0?'$0 (Covered)':money(outBill)}.`,
+ ctx:'med_debt',
+ choices:[
+ { label:outBill===0 ? 'Receive Immediate Covered Care (+4 Health)' : `Pay Immediately (-${money(outBill)}, Full Recovery)`, disabled:outBill>0&&state.cash<outBill, style:'primary', fn:()=>{ state.cash-=outBill; evMod({health:outBill===0?4:2}); addJournal(`Treated for ${crisis} (${outBill===0?'covered':'-'+money(outBill)}).`,'who_uhc'); } },
+ ...(outBill>0 ? [{ label:`Bill to Medical Debt (+${money(outBill)} Debt, 5% APR)`, style:'warn', fn:()=>{ state.medicalDebt+=outBill; evMod({stress:10}); addJournal(`Billed ${money(outBill)} for ${crisis} to Medical Debt.`,'med_debt'); } }] : []),
+ { label:'Delay Care (-16 Health, Risk Chronic Issue)', style:'bad', fn:()=>{ evMod({health:-16,stress:9}); addCondition({name:'Post-Injury Chronic Pain',type:'chronic',years:99,hereditary:false,managed:false}); addJournal(`Delayed care for ${crisis} — developed chronic pain (-16 Health).`,'chronic'); } }
+ ]
+ });
+
+ if (state.medicalDebt > 0 || age >= 25) {
+ add({
+ id:'hlth_bill_refund', cd:16, tone:'good', w:1.8, title:'🧾 Hospital Billing Error Refund',
+ desc:'An independent billing audit caught duplicate hospital charges from an earlier visit!',
+ ctx:'med_debt',
+ choices:[
+ { label:state.medicalDebt>0 ? 'Apply Refund to Medical Debt (Slash 35% + Happy)' : `Deposit Refund Check (+${money(scaled(1400,250))}, +7 Happy)`, style:'good', fn:()=>{
+ if (state.medicalDebt>0) { const cut=Math.min(state.medicalDebt,Math.max(250,Math.round(state.medicalDebt*0.35))); state.medicalDebt-=cut; evMod({happy:9,stress:-6}); addJournal(`🧾 Billing audit erased ${money(cut)} from your Medical Debt!`,'med_debt'); }
+ else { const r=scaled(1400,250); evMod({cash:r,happy:7}); addJournal(`🧾 Received an unexpected ${money(r)} medical billing refund!`,'who_uhc'); }
+ } }
  ]
  });
  }
 
- if (state.business && state.business.years >= 2 && state.age >= 20) {
- const b = state.business;
- const offer = Math.round(b.valuation * (1.28 + Math.random() * 0.22));
- pool.push({
- title: `🏢 Acquisition Offer for ${escapeHtml(b.name)}`,
- desc: `A strategic competitor offered ${money(offer)} to acquire ${escapeHtml(b.name)} outright (current valuation: ${money(b.valuation)}).`,
- ctx: 'entrepreneurship',
- choices: [
- { label: `Accept Acquisition (+${money(offer)} gross, Exit Company)`, fn: () => { const gain = Math.max(0, offer - b.equityInjected); const tax = Math.round(gain * 0.15); const net = offer - tax; state.cash += net; state.business = null; state.happy += 12; state.stress = Math.max(0, state.stress - 10); addJournal(`🏢 ACQUIRED: Sold ${b.name} to a strategic buyer for ${money(offer)} (netted ${money(net)})!`, 'entrepreneurship'); } },
- { label: 'Decline & Stay Independent (+8 Brand Health, +8% Valuation)', fn: () => { b.health = Math.min(100, b.health + 8); b.valuation = Math.round(b.valuation * 1.08); addJournal(`Turned down a ${money(offer)} buyout offer for ${b.name}—investor confidence rose (+8% Valuation).`, 'entrepreneurship'); } }
+ if (age >= 30) {
+ add({
+ id:'hlth_wellness_gamble', cd:16, tone:'gamble', w:1.6, title:'🧪 Experimental Longevity Retreat',
+ desc:'A trendy bio-hacking clinic invites you to test an intense cold-plunge and nutrition bootcamp.',
+ choices:[
+ { label:`🎲 Try the Bootcamp (-${money(scaled(900,180))} • 62% Odds: +12 Health & -12 Stress!)`, disabled:state.cash<scaled(900,180), style:'gold', fn:()=>{ const p=scaled(900,180); state.cash-=p; evGamble(0.62,{health:12,stress:-12,happy:8},'🧪 Cold plunges & clean nutrition felt incredible (+12 Health, -12 Stress)!',{health:-4,stress:6},'Caught a miserable head cold from the ice baths (-4 Health, +6 Stress).'); } },
+ { label:'Stick to Regular Walks & Good Sleep (+4 Health, -4 Stress)', style:'good', fn:()=>{ evMod({health:4,stress:-4}); addJournal('Skipped fad bio-hacking for steady walks and rest (+4 Health).'); } }
  ]
  });
  }
 
- if (state.edu >= 2 && state.education && state.education.major && state.age >= 22) {
- const mj = MAJOR_MAP[state.education.major];
- const grant = Math.round(2800 * m);
- pool.push({
- title: `${mj.icon} Alumni Fellowship & Grant (${mj.short})`,
- desc: `Your university alumni network invited you to speak at an annual ${mj.name} symposium.`,
- ctx: 'edu_loans',
- choices: [
- { label: `Accept Keynote (+${money(grant)} Honorarium, +5 Civic Rep, +4 Stress)`, fn: () => { state.cash += grant; state.civic.reputation = Math.min(100, state.civic.reputation + 5); state.stress += 4; addJournal(`Delivered an alumni keynote in ${mj.name} (+${money(grant)}, +5 Civic Rep).`, 'edu_loans'); } },
- { label: 'Apply Honorarium Directly to Student Loans / Charity (+8 Happy)', fn: () => { if (state.studentLoan > 0) { const cut = Math.min(state.studentLoan, Math.round(grant * 1.25)); state.studentLoan -= cut; addJournal(`Directed alumni fellowship grant to cut ${money(cut)} off Student Loans!`, 'edu_loans'); } else { state.civic.reputation = Math.min(100, state.civic.reputation + 7); addJournal(`Donated alumni speaking fee to student scholarships (+7 Civic Rep, +8 Happy).`, 'edu_loans'); } state.happy += 8; } }
+ if (age >= 58 || (state.retirement && state.retirement.retired)) {
+ add({
+ id:'ret_scam_call', cd:14, tone:'bad', w:2.2, title:'☎️ Urgent "Pension Account" Scam Call',
+ desc:'A slick caller claims your pension account will freeze tonight unless you wire a verification fee right now.',
+ ctx:'retirement',
+ choices:[
+ { label:'Hang Up & Report the Number (+6 Civic Rep, +5 Happy)', style:'good', fn:()=>{ evMod({rep:6,happy:5}); addJournal('Spotted a pension scam call immediately and reported the number (+6 Civic Rep).','retirement'); } },
+ { label:'🎲 Bait the Scammer for 20 Minutes to Waste Their Time (70% Odds: Hilarious Win)', style:'gold', fn:()=>{ evGamble(0.70,{happy:12,stress:-6,fame:2},'Kept a scammer on hold for 20 minutes — posted the story for laughs (+12 Happy)!',{stress:6},'Caller got nasty and rattled your nerves (+6 Stress).'); } }
+ ]
+ });
+ add({
+ id:'ret_senior_club', cd:14, tone:'good', w:2.1, title:'🌅 Silver Explorers Club Windfall',
+ desc:'Your local senior travel & social club is organizing a discounted heritage cruise and trivia night.',
+ ctx:'retirement',
+ choices:[
+ { label:'Join the Club & Sweep Trivia (+12 Happy, -10 Stress, +8 Social Bonds)', style:'good', fn:()=>{ evMod({happy:12,stress:-10,socBond:8}); addJournal('Made lively new friends at the Silver Explorers Club (+12 Happy, -10 Stress)!','retirement'); } },
+ { label:`🎲 Enter the Charity Raffle (-${money(scaled(200,50))} • 50% Odds: +${money(scaled(3200,600))})`, disabled:state.cash<scaled(200,50), style:'gold', fn:()=>{ const p=scaled(200,50), w=scaled(3200,600); state.cash-=p; evGamble(0.50,{cash:w,happy:13,rep:4},`🎉 Won the Senior Club charity raffle (+${money(w)})!`,{rep:4,happy:4},'Didn’t win the raffle, though your ticket supported a good cause (+4 Civic Rep).'); } }
+ ]
+ });
+ add({
+ id:'ret_downsize_offer', once:true, tone:'good', w:2.0, title:'🏡 Cash Offer for Your Family Home',
+ desc:state.housing >= 4 && state.homeValue > 0
+ ? `A young family wrote a heartfelt letter offering ${money(Math.round(state.homeValue * 1.15))} cash for your home if you want to downsize.`
+ : 'A quiet, sunlit senior garden apartment opened up right beside your favorite park.',
+ ctx:'retirement',
+ choices:[
+ { label:state.housing>=4&&state.homeValue>0 ? `Accept +15% Offer & Downsize (+${money(Math.max(0,Math.round(state.homeValue*1.15)-state.mortgage))} Net)` : 'Enjoy a Stroll Through the Park (+9 Happy, -8 Stress)', style:'gold', fn:()=>{
+ if (state.housing>=4&&state.homeValue>0&&!elite) { const net=Math.max(0,Math.round(state.homeValue*1.15)-state.mortgage); state.cash+=net; state.housing=3; state.homeValue=0; state.mortgage=0; evMod({happy:11,stress:-10}); addJournal(`🏡 Sold your home above market to a young family (+${money(net)}) and downsized cleanly!`,'retirement'); }
+ else { evMod({happy:9,stress:-8}); addJournal('Spent a golden afternoon walking through the neighborhood park (+9 Happy, -8 Stress).'); }
+ } },
+ { label:'Stay Right Where Memories Live (+6 Happy)', style:'good', fn:()=>{ evMod({happy:6}); addJournal('Chose to stay in your familiar home surrounded by memories.'); } }
  ]
  });
  }
 
- if (state.hobby && state.hobbySkill >= 30) {
- const prize = Math.round(state.hobbySkill * 32 * m);
- pool.push({
- title: `🎨 ${state.hobby} Commission & Showcase`,
- desc: `A local venue wants to feature your ${state.hobby} work for a paid commission.`,
- ctx: 'social',
- choices: [
- { label: `Accept Commission (+${money(prize)}, +6 Skill, +8 Happy)`, fn: () => { state.cash += prize; state.hobbySkill = Math.min(100, state.hobbySkill + 6); state.happy += 8; addJournal(`Earned ${money(prize)} showcasing your ${state.hobby} work!`); } },
- { label: 'Keep It Purely Casual (-5 Stress)', fn: () => { state.stress = Math.max(0, state.stress - 5); addJournal(`Enjoyed ${state.hobby} privately without pressure.`); } }
+ // ==================== J. HOBBY & GENERAL LIFE SPICE (ALWAYS-AVAILABLE FALLBACK POOL) ====================
+ if (state.hobby && state.hobbySkill >= 25) {
+ const prize = scaled(Math.round(state.hobbySkill * 32), 200);
+ add({
+ id:'hob_commission', cd:10, tone:'good', w:2.1, title:`🎨 ${state.hobby} Commission & Showcase`,
+ desc:`A local venue wants to feature your ${state.hobby} work for a paid showcase.`,
+ ctx:'social',
+ choices:[
+ { label:`Accept Commission (+${money(prize)}, +6 Skill, +8 Happy)`, style:'primary', fn:()=>{ evMod({cash:prize,hobby:6,happy:8}); addJournal(`Earned ${money(prize)} showcasing your ${state.hobby} work!`); } },
+ { label:`🎲 Pitch a Premium Limited Edition (55% Odds: +${money(prize*2)} & +5 Fame)`, style:'gold', fn:()=>{ evGamble(0.55,{cash:prize*2,hobby:8,fame:5,happy:12},`🎨 Collectors snapped up your limited-edition ${state.hobby} work (+${money(prize*2)}, +5 Fame)!`,{stress:6,happy:-2},`Overpriced the showcase — only sold a handful of pieces (+6 Stress).`); } },
+ { label:'Keep It Purely Casual (-5 Stress)', fn:()=>{ evMod({stress:-5}); addJournal(`Enjoyed ${state.hobby} privately without pressure.`); } }
  ]
  });
  }
 
+ if (age >= 18) {
+ add({
+ id:'gen_tax_rebate', cd:14, tone:'good', w:1.3, title:'📬 Surprise Tax Overpayment Check',
+ desc:'The tax office recalculated last year’s withholding and mailed you a surprise refund check!',
+ choices:[
+ { label:`Deposit Refund (+${money(scaled(1100,200))}, +7 Happy, -4 Stress)`, style:'good', fn:()=>{ const p=scaled(1100,200); evMod({cash:p,happy:7,stress:-4}); addJournal(`📬 Deposited an unexpected ${money(p)} tax refund (+7 Happy)!`); } },
+ { label:'Put It Directly Into Your Retirement Fund (+9 Happy)', style:'gold', fn:()=>{ const p=scaled(1350,250); state.retirement.fund=(state.retirement.fund||0)+p; evMod({happy:9,stress:-4}); addJournal(`Stashed your ${money(p)} tax refund straight into your Private Retirement Fund!`,'retirement'); } }
+ ]
+ });
+ add({
+ id:'gen_found_wallet', cd:16, tone:'gamble', w:1.3, title:'👛 Lost Leather Wallet on a Bench',
+ desc:`You spot a thick leather wallet stuffed with ${money(scaled(650,120))} cash and an ID card on a park bench.`,
+ choices:[
+ { label:'Return It Intact to the Owner (+9 Civic Rep, +8 Happy, Possible Reward)', style:'good', fn:()=>{ const tip=Math.random()<0.65?scaled(250,50):0; evMod({cash:tip,rep:9,happy:8}); addJournal(`Returned a lost wallet intact (+9 Civic Rep${tip>0?', +'+money(tip)+' thank-you gift':''})!`); } },
+ { label:`🎲 Pocket the Cash & Drop the ID (65% Odds: Keep ${money(scaled(650,120))}, or Caught)`, style:'warn', fn:()=>{ const p=scaled(650,120); evGamble(0.65,{cash:p,rep:-6},`Pocketed ${money(p)} from a lost wallet (-6 Civic Rep).`,{heat:14,rep:-12,stress:8},'A bystander filmed you taking the cash (+14 Heat, -12 Civic Rep)!','crime'); } }
+ ]
+ });
+ add({
+ id:'gen_flea_antique', cd:14, tone:'gamble', w:1.3, title:'🏺 Sunday Flea Market Mystery',
+ desc:'A dusty porcelain vase at a street stall looks suspiciously like a 19th-century museum piece.',
+ choices:[
+ { label:`🎲 Buy & Appraise (-${money(scaled(240,50))} • 45% Odds: +${money(scaled(3600,650))})`, disabled:state.cash<scaled(240,50), style:'gold', fn:()=>{ const cIn=scaled(240,50), w=scaled(3600,650); state.cash-=cIn; evGamble(0.45,{cash:w,happy:12,fame:2},`🏺 Genuine antique! Sold the flea-market vase for ${money(w)}!`,{happy:1},'Turned out to be a 1990s department-store replica — still looks nice on the shelf.'); } },
+ { label:'Enjoy Browsing Without Buying (-3 Stress, +3 Happy)', fn:()=>{ evMod({stress:-3,happy:3}); addJournal('Enjoyed a relaxed Sunday stroll through the flea market.'); } }
+ ]
+ });
+ add({
+ id:'gen_dental_bill', cd:16, tone:'bad', w:1.3, title:'🦷 Sudden Midnight Toothache',
+ desc:'A cracked molar flared up right before a holiday weekend and needs urgent dental work.',
+ ctx:'who_uhc',
+ choices:[
+ { label:`Fix It Immediately (${elite||c.hc==='univ'?'Covered':'-'+money(scaled(1100,180))}, +4 Health)`, disabled:!(elite||c.hc==='univ')&&state.cash<scaled(1100,180), style:'primary', fn:()=>{ const p=(elite||c.hc==='univ')?0:scaled(1100,180); evMod({cash:-p,health:4,stress:-3}); addJournal(`Fixed a cracked molar immediately (${p===0?'covered':'-'+money(p)}).`,'who_uhc'); } },
+ { label:'Tough It Out With Painkillers (-8 Health, +9 Stress)', style:'bad', fn:()=>{ evMod({health:-8,stress:9}); addJournal('Delayed dental care during a brutal toothache (-8 Health, +9 Stress).'); } }
+ ]
+ });
+ add({
+ id:'gen_trivia_night', cd:14, tone:'gamble', w:1.3, title:'🧠 Pub Trivia Championship Night',
+ desc:'The local café is running a packed trivia championship with a cash bar tab and bragging rights.',
+ choices:[
+ { label:'🎲 Bet It All on the Final History Question (60% Odds: Prize + Happy)', style:'gold', fn:()=>{ const p=scaled(550,100); evGamble(0.60,{cash:p,happy:11,socBond:5},`🧠 Nailed the final buzzer question and won ${money(p)}!`,{happy:3},'Missed by one year — still had a blast laughing with the table.'); } },
+ { label:'Play Safe for 2nd Place (+6 Happy, -5 Stress)', style:'good', fn:()=>{ evMod({happy:6,stress:-5}); addJournal('Took a cozy second place at pub trivia night (-5 Stress, +6 Happy).'); } }
+ ]
+ });
+ add({
+ id:'gen_power_outage', cd:16, tone:'bad', w:1.2, title:'🕯️ 48-Hour Neighborhood Blackout',
+ desc:'A substation transformer blew, plunging your whole block into candlelight for two evenings.',
+ choices:[
+ { label:'Host a Candlelit Board-Game Night (+9 Happy, -6 Stress, +7 Social Bonds)', style:'good', fn:()=>{ evMod({happy:9,stress:-6,socBond:7,partnerBond:6}); addJournal('Turned a two-day blackout into a cozy candlelit board-game marathon (+9 Happy)!','social'); } },
+ { label:`Replace Spoiled Fridge Groceries (-${money(scaled(260,60))}, +5 Stress)`, disabled:state.cash<scaled(260,60), style:'warn', fn:()=>{ const p=scaled(260,60); evMod({cash:-p,stress:5}); addJournal(`Restocked groceries after a neighborhood blackout (-${money(p)}).`); } }
+ ]
+ });
+ add({
+ id:'gen_street_musician', cd:16, tone:'good', w:1.2, title:'🎷 Rainy-Day Street Performance',
+ desc:'A mesmerizing saxophonist playing under a transit awning stops rush-hour commuters in their tracks.',
+ choices:[
+ { label:'Pause, Listen & Drop a Generous Tip (+9 Happy, -9 Stress, +4 Civic Rep)', style:'good', fn:()=>{ evMod({cash:-Math.min(Math.max(0,state.cash),scaled(40,10)),happy:9,stress:-9,rep:4}); addJournal('Paused rush hour to enjoy an unforgettable street saxophonist (-9 Stress, +9 Happy).'); } },
+ { label:'Keep Rushing to Your Errands (+2 Stress)', fn:()=>{ evMod({stress:2}); addJournal('Hurried past a street performance during rush hour.'); } }
+ ]
+ });
+ }
+
+ return pool;
+ }
+
+ function triggerAnnualEvent() {
+ const pool = buildAnnualEventPool();
  if (!pool.length) return;
+
+ // Prioritize due Story Chain follow-up chapters (stage >= 2)
+ const dueFollowUps = pool.filter(e => e.isChainStep && !e.id.endsWith('_1'));
  const eliteEvents = pool.filter(e => e.elite);
- currentEvent = (eliteEvents.length && Math.random() < 0.55) ? pick(eliteEvents) : pick(pool);
+
+ if (dueFollowUps.length && Math.random() < 0.72) {
+ currentEvent = pick(dueFollowUps);
+ } else if (eliteEvents.length && Math.random() < 0.45) {
+ currentEvent = pick(eliteEvents);
+ } else {
+ const totalW = pool.reduce((sum, e) => sum + safeNum(e.w, 1.5), 0);
+ let r = Math.random() * totalW;
+ currentEvent = pool[0];
+ for (let i = 0; i < pool.length; i++) {
+ r -= safeNum(pool[i].w, 1.5);
+ if (r <= 0) { currentEvent = pool[i]; break; }
+ }
+ }
+
+ // Record in anti-repeat memory
+ if (!state.eventMemory) state.eventMemory = normalizeEventMemory({});
+ state.eventMemory.seen[currentEvent.id] = state.age;
+ state.eventMemory.totalFired = safeNum(state.eventMemory.totalFired, 0) + 1;
+
+ const toneMeta = {
+ chain:  { cls:'badge-violet', txt:'📖 Multi-Year Story Chain' },
+ good:   { cls:'badge-good',   txt:'✨ Good Fortune' },
+ bad:    { cls:'badge-bad',    txt:'⚠️ Life Crisis' },
+ gamble: { cls:'badge-warn',   txt:'🎲 High-Stakes Choice' }
+ };
+ const tm = currentEvent.elite
+ ? { cls:'badge-gold', txt:'👑💎 Gilded Cage Event' }
+ : (toneMeta[currentEvent.tone] || { cls:'', txt:'Annual Life Event' });
+
+ const btnClsFor = (ch, idx) => {
+ if (ch.style === 'gold') return 'btn-gold';
+ if (ch.style === 'good') return 'btn-good';
+ if (ch.style === 'warn') return 'btn-warn';
+ if (ch.style === 'bad') return 'btn-bad';
+ if (ch.style === 'primary') return 'btn-primary';
+ return idx === 0 ? (currentEvent.elite ? 'btn-gold' : 'btn-primary') : '';
+ };
 
  document.getElementById('modal-event-body').innerHTML = `
- <div class="badge ${currentEvent.elite ? 'badge-gold' : ''}" style="margin-bottom:6px;">${currentEvent.elite ? '👑💎 Gilded Cage Event' : 'Annual Life Event'} • Age ${state.age}</div>
+ <div class="badge ${tm.cls}" style="margin-bottom:6px;">${tm.txt} • Age ${state.age}</div>
  <h3>${currentEvent.title}</h3>
  <p class="muted small" style="margin-bottom:12px;">${currentEvent.desc}</p>
- ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${idx === 0 ? (currentEvent.elite ? 'btn-gold' : 'btn-primary') : ''}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}
+ ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${btnClsFor(ch, idx)}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}
  ${showContext && currentEvent.ctx && CONTEXT_NOTES[currentEvent.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[currentEvent.ctx]}</p></details>` : ''}`;
  openModal('modal-event', true);
  }
@@ -10739,7 +12104,8 @@
 
  function buildBackupPayload() {
  return JSON.stringify({
- v: 9,
+ v: 10,
+ eventCadence,
  atlas: window.Store.getChain(['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'], []),
  saved: window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []),
  challenges: getCompletedChallenges(),
@@ -10752,7 +12118,7 @@
  function downloadBackup() {
  const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
  const a = document.createElement('a');
- a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v9.json'; a.click();
+ a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v10.json'; a.click();
  toast('Backup file downloaded!', 'good');
  }
 
@@ -10816,6 +12182,7 @@
  window.Store.set('wb_challenges_v6', Array.isArray(data.challenges) ? data.challenges : []);
  saveFishopedia(data.fishopedia || {});
  window.Store.set('wb_bucket_v9', Array.isArray(data.bucketList) ? data.bucketList.filter(id => Boolean(BUCKET_MAP[id])) : []);
+ if (data.eventCadence && EVENT_CADENCE_CONFIG[data.eventCadence]) { eventCadence = data.eventCadence; window.Store.set('wb_evcad_v10', eventCadence); }
  if (data.active) window.Store.set('wb_active_v6', normalizeState(data.active));
  else window.Store.remove('wb_active_v6');
  }
@@ -10830,7 +12197,7 @@
 
  // Expose interactive handlers globally
  Object.assign(window, {
- startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, toggleEliteOdds,
+ startNewLife, resumeActiveLife, returnToStart, toggleContextNotes, cycleWorldPace, cycleEventCadence, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge,
  switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp,
