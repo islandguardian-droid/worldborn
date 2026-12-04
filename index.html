@@ -4784,7 +4784,8 @@
  toast(`👑 Elite Birth! ${royalTitle} of ${c.name} (${royalHouse})!`, 'gold');
  } else {
  const customTag = state.customBirth ? ' [Custom Birth]' : '';
- addJournal(`Born in ${c.name} (${c.region}, Tier ${c.tier}) as ${state.name}.${customTag} Innate trait: ${innate}.${condNote}`, c.tier <= 2 ? 'birth_t1' : 'birth_t5');
+ const gWord = gender === 'F' ? 'Female' : 'Male';
+ addJournal(`Born (${gWord}) in ${c.name} (${c.region}, Tier ${c.tier}) as ${state.name}.${customTag} Innate trait: ${innate}.${condNote}`, c.tier <= 2 ? 'birth_t1' : 'birth_t5');
  }
  if (chalDef) {
  addJournal(`🏆 CHALLENGE STARTED: ${chalDef.name} — ${chalDef.desc}`, chalDef.ctx || null);
@@ -4903,7 +4904,8 @@
 
  const portEl = document.getElementById('hdr-portrait');
  if (portEl) portEl.innerHTML = renderPortraitSVG(state, 52, false);
- document.getElementById('hdr-name').textContent = `${getDisplayName(state)} • Age ${state.age}`;
+ const gSym = state.gender === 'F' ? '♀' : '♂';
+ document.getElementById('hdr-name').textContent = `${getDisplayName(state)} (${gSym}) • Age ${state.age}`;
  const abroadTag = state.country !== state.birthCountry ? ` (${state.status.toUpperCase()})` : '';
  const tierArrow = c.tierDelta > 0 ? ' ↑' : (c.tierDelta < 0 ? ' ↓' : '');
  document.getElementById('hdr-loc').textContent = `📍 ${c.name} (Tier ${c.tier}${tierArrow})${abroadTag} • Gen ${state.gen} • ${state.world.year}`;
@@ -6543,7 +6545,7 @@
  }
 
  const kidsHtml = state.kids.length
- ? state.kids.map((k, i) => `<div class="card-sub row"><div><strong>${k.name}</strong> <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`).join('')
+ ? state.kids.map((k, i) => `<div class="card-sub row"><div><strong>${k.name}</strong> <span class="muted small">(${k.gender === 'F' ? '♀' : '♂'} • Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`).join('')
  : '<p class="muted small">No children yet.</p>';
 
  const famCount = state.parents.filter(p => p.alive).length
@@ -6827,7 +6829,7 @@
  const nm = genPersonName(c.pool, g, state.lastName, getUsedFamilyFirstNames());
  state.kids.push({ name: nm.full, firstName: nm.first, gender: g, age: 0, bond: 90, estranged: false, coParent: coParent ? Object.assign({}, coParent) : null });
  const royalTag = state.elite === 'royal' ? ` — royal heir to the ${state.royalHouse}` : '';
- addJournal(`${verb === 'adopted' ? 'Adopted' : 'Welcomed'} baby ${nm.full}${royalTag}!`, 'fertility');
+ addJournal(`${verb === 'adopted' ? 'Adopted' : 'Welcomed'} baby ${g === 'F' ? 'girl' : 'boy'} ${nm.full}${royalTag}!`, 'fertility');
  }
  if (state.elite === 'royal') modStanding(state, 6);
  state.happy = Math.min(100, state.happy + 14);
@@ -9174,7 +9176,7 @@
  const bizLegacyNote = state.business ? ` • Inherits Gen-${state.business.gen + 1} Family Business (${escapeHtml(state.business.name)})` : '';
 
  const heirsHtml = heirs.length
- ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${k.name} (Age ${k.age})</strong><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${bizLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
+ ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${k.name} (${k.gender === 'F' ? '♀' : '♂'} • Age ${k.age})</strong><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${bizLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
  : '<p class="muted small">No eligible non-estranged heirs to continue the dynasty.</p>';
 
  const civicNotes = [];
@@ -9204,7 +9206,7 @@
  ${obitPort}
  <div style="min-width:0;flex:1;">
  <h2 style="margin-bottom:4px;">${dispName}</h2>
- <div class="muted small">Age ${state.age} • Lived in ${c.name}</div>
+ <div class="muted small">${state.gender === 'F' ? 'Female (♀)' : 'Male (♂)'} • Age ${state.age} • Lived in ${c.name}</div>
  <div class="small" style="margin-top:4px;">Final Net Worth: <strong>${money(finalNet)}</strong></div>
  </div>
  </div>
@@ -9283,7 +9285,9 @@
  const wearingGlasses = app.glasses === 1 || (app.glasses === 2 && state.age >= 48);
  const eyewearLbl = wearingGlasses ? (app.glasses === 2 && state.age >= 48 ? 'Reading Glasses' : 'Glasses') : 'None';
 
+ const gLabel = state.gender === 'F' ? 'Female (♀)' : 'Male (♂)';
  const statusItems = [
+ `<li>Gender: <strong>${gLabel}</strong> • Life Stage: <strong>${meta.stage}</strong></li>`,
  `<li>Expression: <strong>${meta.mood}</strong>${meta.masked ? ' + <strong>Pandemic Mask</strong>' : ''}</li>`,
  `<li>Attire: <strong>${meta.outfit}</strong></li>`,
  `<li>Hair: <strong>${hairStyleLbl}</strong> (${hairColorLbl})</li>`
