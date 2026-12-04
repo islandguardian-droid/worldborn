@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 9C)</title>
+<title>Worldborn — Global Life Simulator (Wave 9C.1)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -315,7 +315,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 9C • 90-Species Weather Fishing &amp; Extended Dynasty</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 9C.1 • 180-Species Ultimate Fishing &amp; Extended Dynasty</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -336,7 +336,7 @@
 
  <div class="grid-2" style="margin-top:6px;">
  <button type="button" class="btn" onclick="openModal('modal-atlas')">🗺️ World Atlas (<span id="atlas-count">0</span>/195)</button>
- <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (<span id="fish-count">0</span>/90)</button>
+ <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (<span id="fish-count">0</span>/180)</button>
  <button type="button" class="btn" onclick="openBucketModal()">🧭 Bucket List (<span id="bucket-count">0</span>/18)</button>
  <button type="button" class="btn" onclick="openModal('modal-saved')">📜 Saved Lives (<span id="saved-count">0</span>)</button>
  <button type="button" class="btn" onclick="openModal('modal-backup')">💾 Backup / Restore</button>
@@ -469,7 +469,7 @@
  <h3>💾 JSON Backup &amp; Restore</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-backup')">Close</button>
  </div>
- <p class="muted small">Export or restore your World Atlas, Fishopedia (0/90), Bucket List (0/18), Challenges, Saved Lives, and Active Run (0 AP).</p>
+ <p class="muted small">Export or restore your World Atlas, Fishopedia (0/180), Bucket List (0/18), Challenges, Saved Lives, and Active Run (0 AP).</p>
  <div class="grid-2" style="margin-bottom:10px;">
  <button type="button" class="btn btn-primary" onclick="downloadBackup()">⬇️ Download .JSON</button>
  <button type="button" class="btn" onclick="copyBackup()">📋 Copy JSON</button>
@@ -579,12 +579,13 @@
 <div id="modal-fishopedia" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-fishopedia')">
  <div class="modal-box">
  <div class="row" style="margin-bottom:10px;">
- <h3>🐟 Global Fishopedia (<span id="fishopedia-total">0</span>/90)</h3>
+ <h3>🐟 Global Fishopedia (<span id="fishopedia-total">0</span>/180)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-fishopedia')">Close</button>
  </div>
  <div id="fishopedia-summary" class="muted small" style="margin-bottom:8px;"></div>
- <div class="sub-tabs" id="fishopedia-tabs" style="margin-bottom:10px;"></div>
- <div id="fishopedia-list" style="max-height:60vh;overflow-y:auto;"></div>
+ <div class="sub-tabs" id="fishopedia-tabs" style="margin-bottom:6px;"></div>
+ <div class="sub-tabs" id="fishopedia-filters" style="margin-bottom:10px;"></div>
+ <div id="fishopedia-list" style="max-height:56vh;overflow-y:auto;"></div>
  </div>
 </div>
 
@@ -1219,8 +1220,8 @@
  {cat:'Wave 8B: Entrepreneurship', title:'Launching & Scaling Businesses (Career → 🏢 Business)', body:'Adults Age 18+ (no violent felony, not on active military duty) can launch 1 of 5 ventures (2 AP, 1/yr cap): Neighborhood Café, Local Trades Co., E-Commerce Studio, SaaS Tech Startup, or Boutique Consulting. Scale with Grow & Market (1 AP, 1/yr), Hire Staff (1 AP), Pivot & Stabilize (1 AP), or Cash Injection / Sell Business / Close Down (0 AP). Active businesses count toward Net Worth & Retirement work years and unlock a CEO/Founder portrait blazer.'},
  {cat:'Wave 8B: Entrepreneurship', title:'Multi-Generation Family Businesses', body:'If you own an active company when you pass away, choosing Continue as Child passes ownership directly to your heir as a 2nd-Gen / 3rd-Gen Family Business—retaining its Name, Staff, and Valuation with a +10% generational brand loyalty bonus! Remote digital ventures (E-Commerce & SaaS) travel with you if you emigrate; local brick-and-mortar shops auto-liquidate on emigration.'},
  {cat:'Wave 8A: 4-Seasons AP', title:'4-Seasons Cycle, 2-AP Heavyweights & 1/yr Caps', body:'Base Max AP is 4/yr (3 AP in prison; Health < 35, Stress > 85 or Burnout, and Anxious trait each apply -1 with a 1 AP floor). Remaining AP drives the live season pill (🌸 Spring → ☀️ Summer → 🍂 Fall → ❄️ Winter), scaling cleanly across reduced-AP builds. Heavyweight 2-AP actions: Emigration, Political Campaigns (Run for Office), Degree Enrollment, and Clinical Rehab. Annual 1/yr grind caps reset on Age Up for Push Promotion, Pass Reform, Crime, and Degree Enrollment. Use 1-AP Batch Actions (Family Outing & Social Mixer) to bond households or circles together.'},
- {cat:'Wave 9C: 90-Species Weather Fishing', title:'0-AP Global Fishing (4 Casts/Yr), 3-Tap Meter & 4 Tackle Tiers', body:'Unlocks at Age 6+ in Life and Living → 🎣 Dock (0 AP, 4 free casts per year reset on Age Up — 1 per season if paced, plus +2 bonus casts from Tourism Vacation Excursions). Land 3 clean taps in the colored sweet spot, choose Keep & Sell or Catch & Release, and upgrade 4 Tackle Tiers (0 AP) to widen the sweet spot and boost Rare, Trophy & Legendary odds.'},
- {cat:'Wave 9C: 90-Species Weather Fishing', title:'90 Real-Life Species & 18 Weather-Exclusive Catches (0/90 Fishopedia)', body:'Catch 90 real-life species across all 6 global regions (15 per region: 12 seasonal species + 3 Weather-Exclusive species tied to Wildfire/Heatwave, Cyclone/Windstorm, Severe Drought, and Historic Flood). Weather-exclusive species only bite while that extreme weather is active in those waters—either at home or via a Storm-Chaser Vacation Excursion! Your persistent 0/90 Fishopedia tracks Personal Best weights, Country Caught, and custom SVG art across lives and JSON backups.'},
+ {cat:'Wave 9C.1: 180-Species Ultimate Fishing', title:'0-AP Global Fishing (4 Casts/Yr), 3-Tap Meter & Discovery Tackle', body:'Unlocks at Age 6+ in Life and Living → 🎣 Dock (0 AP, 4 free casts/yr reset on Age Up — 1 per season if paced, plus +2 bonus casts from Tourism Vacation Excursions). Land 3 clean taps in the colored sweet spot, choose Keep & Sell or Catch & Release, and upgrade 4 Tackle Tiers (0 AP) — Pro Carbon Rod (+20%) and Offshore Charter Pass (+40%) also boost bite odds toward uncaught species!'},
+ {cat:'Wave 9C.1: 180-Species Ultimate Fishing', title:'180 Real-Life Species: Season-Locked, Weather & 6 Ultimate Apex Giants', body:'Catch 180 real-life species across all 6 global regions (30 per region: 14 Year-Round, 9 Single-Season Exclusive, 6 Weather-Exclusive, and 1 Ultimate Apex Legendary requiring BOTH its exact season and active extreme weather for a 6× bite surge & +12 Fame!). Filter the persistent 0/180 Fishopedia by All / Season / Weather / Apex / Uncaught and earn Regional Master Angler 🏆 badges at 30/30 per continent.'},
  {cat:'Wave 7B: Custom & Challenges', title:'Custom Birth Setup (Start Screen)', body:'Tap 🎛️ Custom Birth on the Start Screen to pick any of the 195 UN nations, set an optional custom name, choose gender, pick your innate trait (with live effects preview), choose World Pace, and select Regular, Billionaire Heir, Born Royalty, or Standard 1% Elite Odds.'},
  {cat:'Wave 7B: Custom & Challenges', title:'Challenge Scenarios (6 Curated Runs)', body:'Tap 🏆 Challenges on the Start Screen to launch structured runs (Tier 1 to Tier 5 Immigrant, Self-Made Millionaire, Political Outsider, Career Officer & Statesman, Surviving the Gilded Cage, and Turbulent World Survivor). Tap the live 🏆 Challenge pill in the top header anytime (0 AP) to track checklist progress; completed challenges save persistently and sync with JSON backups.'},
  {cat:'Wave 7A: Everyday Life', title:'State Pensions & Retirement (Career Tab)', body:'Normal retirement age scales by country tier (60 in Tiers 1–2, 62 in Tier 3, 64 in Tier 4, 65 in Tier 5). Every year worked builds your State Pension entitlement. Contribute 0 AP to a Private Retirement Fund (401k/IRA) for tax-advantaged growth and automatic 4% annual retirement draws. Official Retirement removes the adult unemployment penalty and grants -4 Stress / +3 Happy/yr.'},
@@ -1273,10 +1274,10 @@
  ];
 
  const TACKLE_TIERS = [
- { tier:0, icon:'🎋', name:'Bamboo Pole', basePrice:0, zoneBonus:0, rareMult:1.0, desc:'Starter cane pole. Reliable for local Common & Uncommon catches.' },
- { tier:1, icon:'🎣', name:'Fiberglass Rod', basePrice:180, zoneBonus:4, rareMult:1.45, desc:'+4% wider sweet spot & 1.45× Rare/Trophy/Legendary bite odds.' },
- { tier:2, icon:'⚡', name:'Pro Carbon Rod', basePrice:850, zoneBonus:8, rareMult:2.1, desc:'+8% wider sweet spot & 2.1× Rare/Trophy/Legendary bite odds.' },
- { tier:3, icon:'🚤', name:'Offshore Charter Pass', basePrice:3500, zoneBonus:12, rareMult:3.2, desc:'+12% wider sweet spot & 3.2× Rare/Trophy/Legendary bite odds.' }
+ { tier:0, icon:'🎋', name:'Bamboo Pole', basePrice:0, zoneBonus:0, rareMult:1.0, discoveryMult:1.0, desc:'Starter cane pole. Reliable for local Common & Uncommon catches.' },
+ { tier:1, icon:'🎣', name:'Fiberglass Rod', basePrice:180, zoneBonus:4, rareMult:1.45, discoveryMult:1.0, desc:'+4% wider sweet spot & 1.45× Rare/Trophy/Legendary bite odds.' },
+ { tier:2, icon:'⚡', name:'Pro Carbon Rod', basePrice:850, zoneBonus:8, rareMult:2.1, discoveryMult:1.2, desc:'+8% sweet spot, 2.1× Rare+ odds & +20% Uncaught Discovery bonus.' },
+ { tier:3, icon:'🚤', name:'Offshore Charter Pass', basePrice:3500, zoneBonus:12, rareMult:3.2, discoveryMult:1.4, desc:'+12% sweet spot, 3.2× Rare+ odds & +40% Uncaught Discovery bonus.' }
  ];
 
  const FISH_RARITY_META = {
@@ -1287,110 +1288,200 @@
  Legendary: { cls:'badge-rarity-legendary', weight:2.5, speed:124, zone:10, basePay:950, stressDrop:16, happyGain:14 }
  };
 
- // 90 Real-Life Species (15 per region: 12 standard seasonal + 3 weather-exclusive)
- // [id, name, region, rarity, peaks, minLb, maxLb, shape, colMain, colBelly, colFin, pattern, weatherReq]
+ // 180 Real-Life Species (30 per region: 14 Year-Round, 9 Single-Season, 6 Weather-Exclusive, 1 Apex Season+Weather)
+ // [id, name, region, rarity, peaks, minLb, maxLb, shape, colMain, colBelly, colFin, pattern, weatherReq, seasonReq]
  const FISH_SPECIES = [
- // N. America (15: 12 standard + 3 weather)
- ['na_bluegill','Bluegill','N. America','Common',['spring','summer'],0.3,2.5,'panfish','#3b82a6','#e8b04b','#2d5d7b','bars',null],
- ['na_yperch','Yellow Perch','N. America','Common',['spring','winter'],0.4,2.8,'bass','#c8a632','#f1e29b','#d96b27','bars',null],
- ['na_chancat','Channel Catfish','N. America','Common',['summer','fall'],2.0,28.0,'catfish','#5d6b7a','#cbd5e1','#3f4c59','spots',null],
- ['na_lmbass','Largemouth Bass','N. America','Uncommon',['spring','summer'],1.5,14.5,'bass','#4e7a48','#dde7c7','#355934','stripe',null],
- ['na_rtrout','Rainbow Trout','N. America','Uncommon',['spring','fall'],1.0,16.0,'salmon','#5a828e','#e2e8f0','#db6c85','spots',null],
- ['na_walleye','Walleye','N. America','Uncommon',['spring','fall'],1.5,14.0,'bass','#8a8345','#e8e2b5','#5e5b2e','bars',null],
- ['na_stripbass','Striped Bass','N. America','Uncommon',['spring','fall'],5.0,58.0,'bass','#64748b','#f1f5f9','#334155','stripe',null],
- ['na_chinook','Chinook Salmon','N. America','Rare',['summer','fall'],8.0,55.0,'salmon','#3b6e8c','#dce6ef','#27495e','spots',null],
- ['na_npike','Northern Pike','N. America','Rare',['spring','winter'],4.0,32.0,'pike','#476c44','#d8e4c8','#b8673e','spots',null],
- ['na_musky','Muskellunge','N. America','Trophy',['fall','winter'],10.0,52.0,'pike','#6d7856','#dfe6d1','#9e5138','bars',null],
- ['na_lsturgeon','Lake Sturgeon','N. America','Trophy',['spring','winter'],25.0,185.0,'ancient','#647068','#d6ddd7','#3b443e','scales',null],
- ['na_alligar','Alligator Gar','N. America','Legendary',['summer'],25.0,195.0,'pike','#59634c','#c8ccb8','#3c4433','scales',null],
- ['na_mahimahi','Mahi-Mahi','N. America','Rare',['summer','fall'],8.0,62.0,'tuna','#0ea5e9','#facc15','#10b981','spots','wildfire'],
- ['na_redsnap','Red Snapper','N. America','Uncommon',['summer','fall'],3.0,36.0,'panfish','#dc2626','#fca5a5','#991b1b','scales','cyclone'],
- ['na_paddle','American Paddlefish','N. America','Legendary',['spring','summer'],35.0,160.0,'marlin','#475569','#cbd5e1','#1e293b','none','flood'],
+ // N. America (30)
+ ['na_yperch','Yellow Perch','N. America','Common',['spring','winter'],0.4,2.8,'bass','#c8a632','#f1e29b','#d96b27','bars',null,null],
+ ['na_chancat','Channel Catfish','N. America','Common',['summer','fall'],2.0,28.0,'catfish','#5d6b7a','#cbd5e1','#3f4c59','spots',null,null],
+ ['na_crappie','Black Crappie','N. America','Common',['spring','fall'],0.4,4.2,'panfish','#64748b','#e2e8f0','#1e293b','spots',null,null],
+ ['na_pumpkin','Pumpkinseed','N. America','Common',['spring','summer'],0.2,1.8,'panfish','#d97706','#fde047','#0284c7','bars',null,null],
+ ['na_whitebass','White Bass','N. America','Common',['spring'],0.8,5.5,'bass','#94a3b8','#f8fafc','#475569','stripe',null,'spring'],
+ ['na_bluegill','Bluegill','N. America','Common',['summer'],0.3,2.5,'panfish','#3b82a6','#e8b04b','#2d5d7b','bars',null,'summer'],
+ ['na_brook','Brook Trout','N. America','Common',['fall'],0.5,8.5,'salmon','#3f5e4d','#f97316','#dc2626','spots',null,'fall'],
+ ['na_lmbass','Largemouth Bass','N. America','Uncommon',['spring','summer'],1.5,14.5,'bass','#4e7a48','#dde7c7','#355934','stripe',null,null],
+ ['na_walleye','Walleye','N. America','Uncommon',['spring','fall'],1.5,14.0,'bass','#8a8345','#e8e2b5','#5e5b2e','bars',null,null],
+ ['na_stripbass','Striped Bass','N. America','Uncommon',['spring','fall'],5.0,58.0,'bass','#64748b','#f1f5f9','#334155','stripe',null,null],
+ ['na_smbass','Smallmouth Bass','N. America','Uncommon',['summer','fall'],1.2,10.5,'bass','#78643a','#e2d8b4','#4d3f22','bars',null,null],
+ ['na_sauger','Sauger','N. America','Uncommon',['fall','winter'],1.0,7.5,'bass','#7c7248','#dcd4b4','#4b442a','spots',null,null],
+ ['na_rtrout','Rainbow Trout','N. America','Uncommon',['spring'],1.0,16.0,'salmon','#5a828e','#e2e8f0','#db6c85','spots',null,'spring'],
+ ['na_cobia','Cobia','N. America','Uncommon',['summer','fall'],15.0,95.0,'pike','#475569','#f1f5f9','#1e293b','stripe','wildfire',null],
+ ['na_redsnap','Red Snapper','N. America','Uncommon',['summer','fall'],3.0,36.0,'panfish','#dc2626','#fca5a5','#991b1b','scales','cyclone',null],
+ ['na_npike','Northern Pike','N. America','Rare',['spring','winter'],4.0,32.0,'pike','#476c44','#d8e4c8','#b8673e','spots',null,null],
+ ['na_laketrout','Lake Trout','N. America','Rare',['spring','winter'],6.0,55.0,'salmon','#4b5e57','#cbd5e1','#2f3e38','spots',null,null],
+ ['na_chinook','Chinook Salmon','N. America','Rare',['fall'],8.0,55.0,'salmon','#3b6e8c','#dce6ef','#27495e','spots',null,'fall'],
+ ['na_steelhead','Steelhead Trout','N. America','Rare',['winter'],6.0,34.0,'salmon','#64748b','#f1f5f9','#ec4899','spots',null,'winter'],
+ ['na_mahimahi','Mahi-Mahi','N. America','Rare',['summer','fall'],8.0,62.0,'tuna','#0ea5e9','#facc15','#10b981','spots','wildfire',null],
+ ['na_snook','Common Snook','N. America','Rare',['summer','fall'],5.0,42.0,'bass','#94a3b8','#f8fafc','#1e293b','stripe','cyclone',null],
+ ['na_flatcat','Flathead Catfish','N. America','Rare',['summer','fall'],10.0,95.0,'catfish','#8a6d3b','#e5d3a7','#574322','spots','flood',null],
+ ['na_musky','Muskellunge','N. America','Trophy',['fall','winter'],10.0,52.0,'pike','#6d7856','#dfe6d1','#9e5138','bars',null,null],
+ ['na_pachal','Pacific Halibut','N. America','Trophy',['summer','fall'],35.0,360.0,'flatfish','#5c5346','#f8fafc','#3a342c','spots',null,null],
+ ['na_atarpon','Atlantic Tarpon','N. America','Trophy',['summer'],40.0,210.0,'salmon','#94a3b8','#f8fafc','#475569','scales',null,'summer'],
+ ['na_lsturgeon','Lake Sturgeon','N. America','Trophy',['winter'],25.0,185.0,'ancient','#647068','#d6ddd7','#3b443e','scales',null,'winter'],
+ ['na_ggrouper','Goliath Grouper','N. America','Legendary',['summer','fall'],110.0,680.0,'bass','#6b5b3e','#d6c7a9','#3f3524','spots',null,null],
+ ['na_alligar','Alligator Gar','N. America','Legendary',['summer'],25.0,195.0,'pike','#59634c','#c8ccb8','#3c4433','scales',null,'summer'],
+ ['na_paddle','American Paddlefish','N. America','Legendary',['spring','summer'],35.0,160.0,'marlin','#475569','#cbd5e1','#1e293b','none','flood',null],
+ ['na_wsturgeon','White Sturgeon','N. America','Legendary',['spring'],95.0,820.0,'ancient','#526273','#e2e8f0','#1e293b','scales','flood','spring'],
 
- // S. America (15: 12 standard + 3 weather)
- ['sa_piranha','Red-Bellied Piranha','S. America','Common',['summer','fall'],0.6,4.5,'panfish','#64748b','#dc2626','#991b1b','scales',null],
- ['sa_pacu','Silver Pacu','S. America','Common',['spring','summer'],2.0,18.0,'panfish','#94a3b8','#e2e8f0','#64748b','none',null],
- ['sa_wolffish','Wolf Fish','S. America','Common',['fall','winter'],2.0,16.0,'pike','#57534e','#a8a29e','#44403c','bars',null],
- ['sa_tambaqui','Tambaqui','S. America','Common',['spring','summer'],4.0,65.0,'panfish','#78716c','#292524','#57534e','scales',null],
- ['sa_peacock','Peacock Bass','S. America','Uncommon',['summer','fall'],3.0,22.0,'bass','#d4a017','#f59e0b','#166534','bars',null],
- ['sa_payara','Payara','S. America','Uncommon',['fall','winter'],4.0,28.0,'salmon','#7c8fa6','#e2e8f0','#475569','none',null],
- ['sa_redtail','Redtail Catfish','S. America','Uncommon',['spring','winter'],12.0,95.0,'catfish','#3f3f46','#f8fafc','#dc2626','stripe',null],
- ['sa_dorado','Golden Dorado','S. America','Rare',['spring','summer'],6.0,42.0,'salmon','#eab308','#fef08a','#d97706','scales',null],
- ['sa_surubi','Surubí','S. America','Rare',['fall','winter'],10.0,85.0,'catfish','#6b705c','#e2e8f0','#3f4238','bars',null],
- ['sa_jau','Jaú Catfish','S. America','Rare',['fall','winter'],25.0,210.0,'catfish','#5c4a38','#d6c7b2','#3b2f23','spots',null],
- ['sa_piraiba','Piraíba','S. America','Trophy',['summer','fall'],45.0,280.0,'catfish','#64748b','#cbd5e1','#334155','none',null],
- ['sa_arapaima','Arapaima','S. America','Legendary',['fall'],55.0,340.0,'pike','#475569','#d9483b','#b91c1c','scales',null],
- ['sa_rooster','Roosterfish','S. America','Trophy',['summer','fall'],15.0,95.0,'tuna','#60a5fa','#f8fafc','#1e3a8a','bars','wildfire'],
- ['sa_salung','S. American Lungfish','S. America','Rare',['summer','fall'],4.0,24.0,'eel','#4b5548','#a3b18a','#2f362d','spots','drought'],
- ['sa_eeel','Electric Eel','S. America','Legendary',['spring','fall'],12.0,55.0,'eel','#334155','#f97316','#1e293b','stripe','flood'],
+ // S. America (30)
+ ['sa_piranha','Red-Bellied Piranha','S. America','Common',['summer','fall'],0.6,4.5,'panfish','#64748b','#dc2626','#991b1b','scales',null,null],
+ ['sa_pacu','Silver Pacu','S. America','Common',['spring','summer'],2.0,18.0,'panfish','#94a3b8','#e2e8f0','#64748b','none',null,null],
+ ['sa_wolffish','Wolf Fish','S. America','Common',['fall','winter'],2.0,16.0,'pike','#57534e','#a8a29e','#44403c','bars',null,null],
+ ['sa_oscar','Oscar','S. America','Common',['spring','summer'],0.8,4.2,'panfish','#334155','#f97316','#1e293b','spots',null,null],
+ ['sa_tambaqui','Tambaqui','S. America','Common',['spring','summer'],4.0,65.0,'panfish','#78716c','#292524','#57534e','scales',null,null],
+ ['sa_matrinxa','Matrinxã','S. America','Common',['spring'],1.5,11.0,'salmon','#94a3b8','#f1f5f9','#ea580c','stripe',null,'spring'],
+ ['sa_sabalo','Sábalo','S. America','Common',['summer'],1.5,13.0,'salmon','#7c8fa6','#e2e8f0','#475569','scales',null,'summer'],
+ ['sa_peacock','Peacock Bass','S. America','Uncommon',['summer','fall'],3.0,22.0,'bass','#d4a017','#f59e0b','#166534','bars',null,null],
+ ['sa_redtail','Redtail Catfish','S. America','Uncommon',['spring','winter'],12.0,95.0,'catfish','#3f3f46','#f8fafc','#dc2626','stripe',null,null],
+ ['sa_bicuda','Bicuda','S. America','Uncommon',['spring','summer'],2.5,18.0,'pike','#94a3b8','#f8fafc','#475569','stripe',null,null],
+ ['sa_cachara','Cachara Catfish','S. America','Uncommon',['fall','winter'],8.0,62.0,'catfish','#6b705c','#e2e8f0','#3f4238','bars',null,null],
+ ['sa_sarowana','Silver Arowana','S. America','Uncommon',['fall'],3.0,15.0,'eel','#cbd5e1','#f8fafc','#64748b','scales',null,'fall'],
+ ['sa_payara','Payara','S. America','Uncommon',['winter'],4.0,28.0,'salmon','#7c8fa6','#e2e8f0','#475569','none',null,'winter'],
+ ['sa_bpiranha','Black Piranha','S. America','Uncommon',['summer','fall'],2.0,11.0,'panfish','#334155','#64748b','#dc2626','scales','wildfire',null],
+ ['sa_hoplo','Hoplo Catfish','S. America','Uncommon',['summer','fall'],0.6,4.5,'catfish','#57534e','#a8a29e','#292524','spots','drought',null],
+ ['sa_surubi','Surubí','S. America','Rare',['fall','winter'],10.0,85.0,'catfish','#6b705c','#e2e8f0','#3f4238','bars',null,null],
+ ['sa_jau','Jaú Catfish','S. America','Rare',['fall','winter'],25.0,210.0,'catfish','#5c4a38','#d6c7b2','#3b2f23','spots',null,null],
+ ['sa_tigershov','Tiger Shovelnose','S. America','Rare',['spring','fall'],10.0,55.0,'catfish','#8a7545','#f1e9c9','#3f3520','bars',null,null],
+ ['sa_dorado','Golden Dorado','S. America','Rare',['spring'],6.0,42.0,'salmon','#eab308','#fef08a','#d97706','scales',null,'spring'],
+ ['sa_speckpea','Speckled Peacock Bass','S. America','Rare',['summer'],6.0,29.0,'bass','#eab308','#f59e0b','#15803d','spots',null,'summer'],
+ ['sa_salung','S. American Lungfish','S. America','Rare',['summer','fall'],4.0,24.0,'eel','#4b5548','#a3b18a','#2f362d','spots','drought',null],
+ ['sa_piracanj','Piracanjuba','S. America','Rare',['spring','summer'],3.0,19.0,'salmon','#cbd5e1','#f8fafc','#dc2626','stripe','flood',null],
+ ['sa_piraiba','Piraíba','S. America','Trophy',['summer','fall'],45.0,280.0,'catfish','#64748b','#cbd5e1','#334155','none',null,null],
+ ['sa_aimara','Aimara (Giant Wolf Fish)','S. America','Trophy',['fall','winter'],18.0,88.0,'pike','#44403c','#a8a29e','#292524','bars',null,null],
+ ['sa_toothfish','Patagonian Toothfish','S. America','Trophy',['winter'],35.0,220.0,'bass','#334155','#94a3b8','#0f172a','none',null,'winter'],
+ ['sa_rooster','Roosterfish','S. America','Trophy',['summer','fall'],15.0,95.0,'tuna','#60a5fa','#f8fafc','#1e3a8a','bars','wildfire',null],
+ ['sa_asail','Atlantic Sailfish','S. America','Legendary',['spring'],55.0,220.0,'marlin','#2563eb','#f8fafc','#0f172a','bars',null,'spring'],
+ ['sa_arapaima','Arapaima','S. America','Legendary',['fall'],55.0,340.0,'pike','#475569','#d9483b','#b91c1c','scales',null,'fall'],
+ ['sa_eeel','Electric Eel','S. America','Legendary',['spring','fall'],12.0,55.0,'eel','#334155','#f97316','#1e293b','stripe','flood',null],
+ ['sa_bullshark','Amazon Bull Shark','S. America','Legendary',['fall'],130.0,690.0,'shark','#475569','#f1f5f9','#1e293b','none','flood','fall'],
 
- // Europe (15: 12 standard + 3 weather)
- ['eu_perch','European Perch','Europe','Common',['spring','fall'],0.4,4.2,'bass','#557a46','#e4e9d6','#dc2626','bars',null],
- ['eu_roach','Common Roach','Europe','Common',['spring','summer'],0.3,3.0,'panfish','#78889b','#e2e8f0','#ea580c','none',null],
- ['eu_carp','Common Carp','Europe','Common',['summer','fall'],3.0,38.0,'panfish','#a1723a','#e7cba3','#784e23','scales',null],
- ['eu_btrout','Brown Trout','Europe','Uncommon',['spring','fall'],1.0,18.0,'salmon','#8c6d3f','#e7d5a8','#6b502c','spots',null],
- ['eu_zander','Zander','Europe','Uncommon',['fall','winter'],2.0,22.0,'bass','#6e7d63','#dde5d7','#4a5642','bars',null],
- ['eu_mackerel','Atlantic Mackerel','Europe','Uncommon',['summer','fall'],0.6,3.8,'tuna','#2563eb','#e2e8f0','#1e3a8a','bars',null],
- ['eu_grayling','European Grayling','Europe','Uncommon',['spring','fall'],0.8,5.5,'salmon','#818cf8','#e2e8f0','#4f46e5','spots',null],
- ['eu_asalmon','Atlantic Salmon','Europe','Rare',['spring','summer'],6.0,40.0,'salmon','#5f7d95','#e2e8f0','#3c566b','spots',null],
- ['eu_seabass','European Sea Bass','Europe','Rare',['summer','fall'],2.5,18.0,'bass','#7c8ea3','#f1f5f9','#475569','none',null],
- ['eu_conger','European Conger Eel','Europe','Rare',['fall','winter'],12.0,110.0,'eel','#475569','#cbd5e1','#1e293b','none',null],
- ['eu_wels','Wels Catfish','Europe','Trophy',['summer'],30.0,240.0,'catfish','#475447','#b5bfa8','#2e382e','spots',null],
- ['eu_beluga','Beluga Sturgeon','Europe','Legendary',['spring','winter'],80.0,620.0,'ancient','#526273','#dbe4ee','#334155','scales',null],
- ['eu_sword','Med. Swordfish','Europe','Legendary',['summer','fall'],90.0,650.0,'marlin','#1d4ed8','#f1f5f9','#1e293b','none','wildfire'],
- ['eu_halibut','Atlantic Halibut','Europe','Trophy',['winter','spring'],45.0,420.0,'flatfish','#786c58','#f1f5f9','#4d4436','spots','cyclone'],
- ['eu_huchen','Danube Huchen','Europe','Rare',['fall','winter'],12.0,95.0,'salmon','#9a5b32','#edd9c4','#6b3b1e','spots','flood'],
+ // Europe (30)
+ ['eu_perch','European Perch','Europe','Common',['spring','fall'],0.4,4.2,'bass','#557a46','#e4e9d6','#dc2626','bars',null,null],
+ ['eu_roach','Common Roach','Europe','Common',['spring','summer'],0.3,3.0,'panfish','#78889b','#e2e8f0','#ea580c','none',null,null],
+ ['eu_carp','Common Carp','Europe','Common',['summer','fall'],3.0,38.0,'panfish','#a1723a','#e7cba3','#784e23','scales',null,null],
+ ['eu_tench','Tench','Europe','Common',['spring','summer'],1.5,11.0,'panfish','#3f6212','#a3e635','#1a2e05','none',null,null],
+ ['eu_cbream','Common Bream','Europe','Common',['spring','fall'],2.0,16.0,'panfish','#78716c','#d6d3d1','#44403c','scales',null,null],
+ ['eu_chub','Chub','Europe','Common',['spring'],1.0,9.5,'salmon','#64748b','#f1f5f9','#ea580c','scales',null,'spring'],
+ ['eu_rudd','Rudd','Europe','Common',['summer'],0.3,3.6,'panfish','#ca8a04','#fef08a','#dc2626','none',null,'summer'],
+ ['eu_btrout','Brown Trout','Europe','Uncommon',['spring','fall'],1.0,18.0,'salmon','#8c6d3f','#e7d5a8','#6b502c','spots',null,null],
+ ['eu_zander','Zander','Europe','Uncommon',['fall','winter'],2.0,22.0,'bass','#6e7d63','#dde5d7','#4a5642','bars',null,null],
+ ['eu_mackerel','Atlantic Mackerel','Europe','Uncommon',['summer','fall'],0.6,3.8,'tuna','#2563eb','#e2e8f0','#1e3a8a','bars',null,null],
+ ['eu_grayling','European Grayling','Europe','Uncommon',['spring','fall'],0.8,5.5,'salmon','#818cf8','#e2e8f0','#4f46e5','spots',null,null],
+ ['eu_barbel','Barbel','Europe','Uncommon',['summer','fall'],2.5,19.0,'catfish','#8a7545','#f1e9c9','#5c4a1d','scales',null,null],
+ ['eu_eueel','European Eel','Europe','Uncommon',['summer'],1.0,10.5,'eel','#3f4a3c','#cbd5e1','#1e293b','none',null,'summer'],
+ ['eu_cod','Atlantic Cod','Europe','Uncommon',['winter'],5.0,65.0,'bass','#64748b','#f8fafc','#334155','spots',null,'winter'],
+ ['eu_gilthead','Gilthead Seabream','Europe','Uncommon',['summer','fall'],1.5,13.0,'panfish','#94a3b8','#f8fafc','#eab308','stripe','wildfire',null],
+ ['eu_seabass','European Sea Bass','Europe','Rare',['summer','fall'],2.5,18.0,'bass','#7c8ea3','#f1f5f9','#475569','none',null,null],
+ ['eu_conger','European Conger Eel','Europe','Rare',['fall','winter'],12.0,110.0,'eel','#475569','#cbd5e1','#1e293b','none',null,null],
+ ['eu_asalmon','Atlantic Salmon','Europe','Rare',['spring'],6.0,40.0,'salmon','#5f7d95','#e2e8f0','#3c566b','spots',null,'spring'],
+ ['eu_char','Arctic Char','Europe','Rare',['winter'],2.0,22.0,'salmon','#475569','#ef4444','#dc2626','spots',null,'winter'],
+ ['eu_pollock','Pollock','Europe','Rare',['winter','spring'],4.0,32.0,'bass','#4b5e57','#e2e8f0','#1e293b','stripe','cyclone',null],
+ ['eu_huchen','Danube Huchen','Europe','Rare',['fall','winter'],12.0,95.0,'salmon','#9a5b32','#edd9c4','#6b3b1e','spots','flood',null],
+ ['eu_asp','Asp','Europe','Rare',['spring','fall'],3.0,24.0,'salmon','#94a3b8','#f8fafc','#475569','none','flood',null],
+ ['eu_monkfish','European Monkfish','Europe','Trophy',['fall','winter'],15.0,120.0,'flatfish','#57534e','#d6d3d1','#292524','spots',null,null],
+ ['eu_wels','Wels Catfish','Europe','Trophy',['summer'],30.0,240.0,'catfish','#475447','#b5bfa8','#2e382e','spots',null,'summer'],
+ ['eu_wolffish','Atlantic Wolffish','Europe','Trophy',['fall'],12.0,55.0,'eel','#475569','#94a3b8','#1e293b','bars',null,'fall'],
+ ['eu_halibut','Atlantic Halibut','Europe','Trophy',['winter','spring'],45.0,420.0,'flatfish','#786c58','#f1f5f9','#4d4436','spots','cyclone',null],
+ ['eu_beluga','Beluga Sturgeon','Europe','Legendary',['spring','winter'],80.0,620.0,'ancient','#526273','#dbe4ee','#334155','scales',null,null],
+ ['eu_porbeagle','Porbeagle Shark','Europe','Legendary',['fall'],110.0,510.0,'shark','#334155','#f8fafc','#0f172a','none',null,'fall'],
+ ['eu_sword','Med. Swordfish','Europe','Legendary',['summer','fall'],90.0,650.0,'marlin','#1d4ed8','#f1f5f9','#1e293b','none','wildfire',null],
+ ['eu_greenland','Greenland Shark','Europe','Legendary',['winter'],320.0,1650.0,'shark','#4b5563','#cbd5e1','#1f2937','spots','cyclone','winter'],
 
- // Africa (15: 12 standard + 3 weather)
- ['af_tilapia','Nile Tilapia','Africa','Common',['spring','summer'],1.0,8.5,'panfish','#6c8591','#dce6eb','#485f6b','bars',null],
- ['af_sharpcat','African Sharptooth Catfish','Africa','Common',['summer','fall'],3.0,45.0,'catfish','#4b5548','#b8c2b4','#2f362d','spots',null],
- ['af_yellowfish','Smallmouth Yellowfish','Africa','Common',['spring','fall'],1.5,14.0,'salmon','#ca9b2c','#f3dfa2','#9e7319','scales',null],
- ['af_buttercat','African Butter Catfish','Africa','Common',['spring','summer'],0.6,5.2,'catfish','#94a3b8','#f8fafc','#64748b','none',null],
- ['af_afpike','African Pike','Africa','Uncommon',['summer','fall'],2.0,15.0,'pike','#6d7f63','#dce4d5','#4b5c43','stripe',null],
- ['af_vundu','Vundu Catfish','Africa','Uncommon',['fall','winter'],15.0,95.0,'catfish','#57534e','#c4bdb5','#3b3734','spots',null],
- ['af_snoek','Snoek','Africa','Uncommon',['winter','spring'],4.0,18.0,'pike','#3b5b7a','#e2e8f0','#1e3a5f','none',null],
- ['af_kafue','Kafue Pike','Africa','Uncommon',['spring','fall'],2.0,14.5,'pike','#84754e','#e4dec7','#574d32','stripe',null],
- ['af_nileperch','Nile Perch','Africa','Rare',['summer','fall'],18.0,210.0,'bass','#7d929c','#e2e8f0','#4b5e68','none',null],
- ['af_tarpon','West African Tarpon','Africa','Rare',['spring','summer'],30.0,190.0,'salmon','#94a3b8','#f8fafc','#475569','scales',null],
- ['af_goliath','Goliath Tigerfish','Africa','Trophy',['fall','winter'],18.0,115.0,'salmon','#8c9aa8','#e2e8f0','#ea580c','stripe',null],
- ['af_coelacanth','Coelacanth','Africa','Legendary',['winter'],35.0,185.0,'ancient','#1d4ed8','#93c5fd','#1e3a8a','spots',null],
- ['af_mlung','Marbled Lungfish','Africa','Rare',['summer','fall'],5.0,38.0,'eel','#6d7856','#d6d3c4','#3c4433','spots','drought'],
- ['af_dogtooth','Dogtooth Tuna','Africa','Trophy',['summer','winter'],35.0,220.0,'tuna','#334155','#e2e8f0','#0f172a','stripe','cyclone'],
- ['af_mbu','Mbu Pufferfish','Africa','Legendary',['spring','summer'],4.0,28.0,'puffer','#eab308','#fef3c7','#78350f','spots','flood'],
+ // Africa (30)
+ ['af_tilapia','Nile Tilapia','Africa','Common',['spring','summer'],1.0,8.5,'panfish','#6c8591','#dce6eb','#485f6b','bars',null,null],
+ ['af_sharpcat','African Sharptooth Catfish','Africa','Common',['summer','fall'],3.0,45.0,'catfish','#4b5548','#b8c2b4','#2f362d','spots',null,null],
+ ['af_yellowfish','Smallmouth Yellowfish','Africa','Common',['spring','fall'],1.5,14.0,'salmon','#ca9b2c','#f3dfa2','#9e7319','scales',null,null],
+ ['af_redtil','Redbreast Tilapia','Africa','Common',['spring','summer'],0.8,5.5,'panfish','#4e7a48','#ef4444','#355934','bars',null,null],
+ ['af_nembwe','Nembwe','Africa','Common',['summer','fall'],1.5,12.0,'bass','#6b705c','#e7d5a8','#3f4238','spots',null,null],
+ ['af_moony','African Moony','Africa','Common',['spring'],0.4,3.2,'panfish','#cbd5e1','#f8fafc','#eab308','none',null,'spring'],
+ ['af_buttercat','African Butter Catfish','Africa','Common',['summer'],0.6,5.2,'catfish','#94a3b8','#f8fafc','#64748b','none',null,'summer'],
+ ['af_afpike','African Pike','Africa','Uncommon',['summer','fall'],2.0,15.0,'pike','#6d7f63','#dce4d5','#4b5c43','stripe',null,null],
+ ['af_vundu','Vundu Catfish','Africa','Uncommon',['fall','winter'],15.0,95.0,'catfish','#57534e','#c4bdb5','#3b3734','spots',null,null],
+ ['af_snoek','Snoek','Africa','Uncommon',['winter','spring'],4.0,18.0,'pike','#3b5b7a','#e2e8f0','#1e3a5f','none',null,null],
+ ['af_kafue','Kafue Pike','Africa','Uncommon',['spring','fall'],2.0,14.5,'pike','#84754e','#e4dec7','#574d32','stripe',null,null],
+ ['af_lmyellow','Largemouth Yellowfish','Africa','Uncommon',['spring','summer'],4.0,42.0,'salmon','#d4a017','#fef08a','#92400e','scales',null,null],
+ ['af_garrick','Garrick (Leervis)','Africa','Uncommon',['fall'],8.0,58.0,'tuna','#94a3b8','#f8fafc','#475569','stripe',null,'fall'],
+ ['af_kob','Silver Kob','Africa','Uncommon',['winter'],6.0,75.0,'bass','#94a3b8','#e2e8f0','#64748b','scales',null,'winter'],
+ ['af_bichir','Nile Bichir','Africa','Uncommon',['summer','fall'],2.0,16.0,'ancient','#557a46','#d8e4c8','#2f4b2b','bars','drought',null],
+ ['af_nileperch','Nile Perch','Africa','Rare',['summer','fall'],18.0,210.0,'bass','#7d929c','#e2e8f0','#4b5e68','none',null,null],
+ ['af_threadfin','Giant African Threadfin','Africa','Rare',['spring','fall'],15.0,130.0,'bass','#cbd5e1','#f8fafc','#64748b','stripe',null,null],
+ ['af_tarpon','West African Tarpon','Africa','Rare',['spring'],30.0,190.0,'salmon','#94a3b8','#f8fafc','#475569','scales',null,'spring'],
+ ['af_stiger','Striped Tigerfish','Africa','Rare',['summer'],4.0,32.0,'salmon','#94a3b8','#f8fafc','#dc2626','stripe',null,'summer'],
+ ['af_mlung','Marbled Lungfish','Africa','Rare',['summer','fall'],5.0,38.0,'eel','#6d7856','#d6d3c4','#3c4433','spots','drought',null],
+ ['af_yftuna','Yellowfin Tuna','Africa','Rare',['summer','fall'],30.0,260.0,'tuna','#1d4ed8','#e2e8f0','#facc15','stripe','cyclone',null],
+ ['af_elephant','Elephantnose Fish','Africa','Rare',['spring','fall'],0.5,4.2,'eel','#334155','#64748b','#1e293b','none','flood',null],
+ ['af_goliath','Goliath Tigerfish','Africa','Trophy',['fall','winter'],18.0,115.0,'salmon','#8c9aa8','#e2e8f0','#ea580c','stripe',null,null],
+ ['af_bwhaler','Bronze Whaler Shark','Africa','Trophy',['summer','fall'],65.0,420.0,'shark','#9a6b3e','#f8fafc','#6b4423','none',null,null],
+ ['af_musselcr','Black Musselcracker','Africa','Trophy',['fall'],12.0,78.0,'panfish','#475569','#cbd5e1','#1e293b','scales',null,'fall'],
+ ['af_dogtooth','Dogtooth Tuna','Africa','Trophy',['summer','winter'],35.0,220.0,'tuna','#334155','#e2e8f0','#0f172a','stripe','cyclone',null],
+ ['af_bluemarl','Atlantic Blue Marlin','Africa','Legendary',['summer'],160.0,1100.0,'marlin','#1d4ed8','#f8fafc','#0f172a','bars',null,'summer'],
+ ['af_coelacanth','Coelacanth','Africa','Legendary',['winter'],35.0,185.0,'ancient','#1d4ed8','#93c5fd','#1e3a8a','spots',null,'winter'],
+ ['af_mbu','Mbu Pufferfish','Africa','Legendary',['spring','summer'],4.0,28.0,'puffer','#eab308','#fef3c7','#78350f','spots','flood',null],
+ ['af_sawfish','Largetooth Sawfish','Africa','Legendary',['summer'],140.0,920.0,'sawfish','#647068','#e2e8f0','#334155','none','drought','summer'],
 
- // Asia (15: 12 standard + 3 weather)
- ['as_crucian','Crucian Carp','Asia','Common',['spring','summer'],0.5,4.8,'panfish','#b08b4f','#edd9b4','#7c5d2c','scales',null],
- ['as_milkfish','Milkfish','Asia','Common',['summer','fall'],2.0,18.0,'salmon','#8ca4b8','#f1f5f9','#5a7387','none',null],
- ['as_hmack','Japanese Horse Mackerel','Asia','Common',['summer','fall'],0.4,3.2,'tuna','#3b7699','#e2e8f0','#244f69','stripe',null],
- ['as_snakehead','Giant Snakehead','Asia','Uncommon',['spring','summer'],5.0,36.0,'pike','#2e5c55','#d1e3de','#1b3d38','bars',null],
- ['as_ayu','Ayu Sweetfish','Asia','Uncommon',['summer','fall'],0.3,1.8,'salmon','#7c9a6d','#e8f0e4','#ca8a04','none',null],
- ['as_jseabass','Japanese Sea Bass','Asia','Uncommon',['fall','winter'],3.0,22.0,'bass','#6e8296','#e2e8f0','#475569','spots',null],
- ['as_mandarin','Mandarin Fish','Asia','Uncommon',['spring','fall'],1.5,16.0,'bass','#ca9b2c','#f3dfa2','#5c4a1d','bars',null],
- ['as_mahseer','Golden Mahseer','Asia','Rare',['spring','fall'],8.0,75.0,'salmon','#d49b27','#f6e2a8','#b45309','scales',null],
- ['as_koi','Nishikigoi (Koi)','Asia','Rare',['spring','summer'],2.5,24.0,'panfish','#f8fafc','#f1f5f9','#ea580c','koi',null],
- ['as_amurpike','Amur Pike','Asia','Rare',['fall','winter'],4.0,36.0,'pike','#8a8345','#f1e9c9','#5e5b2e','spots',null],
- ['as_bluefin','Pacific Bluefin Tuna','Asia','Trophy',['winter','spring'],65.0,480.0,'tuna','#1e3a8a','#cbd5e1','#eab308','none',null],
- ['as_mekong','Giant Mekong Catfish','Asia','Legendary',['summer'],90.0,560.0,'catfish','#64748b','#e2e8f0','#334155','none',null],
- ['as_climbperch','Climbing Perch','Asia','Uncommon',['summer','fall'],0.3,2.4,'panfish','#557a46','#d8e4c8','#355934','bars','drought'],
- ['as_oarfish','Giant Oarfish','Asia','Legendary',['winter','spring'],120.0,600.0,'eel','#cbd5e1','#f8fafc','#dc2626','stripe','cyclone'],
- ['as_siamcarp','Siamese Giant Carp','Asia','Trophy',['summer','fall'],65.0,440.0,'panfish','#6b5d4d','#d6cfc2','#3f362c','scales','flood'],
+ // Asia (30)
+ ['as_crucian','Crucian Carp','Asia','Common',['spring','summer'],0.5,4.8,'panfish','#b08b4f','#edd9b4','#7c5d2c','scales',null,null],
+ ['as_milkfish','Milkfish','Asia','Common',['summer','fall'],2.0,18.0,'salmon','#8ca4b8','#f1f5f9','#5a7387','none',null,null],
+ ['as_hmack','Japanese Horse Mackerel','Asia','Common',['summer','fall'],0.4,3.2,'tuna','#3b7699','#e2e8f0','#244f69','stripe',null,null],
+ ['as_gcarp','Grass Carp','Asia','Common',['spring','summer'],4.0,55.0,'salmon','#6d7f63','#e2e8f0','#4b5c43','scales',null,null],
+ ['as_scarp','Silver Carp','Asia','Common',['summer','fall'],4.0,48.0,'panfish','#94a3b8','#f8fafc','#64748b','none',null,null],
+ ['as_rohu','Rohu','Asia','Common',['spring'],2.0,32.0,'salmon','#64748b','#f1f5f9','#dc2626','scales',null,'spring'],
+ ['as_jdace','Japanese Dace','Asia','Common',['fall'],0.4,3.5,'salmon','#7c8fa6','#f8fafc','#ea580c','stripe',null,'fall'],
+ ['as_snakehead','Giant Snakehead','Asia','Uncommon',['spring','summer'],5.0,36.0,'pike','#2e5c55','#d1e3de','#1b3d38','bars',null,null],
+ ['as_ayu','Ayu Sweetfish','Asia','Uncommon',['summer','fall'],0.3,1.8,'salmon','#7c9a6d','#e8f0e4','#ca8a04','none',null,null],
+ ['as_mandarin','Mandarin Fish','Asia','Uncommon',['spring','fall'],1.5,16.0,'bass','#ca9b2c','#f3dfa2','#5c4a1d','bars',null,null],
+ ['as_bighead','Bighead Carp','Asia','Uncommon',['summer','fall'],8.0,78.0,'panfish','#64748b','#cbd5e1','#334155','spots',null,null],
+ ['as_tai','Red Sea Bream (Tai)','Asia','Uncommon',['spring'],2.0,18.0,'panfish','#f43f5e','#ffe4e6','#be123c','scales',null,'spring'],
+ ['as_jseabass','Japanese Sea Bass','Asia','Uncommon',['winter'],3.0,22.0,'bass','#6e8296','#e2e8f0','#475569','spots',null,'winter'],
+ ['as_climbperch','Climbing Perch','Asia','Uncommon',['summer','fall'],0.3,2.4,'panfish','#557a46','#d8e4c8','#355934','bars','drought',null],
+ ['as_walkcat','Walking Catfish','Asia','Uncommon',['summer','fall'],1.0,8.5,'catfish','#475569','#94a3b8','#1e293b','spots','drought',null],
+ ['as_mahseer','Golden Mahseer','Asia','Rare',['spring','fall'],8.0,75.0,'salmon','#d49b27','#f6e2a8','#b45309','scales',null,null],
+ ['as_amurpike','Amur Pike','Asia','Rare',['fall','winter'],4.0,36.0,'pike','#8a8345','#f1e9c9','#5e5b2e','spots',null,null],
+ ['as_featherb','Clown Featherback','Asia','Rare',['spring','summer'],3.0,22.0,'eel','#78889b','#e2e8f0','#334155','spots',null,null],
+ ['as_koi','Nishikigoi (Koi)','Asia','Rare',['fall'],2.5,24.0,'panfish','#f8fafc','#f1f5f9','#ea580c','koi',null,'fall'],
+ ['as_taimen','Siberian Taimen','Asia','Rare',['winter'],15.0,135.0,'salmon','#526273','#f1f5f9','#dc2626','spots',null,'winter'],
+ ['as_amberjack','Greater Amberjack','Asia','Rare',['summer','fall'],15.0,120.0,'tuna','#94a3b8','#f8fafc','#eab308','stripe','cyclone',null],
+ ['as_aarowana','Asian Arowana','Asia','Rare',['spring','summer'],4.0,19.0,'eel','#eab308','#fef08a','#dc2626','scales','flood',null],
+ ['as_bluefin','Pacific Bluefin Tuna','Asia','Trophy',['winter','spring'],65.0,480.0,'tuna','#1e3a8a','#cbd5e1','#eab308','none',null,null],
+ ['as_goonch','Goonch Catfish','Asia','Trophy',['fall'],40.0,210.0,'catfish','#786c58','#e7d5a8','#4d4436','bars',null,'fall'],
+ ['as_kaluga','Kaluga Sturgeon','Asia','Trophy',['winter'],110.0,850.0,'ancient','#475447','#d6ddd7','#2e382e','scales',null,'winter'],
+ ['as_siamcarp','Siamese Giant Carp','Asia','Trophy',['summer','fall'],65.0,440.0,'panfish','#6b5d4d','#d6cfc2','#3f362c','scales','flood',null],
+ ['as_brindle','Giant Brindle Grouper','Asia','Legendary',['summer','fall'],95.0,640.0,'bass','#475569','#e2e8f0','#eab308','spots',null,null],
+ ['as_mekong','Giant Mekong Catfish','Asia','Legendary',['summer'],90.0,560.0,'catfish','#64748b','#e2e8f0','#334155','none',null,'summer'],
+ ['as_oarfish','Giant Oarfish','Asia','Legendary',['winter','spring'],120.0,600.0,'eel','#cbd5e1','#f8fafc','#dc2626','stripe','cyclone',null],
+ ['as_stingray','Giant Freshwater Stingray','Asia','Legendary',['spring'],160.0,1150.0,'stingray','#57534e','#d6d3d1','#292524','none','drought','spring'],
 
- // Oceania (15: 12 standard + 3 weather)
- ['oc_bream','Yellowfin Bream','Oceania','Common',['fall','winter'],0.8,5.5,'panfish','#8c9aa8','#f1f5f9','#eab308','none',null],
- ['oc_flathead','Dusky Flathead','Oceania','Common',['spring','summer'],1.5,14.0,'catfish','#786c58','#d6cfc2','#4d4436','spots',null],
- ['oc_kahawai','Kahawai','Oceania','Common',['summer','fall'],2.0,12.0,'tuna','#3b8291','#e2e8f0','#1d4e59','spots',null],
- ['oc_ausbass','Australian Bass','Oceania','Common',['spring','summer'],0.8,7.5,'bass','#4e7a48','#e2e8f0','#2e4f2b','none',null],
- ['oc_aussalmon','Australian Salmon','Oceania','Uncommon',['fall','winter'],3.0,16.0,'salmon','#467c72','#e2e8f0','#2a524b','spots',null],
- ['oc_snapper','Australasian Snapper','Oceania','Uncommon',['spring','fall'],3.0,26.0,'panfish','#e07a7a','#fde2e2','#c25959','spots',null],
- ['oc_barramundi','Barramundi','Oceania','Uncommon',['summer','fall'],5.0,52.0,'bass','#788894','#e2e8f0','#475569','scales',null],
- ['oc_coraltrout','Coral Trout','Oceania','Uncommon',['spring','fall'],3.0,26.0,'bass','#e11d48','#fda4af','#9f1239','spots',null],
- ['oc_murraycod','Murray Cod','Oceania','Rare',['spring','winter'],8.0,88.0,'bass','#4f7349','#dce6d5','#2f4b2b','spots',null],
- ['oc_kingfish','Yellowtail Kingfish','Oceania','Rare',['summer','fall'],12.0,78.0,'tuna','#2d6a8e','#f1f5f9','#eab308','stripe',null],
- ['oc_gt','Giant Trevally','Oceania','Trophy',['summer','fall'],22.0,135.0,'tuna','#7c8c9e','#f1f5f9','#475569','scales',null],
- ['oc_marlin','Black Marlin','Oceania','Legendary',['spring','summer'],140.0,980.0,'marlin','#1e40af','#e2e8f0','#0f172a','stripe',null],
- ['oc_saratoga','Southern Saratoga','Oceania','Rare',['summer','fall'],3.0,18.0,'pike','#ca9b2c','#fef08a','#92400e','scales','wildfire'],
- ['oc_mako','Shortfin Mako','Oceania','Legendary',['summer','winter'],130.0,880.0,'shark','#1d4ed8','#f8fafc','#1e3a8a','none','cyclone'],
- ['oc_qlung','Queensland Lungfish','Oceania','Trophy',['spring','fall'],12.0,85.0,'ancient','#4e7a48','#f59e0b','#2e4f2b','scales','flood']
+ // Oceania (30)
+ ['oc_flathead','Dusky Flathead','Oceania','Common',['spring','summer'],1.5,14.0,'catfish','#786c58','#d6cfc2','#4d4436','spots',null,null],
+ ['oc_kahawai','Kahawai','Oceania','Common',['summer','fall'],2.0,12.0,'tuna','#3b8291','#e2e8f0','#1d4e59','spots',null,null],
+ ['oc_ausbass','Australian Bass','Oceania','Common',['spring','summer'],0.8,7.5,'bass','#4e7a48','#e2e8f0','#2e4f2b','none',null,null],
+ ['oc_whiting','King George Whiting','Oceania','Common',['spring','fall'],0.6,4.5,'pike','#a8a29e','#f8fafc','#78716c','spots',null,null],
+ ['oc_tailor','Tailor (Bluefish)','Oceania','Common',['summer','fall'],2.0,18.0,'tuna','#3b82a6','#f1f5f9','#1e3a5f','none',null,null],
+ ['oc_gperch','Golden Perch','Oceania','Common',['spring'],2.0,22.0,'bass','#ca9b2c','#fef08a','#78350f','none',null,'spring'],
+ ['oc_bream','Yellowfin Bream','Oceania','Common',['winter'],0.8,5.5,'panfish','#8c9aa8','#f1f5f9','#eab308','none',null,'winter'],
+ ['oc_aussalmon','Australian Salmon','Oceania','Uncommon',['fall','winter'],3.0,16.0,'salmon','#467c72','#e2e8f0','#2a524b','spots',null,null],
+ ['oc_snapper','Australasian Snapper','Oceania','Uncommon',['spring','fall'],3.0,26.0,'panfish','#e07a7a','#fde2e2','#c25959','spots',null,null],
+ ['oc_barramundi','Barramundi','Oceania','Uncommon',['summer','fall'],5.0,52.0,'bass','#788894','#e2e8f0','#475569','scales',null,null],
+ ['oc_mjack','Mangrove Jack','Oceania','Uncommon',['summer','fall'],3.0,24.0,'bass','#dc2626','#fca5a5','#7f1d1d','none',null,null],
+ ['oc_coraltrout','Coral Trout','Oceania','Uncommon',['fall'],3.0,26.0,'bass','#e11d48','#fda4af','#9f1239','spots',null,'fall'],
+ ['oc_jewfish','Black Jewfish','Oceania','Uncommon',['fall'],12.0,68.0,'bass','#475569','#cbd5e1','#1e293b','scales',null,'fall'],
+ ['oc_bluecod','Blue Cod','Oceania','Uncommon',['winter'],1.5,11.0,'bass','#0284c7','#e0f2fe','#0369a1','spots',null,'winter'],
+ ['oc_spangled','Spangled Emperor','Oceania','Uncommon',['summer','fall'],4.0,22.0,'panfish','#a8a29e','#fef08a','#0284c7','spots','wildfire',null],
+ ['oc_murraycod','Murray Cod','Oceania','Rare',['spring','winter'],8.0,88.0,'bass','#4f7349','#dce6d5','#2f4b2b','spots',null,null],
+ ['oc_kingfish','Yellowtail Kingfish','Oceania','Rare',['summer','fall'],12.0,78.0,'tuna','#2d6a8e','#f1f5f9','#eab308','stripe',null,null],
+ ['oc_hapuku','Hapuku (Groper)','Oceania','Rare',['fall','winter'],15.0,110.0,'bass','#475569','#e2e8f0','#1e293b','none',null,null],
+ ['oc_spanmack','Spanish Mackerel','Oceania','Rare',['fall'],10.0,72.0,'pike','#0284c7','#f8fafc','#1e3a8a','bars',null,'fall'],
+ ['oc_saratoga','Southern Saratoga','Oceania','Rare',['summer','fall'],3.0,18.0,'pike','#ca9b2c','#fef08a','#92400e','scales','wildfire',null],
+ ['oc_redemp','Red Emperor','Oceania','Rare',['summer','fall'],8.0,45.0,'panfish','#ef4444','#fecaca','#b91c1c','bars','cyclone',null],
+ ['oc_whipray','Freshwater Whipray','Oceania','Rare',['spring','summer'],18.0,145.0,'stingray','#786c58','#e7dcd1','#4d4436','spots','flood',null],
+ ['oc_samson','Samson Fish','Oceania','Trophy',['spring','fall'],20.0,115.0,'tuna','#64748b','#f1f5f9','#334155','none',null,null],
+ ['oc_gt','Giant Trevally','Oceania','Trophy',['summer'],22.0,135.0,'tuna','#7c8c9e','#f1f5f9','#475569','scales',null,'summer'],
+ ['oc_sbluefin','Southern Bluefin Tuna','Oceania','Trophy',['winter'],70.0,460.0,'tuna','#1e3a8a','#e2e8f0','#facc15','none',null,'winter'],
+ ['oc_qlung','Queensland Lungfish','Oceania','Trophy',['spring','fall'],12.0,85.0,'ancient','#4e7a48','#f59e0b','#2e4f2b','scales','flood',null],
+ ['oc_marlin','Black Marlin','Oceania','Legendary',['spring','summer'],140.0,980.0,'marlin','#1e40af','#e2e8f0','#0f172a','stripe',null,null],
+ ['oc_qgrouper','Giant Queensland Grouper','Oceania','Legendary',['spring'],110.0,780.0,'bass','#57534e','#fde047','#292524','spots',null,'spring'],
+ ['oc_mako','Shortfin Mako','Oceania','Legendary',['summer','winter'],130.0,880.0,'shark','#1d4ed8','#f8fafc','#1e3a8a','none','cyclone',null],
+ ['oc_gwhite','Great White Shark','Oceania','Legendary',['summer'],450.0,2400.0,'shark','#475569','#f8fafc','#1e293b','none','wildfire','summer']
  ];
 
  const FISH_MAP = Object.create(null);
@@ -1400,7 +1491,7 @@
  id: f[0], name: f[1], region: f[2], rarity: f[3], peaks: f[4],
  minLb: f[5], maxLb: f[6], shape: f[7],
  colMain: f[8], colBelly: f[9], colFin: f[10], pattern: f[11],
- weatherReq: f[12] || null
+ weatherReq: f[12] || null, seasonReq: f[13] || null
  };
  }
 
@@ -2163,6 +2254,17 @@
  dorsalFin = '<path d="M56 21 L68 5 L78 22 Z M32 28 L37 22 L42 28 Z" fill="' + finC + '"/>';
  tailFin = '<path d="M18 37 L4 11 L13 37 L5 55 Z" fill="' + finC + '"/>';
  pecFin = '<path d="M84 44 L66 60 L74 44 Z" fill="' + finC + '"/>';
+ } else if (sh === 'stingray') {
+ bodyPath = 'M42 36 Q66 6 98 16 Q116 25 118 36 Q116 47 98 56 Q66 66 42 36 Z';
+ dorsalFin = '<path d="M44 36 Q24 34 4 38 L4 35 Q24 31 44 33 Z" fill="' + finC + '"/>';
+ tailFin = '<path d="M18 35 L11 30 L13 36 Z" fill="' + finC + '"/>';
+ pecFin = '<ellipse cx="80" cy="36" rx="22" ry="11" fill="' + finC + '" opacity="0.22"/>';
+ } else if (sh === 'sawfish') {
+ bodyPath = 'M16 36 Q42 23 82 25 Q96 27 100 36 Q96 45 82 47 Q42 49 16 36 Z';
+ dorsalFin = '<path d="M48 25 L59 11 L68 25 Z M28 28 L36 18 L43 28 Z" fill="' + finC + '"/>';
+ tailFin = '<path d="M18 36 L4 14 L12 36 L6 52 Z" fill="' + finC + '"/>';
+ pecFin = '<path d="M84 43 L68 56 L76 43 Z" fill="' + finC + '"/>';
+ extraSvg = '<rect x="97" y="33" width="30" height="6" rx="2" fill="' + finC + '"/><path d="M103 33 V29 M109 33 V29 M115 33 V29 M121 33 V29 M103 39 V43 M109 39 V43 M115 39 V43 M121 39 V43" stroke="' + finC + '" stroke-width="1.6" stroke-linecap="round"/>';
  } else if (sh === 'salmon') {
  bodyPath = 'M20 36 Q48 19 88 23 Q108 27 116 36 Q108 45 88 49 Q48 53 20 36 Z';
  dorsalFin = '<path d="M54 21 L68 11 L76 22 Z" fill="' + finC + '"/>';
@@ -2191,7 +2293,7 @@
  }
  }
 
- const eyeX = sh === 'marlin' ? 94 : (sh === 'eel' ? 111 : (sh === 'shark' ? 105 : 98));
+ const eyeX = sh === 'marlin' || sh === 'sawfish' ? 91 : (sh === 'eel' ? 111 : (sh === 'shark' ? 105 : (sh === 'stingray' ? 101 : 98)));
  const eyeSvg = silhouette
  ? '<circle cx="' + eyeX + '" cy="33" r="3" fill="#475569"/>'
  : '<circle cx="' + eyeX + '" cy="33" r="3.4" fill="#f8fafc"/><circle cx="' + (eyeX + 0.7) + '" cy="33" r="2" fill="#0f172a"/><circle cx="' + (eyeX + 1.3) + '" cy="32.2" r="0.7" fill="#ffffff"/>';
@@ -2220,6 +2322,7 @@
  let fishSession = null;
  let fishRafId = null;
  let fishopediaRegion = 'All';
+ let fishopediaFilter = 'all';
 
  function stopFishLoop() {
  if (fishRafId !== null) {
@@ -2238,8 +2341,9 @@
  function rollRegionalFish(region, seasonId, tackleTier) {
  const regWx = getRegionWeather(region);
  const activeWxTypes = new Set(regWx.map(ev => ev.type));
+ const book = getFishopedia();
  const pool = FISH_SPECIES
- .filter(f => f[2] === region && (!f[12] || activeWxTypes.has(f[12])))
+ .filter(f => f[2] === region && (!f[12] || activeWxTypes.has(f[12])) && (!f[13] || f[13] === seasonId))
  .map(f => FISH_MAP[f[0]]);
  const tInfo = TACKLE_TIERS[tackleTier] || TACKLE_TIERS[0];
  const hasStormBoost = regWx.some(ev => ev.type === 'cyclone' || ev.type === 'flood');
@@ -2248,8 +2352,18 @@
  let w = rm.weight;
  if (sp.rarity === 'Rare' || sp.rarity === 'Trophy' || sp.rarity === 'Legendary') w *= tInfo.rareMult;
  if (hasStormBoost && (sp.rarity === 'Rare' || sp.rarity === 'Trophy')) w *= 1.35;
- if (sp.weatherReq && activeWxTypes.has(sp.weatherReq)) w *= 3.8;
- if (sp.peaks.includes(seasonId)) w *= 2.4;
+ const isApex = Boolean(sp.weatherReq && sp.seasonReq);
+ if (isApex) {
+ w *= 6.0;
+ } else if (sp.weatherReq && activeWxTypes.has(sp.weatherReq)) {
+ w *= 3.8;
+ if (sp.peaks.includes(seasonId)) w *= 1.5;
+ } else if (sp.seasonReq === seasonId) {
+ w *= 2.8;
+ } else if (sp.peaks.includes(seasonId)) {
+ w *= 2.4;
+ }
+ if (!book[sp.id] && tInfo.discoveryMult > 1) w *= tInfo.discoveryMult;
  return w;
  });
  const total = weights.reduce((a, b) => a + b, 0);
@@ -2262,7 +2376,14 @@
  const u = Math.pow(Math.random(), 1.35);
  const rawLb = chosen.minLb + (chosen.maxLb - chosen.minLb) * u;
  const weightLb = Math.max(0.1, Number(rawLb.toFixed(1)));
- return { species: chosen, weightLb, inPeak: chosen.peaks.includes(seasonId), weatherEvent: chosen.weatherReq ? WEATHER_MAP[chosen.weatherReq] : null };
+ return {
+ species: chosen,
+ weightLb,
+ inPeak: chosen.peaks.includes(seasonId),
+ weatherEvent: chosen.weatherReq ? WEATHER_MAP[chosen.weatherReq] : null,
+ isSeasonLocked: Boolean(chosen.seasonReq),
+ isApex: Boolean(chosen.weatherReq && chosen.seasonReq)
+ };
  }
 
  function calcFishSaleValue(sp, weightLb, country) {
@@ -2323,6 +2444,8 @@
  weightLb: roll.weightLb,
  inPeak: roll.inPeak,
  weatherEvent: roll.weatherEvent,
+ isSeasonLocked: roll.isSeasonLocked,
+ isApex: roll.isApex,
  countryName: waters.countryName,
  hits: 0,
  missesLeft: 2,
@@ -2372,8 +2495,9 @@
  fishSession.isPB = rec.isPB;
  fishSession.saleVal = calcFishSaleValue(fishSession.species, fishSession.weightLb, getCountry(state.country));
  state.fishing.totalCaught += 1;
- if (fishSession.species.rarity === 'Trophy') modFame(4);
+ if (fishSession.isApex) modFame(12);
  else if (fishSession.species.rarity === 'Legendary') modFame(8);
+ else if (fishSession.species.rarity === 'Trophy') modFame(4);
  saveActive();
  renderFishingModal();
  return;
@@ -2438,8 +2562,10 @@
  const regCaught = regFish.filter(f => Boolean(book[f.id])).length;
  const activeWxList = getRegionWeather(waters.region);
  const activeWxSet = new Set(activeWxList.map(ev => ev.type));
- const peakNames = regFish.filter(f => !f.weatherReq && f.peaks.includes(season.id)).map(f => f.name);
- const activeWxFish = regFish.filter(f => f.weatherReq && activeWxSet.has(f.weatherReq));
+ const activeApexFish = regFish.filter(f => f.weatherReq && f.seasonReq && f.seasonReq === season.id && activeWxSet.has(f.weatherReq));
+ const activeSeasonOnly = regFish.filter(f => !f.weatherReq && f.seasonReq === season.id);
+ const activeWxFish = regFish.filter(f => f.weatherReq && !f.seasonReq && activeWxSet.has(f.weatherReq));
+ const peakNames = regFish.filter(f => !f.weatherReq && !f.seasonReq && f.peaks.includes(season.id)).map(f => f.name);
 
  let bodyHtml = '';
  if (fishSession && fishSession.phase === 'meter') {
@@ -2452,7 +2578,7 @@
  bodyHtml = `
  <div class="fish-stage">
  <div class="row" style="margin-bottom:8px;">
- <span class="badge ${rm.cls}">${fishSession.species.rarity} Bite!${fishSession.weatherEvent ? ' • ' + fishSession.weatherEvent.icon + ' Weather Rare' : (fishSession.inPeak ? ' • ' + season.icon + ' Peak' : '')}</span>
+ <span class="badge ${rm.cls}">${fishSession.isApex ? '⚡ APEX LEGENDARY BITE!' : fishSession.species.rarity + ' Bite!'}${!fishSession.isApex && fishSession.weatherEvent ? ' • ' + fishSession.weatherEvent.icon + ' Weather' : (!fishSession.isApex && fishSession.isSeasonLocked ? ' • ' + season.icon + ' Season Exclusive' : (!fishSession.isApex && fishSession.inPeak ? ' • ' + season.icon + ' Peak' : ''))}</span>
  <span class="small muted">Line Slack: <strong>${fishSession.missesLeft}/2</strong></span>
  </div>
  <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px;">${pips}</div>
@@ -2478,8 +2604,9 @@
  <span class="badge ${rm.cls}">${sp.rarity}</span>
  ${fishSession.isNew ? '<span class="badge badge-gold">✨ NEW SPECIES!</span>' : ''}
  ${!fishSession.isNew && fishSession.isPB ? '<span class="badge badge-good">🏆 NEW PERSONAL BEST!</span>' : ''}
- ${fishSession.weatherEvent ? `<span class="badge badge-bad">${fishSession.weatherEvent.icon} ${fishSession.weatherEvent.name} Catch!</span>` : ''}
- ${fishSession.inPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak Catch</span>` : ''}
+ ${fishSession.isApex ? `<span class="badge badge-gold">⚡ APEX GIANT (+12 Fame)!</span>` : ''}
+ ${fishSession.weatherEvent ? `<span class="badge badge-bad">${fishSession.weatherEvent.icon} ${fishSession.weatherEvent.name}</span>` : ''}
+ ${fishSession.isSeasonLocked ? `<span class="badge ${season.badgeCls}">${season.icon} ${season.name} Exclusive</span>` : (fishSession.inPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak Catch</span>` : '')}
  </div>
  <div class="fish-card-art" style="margin:0 auto 10px;max-width:210px;">${renderFishSVG(sp, 180, 96, false)}</div>
  <h3 style="margin-bottom:3px;">${sp.name}</h3>
@@ -2509,11 +2636,13 @@
  </div>
  ${waters.isExcursion ? `<div class="badge badge-gold" style="margin-bottom:6px;">🌴 Vacation Excursion (${waters.landmarkName}) • ${waters.castsLeft} Bonus Cast${waters.castsLeft === 1 ? '' : 's'} Left</div>` : ''}
  <div class="small muted" style="margin-bottom:8px;">
- Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/15</strong> • Casts Left: <strong>${waters.isExcursion ? waters.castsLeft + ' Excursion' : state.fishing.castsLeft + '/4'}</strong>
+ Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆' : ''}</strong> • Casts Left: <strong>${waters.isExcursion ? waters.castsLeft + ' Excursion' : state.fishing.castsLeft + '/4'}</strong>
  </div>
- ${activeWxFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--bad);color:#fca5a5;"><strong>${activeWxList[0].icon} Weather-Exclusive Bites Active:</strong> ${activeWxFish.map(f => f.name).join(', ')} (3.8× odds!)</div>` : ''}
+ ${activeApexFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fcd34d;"><strong>⚡ APEX WINDOW OPEN:</strong> ${activeApexFish.map(f => f.name).join(', ')} (${season.icon} ${season.name} + ${activeWxList[0].icon} Weather • 6× surge!)</div>` : ''}
+ ${activeWxFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--bad);color:#fca5a5;"><strong>${activeWxList[0].icon} Weather-Exclusive Bites Active:</strong> ${activeWxFish.map(f => f.name).join(', ')} (3.8× odds)</div>` : ''}
+ ${activeSeasonOnly.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--good);"><strong>${season.icon} ${season.name}-Only Exclusives In Season Now:</strong> ${activeSeasonOnly.map(f => f.name).join(', ')}</div>` : ''}
  <div class="card-sub small" style="margin-bottom:10px;">
- <strong>${season.icon} Active Peak Species (${season.name}):</strong> ${peakNames.join(', ')}
+ <strong>${season.icon} Year-Round Peaks (${season.name}):</strong> ${peakNames.join(', ')}
  </div>
  <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.96rem;" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
  ${waters.castsLeft > 0 ? (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft}/4 left • 0 AP)`) : '⏳ Out of Casts (Resets on Age Up)'}
@@ -2533,7 +2662,7 @@
  <div class="row" style="margin-bottom:10px;">
  <h3 style="margin:0;">🎣 Global Fishing Dock</h3>
  <div class="row-wrap">
- <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 ${Object.keys(book).length}/90</button>
+ <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 ${Object.keys(book).length}/180</button>
  <button type="button" class="btn btn-sm" onclick="closeFishingDock()">Close</button>
  </div>
  </div>
@@ -2549,7 +2678,7 @@
  const regCaught = regFish.filter(f => Boolean(book[f.id])).length;
 
  if (state.age < 6) {
- return `<div class="card"><h3>🎣 Global Fishing Dock</h3><p class="muted small">Fishing unlocks at Age 6 (0 AP, 4 casts per year, 90 global species including 18 weather-exclusive catches).</p></div>`;
+ return `<div class="card"><h3>🎣 Global Fishing Dock</h3><p class="muted small">Fishing unlocks at Age 6 (0 AP, 4 casts per year, 180 global species including season-locked, weather-exclusive &amp; 6 Apex giants).</p></div>`;
  }
 
  const tackleHtml = TACKLE_TIERS.map(t => {
@@ -2575,20 +2704,42 @@
  const isPeak = sp.peaks.includes(season.id);
  const peakIcons = sp.peaks.map(pid => (SEASONS.find(x => x.id === pid) || SEASONS[0]).icon).join('');
  const wxMeta = sp.weatherReq ? WEATHER_MAP[sp.weatherReq] : null;
+ const szMeta = sp.seasonReq ? (SEASONS.find(x => x.id === sp.seasonReq) || null) : null;
+ const isApex = Boolean(wxMeta && szMeta);
  const wxActive = Boolean(sp.weatherReq && locWxSet.has(sp.weatherReq));
- const wxBadge = wxMeta
- ? `<span class="badge ${wxActive ? 'badge-bad' : 'badge-warn'}">${wxMeta.icon} ${wxActive ? 'BITING NOW!' : wxMeta.name.split(' ')[0] + ' Only'}</span>`
- : '';
- return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;${wxActive ? 'border-color:var(--bad);' : ''}">
+ const szActive = Boolean(sp.seasonReq && sp.seasonReq === season.id);
+ const apexActive = isApex && wxActive && szActive;
+
+ let condBadges = '';
+ if (isApex) {
+ condBadges = `<span class="badge ${apexActive ? 'badge-gold' : 'badge-bad'}">⚡ ${apexActive ? 'APEX BITING NOW!' : 'APEX: ' + szMeta.icon + ' + ' + wxMeta.icon}</span>`;
+ } else if (wxMeta) {
+ condBadges = `<span class="badge ${wxActive ? 'badge-bad' : 'badge-warn'}">${wxMeta.icon} ${wxActive ? 'BITING NOW!' : wxMeta.name.split(' ')[0] + ' Only'}</span>`;
+ } else if (szMeta) {
+ condBadges = `<span class="badge ${szActive ? szMeta.badgeCls : ''}">${szMeta.icon} ${szActive ? szMeta.name + ' (In Season!)' : szMeta.name + ' Only'}</span>`;
+ } else {
+ condBadges = isPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak</span>` : `<span class="muted small">${peakIcons}</span>`;
+ }
+ const borderStyle = apexActive ? 'border-color:var(--gold);' : (wxActive ? 'border-color:var(--bad);' : (szActive ? 'border-color:var(--good);' : ''));
+ const subHint = rec
+ ? `PB: ${rec.bestLb} lb (${rec.country})`
+ : (isApex
+ ? `Apex Exclusive • Requires ${szMeta.icon} ${szMeta.name} + ${wxMeta.icon} ${wxMeta.name}`
+ : (wxMeta
+ ? `Weather-Exclusive • Only bites during ${wxMeta.icon} ${wxMeta.name}`
+ : (szMeta
+ ? `Season-Exclusive • Only bites during ${szMeta.icon} ${szMeta.name}`
+ : `Year-Round • Peaks: ${sp.peaks.map(p => p[0].toUpperCase() + p.slice(1)).join(', ')}`)));
+
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;${borderStyle}">
  <div class="fish-card-art" style="width:74px;height:44px;flex-shrink:0;">${renderFishSVG(sp, 64, 34, !rec)}</div>
  <div style="min-width:0;flex:1;">
  <div class="row-wrap">
  <strong>${rec ? sp.name : '???'}</strong>
  <span class="badge ${rm.cls}">${sp.rarity}</span>
- ${wxBadge}
- ${!wxMeta ? (isPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak</span>` : `<span class="muted small">${peakIcons}</span>`) : ''}
+ ${condBadges}
  </div>
- <div class="muted small">${rec ? `PB: ${rec.bestLb} lb (${rec.country})` : (wxMeta ? `Weather-Exclusive • Only bites during ${wxMeta.icon} ${wxMeta.name}` : `Uncaught ${c.region} species • Peaks: ${sp.peaks.map(p => p[0].toUpperCase() + p.slice(1)).join(', ')}`)}</div>
+ <div class="muted small">${subHint}</div>
  </div>
  </div>`;
  }).join('');
@@ -2600,11 +2751,11 @@
  <span class="badge ${season.badgeCls}">${season.label}</span>
  </div>
  <p class="muted small" style="margin-bottom:9px;">
- 0 AP mini-game • <strong>${state.fishing.castsLeft}/4</strong> casts remaining this year • Equipped: <strong>${tInfo.icon} ${tInfo.name}</strong> • ${c.region} Log: <strong>${regCaught}/15</strong>
+ 0 AP mini-game • <strong>${state.fishing.castsLeft}/4</strong> casts remaining this year • Equipped: <strong>${tInfo.icon} ${tInfo.name}</strong> • ${c.region} Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆 Master Angler!' : ''}</strong>
  </p>
  <div class="grid-2">
  <button type="button" class="btn btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Cast in ${getActiveFishingWaters().region} (${getActiveFishingWaters().castsLeft} Bonus)` : '🎣 Open Dock &amp; Cast (0 AP)'}</button>
- <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(book).length}/90)</button>
+ <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(book).length}/180)</button>
  </div>
  </div>
 
@@ -2614,7 +2765,7 @@
  </div>
 
  <div class="card">
- <h3>🌊 ${c.region} Species Forecast (${regCaught}/15)</h3>
+ <h3>🌊 ${c.region} Species Forecast (${regCaught}/30)</h3>
  ${forecastHtml}
  ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Seasonal Fisheries</summary><p>${CONTEXT_NOTES.fishing_global}</p></details>` : ''}
  </div>`;
@@ -2632,17 +2783,23 @@
  renderFishopediaModal();
  }
 
+ function setFishopediaFilter(flt) {
+ fishopediaFilter = flt;
+ renderFishopediaModal();
+ }
+
  function renderFishopediaModal() {
  const book = getFishopedia();
  const totalUnlocked = Object.keys(book).length;
  const totEl = document.getElementById('fishopedia-total');
  if (totEl) totEl.textContent = totalUnlocked;
 
+ const masteredRegs = REGIONS.filter(r => FISH_SPECIES.filter(f => f[2] === r && book[f[0]]).length >= 30).length;
  const sumEl = document.getElementById('fishopedia-summary');
  if (sumEl) {
  const pct = Math.round((totalUnlocked / FISH_SPECIES.length) * 100);
  sumEl.innerHTML = `
- <div class="row small"><span>Global Collection Progress (Persists Across Lives)</span><strong>${totalUnlocked}/90 (${pct}%)</strong></div>
+ <div class="row small"><span>Global Collection${masteredRegs > 0 ? ` • 🏆 ${masteredRegs}/6 Master Angler` : ''}</span><strong>${totalUnlocked}/180 (${pct}%)</strong></div>
  <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>`;
  }
 
@@ -2653,14 +2810,42 @@
  const cnt = r === 'All'
  ? totalUnlocked
  : FISH_SPECIES.filter(f => f[2] === r && book[f[0]]).length;
- const max = r === 'All' ? 90 : 15;
- return `<button type="button" class="sub-tab ${fishopediaRegion === r ? 'active' : ''}" onclick="setFishopediaRegion('${r}')">${r} (${cnt}/${max})</button>`;
+ const max = r === 'All' ? 180 : 30;
+ const trophy = (r !== 'All' && cnt >= 30) ? ' 🏆' : '';
+ return `<button type="button" class="sub-tab ${fishopediaRegion === r ? 'active' : ''}" onclick="setFishopediaRegion('${r}')">${r} (${cnt}/${max})${trophy}</button>`;
  }).join('');
+ }
+
+ const filterDefs = [
+ { id:'all', label:'All' },
+ { id:'season', label:'🌸 Season Only' },
+ { id:'weather', label:'🌦️ Weather' },
+ { id:'apex', label:'⚡ Apex (6)' },
+ { id:'uncaught', label:'🔒 Uncaught' }
+ ];
+ const fltEl = document.getElementById('fishopedia-filters');
+ if (fltEl) {
+ fltEl.innerHTML = filterDefs.map(fd => `<button type="button" class="sub-tab ${fishopediaFilter === fd.id ? 'active' : ''}" onclick="setFishopediaFilter('${fd.id}')">${fd.label}</button>`).join('');
  }
 
  const listEl = document.getElementById('fishopedia-list');
  if (!listEl) return;
- const items = FISH_SPECIES.filter(f => fishopediaRegion === 'All' || f[2] === fishopediaRegion).map(f => FISH_MAP[f[0]]);
+ const items = FISH_SPECIES
+ .filter(f => fishopediaRegion === 'All' || f[2] === fishopediaRegion)
+ .map(f => FISH_MAP[f[0]])
+ .filter(sp => {
+ if (fishopediaFilter === 'season') return Boolean(sp.seasonReq && !sp.weatherReq);
+ if (fishopediaFilter === 'weather') return Boolean(sp.weatherReq && !sp.seasonReq);
+ if (fishopediaFilter === 'apex') return Boolean(sp.weatherReq && sp.seasonReq);
+ if (fishopediaFilter === 'uncaught') return !book[sp.id];
+ return true;
+ });
+
+ if (!items.length) {
+ listEl.innerHTML = '<div class="card-sub muted small">No fish match this region &amp; filter combination.</div>';
+ return;
+ }
+
  listEl.innerHTML = items.map(sp => {
  const rec = book[sp.id];
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
@@ -2669,19 +2854,42 @@
  return sObj ? (sObj.icon + ' ' + sObj.name) : pid;
  }).join(', ');
  const wxMeta = sp.weatherReq ? WEATHER_MAP[sp.weatherReq] : null;
+ const szMeta = sp.seasonReq ? (SEASONS.find(x => x.id === sp.seasonReq) || null) : null;
+ const isApex = Boolean(wxMeta && szMeta);
+
+ const condTag = isApex
+ ? `<span class="badge badge-gold">⚡ APEX: ${szMeta.icon} ${szMeta.name} + ${wxMeta.icon}</span>`
+ : (wxMeta
+ ? `<span class="badge badge-warn">${wxMeta.icon} ${wxMeta.name.split(' ')[0]} Only</span>`
+ : (szMeta ? `<span class="badge ${szMeta.badgeCls}">${szMeta.icon} ${szMeta.name} Only</span>` : ''));
+
+ const condLine = isApex
+ ? `Apex Legendary (${szMeta.icon} ${szMeta.name} + ${wxMeta.icon} ${wxMeta.name})`
+ : (wxMeta
+ ? `Weather-Exclusive (${wxMeta.icon} ${wxMeta.name})`
+ : (szMeta ? `Season-Exclusive (${szMeta.icon} ${szMeta.name} only)` : `Peaks: ${peakText}`));
+
+ const uncaughtHint = isApex
+ ? `Fish in ${sp.region} during ${szMeta.icon} ${szMeta.name} while ${wxMeta.icon} ${wxMeta.name} is active!`
+ : (wxMeta
+ ? `Fish in ${sp.region} while ${wxMeta.icon} ${wxMeta.name} is active (home or Vacation Excursion).`
+ : (szMeta
+ ? `Cast in ${sp.region} specifically during ${szMeta.icon} ${szMeta.name} (0 AP).`
+ : `Travel to ${sp.region} and cast at the Fishing Dock (0 AP).`));
+
  return `
- <div class="card-sub row" style="justify-content:flex-start;gap:10px;opacity:${rec ? 1 : 0.62};">
+ <div class="card-sub row" style="justify-content:flex-start;gap:10px;opacity:${rec ? 1 : 0.62};${isApex && rec ? 'border-color:var(--gold);' : ''}">
  <div class="fish-card-art" style="width:82px;height:48px;flex-shrink:0;">${renderFishSVG(sp, 72, 40, !rec)}</div>
  <div style="min-width:0;flex:1;">
  <div class="row-wrap" style="margin-bottom:2px;">
  <strong>${rec ? sp.name : '??? (Uncaught)'}</strong>
  <span class="badge ${rm.cls}">${sp.rarity}</span>
- ${wxMeta ? `<span class="badge badge-warn">${wxMeta.icon} ${wxMeta.name.split(' ')[0]} Only</span>` : ''}
+ ${condTag}
  </div>
- <div class="muted small">${sp.region} • ${wxMeta ? `Weather-Exclusive (${wxMeta.icon} ${wxMeta.name})` : `Peaks: ${peakText}`}</div>
+ <div class="muted small">${sp.region} • ${condLine}</div>
  ${rec
  ? `<div class="small" style="color:var(--good);">Personal Best: <strong>${rec.bestLb} lb</strong> • Country: <strong>${escapeHtml(rec.country)}</strong> • Caught: ${rec.count}×</div>`
- : `<div class="muted small">${wxMeta ? `Fish in ${sp.region} while ${wxMeta.icon} ${wxMeta.name} is active (home or Vacation Excursion).` : `Travel to ${sp.region} and cast at the Fishing Dock (0 AP).`}</div>`}
+ : `<div class="muted small">${uncaughtHint}</div>`}
  </div>
  </div>`;
  }).join('');
@@ -5668,11 +5876,11 @@
  <span class="badge ${getCurrentSeason(state).badgeCls}">${getCurrentSeason(state).label}</span>
  </div>
  ${state.age < 6
- ? '<p class="muted small">Unlocks at Age 6 (0 AP, 4 casts/yr, 90 real-life species across 6 regions).</p>'
+ ? '<p class="muted small">Unlocks at Age 6 (0 AP, 4 casts/yr, 180 real-life species across 6 regions).</p>'
  : `<p class="muted small" style="margin-bottom:8px;">${c.region} Waters • Casts Left: <strong>${state.fishing.castsLeft}/4</strong> (0 AP) • Tackle: <strong>${(TACKLE_TIERS[state.fishing.tackleTier] || TACKLE_TIERS[0]).name}</strong></p>
  <div class="grid-2">
  <button type="button" class="btn btn-sm btn-primary" ${getActiveFishingWaters().castsLeft <= 0 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isExcursion ? `✈️ Excursion Cast (${getActiveFishingWaters().castsLeft})` : '🎣 Cast at Dock (0 AP)'}</button>
- <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(getFishopedia()).length}/90)</button>
+ <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(getFishopedia()).length}/180)</button>
  </div>`}
  </div>
 
@@ -10340,7 +10548,7 @@
  <li>Independent Climate Slot (can overlap with Regional Economic/Unrest Shocks).</li>
  <li>Disaster Insurance Rider: <strong>${state.disasterIns ? 'Active (-75% storm wear & repairs)' : 'Not Enrolled (Living → Home & Auto)'}</strong></li>
  <li>Civic Counterplay: <strong>Lead Disaster Relief Drive (1 AP)</strong> in Living → Civic (+8 Rep, +3 Stability, +4 Fame).</li>
- ${(() => { const wFish = FISH_SPECIES.filter(f => f[2] === c.region && f[12] === wx.type).map(f => f[1]); return wFish.length ? `<li>🎣 Weather-Exclusive Fish Biting Now: <strong>${wFish.join(', ')}</strong> (3.8× odds at Dock!)</li>` : ''; })()}
+ ${(() => { const curSz = getCurrentSeason(state).id; const wFish = FISH_SPECIES.filter(f => f[2] === c.region && f[12] === wx.type && !f[13]).map(f => f[1]); const apFish = FISH_SPECIES.filter(f => f[2] === c.region && f[12] === wx.type && f[13]); const apHit = apFish.filter(f => f[13] === curSz).map(f => f[1]); const apWait = apFish.filter(f => f[13] !== curSz).map(f => f[1] + ' (' + (SEASONS.find(s => s.id === f[13]) || SEASONS[0]).name + ')'); let out = ''; if (wFish.length) out += `<li>🎣 Weather-Exclusive Fish Biting Now: <strong>${wFish.join(', ')}</strong> (3.8× odds!)</li>`; if (apHit.length) out += `<li style="color:#fcd34d;">⚡ <strong>APEX WINDOW OPEN:</strong> ${apHit.join(', ')} (6× surge right now!)</li>`; else if (apWait.length) out += `<li>⚡ Regional Apex Giant: <strong>${apWait.join(', ')}</strong> (match season to unlock!)</li>`; return out; })()}
  ${(wx.type === 'cyclone' || wx.type === 'flood') ? '<li>Fishing Dock Synergy: <strong>+35% Rare &amp; Trophy bite odds</strong> while active!</li>' : ''}
  </ul></div>`;
  } else if (kind === 'shock') {
@@ -10638,7 +10846,7 @@
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
  bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, bondSibling, bondGrandkid, setWillMode, setWillSoleHeir, setWillCharity, toggleWillBizPass, toggleDisasterIns, doDisasterRelief, doFamilyOuting,
  openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
- openFishopediaModal, setFishopediaRegion, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
+ openFishopediaModal, setFishopediaRegion, setFishopediaFilter, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
  setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
  commitCrime, resolveTrial, expungeRecord, prisonAct,
