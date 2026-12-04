@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 9A)</title>
+<title>Worldborn — Global Life Simulator (Wave 9A.5)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -230,6 +230,18 @@
  font-size: 0.84rem; font-weight: 700;
  }
  .stmt-details summary::-webkit-details-marker { display: none; }
+
+ /* Wave 9A.5: Dating Sim Mini-Game */
+ .date-stage {
+ background: linear-gradient(180deg, rgba(129, 140, 248, 0.14), rgba(11, 17, 32, 0.96));
+ border: 1px solid rgba(129, 140, 248, 0.45); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+ }
+ .date-quote {
+ background: rgba(19, 28, 49, 0.92); border-left: 3px solid #f472b6;
+ border-radius: 8px; padding: 9px 11px; margin: 8px 0 10px;
+ font-size: 0.84rem; color: #e2e8f0; font-style: italic;
+ }
+ .badge-pink { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.45); }
 </style>
 </head>
 <body>
@@ -295,7 +307,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 9A • Real Estate, Fame &amp; Tourism • 195 Nations</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 9A.5 • Dating Sim, Real Estate, Fame &amp; Tourism</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -471,7 +483,7 @@
  <h3>❓ Worldborn Help Guide (0 AP)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
  </div>
- <input id="help-search" type="text" placeholder="Search rentals, fame, tourism, bucket list, ledger, majors, business, fishing..." oninput="renderHelpList()">
+ <input id="help-search" type="text" placeholder="Search dating, spouse income, rentals, fame, tourism, ledger, majors, fishing..." oninput="renderHelpList()">
  <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
  </div>
 </div>
@@ -578,6 +590,10 @@
  <div class="sub-tabs" id="bucket-tabs" style="margin-bottom:10px;"></div>
  <div id="bucket-list" style="max-height:60vh;overflow-y:auto;"></div>
  </div>
+</div>
+
+<div id="modal-dating" class="modal-backdrop" onclick="if(event.target===this) closeDatingModal()">
+ <div class="modal-box" id="modal-dating-body"></div>
 </div>
 
 <div id="modal-ledger" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-ledger')">
@@ -1165,6 +1181,7 @@
  retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
  vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
  pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.',
+ dating_dual: 'OECD Family & Household Economics: Dual-income married households enjoy significantly higher savings buffers and resilience against layoffs or inflation shocks, while shared values and communication remain key predictors of relationship stability.',
  rentals: 'Global Real Estate Benchmarks: Net residential rental yields typically trail gross yields by 1.5–2.2 percentage points after maintenance, property taxes, insurance, and periodic vacancy gaps—especially during regional recessions.',
  fame_media: 'Creator & Public Figure Economy: Organic renown from mastery, entrepreneurship, or civic leadership creates lucrative speaking and brand partnerships, paired with heightened public scrutiny and reputation volatility.',
  tourism_global: 'UN Tourism Barometer (2025–2026): International tourist arrivals surpassed 1.5 billion annually, though pandemics and regional instability swiftly disrupt air corridors and destination travel.',
@@ -1176,6 +1193,8 @@
  };
 
  const HELP_TOPICS = [
+ {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Interactive Dating Mini-Game (People → Family, 1 AP)', body:'Adults Age 18+ can browse 3 local matches with procedural SVG portraits, jobs, hobbies, and personality vibes (Deep Thinker, Thrill-Seeker, Homebody, Ambitious, Hopeless Romantic). Toggle Women / Men / Everyone anytime and use up to 2 Rerolls per year (resets on Age Up). Launch a 3-Round Interactive Date (1 AP) — pick a venue, read their vibe across Icebreaker, Deep Cut (with bonus synergies for matching Hobbies or University Majors!), and End-of-Night Move to build the Chemistry Meter (50%+ becomes Partners, 75%+ Electric Spark high Bond, <50% can still Add as Friend). Quick Match (1 AP) is also available for fast runs.'},
+ {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Married Shared Household Income (Account Ledger)', body:'Every partner keeps their procedural portrait, job, salary, vibe, and hobby on the Family tab. Once you Marry, your spouse contributes 60% of their net salary (or a spouse retirement pension once they reach local retirement age) into household income every year—fully itemized in your 📒 Account Ledger, Cashflow Forecast, and Annual P&L Statements.'},
  {cat:'Wave 9A: Real Estate Empire', title:'Rental Properties (1–3 Investments in Living → Home & Auto)', body:'Legal residents Age 21+ can own up to 3 rental properties (Starter Studio/Condo, Suburban Duplex, Boutique Mixed-Use) via 25% Down Mortgage or 100% Cash (0 AP). Collect annual net rent (gross yield minus ~2% maintenance/tax, mortgage payments, and recession/unrest vacancy risk). Renovate & Upgrade (1 AP) boosts Condition (+20%) and Property Value (+8%). Engineering Major trims upkeep 20%; Business Major boosts occupancy. Rentals plug into the Account Ledger and auto-liquidate equity on emigration.'},
  {cat:'Wave 9A: Self-Made Fame', title:'Organic Fame (0–100), Brand Deals & Spotlight Risk', body:'Climb from Unknown → Local Name (20+) → National Figure (40+) → Global Celebrity (65+) → Living Legend (85+) via Master Hobbies (Skill 85+), high-valuation Businesses, Public Office, Civic Foundations, Trophy/Legendary Fish, or Media & PR Pushes (1 AP, 1/yr). Unlock Brand Deal / Speaking Tours (1 AP, 1/yr at Fame 25+), up to +15% Civic Election odds, and Business Brand buffs—balanced against spotlight stress and Viral Controversy events.'},
  {cat:'Wave 9A: International Tourism', title:'Vacations, 0/18 Bucket List & Foreign Fishing Excursions', body:'Visit Living → ✈️ Travel (Tourism mode) from Age 14+ to take a 1-AP annual vacation to 18 iconic landmarks across all 6 global regions. Vacations slash Stress, boost Happiness & family bonds, stamp your World Atlas, unlock persistent 0/18 Bucket List entries (synced in JSON backups), and grant +2 Bonus 0-AP Fishing Casts in that foreign region’s waters so you can hunt exotic Fishopedia species without emigrating! Blocked during Global Pandemics.'},
@@ -2328,6 +2347,545 @@
  }
 
 
+
+ // ==================== WAVE 9A.5: INTERACTIVE DATING SIM & MARRIED SHARED INCOME ====================
+ const DATE_VIBES = [
+ { id:'thinker',  icon:'🧠', name:'Deep Thinker',      bestVenue:'coffee',  bestIce:'curious', bestMove:'warm',  desc:'Loves meaningful curiosity, coffee shops, and genuine substance.' },
+ { id:'thrill',   icon:'⚡', name:'Thrill-Seeker',     bestVenue:'rooftop', bestIce:'witty',   bestMove:'cool',  desc:'Loves witty banter, bold energy, and spontaneous rooftop nights.' },
+ { id:'homebody', icon:'🏡', name:'Homebody',          bestVenue:'park',    bestIce:'curious', bestMove:'warm',  desc:'Loves relaxed walks, comfort, and warm sincerity over flash.' },
+ { id:'ambit',    icon:'🚀', name:'Ambitious',         bestVenue:'rooftop', bestIce:'bold',    bestMove:'cool',  desc:'Loves drive, big goals, sharp confidence, and upscale spots.' },
+ { id:'romantic', icon:'🌹', name:'Hopeless Romantic', bestVenue:'bistro',  bestIce:'bold',    bestMove:'spark', desc:'Loves candlelit bistros, heartfelt compliments, and classic sparks.' }
+ ];
+ const DATE_VIBE_MAP = Object.create(null);
+ DATE_VIBES.forEach(v => { DATE_VIBE_MAP[v.id] = v; });
+
+ const DATE_VENUES = [
+ { id:'park',    icon:'🌳', name:'Scenic Park Walk',    baseCost:0,   baseChem:8,  vibes:['homebody'],         desc:'Free, relaxed stroll — big bonus for Homebodies & Introverted players.' },
+ { id:'coffee',  icon:'☕', name:'Cozy Coffee Shop',    baseCost:25,  baseChem:10, vibes:['thinker','homebody'], desc:'Warm conversation — big bonus for Deep Thinkers & Creative/Empathic players.' },
+ { id:'bistro',  icon:'🍝', name:'Neighborhood Bistro', baseCost:95,  baseChem:12, vibes:['romantic','ambit'], desc:'Candlelit dinner — strong all-rounder and favorite of Hopeless Romantics.' },
+ { id:'rooftop', icon:'🍸', name:'Rooftop VIP Lounge',  baseCost:260, baseChem:14, vibes:['thrill','ambit'],   desc:'City-view cocktails — huge hit with Thrill-Seekers, Ambitious, Fame & Elite.' }
+ ];
+
+ const PARTNER_JOBS = [
+ { title:'Registered Nurse',      base:52000, major:'med'  },
+ { title:'Software Engineer',     base:84000, major:'cs'   },
+ { title:'High School Teacher',   base:44000, major:'arts' },
+ { title:'Financial Analyst',     base:76000, major:'biz'  },
+ { title:'Architect',             base:72000, major:'eng'  },
+ { title:'Pastry Chef',           base:39000, major:'arts' },
+ { title:'Master Electrician',    base:56000, major:'eng'  },
+ { title:'Marketing Director',    base:82000, major:'biz'  },
+ { title:'Public Defender',       base:66000, major:'law'  },
+ { title:'Graphic Designer',      base:50000, major:'arts' },
+ { title:'Clinical Pharmacist',   base:92000, major:'med'  },
+ { title:'Small Business Owner',  base:64000, major:'biz'  },
+ { title:'Data Scientist',        base:88000, major:'cs'   },
+ { title:'Hospitality Manager',   base:46000, major:null   }
+ ];
+
+ let dateSession = null;
+
+ function normalizePartner(p, countryCode, playerGender) {
+ if (!p || typeof p !== 'object' || !p.name) return null;
+ const c = getCountry(p.countryCode || countryCode || 'US');
+ const g = (p.gender === 'M' || p.gender === 'F') ? p.gender : (playerGender === 'M' ? 'F' : 'M');
+ const vibeObj = (p.vibe && DATE_VIBE_MAP[p.vibe]) ? DATE_VIBE_MAP[p.vibe] : DATE_VIBES[hashStr(p.name) % DATE_VIBES.length];
+ const jobObj = PARTNER_JOBS[hashStr(p.name + ':job') % PARTNER_JOBS.length];
+ const defSal = Math.max(4000, Math.round(jobObj.base * tierMult(c.tier)));
+ return {
+ name: String(p.name).slice(0, 40),
+ gender: g,
+ age: Math.max(18, Math.round(safeNum(p.age, 25))),
+ bond: Math.max(0, Math.min(100, Math.round(safeNum(p.bond, 65)))),
+ married: Boolean(p.married),
+ prenup: Boolean(p.prenup),
+ jobTitle: String(p.jobTitle || jobObj.title).slice(0, 36),
+ salary: Math.max(0, Math.round(safeNum(p.salary, defSal))),
+ vibe: vibeObj.id,
+ hobby: (p.hobby && HOBBIES.includes(p.hobby)) ? p.hobby : HOBBIES[hashStr(p.name + ':hb') % HOBBIES.length],
+ major: (p.major && MAJOR_MAP[p.major]) ? p.major : jobObj.major,
+ countryCode: c.code,
+ appearance: normalizeAppearance(p.appearance, c.code, g, p.name)
+ };
+ }
+
+ function normalizeDating(d, playerGender) {
+ const src = (d && typeof d === 'object') ? d : {};
+ const defPref = playerGender === 'M' ? 'F' : 'M';
+ const pref = (src.pref === 'F' || src.pref === 'M' || src.pref === 'any') ? src.pref : defPref;
+ const decks = {};
+ if (src.decks && typeof src.decks === 'object') {
+ ['F', 'M', 'any'].forEach(k => {
+ if (Array.isArray(src.decks[k])) {
+ decks[k] = src.decks[k].slice(0, 3).map(c => normalizePartner(c, c.countryCode, playerGender)).filter(Boolean);
+ }
+ });
+ }
+ return {
+ pref,
+ rerollsLeft: Math.max(0, Math.min(2, Math.round(safeNum(src.rerollsLeft, 2)))),
+ decks
+ };
+ }
+
+ function getSpouseSharedIncome(s) {
+ const st = s || state;
+ if (!st || !st.partner || !st.partner.married || st.prisonYears > 0) return { amt: 0, label: '' };
+ const p = st.partner;
+ const c = getCountry(st.country);
+ const retAge = getRetirementAge(c);
+ const baseSal = Math.max(0, safeNum(p.salary, 0));
+ if (baseSal <= 0) return { amt: 0, label: '' };
+ if (p.age >= retAge) {
+ const pen = Math.round(baseSal * 0.35);
+ return { amt: pen, label: `💍 Spouse Pension (${p.name})` };
+ }
+ const recMult = getRegionShocks(c.region).some(sh => sh.type === 'recession') ? 0.90 : 1.0;
+ const share = Math.round(baseSal * 0.60 * recMult);
+ return { amt: share, label: `💍 Spouse Shared Income (${p.name})` };
+ }
+
+ function generateDatingDeck(pref) {
+ const c = getCountry(state.country);
+ const m = tierMult(c.tier);
+ const avoid = getUsedFamilyFirstNames();
+ const out = [];
+ const usedJobs = new Set();
+ for (let i = 0; i < 3; i++) {
+ const g = pref === 'any' ? (Math.random() < 0.5 ? 'M' : 'F') : pref;
+ const nm = genPersonName(c.pool, g, null, avoid);
+ avoid.push(nm.first);
+ const jobPool = PARTNER_JOBS.filter(j => !usedJobs.has(j.title));
+ const jobObj = pick(jobPool.length ? jobPool : PARTNER_JOBS);
+ usedJobs.add(jobObj.title);
+ const candAge = Math.max(18, Math.min(82, state.age + randInt(-4, 5)));
+ const vibe = pick(DATE_VIBES);
+ const hobby = pick(HOBBIES);
+ const sal = Math.max(3500, Math.round(jobObj.base * m * (0.88 + Math.random() * 0.24)));
+ out.push({
+ name: nm.full,
+ gender: g,
+ age: candAge,
+ bond: 55,
+ married: false,
+ prenup: false,
+ jobTitle: jobObj.title,
+ salary: sal,
+ vibe: vibe.id,
+ hobby,
+ major: jobObj.major,
+ countryCode: c.code,
+ appearance: generateAppearance(c.code, g, null)
+ });
+ }
+ return out;
+ }
+
+ function ensureDatingDeck() {
+ if (!state) return [];
+ const pref = state.dating.pref || (state.gender === 'M' ? 'F' : 'M');
+ if (!state.dating.decks || !Array.isArray(state.dating.decks[pref]) || state.dating.decks[pref].length === 0) {
+ if (!state.dating.decks) state.dating.decks = {};
+ state.dating.decks[pref] = generateDatingDeck(pref);
+ saveActive();
+ }
+ return state.dating.decks[pref];
+ }
+
+ function openDatingModal() {
+ if (!state || state.age < 18 || state.partner || state.prisonYears > 0) return;
+ dateSession = null;
+ ensureDatingDeck();
+ renderDatingModal();
+ openModal('modal-dating', false);
+ }
+
+ function closeDatingModal() {
+ dateSession = null;
+ closeModal('modal-dating');
+ renderGame();
+ }
+
+ function setDatingPref(pref) {
+ if (!state || (pref !== 'F' && pref !== 'M' && pref !== 'any')) return;
+ state.dating.pref = pref;
+ ensureDatingDeck();
+ saveActive();
+ renderDatingModal();
+ }
+
+ function rerollDatingDeck() {
+ if (!state || state.dating.rerollsLeft <= 0) { toast('No rerolls left this year — Age Up for 2 fresh rerolls!', 'warn'); return; }
+ state.dating.rerollsLeft -= 1;
+ const pref = state.dating.pref || 'any';
+ if (!state.dating.decks) state.dating.decks = {};
+ state.dating.decks[pref] = generateDatingDeck(pref);
+ toast(`Refreshed local matches (${state.dating.rerollsLeft}/2 rerolls left).`, 'good');
+ saveActive();
+ renderDatingModal();
+ }
+
+ function getDateVenueCost(v, c) {
+ if (!v || v.baseCost <= 0) return 0;
+ return Math.max(10, Math.round(v.baseCost * (0.45 + tierMult(c ? c.tier : 3) * 0.75)));
+ }
+
+ function startInteractiveDate(candIdx) {
+ if (!state || state.ap < 1 || state.age < 18 || state.partner) return;
+ const deck = ensureDatingDeck();
+ const cand = deck[candIdx];
+ if (!cand) return;
+
+ state.ap -= 1;
+ const baseChem = 34 + (state.traits.includes('Charismatic') ? 10 : 0) + (state.traits.includes('Empathic') ? 5 : 0) + (state.traits.includes('Introverted') ? -3 : 0);
+ dateSession = {
+ phase: 'venue', // 'venue' | 'round1' | 'round2' | 'round3' | 'result'
+ cand: _wbClone(cand),
+ candIdx,
+ chem: Math.max(20, Math.min(60, baseChem)),
+ venue: null,
+ lastLine: `You matched with ${cand.name}! Pick the right spot for tonight's first date.`,
+ history: []
+ };
+ saveActive();
+ renderGame();
+ renderDatingModal();
+ }
+
+ function pickDateVenue(venueId) {
+ if (!dateSession || dateSession.phase !== 'venue') return;
+ const v = DATE_VENUES.find(x => x.id === venueId);
+ if (!v) return;
+ const c = getCountry(state.country);
+ const cost = getDateVenueCost(v, c);
+ if (state.cash < cost) { toast(`This venue costs ${money(cost)}.`, 'bad'); return; }
+
+ if (cost > 0) {
+ state.cash -= cost;
+ addLedger(`${v.icon} First Date (${v.name} w/ ${dateSession.cand.name})`, -cost, 'family');
+ }
+
+ const cand = dateSession.cand;
+ const vibeObj = DATE_VIBE_MAP[cand.vibe] || DATE_VIBES[0];
+ let delta = v.baseChem;
+ let react = '';
+ if (v.id === vibeObj.bestVenue) {
+ delta += 10;
+ react = `"${v.name}?! You actually read my mind — this is my absolute favorite kind of night."`;
+ } else if (v.vibes.includes(cand.vibe)) {
+ delta += 5;
+ react = `"Great pick — I love the vibe at ${v.name}."`;
+ } else {
+ delta -= 2;
+ react = `"Not my usual scene, honestly, but I'm curious to see how tonight goes!"`;
+ }
+ if (v.id === 'park' && state.traits.includes('Introverted')) delta += 4;
+ if (v.id === 'coffee' && (state.traits.includes('Creative') || state.traits.includes('Empathic'))) delta += 4;
+ if (v.id === 'rooftop' && (isElite(state) || (state.fame && state.fame.score >= 40))) delta += 6;
+
+ dateSession.venue = v;
+ dateSession.chem = Math.max(5, Math.min(100, dateSession.chem + delta));
+ dateSession.lastLine = react;
+ dateSession.history.push(`${v.icon} Venue: ${v.name} (${delta >= 0 ? '+' : ''}${delta}% Chem)`);
+ dateSession.phase = 'round1';
+ saveActive();
+ renderGame();
+ renderDatingModal();
+ }
+
+ function pickDateChoice(choiceKey) {
+ if (!dateSession) return;
+ const cand = dateSession.cand;
+ const vibeObj = DATE_VIBE_MAP[cand.vibe] || DATE_VIBES[0];
+ let delta = 0;
+ let react = '';
+
+ if (dateSession.phase === 'round1') {
+ if (choiceKey === 'witty') {
+ delta = vibeObj.bestIce === 'witty' ? 18 : (cand.vibe === 'romantic' ? 10 : 7);
+ if (state.traits.includes('Creative') || state.traits.includes('Charismatic')) delta += 4;
+ react = delta >= 16
+ ? `"Okay, I was NOT expecting to laugh this hard five minutes in!"`
+ : `"Haha, alright, you've definitely got a quick sense of humor."`;
+ } else if (choiceKey === 'curious') {
+ delta = vibeObj.bestIce === 'curious' ? 18 : (cand.vibe === 'ambit' ? 11 : 8);
+ if (state.traits.includes('Empathic') || state.traits.includes('Introverted')) delta += 4;
+ react = delta >= 16
+ ? `"Most people never ask that — I actually love talking about what really makes people tick."`
+ : `"That's a really thoughtful question. Let me tell you how I got started..."`;
+ } else {
+ // bold compliment
+ delta = vibeObj.bestIce === 'bold' ? 18 : (cand.vibe === 'homebody' ? 2 : 9);
+ if (state.traits.includes('Charismatic')) delta += 5;
+ react = delta >= 16
+ ? `"Whoa — bold opening move! I'm blushing, not gonna lie."`
+ : (delta <= 5 ? `"Easy there, smooth talker — let's see if you can back up the charm."` : `"Well, you definitely don't waste time with small talk!"`);
+ }
+ dateSession.chem = Math.max(5, Math.min(100, dateSession.chem + delta));
+ dateSession.lastLine = react;
+ dateSession.history.push(`Round 1 Icebreaker (${delta >= 0 ? '+' : ''}${delta}% Chem)`);
+ dateSession.phase = 'round2';
+ } else if (dateSession.phase === 'round2') {
+ if (choiceKey === 'synergy') {
+ delta = 22;
+ const shared = (state.hobby && state.hobby === cand.hobby) ? state.hobby : (cand.major && MAJOR_MAP[cand.major] ? MAJOR_MAP[cand.major].name : cand.hobby);
+ react = `"Wait, you're into ${shared} too?! Okay, now we're definitely going to lose track of time!"`;
+ } else if (choiceKey === 'career') {
+ delta = (cand.vibe === 'ambit' || cand.vibe === 'thinker') ? 17 : 9;
+ if (state.traits.includes('Ambitious') || state.traits.includes('Pragmatic')) delta += 4;
+ react = delta >= 15
+ ? `"It's rare meeting someone who actually gets the grind of being a ${cand.jobTitle}."`
+ : `"Work is great, though I try not to let being a ${cand.jobTitle} be my whole personality."`;
+ } else if (choiceKey === 'dream') {
+ delta = (cand.vibe === 'romantic' || cand.vibe === 'homebody' || cand.vibe === 'thrill') ? 16 : 9;
+ if (state.traits.includes('Empathic') || state.traits.includes('Creative')) delta += 4;
+ react = delta >= 15
+ ? `"Honestly? Hearing you talk about ${cand.hobby} and life like that makes me feel totally at ease."`
+ : `"That actually sounds really nice. I can tell you put real heart into things."`;
+ } else {
+ delta = 5;
+ react = `"Fair enough! Always good to keep things light on a first date."`;
+ }
+ dateSession.chem = Math.max(5, Math.min(100, dateSession.chem + delta));
+ dateSession.lastLine = react;
+ dateSession.history.push(`Round 2 Deep Cut (${delta >= 0 ? '+' : ''}${delta}% Chem)`);
+ dateSession.phase = 'round3';
+ } else if (dateSession.phase === 'round3') {
+ if (choiceKey === 'spark') {
+ if (dateSession.chem >= 58 || vibeObj.bestMove === 'spark') {
+ delta = 16 + (state.traits.includes('Charismatic') ? 4 : 0);
+ react = `"I was hoping you'd do that. Tonight was electric — when can I see you again?"`;
+ } else {
+ delta = -12;
+ react = `"Whoa, slow down a little — I'm not quite there yet."`;
+ }
+ } else if (choiceKey === 'warm') {
+ delta = (vibeObj.bestMove === 'warm' || cand.vibe === 'thinker') ? 15 : 10;
+ if (state.traits.includes('Empathic')) delta += 3;
+ react = `"That was genuinely one of the best nights I've had in ages. Text me when you get home?"`;
+ } else {
+ // cool
+ delta = vibeObj.bestMove === 'cool' ? 16 : 6;
+ react = delta >= 14
+ ? `"Oh, playing it mysterious? Challenge accepted — I definitely want a round two."`
+ : `"Alright, cool and composed. I had a fun night!"`;
+ }
+ dateSession.chem = Math.max(5, Math.min(100, dateSession.chem + delta));
+ dateSession.lastLine = react;
+ dateSession.history.push(`Round 3 Closing Move (${delta >= 0 ? '+' : ''}${delta}% Chem)`);
+ dateSession.phase = 'result';
+
+ // Remove this candidate from current deck so they can't be dated twice
+ const pref = state.dating.pref || 'any';
+ if (state.dating.decks && Array.isArray(state.dating.decks[pref])) {
+ state.dating.decks[pref].splice(dateSession.candIdx, 1);
+ }
+
+ // Automatically finalize partner if Chemistry >= 50%
+ if (dateSession.chem >= 50) {
+ const startBond = dateSession.chem >= 75
+ ? Math.min(92, Math.round(74 + (dateSession.chem - 75) * 0.65))
+ : Math.round(56 + (dateSession.chem - 50) * 0.6);
+ cand.bond = startBond;
+ state.partner = normalizePartner(cand, state.country, state.gender);
+ const hGain = dateSession.chem >= 75 ? 12 : 6;
+ const sDrop = dateSession.chem >= 75 ? 8 : 4;
+ state.happy = Math.min(100, state.happy + hGain);
+ state.stress = Math.max(0, state.stress - sDrop);
+ addJournal(`💘 ${dateSession.chem >= 75 ? 'Electric first date' : 'Great first date'} at ${dateSession.venue ? dateSession.venue.name : 'town'} with ${cand.name} (${cand.jobTitle}, ${dateSession.chem}% Chemistry) — now Partners (Bond ${startBond}/100)!`, 'dating_dual');
+ toast(dateSession.chem >= 75 ? `🔥 Electric Spark! Now dating ${cand.name} (Bond ${startBond})!` : `💫 Now dating ${cand.name} (Bond ${startBond})!`, 'gold');
+ } else {
+ state.happy = Math.max(0, state.happy - 3);
+ addJournal(`Went on a first date with ${cand.name} (${dateSession.chem}% Chemistry) — no romantic spark.`);
+ }
+ saveActive();
+ renderGame();
+ }
+ renderDatingModal();
+ }
+
+ function addDateAsFriend() {
+ if (!dateSession || !state || state.social.length >= 6) return;
+ const cand = dateSession.cand;
+ state.social.push({
+ id: Date.now() + Math.random(),
+ name: cand.name,
+ role: 'Friend',
+ age: cand.age,
+ bond: 56,
+ metAge: state.age,
+ lastContactAge: state.age,
+ jobTitle: cand.jobTitle
+ });
+ addJournal(`Stayed friends with ${cand.name} (${cand.jobTitle}) after a friendly first date.`, 'social');
+ toast(`Added ${cand.name} to your Social Circle!`, 'good');
+ saveActive();
+ closeDatingModal();
+ }
+
+ function quickMatchPartner() {
+ if (!state || state.ap < 1 || state.age < 18 || state.partner) return;
+ const deck = ensureDatingDeck();
+ const cand = deck.length ? pick(deck) : generateDatingDeck(state.dating.pref || 'any')[0];
+ state.ap -= 1;
+ cand.bond = state.traits.includes('Charismatic') ? 68 : 58;
+ state.partner = normalizePartner(cand, state.country, state.gender);
+ state.happy = Math.min(100, state.happy + 5);
+ addJournal(`💘 Quick-matched and started dating ${cand.name} (${cand.jobTitle}, Bond ${cand.bond}/100).`, 'dating_dual');
+ toast(`Started dating ${cand.name}!`, 'good');
+ saveActive();
+ closeDatingModal();
+ }
+
+ function renderDatingModal() {
+ const box = document.getElementById('modal-dating-body');
+ if (!box || !state) return;
+ const c = getCountry(state.country);
+
+ // Active Interactive Date Views
+ if (dateSession) {
+ const cand = dateSession.cand;
+ const vibeObj = DATE_VIBE_MAP[cand.vibe] || DATE_VIBES[0];
+ const chem = dateSession.chem;
+ const chemCol = chem >= 75 ? 'var(--gold)' : (chem >= 50 ? 'var(--good)' : 'var(--warn)');
+ const portrait = renderPortraitSVG({ name: cand.name, age: cand.age, gender: cand.gender, country: cand.countryCode, birthCountry: cand.countryCode, appearance: cand.appearance }, 66, false);
+
+ const topCard = `
+ <div class="date-stage">
+ <div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:8px;">
+ <div class="portrait-frame" style="width:66px;height:66px;">${portrait}</div>
+ <div style="min-width:0;flex:1;">
+ <div class="row-wrap" style="margin-bottom:2px;">
+ <strong>${escapeHtml(cand.name)}</strong>
+ <span class="muted small">Age ${cand.age}</span>
+ </div>
+ <div class="muted small">${escapeHtml(cand.jobTitle)} • Hobby: ${cand.hobby}</div>
+ <div class="row-wrap" style="margin-top:4px;">
+ <span class="badge badge-pink">${vibeObj.icon} ${vibeObj.name}</span>
+ ${dateSession.venue ? `<span class="badge">${dateSession.venue.icon} ${dateSession.venue.name}</span>` : ''}
+ </div>
+ </div>
+ </div>
+ <div class="row small"><span>💘 Chemistry Meter</span><strong style="color:${chemCol};">${chem}%</strong></div>
+ <div class="bar-bg" style="margin-bottom:6px;"><div class="bar-fill" style="width:${chem}%;background:${chemCol};"></div></div>
+ <div class="date-quote">${escapeHtml(dateSession.lastLine)}</div>
+ </div>`;
+
+ let stepHtml = '';
+ if (dateSession.phase === 'venue') {
+ stepHtml = `
+ <div class="small muted" style="margin-bottom:6px;"><strong>Step 1 of 4 — Choose the Venue:</strong></div>
+ ${DATE_VENUES.map(v => {
+ const cost = getDateVenueCost(v, c);
+ return `<button type="button" class="btn" style="margin-bottom:7px;justify-content:space-between;" ${state.cash < cost ? 'disabled' : ''} onclick="pickDateVenue('${v.id}')">
+ <span>${v.icon} ${v.name}</span>
+ <span class="badge ${cost === 0 ? 'badge-good' : ''}">${cost === 0 ? 'Free' : money(cost)}</span>
+ </button>`;
+ }).join('')}`;
+ } else if (dateSession.phase === 'round1') {
+ stepHtml = `
+ <div class="small muted" style="margin-bottom:6px;"><strong>Round 1 of 3 — The Icebreaker:</strong></div>
+ <button type="button" class="btn btn-primary" style="margin-bottom:7px;" onclick="pickDateChoice('witty')">😄 Crack a witty, playful joke about the evening</button>
+ <button type="button" class="btn" style="margin-bottom:7px;" onclick="pickDateChoice('curious')">☕ Ask a genuine, curious question about their story</button>
+ <button type="button" class="btn btn-gold" onclick="pickDateChoice('bold')">✨ Give a bold, heartfelt compliment right away</button>`;
+ } else if (dateSession.phase === 'round2') {
+ const matchHobby = state.hobby && state.hobby === cand.hobby;
+ const matchMajor = cand.major && hasMajor(state, cand.major);
+ const synBtn = (matchHobby || matchMajor)
+ ? `<button type="button" class="btn btn-gold" style="margin-bottom:7px;" onclick="pickDateChoice('synergy')">✨ Bond over shared ${matchHobby ? state.hobby + ' hobby' : MAJOR_MAP[cand.major].short + ' degree'}! (+22% Chem)</button>`
+ : '';
+ stepHtml = `
+ <div class="small muted" style="margin-bottom:6px;"><strong>Round 2 of 3 — The Deep Cut:</strong></div>
+ ${synBtn}
+ <button type="button" class="btn btn-primary" style="margin-bottom:7px;" onclick="pickDateChoice('career')">💼 Dive into their work as a ${escapeHtml(cand.jobTitle)} &amp; ambitions</button>
+ <button type="button" class="btn btn-good" style="margin-bottom:7px;" onclick="pickDateChoice('dream')">🎨 Talk about ${cand.hobby}, favorite memories &amp; future dreams</button>
+ <button type="button" class="btn" onclick="pickDateChoice('light')">🍿 Keep things breezy with travel &amp; movie banter</button>`;
+ } else if (dateSession.phase === 'round3') {
+ stepHtml = `
+ <div class="small muted" style="margin-bottom:6px;"><strong>Round 3 of 3 — End-of-Night Move:</strong></div>
+ <button type="button" class="btn btn-gold" style="margin-bottom:7px;" onclick="pickDateChoice('spark')">💋 Go for a romantic spark (High reward at 58%+ Chem)</button>
+ <button type="button" class="btn btn-good" style="margin-bottom:7px;" onclick="pickDateChoice('warm')">🤗 Warm hug &amp; genuine promise to see them again</button>
+ <button type="button" class="btn" onclick="pickDateChoice('cool')">😎 Play it cool with a confident, teasing goodbye</button>`;
+ } else {
+ // result
+ const matched = chem >= 50;
+ const canFriend = !matched && state.social.length < 6;
+ stepHtml = matched
+ ? `<div class="card-sub" style="border-color:${chem >= 75 ? 'var(--gold)' : 'var(--good)'};text-align:center;">
+ <h3 style="margin-bottom:4px;">${chem >= 75 ? '🔥 Electric Spark!' : '💫 It’s a Match!'}</h3>
+ <p class="muted small" style="margin-bottom:8px;">You and <strong>${escapeHtml(cand.name)}</strong> are officially Partners (Starting Bond: <strong>${state.partner ? state.partner.bond : 65}/100</strong>)!</p>
+ <div class="small muted" style="margin-bottom:10px;">Marry later to combine finances (+${money(Math.round(cand.salary * 0.60))}/yr est. shared income).</div>
+ <button type="button" class="btn btn-gold" onclick="closeDatingModal()">❤️ Continue to Family</button>
+ </div>`
+ : `<div class="card-sub" style="text-align:center;">
+ <h3 style="margin-bottom:4px;">😅 No Romantic Spark</h3>
+ <p class="muted small" style="margin-bottom:10px;">Chemistry finished at <strong>${chem}%</strong> (need 50%+). ${canFriend ? 'You still got along well enough to stay friends!' : 'Better luck with your next match.'}</p>
+ <div class="${canFriend ? 'grid-2' : ''}">
+ ${canFriend ? `<button type="button" class="btn btn-good" onclick="addDateAsFriend()">🤝 Add as Friend (0 AP)</button>` : ''}
+ <button type="button" class="btn" onclick="closeDatingModal()">👋 Wish Them Well</button>
+ </div>
+ </div>`;
+ }
+
+ box.innerHTML = `
+ <div class="row" style="margin-bottom:10px;">
+ <h3 style="margin:0;">💘 First Date</h3>
+ <button type="button" class="btn btn-sm" onclick="closeDatingModal()">Close</button>
+ </div>
+ ${topCard}
+ ${stepHtml}`;
+ return;
+ }
+
+ // Match Browser View (0 AP)
+ const deck = ensureDatingDeck();
+ const pref = state.dating.pref || 'any';
+ const cardsHtml = deck.length
+ ? deck.map((cand, idx) => {
+ const vibeObj = DATE_VIBE_MAP[cand.vibe] || DATE_VIBES[0];
+ const port = renderPortraitSVG({ name: cand.name, age: cand.age, gender: cand.gender, country: cand.countryCode, birthCountry: cand.countryCode, appearance: cand.appearance }, 56, false);
+ const sharedHobby = state.hobby && state.hobby === cand.hobby;
+ const sharedMajor = cand.major && hasMajor(state, cand.major);
+ return `
+ <div class="card-sub">
+ <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:8px;">
+ <div class="portrait-frame" style="width:56px;height:56px;border-radius:13px;">${port}</div>
+ <div style="min-width:0;flex:1;">
+ <div class="row">
+ <strong>${escapeHtml(cand.name)}</strong>
+ <span class="muted small">Age ${cand.age}</span>
+ </div>
+ <div class="muted small">💼 ${escapeHtml(cand.jobTitle)} (~${moneyShort(cand.salary)}/yr)</div>
+ <div class="row-wrap" style="margin-top:4px;">
+ <span class="badge badge-pink">${vibeObj.icon} ${vibeObj.name}</span>
+ <span class="badge">${cand.hobby}</span>
+ ${sharedHobby || sharedMajor ? '<span class="badge badge-gold">✨ Shared Synergy</span>' : ''}
+ </div>
+ </div>
+ </div>
+ <div class="muted small" style="margin-bottom:8px;">${vibeObj.desc}</div>
+ <button type="button" class="btn btn-sm btn-primary" style="width:100%;" ${state.ap < 1 ? 'disabled' : ''} onclick="startInteractiveDate(${idx})">💘 Go on Date (1 AP)</button>
+ </div>`;
+ }).join('')
+ : `<div class="card-sub muted small">You've met everyone in this batch! Use a Reroll below or Age Up for new local matches.</div>`;
+
+ box.innerHTML = `
+ <div class="row" style="margin-bottom:8px;">
+ <h3 style="margin:0;">💘 Local Match Deck (${c.name})</h3>
+ <button type="button" class="btn btn-sm" onclick="closeDatingModal()">Close</button>
+ </div>
+ <div class="grid-3" style="margin-bottom:9px;">
+ <button type="button" class="btn btn-sm ${pref === 'F' ? 'btn-primary' : ''}" onclick="setDatingPref('F')">Women</button>
+ <button type="button" class="btn btn-sm ${pref === 'M' ? 'btn-primary' : ''}" onclick="setDatingPref('M')">Men</button>
+ <button type="button" class="btn btn-sm ${pref === 'any' ? 'btn-primary' : ''}" onclick="setDatingPref('any')">Everyone</button>
+ </div>
+ <div class="grid-2" style="margin-bottom:10px;">
+ <button type="button" class="btn btn-sm" ${state.dating.rerollsLeft <= 0 ? 'disabled' : ''} onclick="rerollDatingDeck()">🔄 Reroll (${state.dating.rerollsLeft}/2 left)</button>
+ <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 ? 'disabled' : ''} onclick="quickMatchPartner()">⚡ Quick Match (1 AP)</button>
+ </div>
+ <div style="max-height:58vh;overflow-y:auto;">${cardsHtml}</div>`;
+ }
+
  // ==================== ACCOUNT LEDGER & CASHFLOW ENGINE (0 AP) ====================
  function normalizeLedger(arr) {
  if (!Array.isArray(arr)) return [];
@@ -2404,6 +2962,8 @@
  // Adult income & expenses (Age 18+)
  if (nextAge >= 18) {
  if (!inPrison && st.salary > 0 && st.job) inc.push({ label: `💼 Salary (${st.job.title})`, amt: st.salary });
+ const spIncForecast = getSpouseSharedIncome(st);
+ if (!inPrison && spIncForecast.amt > 0) inc.push({ label: spIncForecast.label, amt: spIncForecast.amt });
  if (!inPrison && isServingMilitary(st)) inc.push({ label: '🪖 Military / Service Pay', amt: getMilitaryAnnualPay(st) });
  if (!inPrison && st.military && st.military.pension > 0) inc.push({ label: '🎖️ Military Pension', amt: st.military.pension });
  if (!inPrison && st.civic && st.civic.office) inc.push({ label: `🏛️ ${st.civic.office.title} Stipend`, amt: st.civic.office.stipend });
@@ -2744,6 +3304,8 @@
  s.rentals = normalizeRentals(s.rentals);
  s.fame = normalizeFame(s.fame);
  s.tourism = normalizeTourism(s.tourism);
+ s.dating = normalizeDating(s.dating, s.gender);
+ if (s.partner) s.partner = normalizePartner(s.partner, s.country, s.gender);
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -4191,7 +4753,7 @@
  hwWallet: false, macroIdx: 0, macroHint: false,
  heat: 0, record: false, violentRecord: false, cleanYears: 0, prisonYears: 0,
  traits: [innate], hobby: null, hobbySkill: 0, hobbyMonetized: false,
- conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({}), tourism: normalizeTourism({}),
+ conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({}), tourism: normalizeTourism({}), dating: normalizeDating({}, gender),
  elite, trustFund, trustStanding, crownApproval, sovereignStipend,
  royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
@@ -4255,7 +4817,9 @@
  function returnToStart() {
  stopFishLoop();
  fishSession = null;
+ dateSession = null;
  closeModal('modal-fishing');
+ closeModal('modal-dating');
  setBlockingModal(false);
  saveActive();
  refreshStartScreen();
@@ -5943,13 +6507,31 @@
 
  let partnerHtml = '';
  if (state.age < 18) partnerHtml = `<p class="muted small">Romantic relationships unlock at Age 18.</p>`;
- else if (!state.partner) partnerHtml = `<button type="button" class="btn btn-primary btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="findPartner()">💘 Date / Meet Partner (1 AP)</button>`;
- else {
+ else if (!state.partner) {
+ partnerHtml = `
+ <div class="grid-2">
+ <button type="button" class="btn btn-sm btn-primary" onclick="openDatingModal()">💘 Browse Matches (0 AP)</button>
+ <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="quickMatchPartner()">⚡ Quick Match (1 AP)</button>
+ </div>
+ <div class="muted small" style="margin-top:6px;">Interactive 3-round first dates (1 AP) • ${state.dating.rerollsLeft}/2 deck rerolls left this year.</div>`;
+ } else {
  const p = state.partner, fert = getFertilityOdds(), c = getCountry(state.country);
+ const vibeObj = DATE_VIBE_MAP[p.vibe] || DATE_VIBES[0];
+ const pPort = renderPortraitSVG({ name: p.name, age: p.age, gender: p.gender || 'F', country: p.countryCode || state.country, birthCountry: p.countryCode || state.country, appearance: p.appearance }, 54, false);
+ const sharedInc = getSpouseSharedIncome(state);
  partnerHtml = `
  <div class="card-sub">
- <div class="row"><strong>${p.name} (${p.married ? 'Spouse' : 'Partner'}, Age ${p.age})</strong><span class="badge">${p.bond}/100 Bond</span></div>
- <div class="muted small" style="margin:4px 0 8px;">Conception Odds: <strong>${fert.label}</strong>${p.prenup ? ' • 🛡️ Ironclad Prenup' : ''}</div>
+ <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:6px;">
+ <div class="portrait-frame" style="width:54px;height:54px;border-radius:13px;">${pPort}</div>
+ <div style="min-width:0;flex:1;">
+ <div class="row"><strong>${escapeHtml(p.name)} (${p.married ? 'Spouse' : 'Partner'}, Age ${p.age})</strong><span class="badge">${p.bond}/100 Bond</span></div>
+ <div class="muted small">💼 ${escapeHtml(p.jobTitle || 'Professional')} • ${vibeObj.icon} ${vibeObj.name} • ${p.hobby || 'Music'}</div>
+ </div>
+ </div>
+ <div class="muted small" style="margin:4px 0 8px;">
+ ${p.married && sharedInc.amt > 0 ? `<span style="color:var(--good);">💰 Shared Household Income: <strong>+${money(sharedInc.amt)}/yr</strong></span> • ` : (!p.married && p.salary > 0 ? `Est. Shared Income if Married: <strong>+${money(Math.round(p.salary * 0.60))}/yr</strong> • ` : '')}
+ Conception Odds: <strong>${fert.label}</strong>${p.prenup ? ' • 🛡️ Ironclad Prenup' : ''}
+ </div>
  <div class="row-wrap">
  <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="datePartner()">❤️ Quality Time (1 AP)</button>
  ${!p.married ? `<button type="button" class="btn btn-sm btn-good" ${state.ap < 1 || p.bond < 65 ? 'disabled' : ''} onclick="marryPartner()">💍 Marry (1 AP)</button>` : ''}
@@ -6166,8 +6748,11 @@
  function marryPartner() {
  if (state.ap < 1 || !state.partner || state.partner.bond < 65) return;
  state.ap -= 1; state.partner.married = true; state.happy = Math.min(100, state.happy + 14);
- if (state.elite === 'royal') { modStanding(state, 6); addJournal(`Celebrated a Royal Wedding with ${state.partner.name} (+6 Crown Approval)!`, 'elite_royal'); }
- else addJournal(`Married ${state.partner.name}!`);
+ const sh = getSpouseSharedIncome(state);
+ const incNote = sh.amt > 0 ? ` Combined household finances (+${money(sh.amt)}/yr shared income)!` : '';
+ if (state.elite === 'royal') { modStanding(state, 6); addJournal(`Celebrated a Royal Wedding with ${state.partner.name} (+6 Crown Approval)!${incNote}`, 'elite_royal'); }
+ else addJournal(`💍 Married ${state.partner.name}!${incNote}`, 'dating_dual');
+ toast(sh.amt > 0 ? `💍 Married ${state.partner.name}! +${money(sh.amt)}/yr shared income!` : `💍 Married ${state.partner.name}!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -7260,7 +7845,10 @@
  state.ap -= 2; state.cash -= cost;
  addLedger(`✈️ Migration to ${dest.name}`, -cost, 'expense');
  const samePool = getCountry(state.country).pool === dest.pool;
+ const oldTierM = tierMult(getCountry(state.country).tier);
  state.country = code; state.yearsAbroad = 0;
+ if (state.partner && state.partner.salary > 0) state.partner.salary = Math.max(3000, Math.round(state.partner.salary * (tierMult(dest.tier) / oldTierM)));
+ if (state.dating) state.dating.decks = {};
  state.fluency = samePool ? 90 : (elite ? 65 : 30);
  state.recertified = elite || (dest.tier <= getCountry(state.birthCountry).tier);
  state.job = null; state.salary = 0; state.privateInsurance = false;
@@ -7667,6 +8255,11 @@
  if (!inPrison && state.salary > 0 && state.job) {
  annualIn += state.salary;
  yrInc.push({ label: `💼 Salary (${state.job.title})`, amt: state.salary });
+ }
+ const spInc = getSpouseSharedIncome(state);
+ if (!inPrison && spInc.amt > 0) {
+ annualIn += spInc.amt;
+ yrInc.push({ label: spInc.label, amt: spInc.amt });
  }
  if (!inPrison && isServingMilitary(state)) {
  const mp = getMilitaryAnnualPay(state);
@@ -8186,6 +8779,7 @@
  state.yearCaps = createYearCaps();
  state.fishing.castsLeft = 5;
  if (state.tourism) state.tourism.excursion = null;
+ if (state.dating) { state.dating.rerollsLeft = 2; state.dating.decks = {}; }
  if (!inPrison) addJournal(`Turned ${state.age}.`);
 
  if (state.prisonYears === 0 && state.age === 13 && state.traits.length === 1) {
@@ -8562,7 +9156,9 @@
  function triggerDeath() {
  stopFishLoop();
  fishSession = null;
+ dateSession = null;
  closeModal('modal-fishing');
+ closeModal('modal-dating');
  closeModal('modal-event');
  const finalNet = netWorth(state), c = getCountry(state.country), dispName = getDisplayName(state);
  state.dynasty.push({ gen: state.gen, name: dispName, age: state.age, country: c.name, countryCode: c.code, gender: state.gender, elite: state.elite, reigning: state.reigning, appearance: _wbClone(state.appearance), net: finalNet });
@@ -9207,7 +9803,7 @@
  adoptPet, playWithPet, vetPet, rehomePet,
  runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
- bondParent, findPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, doFamilyOuting,
+ bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, doFamilyOuting,
  openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
  openFishopediaModal, setFishopediaRegion, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
