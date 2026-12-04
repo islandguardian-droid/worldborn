@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 10)</title>
+<title>Worldborn — Global Life Simulator (Wave 11A)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -201,6 +201,24 @@
  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), rgba(7, 12, 24, 0.92));
  border: 1px solid var(--border); border-radius: 10px; padding: 6px;
  }
+ .fish-card-art.shiny-card {
+ background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.28), rgba(56, 189, 248, 0.12) 55%, rgba(7, 12, 24, 0.95));
+ border: 1.5px solid var(--gold);
+ box-shadow: 0 0 14px rgba(245, 158, 11, 0.36);
+ }
+ .fish-stage.shiny-stage {
+ border-color: var(--gold);
+ box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+ }
+ .fish-art-btn {
+ padding: 6px; cursor: pointer; font-family: inherit;
+ transition: transform 0.08s;
+ }
+ .fish-art-btn:active { transform: scale(0.95); }
+ .badge-shiny {
+ background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.22));
+ color: #fde68a; border-color: rgba(251, 191, 36, 0.78);
+ }
  .badge-rarity-common { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.36); }
  .badge-rarity-uncommon { background: rgba(52, 211, 153, 0.16); color: #34d399; border-color: rgba(52, 211, 153, 0.42); }
  .badge-rarity-rare { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.48); }
@@ -315,7 +333,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 10 • 130 Life Events, Story Chains &amp; 180-Species Fishing</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 11A</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -2198,10 +2216,16 @@
  const entry = raw[id];
  if (!entry || typeof entry !== 'object') return;
  const bestLb = Math.max(0.1, Number(safeNum(entry.bestLb, 0).toFixed(1)));
+ const shinyCount = Math.max(0, Math.round(safeNum(entry.shinyCount, 0)));
+ const shinyBestLb = shinyCount > 0 ? Math.max(0.1, Number(safeNum(entry.shinyBestLb, bestLb).toFixed(1))) : 0;
+ const shinyCountry = shinyCount > 0 ? String(entry.shinyCountry || entry.country || 'Unknown').slice(0, 40) : '';
  out[id] = {
  bestLb,
  country: String(entry.country || 'Unknown').slice(0, 40),
- count: Math.max(1, Math.round(safeNum(entry.count, 1)))
+ count: Math.max(1, Math.round(safeNum(entry.count, 1))),
+ shinyCount,
+ shinyBestLb,
+ shinyCountry
  };
  });
  return out;
@@ -2215,19 +2239,93 @@
  window.Store.set('wb_fishopedia_v8', normalizeFishopedia(book));
  }
 
- function recordFishCatch(speciesId, weightLb, countryName) {
+ function getUniqueShinyCount(book) {
+ const b = book || getFishopedia();
+ return Object.keys(b).filter(id => b[id] && safeNum(b[id].shinyCount, 0) > 0).length;
+ }
+
+ function hasShinySense(book) {
+ return getUniqueShinyCount(book) >= 5;
+ }
+
+ function recordFishCatch(speciesId, weightLb, countryName, isShiny) {
  const book = getFishopedia();
+ const uniqueShiniesBefore = getUniqueShinyCount(book);
  const prev = book[speciesId];
  const isNew = !prev;
  const w = Math.max(0.1, Number(safeNum(weightLb, 1).toFixed(1)));
  const isPB = !prev || w > prev.bestLb;
+ const prevShinyCnt = prev ? safeNum(prev.shinyCount, 0) : 0;
+ const prevShinyBest = prev ? safeNum(prev.shinyBestLb, 0) : 0;
+ const isNewShiny = Boolean(isShiny && prevShinyCnt === 0);
+ const isShinyPB = Boolean(isShiny && (prevShinyCnt === 0 || w > prevShinyBest));
  book[speciesId] = {
  bestLb: isPB ? w : prev.bestLb,
  country: isPB ? countryName : prev.country,
- count: (prev ? prev.count : 0) + 1
+ count: (prev ? prev.count : 0) + 1,
+ shinyCount: prevShinyCnt + (isShiny ? 1 : 0),
+ shinyBestLb: isShinyPB ? w : prevShinyBest,
+ shinyCountry: isShinyPB ? countryName : (prev ? (prev.shinyCountry || '') : '')
  };
  saveFishopedia(book);
- return { isNew, isPB, totalUnlocked: Object.keys(book).length };
+ const uniqueShiniesAfter = getUniqueShinyCount(book);
+ return {
+ isNew,
+ isPB,
+ isFirstShinyEver: Boolean(isShiny && uniqueShiniesBefore === 0),
+ isNewShiny,
+ isShinyPB,
+ justUnlockedShinySense: Boolean(isShiny && uniqueShiniesBefore < 5 && uniqueShiniesAfter >= 5),
+ uniqueShinies: uniqueShiniesAfter,
+ totalUnlocked: Object.keys(book).length
+ };
+ }
+
+ function shiftShinyHex(hex, hueShift, minSat, lMin, lMax) {
+ const clean = String(hex || '#64748b').replace('#', '');
+ const r = parseInt(clean.slice(0, 2), 16) / 255;
+ const g = parseInt(clean.slice(2, 4), 16) / 255;
+ const b = parseInt(clean.slice(4, 6), 16) / 255;
+ if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return '#f59e0b';
+ const max = Math.max(r, g, b), min = Math.min(r, g, b);
+ let h = 0, s = 0;
+ let l = (max + min) / 2;
+ if (max !== min) {
+ const d = max - min;
+ s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+ if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+ else if (max === g) h = ((b - r) / d + 2) * 60;
+ else h = ((r - g) / d + 4) * 60;
+ }
+ // Dull-tone rescue for gray/olive/brown species so every Shiny is vivid
+ if (s < 0.14) h = (hueShift * 1.85) % 360;
+ else h = (h + hueShift) % 360;
+ if (s < 0.55) s = Math.max(minSat || 0.70, s + 0.42);
+ s = Math.max(0.25, Math.min(0.95, s));
+ l = Math.max(lMin || 0.36, Math.min(lMax || 0.68, l));
+
+ const c = (1 - Math.abs(2 * l - 1)) * s;
+ const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+ const m = l - c / 2;
+ let r1 = 0, g1 = 0, b1 = 0;
+ if (h < 60) { r1 = c; g1 = x; }
+ else if (h < 120) { r1 = x; g1 = c; }
+ else if (h < 180) { g1 = c; b1 = x; }
+ else if (h < 240) { g1 = x; b1 = c; }
+ else if (h < 300) { r1 = x; b1 = c; }
+ else { r1 = c; b1 = x; }
+ const toHex = (v) => Math.max(0, Math.min(255, Math.round((v + m) * 255))).toString(16).padStart(2, '0');
+ return '#' + toHex(r1) + toHex(g1) + toHex(b1);
+ }
+
+ function getShinyFishPalette(fish) {
+ const seed = hashStr(String(fish.id || fish.name) + ':shiny11a');
+ const hueShift = 135 + (seed % 81); // deterministic +135° to +215°
+ return {
+ main: shiftShinyHex(fish.colMain, hueShift, 0.72, 0.38, 0.60),
+ belly: shiftShinyHex(fish.colBelly, (hueShift + 24) % 360, 0.60, 0.72, 0.88),
+ fin: shiftShinyHex(fish.colFin, (hueShift + 38) % 360, 0.76, 0.32, 0.54)
+ };
  }
 
  function getTacklePrice(tier, c) {
@@ -2237,15 +2335,17 @@
  return Math.max(Math.round(t.basePrice * 0.25), Math.round(t.basePrice * m));
  }
 
- function renderFishSVG(sp, w, h, silhouette) {
+ function renderFishSVG(sp, w, h, silhouette, isShiny) {
  const fish = typeof sp === 'string' ? FISH_MAP[sp] : sp;
  if (!fish) return '';
  const uid = ++_svgUid;
  const width = w || 120, height = h || 64;
- const mainC = silhouette ? '#1e293b' : fish.colMain;
- const bellyC = silhouette ? '#152033' : fish.colBelly;
- const finC = silhouette ? '#0f172a' : fish.colFin;
- const strokeC = silhouette ? '#334155' : 'rgba(15,23,42,0.55)';
+ const shinyActive = Boolean(isShiny && !silhouette);
+ const sPal = shinyActive ? getShinyFishPalette(fish) : null;
+ const mainC = silhouette ? '#1e293b' : (shinyActive ? sPal.main : fish.colMain);
+ const bellyC = silhouette ? '#152033' : (shinyActive ? sPal.belly : fish.colBelly);
+ const finC = silhouette ? '#0f172a' : (shinyActive ? sPal.fin : fish.colFin);
+ const strokeC = silhouette ? '#334155' : (shinyActive ? 'rgba(253,224,71,0.55)' : 'rgba(15,23,42,0.55)');
 
  let bodyPath = '', dorsalFin = '', tailFin = '', pecFin = '', extraSvg = '';
  const sh = fish.shape;
@@ -2336,7 +2436,9 @@
  } else if (fish.pattern === 'scales') {
  patSvg = '<g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"><path d="M52 28 Q56 32 52 36"/><path d="M64 27 Q68 32 64 37"/><path d="M76 28 Q80 32 76 36"/><path d="M88 29 Q92 33 88 37"/></g>';
  } else if (fish.pattern === 'koi') {
- patSvg = '<ellipse cx="62" cy="29" rx="11" ry="6" fill="#ea580c" opacity="0.9"/><ellipse cx="86" cy="34" rx="8" ry="5" fill="#dc2626" opacity="0.88"/><circle cx="46" cy="35" r="4.5" fill="#1e293b" opacity="0.85"/>';
+ patSvg = shinyActive
+ ? '<ellipse cx="62" cy="29" rx="11" ry="6" fill="#facc15" opacity="0.94"/><ellipse cx="86" cy="34" rx="8" ry="5" fill="#a855f7" opacity="0.9"/><circle cx="46" cy="35" r="4.5" fill="#38bdf8" opacity="0.9"/>'
+ : '<ellipse cx="62" cy="29" rx="11" ry="6" fill="#ea580c" opacity="0.9"/><ellipse cx="86" cy="34" rx="8" ry="5" fill="#dc2626" opacity="0.88"/><circle cx="46" cy="35" r="4.5" fill="#1e293b" opacity="0.85"/>';
  }
  }
 
@@ -2360,8 +2462,10 @@
  ${patSvg}
  ${gillSvg}
  ${pecFin}
+ ${shinyActive ? '<path d="M44 21 L59 21 L44 50 L30 50 Z" fill="#ffffff" opacity="0.16"/>' : ''}
  ${extraSvg}
  ${eyeSvg}
+ ${shinyActive ? '<g><path d="M22 8 L24 14 L30 16 L24 18 L22 24 L20 18 L14 16 L20 14 Z" fill="#fcd34d" stroke="#f59e0b" stroke-width="0.6"/><path d="M112 9 L113.6 13.6 L118 15 L113.6 16.4 L112 21 L110.4 16.4 L106 15 L110.4 13.6 Z" fill="#ffffff" opacity="0.96"/><path d="M31 50 L32.5 54.5 L37 56 L32.5 57.5 L31 62 L29.5 57.5 L25 56 L29.5 54.5 Z" fill="#fde047" stroke="#f59e0b" stroke-width="0.5"/></g>' : ''}
  </svg>`;
  }
 
@@ -2370,6 +2474,7 @@
  let fishRafId = null;
  let fishopediaRegion = 'All';
  let fishopediaFilter = 'all';
+ let fishopediaArtMode = Object.create(null);
 
  function stopFishLoop() {
  if (fishRafId !== null) {
@@ -2423,13 +2528,16 @@
  const u = Math.pow(Math.random(), 1.35);
  const rawLb = chosen.minLb + (chosen.maxLb - chosen.minLb) * u;
  const weightLb = Math.max(0.1, Number(rawLb.toFixed(1)));
+ const shinyOdds = tackleTier >= 3 ? (1 / 350) : (1 / 500);
+ const isShiny = Math.random() < shinyOdds;
  return {
  species: chosen,
  weightLb,
  inPeak: chosen.peaks.includes(seasonId),
  weatherEvent: chosen.weatherReq ? WEATHER_MAP[chosen.weatherReq] : null,
  isSeasonLocked: Boolean(chosen.seasonReq),
- isApex: Boolean(chosen.weatherReq && chosen.seasonReq)
+ isApex: Boolean(chosen.weatherReq && chosen.seasonReq),
+ isShiny
  };
  }
 
@@ -2485,6 +2593,7 @@
  const zoneW = Math.min(42, rm.zone + tInfo.zoneBonus);
  const zoneStart = Math.round(12 + Math.random() * (76 - zoneW));
 
+ const senseUnlocked = hasShinySense();
  fishSession = {
  phase: 'meter', // 'meter' | 'caught' | 'escaped'
  species: roll.species,
@@ -2493,6 +2602,8 @@
  weatherEvent: roll.weatherEvent,
  isSeasonLocked: roll.isSeasonLocked,
  isApex: roll.isApex,
+ isShiny: Boolean(roll.isShiny),
+ senseActive: senseUnlocked,
  countryName: waters.countryName,
  hits: 0,
  missesLeft: 2,
@@ -2502,7 +2613,9 @@
  zoneStart,
  zoneW,
  lastTs: 0,
- feedback: 'Tap STRIKE when the bobber crosses the green zone! (3 hits to land)'
+ feedback: (roll.isShiny && senseUnlocked)
+ ? '✨ SHINY SENSE! Stay sharp — a shimmering Shiny is on the line! (3 hits to land)'
+ : 'Tap STRIKE when the bobber crosses the green zone! (3 hits to land)'
  };
 
  renderFishingModal();
@@ -2537,14 +2650,23 @@
  if (fishSession.hits >= 3) {
  stopFishLoop();
  fishSession.phase = 'caught';
- const rec = recordFishCatch(fishSession.species.id, fishSession.weightLb, fishSession.countryName);
+ const rec = recordFishCatch(fishSession.species.id, fishSession.weightLb, fishSession.countryName, fishSession.isShiny);
  fishSession.isNew = rec.isNew;
  fishSession.isPB = rec.isPB;
- fishSession.saleVal = calcFishSaleValue(fishSession.species, fishSession.weightLb, getCountry(state.country));
+ fishSession.isFirstShinyEver = rec.isFirstShinyEver;
+ fishSession.isNewShiny = rec.isNewShiny;
+ fishSession.isShinyPB = rec.isShinyPB;
+ fishSession.justUnlockedShinySense = rec.justUnlockedShinySense;
+ const baseSale = calcFishSaleValue(fishSession.species, fishSession.weightLb, getCountry(state.country));
+ fishSession.saleVal = fishSession.isShiny ? (baseSale * 3) : baseSale;
  state.fishing.totalCaught += 1;
- if (fishSession.isApex) modFame(12);
- else if (fishSession.species.rarity === 'Legendary') modFame(8);
- else if (fishSession.species.rarity === 'Trophy') modFame(4);
+ let fameGain = 0;
+ if (fishSession.isApex) fameGain += 12;
+ else if (fishSession.species.rarity === 'Legendary') fameGain += 8;
+ else if (fishSession.species.rarity === 'Trophy') fameGain += 4;
+ if (fishSession.isShiny) fameGain += 6;
+ if (fameGain > 0) modFame(fameGain);
+ fishSession.fameGain = fameGain;
  saveActive();
  renderFishingModal();
  return;
@@ -2574,20 +2696,27 @@
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
  const wt = fishSession.weightLb;
  const sale = fishSession.saleVal;
+ const isSh = Boolean(fishSession.isShiny);
+ const relStress = isSh ? Math.round(rm.stressDrop * 1.5) : rm.stressDrop;
+ const relHappy = isSh ? Math.round(rm.happyGain * 1.5) : rm.happyGain;
+ const shPrefix = isSh ? '✨ Shiny ' : '';
+ const extraTag = fishSession.isFirstShinyEver
+ ? ' [✨ SHINY DEX UNLOCKED!]'
+ : (fishSession.justUnlockedShinySense ? ' [✨ SHINY SENSE UNLOCKED!]' : (fishSession.isNewShiny ? ' [✨ NEW Shiny!]' : (fishSession.isNew ? ' [NEW Fishopedia Entry!]' : '')));
 
  if (action === 'sell') {
  state.cash += sale;
- addLedger(`🎣 Dock Sale: ${sp.name} (${wt} lb)`, sale, 'fishing');
+ addLedger(`🎣 Dock Sale: ${shPrefix}${sp.name} (${wt} lb)`, sale, 'fishing');
  state.fishing.totalEarned += sale;
- state.happy = Math.min(100, state.happy + 3);
- addJournal(`🎣 Caught a ${wt} lb ${sp.name} (${sp.rarity}) in ${fishSession.countryName} and sold it at the dock for ${money(sale)}!${fishSession.isNew ? ' [NEW Fishopedia Entry!]' : ''}`, 'fishing_global');
- toast(`Sold ${sp.name} (${wt} lb) for ${money(sale)}!`, sp.rarity === 'Legendary' || sp.rarity === 'Trophy' ? 'gold' : 'good');
+ state.happy = Math.min(100, state.happy + (isSh ? 8 : 3));
+ addJournal(`🎣 Caught a ${wt} lb ${shPrefix}${sp.name} (${sp.rarity}) in ${fishSession.countryName} and sold it at the dock for ${money(sale)}!${extraTag}`, 'fishing_global');
+ toast(`Sold ${shPrefix}${sp.name} (${wt} lb) for ${money(sale)}!`, isSh || sp.rarity === 'Legendary' || sp.rarity === 'Trophy' ? 'gold' : 'good');
  } else {
- state.stress = Math.max(0, state.stress - rm.stressDrop);
- state.happy = Math.min(100, state.happy + rm.happyGain);
+ state.stress = Math.max(0, state.stress - relStress);
+ state.happy = Math.min(100, state.happy + relHappy);
  if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
- addJournal(`🌊 Caught & released a ${wt} lb ${sp.name} (${sp.rarity}) in ${fishSession.countryName} (-${rm.stressDrop} Stress, +${rm.happyGain} Happy).${fishSession.isNew ? ' [NEW Fishopedia Entry!]' : ''}`, 'fishing_global');
- toast(`Released ${sp.name} (-${rm.stressDrop} Stress, +${rm.happyGain} Happy)!`, 'good');
+ addJournal(`🌊 Caught & released a ${wt} lb ${shPrefix}${sp.name} (${sp.rarity}) in ${fishSession.countryName} (-${relStress} Stress, +${relHappy} Happy).${extraTag}`, 'fishing_global');
+ toast(`Released ${shPrefix}${sp.name} (-${relStress} Stress, +${relHappy} Happy)!`, isSh ? 'gold' : 'good');
  }
 
  fishSession = null;
@@ -2620,55 +2749,68 @@
  const zX = ((fishSession.zoneStart / 100) * 284 + 8).toFixed(1);
  const zW = ((fishSession.zoneW / 100) * 284).toFixed(1);
  const curX = ((fishSession.cursor / 100) * 284 + 8).toFixed(1);
- const zoneColor = fishSession.species.rarity === 'Legendary' ? '#f59e0b' : (fishSession.species.rarity === 'Trophy' ? '#a78bfa' : '#34d399');
+ const showShinyMeter = Boolean(fishSession.isShiny && fishSession.senseActive);
+ const zoneColor = showShinyMeter ? '#f59e0b' : (fishSession.species.rarity === 'Legendary' ? '#f59e0b' : (fishSession.species.rarity === 'Trophy' ? '#a78bfa' : '#34d399'));
+ const dotColor = showShinyMeter ? '#fcd34d' : '#38bdf8';
  const pips = [0, 1, 2].map(i => `<span class="fish-pip ${i < fishSession.hits ? 'hit' : ''}">${i < fishSession.hits ? '✓' : (i + 1)}</span>`).join('');
+ const biteLabel = showShinyMeter
+ ? `✨ SHINY ${fishSession.isApex ? '⚡ APEX' : fishSession.species.rarity.toUpperCase()} BITE!`
+ : `${fishSession.isApex ? '⚡ APEX LEGENDARY BITE!' : fishSession.species.rarity + ' Bite!'}${!fishSession.isApex && fishSession.weatherEvent ? ' • ' + fishSession.weatherEvent.icon + ' Weather' : (!fishSession.isApex && fishSession.isSeasonLocked ? ' • ' + season.icon + ' Season Exclusive' : (!fishSession.isApex && fishSession.inPeak ? ' • ' + season.icon + ' Peak' : ''))}`;
  bodyHtml = `
- <div class="fish-stage">
+ <div class="fish-stage ${showShinyMeter ? 'shiny-stage' : ''}">
  <div class="row" style="margin-bottom:8px;">
- <span class="badge ${rm.cls}">${fishSession.isApex ? '⚡ APEX LEGENDARY BITE!' : fishSession.species.rarity + ' Bite!'}${!fishSession.isApex && fishSession.weatherEvent ? ' • ' + fishSession.weatherEvent.icon + ' Weather' : (!fishSession.isApex && fishSession.isSeasonLocked ? ' • ' + season.icon + ' Season Exclusive' : (!fishSession.isApex && fishSession.inPeak ? ' • ' + season.icon + ' Peak' : ''))}</span>
+ <span class="badge ${showShinyMeter ? 'badge-shiny' : rm.cls}">${biteLabel}</span>
  <span class="small muted">Line Slack: <strong>${fishSession.missesLeft}/2</strong></span>
  </div>
  <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px;">${pips}</div>
  <div class="fish-meter-wrap">
  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 46" style="width:100%;height:46px;display:block;">
- <rect x="8" y="12" width="284" height="22" rx="11" fill="#070c18" stroke="#263554" stroke-width="2"/>
- <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="${zoneColor}" opacity="0.45"/>
- <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="none" stroke="${zoneColor}" stroke-width="2"/>
+ <rect x="8" y="12" width="284" height="22" rx="11" fill="#070c18" stroke="${showShinyMeter ? '#f59e0b' : '#263554'}" stroke-width="2"/>
+ <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="${zoneColor}" opacity="${showShinyMeter ? '0.62' : '0.45'}"/>
+ <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="none" stroke="${showShinyMeter ? '#fde68a' : zoneColor}" stroke-width="2"/>
  <line id="fish-cursor" x1="${curX}" y1="6" x2="${curX}" y2="40" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
- <circle id="fish-cursor-dot" cx="${curX}" cy="23" r="5" fill="#38bdf8" stroke="#f8fafc" stroke-width="1.5"/>
+ <circle id="fish-cursor-dot" cx="${curX}" cy="23" r="5" fill="${dotColor}" stroke="#f8fafc" stroke-width="1.5"/>
  </svg>
  </div>
- <div class="small" style="text-align:center;margin-bottom:10px;color:#cbd5e1;">${fishSession.feedback}</div>
- <button type="button" class="btn btn-primary" style="padding:15px;font-size:1.05rem;touch-action:manipulation;" onclick="tapFishingMeter()">🎣 STRIKE / REEL IN!</button>
+ <div class="small" style="text-align:center;margin-bottom:10px;color:${showShinyMeter ? '#fde68a' : '#cbd5e1'};">${fishSession.feedback}</div>
+ <button type="button" class="btn ${showShinyMeter ? 'btn-gold' : 'btn-primary'}" style="padding:15px;font-size:1.05rem;touch-action:manipulation;" onclick="tapFishingMeter()">🎣 STRIKE / REEL IN!</button>
  </div>`;
  } else if (fishSession && fishSession.phase === 'caught') {
  const sp = fishSession.species;
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
  const kg = (fishSession.weightLb * 0.4536).toFixed(1);
+ const isSh = Boolean(fishSession.isShiny);
+ const relStress = isSh ? Math.round(rm.stressDrop * 1.5) : rm.stressDrop;
+ const relHappy = isSh ? Math.round(rm.happyGain * 1.5) : rm.happyGain;
  bodyHtml = `
- <div class="fish-stage" style="text-align:center;">
+ <div class="fish-stage ${isSh ? 'shiny-stage' : ''}" style="text-align:center;">
  <div class="row-wrap" style="justify-content:center;margin-bottom:8px;">
+ ${isSh ? '<span class="badge badge-shiny">✨ SHINY!</span>' : ''}
  <span class="badge ${rm.cls}">${sp.rarity}</span>
  ${fishSession.isNew ? '<span class="badge badge-gold">✨ NEW SPECIES!</span>' : ''}
  ${!fishSession.isNew && fishSession.isPB ? '<span class="badge badge-good">🏆 NEW PERSONAL BEST!</span>' : ''}
- ${fishSession.isApex ? `<span class="badge badge-gold">⚡ APEX GIANT (+12 Fame)!</span>` : ''}
+ ${fishSession.isApex ? `<span class="badge badge-gold">⚡ APEX GIANT!</span>` : ''}
+ ${fishSession.fameGain > 0 ? `<span class="badge badge-gold">+${fishSession.fameGain} Fame</span>` : ''}
  ${fishSession.weatherEvent ? `<span class="badge badge-bad">${fishSession.weatherEvent.icon} ${fishSession.weatherEvent.name}</span>` : ''}
  ${fishSession.isSeasonLocked ? `<span class="badge ${season.badgeCls}">${season.icon} ${season.name} Exclusive</span>` : (fishSession.inPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak Catch</span>` : '')}
  </div>
- <div class="fish-card-art" style="margin:0 auto 10px;max-width:210px;">${renderFishSVG(sp, 180, 96, false)}</div>
- <h3 style="margin-bottom:3px;">${sp.name}</h3>
+ ${fishSession.isFirstShinyEver ? '<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fde68a;"><strong>✨ SHINY DISCOVERY!</strong> You landed your very first Shiny Fish — the <strong>Shiny Dex</strong> is now unlocked in your Fishopedia!</div>' : ''}
+ ${!fishSession.isFirstShinyEver && fishSession.justUnlockedShinySense ? '<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fde68a;"><strong>✨ SHINY SENSE UNLOCKED!</strong> With 5 unique Shinies landed, future Shiny bites will shimmer gold on the reel meter!</div>' : ''}
+ <div class="fish-card-art ${isSh ? 'shiny-card' : ''}" style="margin:0 auto 10px;max-width:210px;">${renderFishSVG(sp, 180, 96, false, isSh)}</div>
+ <h3 style="margin-bottom:3px;">${isSh ? '✨ Shiny ' : ''}${sp.name}</h3>
  <div class="small muted" style="margin-bottom:12px;">Weight: <strong style="color:var(--text);">${fishSession.weightLb} lb</strong> (${kg} kg) • Caught in ${fishSession.countryName}</div>
  <div class="grid-2">
- <button type="button" class="btn btn-gold" onclick="resolveFishCatch('sell')">💰 Keep &amp; Sell (+${money(fishSession.saleVal)})</button>
- <button type="button" class="btn btn-good" onclick="resolveFishCatch('release')">🌊 Release (-${rm.stressDrop} Stress, +${rm.happyGain} Happy)</button>
+ <button type="button" class="btn btn-gold" onclick="resolveFishCatch('sell')">💰 Keep &amp; Sell (${isSh ? '3× • ' : ''}+${money(fishSession.saleVal)})</button>
+ <button type="button" class="btn btn-good" onclick="resolveFishCatch('release')">🌊 Release (-${relStress} Stress, +${relHappy} Happy)</button>
  </div>
  </div>`;
  } else if (fishSession && fishSession.phase === 'escaped') {
  const rm = FISH_RARITY_META[fishSession.species.rarity] || FISH_RARITY_META.Common;
+ const showShinyEscape = Boolean(fishSession.isShiny && fishSession.senseActive);
  bodyHtml = `
- <div class="fish-stage" style="text-align:center;">
- <div class="badge ${rm.cls}" style="margin-bottom:6px;">${fishSession.species.rarity} Bite Lost</div>
- <h3 style="margin-bottom:6px;">💦 The Fish Got Away!</h3>
+ <div class="fish-stage ${showShinyEscape ? 'shiny-stage' : ''}" style="text-align:center;">
+ <div class="badge ${showShinyEscape ? 'badge-shiny' : rm.cls}" style="margin-bottom:6px;">${showShinyEscape ? '✨ Shiny ' : ''}${fishSession.species.rarity} Bite Lost</div>
+ <h3 style="margin-bottom:6px;">💦 ${showShinyEscape ? 'A Shimmering Shiny Got Away!' : 'The Fish Got Away!'}</h3>
  <p class="muted small" style="margin-bottom:12px;">Your line snapped before you could land 3 clean strikes. Upgrade your Tackle Tier to widen the sweet spot.</p>
  <button type="button" class="btn btn-primary" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">🎣 Cast Again (${waters.isExcursion ? waters.castsLeft + ' Excursion left' : waters.castsLeft + '/4 left'} • 0 AP)</button>
  </div>`;
@@ -2702,7 +2844,7 @@
  <div class="muted small">${nextTackle.desc}</div>
  </div>
  <button type="button" class="btn btn-sm btn-gold" ${state.cash < nextPrice ? 'disabled' : ''} onclick="buyTackleTier(${nextTackle.tier})">${money(nextPrice)} (0 AP)</button>
- </div>` : '<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;">🚤 Max Tackle Equipped: Offshore Charter Pass (+12% sweet spot, 3.2× Rare+ odds)!</div>'}`;
+ </div>` : `<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;">🚤 Max Tackle Equipped: Offshore Charter Pass (+12% sweet spot, 3.2× Rare+ odds${getUniqueShinyCount(book) > 0 ? ', ✨ 1/350 Shiny odds' : ''})!</div>`}`;
  }
 
  box.innerHTML = `
@@ -2728,15 +2870,17 @@
  return `<div class="card"><h3>🎣 Global Fishing Dock</h3><p class="muted small">Fishing unlocks at Age 6 (0 AP, 4 casts per year, 180 global species including season-locked, weather-exclusive &amp; 6 Apex giants).</p></div>`;
  }
 
+ const shinyUnlocked = getUniqueShinyCount(book) > 0;
  const tackleHtml = TACKLE_TIERS.map(t => {
  const owned = state.fishing.tackleTier >= t.tier;
  const current = state.fishing.tackleTier === t.tier;
  const isNext = state.fishing.tackleTier + 1 === t.tier;
  const price = getTacklePrice(t.tier, c);
+ const tDesc = (t.tier === 3 && shinyUnlocked) ? (t.desc + ' ✨ Boosts Shiny odds to 1/350.') : t.desc;
  return `<div class="card-sub row">
  <div>
  <strong>${t.icon} ${t.name}</strong> ${current ? '<span class="badge badge-good">Equipped</span>' : ''}
- <div class="muted small">${t.desc}</div>
+ <div class="muted small">${tDesc}</div>
  </div>
  ${owned
  ? `<span class="badge">${current ? 'Active' : 'Owned'}</span>`
@@ -2835,9 +2979,21 @@
  renderFishopediaModal();
  }
 
+ function toggleFishArt(speciesId) {
+ const book = getFishopedia();
+ const rec = book[speciesId];
+ if (!rec || safeNum(rec.shinyCount, 0) <= 0) return;
+ fishopediaArtMode[speciesId] = fishopediaArtMode[speciesId] === 'normal' ? 'shiny' : 'normal';
+ renderFishopediaModal();
+ }
+
  function renderFishopediaModal() {
  const book = getFishopedia();
  const totalUnlocked = Object.keys(book).length;
+ const uniqueShinies = getUniqueShinyCount(book);
+ const shinyUnlocked = uniqueShinies > 0;
+ if (!shinyUnlocked && fishopediaFilter === 'shiny') fishopediaFilter = 'all';
+
  const totEl = document.getElementById('fishopedia-total');
  if (totEl) totEl.textContent = totalUnlocked;
 
@@ -2845,9 +3001,13 @@
  const sumEl = document.getElementById('fishopedia-summary');
  if (sumEl) {
  const pct = Math.round((totalUnlocked / FISH_SPECIES.length) * 100);
+ const shinyPct = Math.round((uniqueShinies / FISH_SPECIES.length) * 100);
  sumEl.innerHTML = `
  <div class="row small"><span>Global Collection${masteredRegs > 0 ? ` • 🏆 ${masteredRegs}/6 Master Angler` : ''}</span><strong>${totalUnlocked}/180 (${pct}%)</strong></div>
- <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>`;
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>
+ ${shinyUnlocked ? `
+ <div class="row small" style="margin-top:8px;"><span style="color:#fde68a;">✨ Shiny Dex${uniqueShinies >= 5 ? ' • ✨ Shiny Sense Active' : ''}</span><strong style="color:#fcd34d;">${uniqueShinies}/180 (${shinyPct}%)</strong></div>
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${shinyPct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>` : ''}`;
  }
 
  const tabRegs = ['All'].concat(REGIONS);
@@ -2855,10 +3015,10 @@
  if (tabsEl) {
  tabsEl.innerHTML = tabRegs.map(r => {
  const cnt = r === 'All'
- ? totalUnlocked
- : FISH_SPECIES.filter(f => f[2] === r && book[f[0]]).length;
+ ? (fishopediaFilter === 'shiny' ? uniqueShinies : totalUnlocked)
+ : FISH_SPECIES.filter(f => f[2] === r && book[f[0]] && (fishopediaFilter !== 'shiny' || safeNum(book[f[0]].shinyCount, 0) > 0)).length;
  const max = r === 'All' ? 180 : 30;
- const trophy = (r !== 'All' && cnt >= 30) ? ' 🏆' : '';
+ const trophy = (r !== 'All' && fishopediaFilter !== 'shiny' && cnt >= 30) ? ' 🏆' : ((r !== 'All' && fishopediaFilter === 'shiny' && cnt >= 30) ? ' ✨' : '');
  return `<button type="button" class="sub-tab ${fishopediaRegion === r ? 'active' : ''}" onclick="setFishopediaRegion('${r}')">${r} (${cnt}/${max})${trophy}</button>`;
  }).join('');
  }
@@ -2870,6 +3030,7 @@
  { id:'apex', label:'⚡ Apex (6)' },
  { id:'uncaught', label:'🔒 Uncaught' }
  ];
+ if (shinyUnlocked) filterDefs.push({ id:'shiny', label:`✨ Shiny (${uniqueShinies})` });
  const fltEl = document.getElementById('fishopedia-filters');
  if (fltEl) {
  fltEl.innerHTML = filterDefs.map(fd => `<button type="button" class="sub-tab ${fishopediaFilter === fd.id ? 'active' : ''}" onclick="setFishopediaFilter('${fd.id}')">${fd.label}</button>`).join('');
@@ -2895,6 +3056,7 @@
 
  listEl.innerHTML = items.map(sp => {
  const rec = book[sp.id];
+ const hasShiny = Boolean(rec && safeNum(rec.shinyCount, 0) > 0);
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
  const peakText = sp.peaks.map(pid => {
  const sObj = SEASONS.find(x => x.id === pid);
@@ -2924,19 +3086,46 @@
  ? `Cast in ${sp.region} specifically during ${szMeta.icon} ${szMeta.name} (0 AP).`
  : `Travel to ${sp.region} and cast at the Fishing Dock (0 AP).`));
 
+ if (fishopediaFilter === 'shiny') {
  return `
- <div class="card-sub row" style="justify-content:flex-start;gap:10px;opacity:${rec ? 1 : 0.62};${isApex && rec ? 'border-color:var(--gold);' : ''}">
- <div class="fish-card-art" style="width:82px;height:48px;flex-shrink:0;">${renderFishSVG(sp, 72, 40, !rec)}</div>
+ <div class="card-sub row" style="justify-content:flex-start;gap:10px;opacity:${hasShiny ? 1 : 0.58};${hasShiny ? 'border-color:var(--gold);' : ''}">
+ <div class="fish-card-art ${hasShiny ? 'shiny-card' : ''}" style="width:82px;height:48px;flex-shrink:0;">${renderFishSVG(sp, 72, 40, !hasShiny, hasShiny)}</div>
+ <div style="min-width:0;flex:1;">
+ <div class="row-wrap" style="margin-bottom:2px;">
+ <strong>${hasShiny ? '✨ ' + sp.name : (rec ? sp.name + ' ☆' : '??? ☆')}</strong>
+ <span class="badge ${rm.cls}">${sp.rarity}</span>
+ ${hasShiny ? `<span class="badge badge-shiny">✨ ${rec.shinyCount}×</span>` : ''}
+ ${condTag}
+ </div>
+ <div class="muted small">${sp.region} • ${condLine}</div>
+ ${hasShiny
+ ? `<div class="small" style="color:#fcd34d;">✨ Shiny PB: <strong>${rec.shinyBestLb} lb</strong> • Country: <strong>${escapeHtml(rec.shinyCountry)}</strong></div>`
+ : `<div class="muted small">Uncaught Shiny variant • Cast in ${sp.region} (1/500 odds; 1/350 w/ Offshore Charter Pass).</div>`}
+ </div>
+ </div>`;
+ }
+
+ const showShinyArt = hasShiny && fishopediaArtMode[sp.id] !== 'normal';
+ const artInner = renderFishSVG(sp, 72, 40, !rec, showShinyArt);
+ const artBox = hasShiny
+ ? `<button type="button" class="fish-card-art fish-art-btn ${showShinyArt ? 'shiny-card' : ''}" style="width:82px;height:48px;flex-shrink:0;" onclick="toggleFishArt('${sp.id}')" title="Tap to toggle Shiny / Normal art (0 AP)">${artInner}</button>`
+ : `<div class="fish-card-art" style="width:82px;height:48px;flex-shrink:0;">${artInner}</div>`;
+
+ return `
+ <div class="card-sub row" style="justify-content:flex-start;gap:10px;opacity:${rec ? 1 : 0.62};${(hasShiny || (isApex && rec)) ? 'border-color:var(--gold);' : ''}">
+ ${artBox}
  <div style="min-width:0;flex:1;">
  <div class="row-wrap" style="margin-bottom:2px;">
  <strong>${rec ? sp.name : '??? (Uncaught)'}</strong>
  <span class="badge ${rm.cls}">${sp.rarity}</span>
+ ${hasShiny ? `<span class="badge badge-shiny">✨ Shiny (${rec.shinyCount}×)</span>` : ''}
  ${condTag}
  </div>
  <div class="muted small">${sp.region} • ${condLine}</div>
  ${rec
  ? `<div class="small" style="color:var(--good);">Personal Best: <strong>${rec.bestLb} lb</strong> • Country: <strong>${escapeHtml(rec.country)}</strong> • Caught: ${rec.count}×</div>`
  : `<div class="muted small">${uncaughtHint}</div>`}
+ ${hasShiny ? `<div class="small" style="color:#fcd34d;">✨ Shiny PB: <strong>${rec.shinyBestLb} lb</strong> (${escapeHtml(rec.shinyCountry)}) • Tap fish art to toggle</div>` : ''}
  </div>
  </div>`;
  }).join('');
@@ -12104,7 +12293,7 @@
 
  function buildBackupPayload() {
  return JSON.stringify({
- v: 10,
+ v: 11,
  eventCadence,
  atlas: window.Store.getChain(['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'], []),
  saved: window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []),
@@ -12118,7 +12307,7 @@
  function downloadBackup() {
  const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
  const a = document.createElement('a');
- a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v10.json'; a.click();
+ a.href = URL.createObjectURL(blob); a.download = 'worldborn-backup-v11a.json'; a.click();
  toast('Backup file downloaded!', 'good');
  }
 
@@ -12165,14 +12354,21 @@
  const inF = normalizeFishopedia(data.fishopedia || {});
  const mergedF = Object.assign({}, curF);
  Object.keys(inF).forEach(id => {
- if (!mergedF[id] || inF[id].bestLb > mergedF[id].bestLb) {
- mergedF[id] = {
- bestLb: inF[id].bestLb,
- country: inF[id].country,
- count: (mergedF[id] ? mergedF[id].count : 0) + inF[id].count
- };
+ const ex = mergedF[id];
+ const inc = inF[id];
+ if (!ex) {
+ mergedF[id] = inc;
  } else {
- mergedF[id].count = Math.max(mergedF[id].count, inF[id].count);
+ const pickIncNorm = inc.bestLb > ex.bestLb;
+ const pickIncSh = inc.shinyBestLb > safeNum(ex.shinyBestLb, 0);
+ mergedF[id] = {
+ bestLb: pickIncNorm ? inc.bestLb : ex.bestLb,
+ country: pickIncNorm ? inc.country : ex.country,
+ count: Math.max(ex.count, inc.count),
+ shinyCount: Math.max(safeNum(ex.shinyCount, 0), safeNum(inc.shinyCount, 0)),
+ shinyBestLb: pickIncSh ? inc.shinyBestLb : safeNum(ex.shinyBestLb, 0),
+ shinyCountry: pickIncSh ? inc.shinyCountry : (ex.shinyCountry || inc.shinyCountry || '')
+ };
  }
  });
  saveFishopedia(mergedF);
@@ -12213,7 +12409,7 @@
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
  bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, bondSibling, bondGrandkid, setWillMode, setWillSoleHeir, setWillCharity, toggleWillBizPass, toggleDisasterIns, doDisasterRelief, doFamilyOuting,
  openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
- openFishopediaModal, setFishopediaRegion, setFishopediaFilter, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
+ openFishopediaModal, setFishopediaRegion, setFishopediaFilter, toggleFishArt, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
  setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
  commitCrime, resolveTrial, expungeRecord, prisonAct,
