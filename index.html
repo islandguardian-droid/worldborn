@@ -242,6 +242,14 @@
  font-size: 0.84rem; color: #e2e8f0; font-style: italic;
  }
  .badge-pink { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.45); }
+ .g-tag {
+ display: inline-flex; align-items: center; gap: 2px;
+ padding: 1px 6px; border-radius: 999px;
+ font-size: 0.69rem; font-weight: 700; line-height: 1.3;
+ vertical-align: middle; white-space: nowrap;
+ }
+ .g-m { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
+ .g-f { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; border: 1px solid rgba(244, 114, 182, 0.45); }
 </style>
 </head>
 <body>
@@ -2709,6 +2717,7 @@
  state.social.push({
  id: Date.now() + Math.random(),
  name: cand.name,
+ gender: cand.gender || inferGenderFromPerson(cand),
  role: 'Friend',
  age: cand.age,
  bond: 56,
@@ -2756,6 +2765,7 @@
  <div style="min-width:0;flex:1;">
  <div class="row-wrap" style="margin-bottom:2px;">
  <strong>${escapeHtml(cand.name)}</strong>
+ ${genderTag(cand.gender)}
  <span class="muted small">Age ${cand.age}</span>
  </div>
  <div class="muted small">${escapeHtml(cand.jobTitle)} • Hobby: ${cand.hobby}</div>
@@ -2851,7 +2861,7 @@
  <div class="portrait-frame" style="width:56px;height:56px;border-radius:13px;">${port}</div>
  <div style="min-width:0;flex:1;">
  <div class="row">
- <strong>${escapeHtml(cand.name)}</strong>
+ <span><strong>${escapeHtml(cand.name)}</strong> ${genderTag(cand.gender)}</span>
  <span class="muted small">Age ${cand.age}</span>
  </div>
  <div class="muted small">💼 ${escapeHtml(cand.jobTitle)} (~${moneyShort(cand.salary)}/yr)</div>
@@ -3305,6 +3315,12 @@
  s.tourism = normalizeTourism(s.tourism);
  s.dating = normalizeDating(s.dating, s.gender);
  if (s.partner) s.partner = normalizePartner(s.partner, s.country, s.gender);
+ s.parents.forEach(p => { if (p && !p.gender) p.gender = inferGenderFromPerson(p); });
+ s.kids.forEach(k => {
+ if (k && !k.gender) k.gender = inferGenderFromPerson(k);
+ if (k && k.coParent && !k.coParent.gender) k.coParent.gender = inferGenderFromPerson(k.coParent);
+ });
+ s.social.forEach(n => { if (n && !n.gender) n.gender = inferGenderFromPerson(n); });
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -3605,6 +3621,29 @@
  }
 
  // ==================== WAVE 7A: RETIREMENT, VEHICLES & PETS HELPERS ====================
+
+ function inferGenderFromPerson(p) {
+ if (!p || typeof p !== 'object') return 'M';
+ if (p.gender === 'M' || p.gender === 'F') return p.gender;
+ const role = String(p.role || '').toLowerCase();
+ if (role === 'mother' || role === 'royal consort') return 'F';
+ if (role === 'father' || role === 'reigning monarch') return 'M';
+ const first = String(p.firstName || (p.name || '').split(' ')[0] || '').toLowerCase();
+ if (first) {
+ for (let i = 0; i < POOLS.length; i++) {
+ if (POOLS[i].f.some(x => x.toLowerCase() === first)) return 'F';
+ if (POOLS[i].m.some(x => x.toLowerCase() === first)) return 'M';
+ }
+ }
+ return (hashStr(p.name || 'wb') % 2 === 0) ? 'M' : 'F';
+ }
+
+ function genderTag(g, full) {
+ const isF = g === 'F';
+ const txt = full ? (isF ? '♀ Female' : '♂ Male') : (isF ? '♀ F' : '♂ M');
+ return `<span class="g-tag ${isF ? 'g-f' : 'g-m'}">${txt}</span>`;
+ }
+
  function escapeHtml(str) {
  return String(str || '')
  .split('&').join('&amp;')
@@ -4519,7 +4558,8 @@
  if (active && active.name) {
  const prefix = (active.elite === 'royal' && active.royalTitle) ? `👑 ${active.royalTitle} ` : (active.elite === 'rich' ? '💎 ' : '');
  resBtn.style.display = 'inline-flex';
- resBtn.textContent = `▶️ Resume: ${prefix}${active.name} (Age ${active.age}, ${getCountry(active.country).name})`;
+ const agSym = active.gender === 'F' ? '♀' : '♂';
+ resBtn.textContent = `▶️ Resume: ${prefix}${active.name} (${agSym} • Age ${active.age}, ${getCountry(active.country).name})`;
  } else {
  resBtn.style.display = 'none';
  }
@@ -4687,8 +4727,8 @@
  const mother = genPersonName(c.pool, 'F', nm.last, [nm.first]);
  const father = genPersonName(c.pool, 'M', nm.last, [nm.first, mother.first]);
  parentsArr = [
- { name: mother.full, role: elite === 'royal' ? 'Royal Consort' : 'Mother', age: 28, bond: 85, alive: true, needsCare: false, reigning: false },
- { name: father.full, role: elite === 'royal' ? 'Reigning Monarch' : 'Father', age: 31, bond: 82, alive: true, needsCare: false, reigning: elite === 'royal' }
+ { name: mother.full, gender: 'F', role: elite === 'royal' ? 'Royal Consort' : 'Mother', age: 28, bond: 85, alive: true, needsCare: false, reigning: false },
+ { name: father.full, gender: 'M', role: elite === 'royal' ? 'Reigning Monarch' : 'Father', age: 31, bond: 82, alive: true, needsCare: false, reigning: elite === 'royal' }
  ];
  }
 
@@ -4904,8 +4944,7 @@
 
  const portEl = document.getElementById('hdr-portrait');
  if (portEl) portEl.innerHTML = renderPortraitSVG(state, 52, false);
- const gSym = state.gender === 'F' ? '♀' : '♂';
- document.getElementById('hdr-name').textContent = `${getDisplayName(state)} (${gSym}) • Age ${state.age}`;
+ document.getElementById('hdr-name').innerHTML = `${escapeHtml(getDisplayName(state))} ${genderTag(state.gender)} • Age ${state.age}`;
  const abroadTag = state.country !== state.birthCountry ? ` (${state.status.toUpperCase()})` : '';
  const tierArrow = c.tierDelta > 0 ? ' ↑' : (c.tierDelta < 0 ? ' ↓' : '');
  document.getElementById('hdr-loc').textContent = `📍 ${c.name} (Tier ${c.tier}${tierArrow})${abroadTag} • Gen ${state.gen} • ${state.world.year}`;
@@ -6503,7 +6542,7 @@
 
  function renderFamilySub() {
  const parentsHtml = state.parents.length
- ? state.parents.map((p, idx) => `<div class="card-sub row"><div><strong>${p.name}</strong> <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`).join('')
+ ? state.parents.map((p, idx) => `<div class="card-sub row"><div><strong>${escapeHtml(p.name)}</strong> ${genderTag(p.gender || inferGenderFromPerson(p))} <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`).join('')
  : '<p class="muted small">No recorded parents.</p>';
 
  let partnerHtml = '';
@@ -6525,7 +6564,7 @@
  <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:6px;">
  <div class="portrait-frame" style="width:54px;height:54px;border-radius:13px;">${pPort}</div>
  <div style="min-width:0;flex:1;">
- <div class="row"><strong>${escapeHtml(p.name)} (${p.married ? 'Spouse' : 'Partner'}, Age ${p.age})</strong><span class="badge">${p.bond}/100 Bond</span></div>
+ <div class="row"><span><strong>${escapeHtml(p.name)}</strong> ${genderTag(p.gender)} <span class="muted small">(${p.married ? 'Spouse' : 'Partner'}, Age ${p.age})</span></span><span class="badge">${p.bond}/100 Bond</span></div>
  <div class="muted small">💼 ${escapeHtml(p.jobTitle || 'Professional')} • ${vibeObj.icon} ${vibeObj.name} • ${p.hobby || 'Music'}</div>
  </div>
  </div>
@@ -6545,7 +6584,7 @@
  }
 
  const kidsHtml = state.kids.length
- ? state.kids.map((k, i) => `<div class="card-sub row"><div><strong>${k.name}</strong> <span class="muted small">(${k.gender === 'F' ? '♀' : '♂'} • Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`).join('')
+ ? state.kids.map((k, i) => `<div class="card-sub row"><div><strong>${escapeHtml(k.name)}</strong> ${genderTag(k.gender || inferGenderFromPerson(k))} <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`).join('')
  : '<p class="muted small">No children yet.</p>';
 
  const famCount = state.parents.filter(p => p.alive).length
@@ -6601,7 +6640,7 @@
  const driftWarn = (state.age - n.lastContactAge >= 2 && n.role !== 'Rival') ? ' • Drifting' : '';
  return `
  <div class="card-sub">
- <div class="row"><div><strong>${n.name}</strong> <span class="badge ${badgeCls}">${n.role}</span><div class="muted small">Age ${n.age} • ${n.jobTitle} • Bond: <strong>${n.bond}/100</strong>${driftWarn}</div></div></div>
+ <div class="row"><div><strong>${escapeHtml(n.name)}</strong> ${genderTag(n.gender || inferGenderFromPerson(n))} <span class="badge ${badgeCls}">${n.role}</span><div class="muted small">Age ${n.age} • ${n.jobTitle} • Bond: <strong>${n.bond}/100</strong>${driftWarn}</div></div></div>
  <div class="row-wrap" style="margin-top:8px;">
  ${n.role !== 'Rival'
  ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="hangOutSocial(${idx})">☕ Hang Out (1 AP)</button>`
@@ -6664,7 +6703,7 @@
  if (state.traits.includes('Introverted') || state.traits.includes('Anxious')) bond -= 6;
  bond = Math.max(15, Math.min(85, bond));
 
- state.social.push({ id: Date.now() + Math.random(), name: nm.full, role, age: npcAge, bond, metAge: state.age, lastContactAge: state.age, jobTitle });
+ state.social.push({ id: Date.now() + Math.random(), name: nm.full, gender, role, age: npcAge, bond, metAge: state.age, lastContactAge: state.age, jobTitle });
  addJournal(role === 'Rival' ? `Crossed paths with ${nm.full} (${jobTitle})—an immediate rivalry sparked.` : `Connected with ${nm.full} (${jobTitle}) as a new ${role}.`, 'social');
  saveActive(); renderGame();
  }
@@ -6714,7 +6753,7 @@
  const mini = d.appearance
  ? `<div class="portrait-frame" style="width:42px;height:42px;border-radius:11px;">${renderPortraitSVG({ name:d.name, age:d.age, gender:d.gender || 'M', country:d.countryCode || 'US', birthCountry:d.countryCode || 'US', elite:d.elite || null, reigning:Boolean(d.reigning), appearance:d.appearance }, 42, true)}</div>`
  : '';
- return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;">${mini}<div><strong>Gen ${d.gen}: ${d.name}</strong> <span class="muted small">(Age ${d.age} • ${d.country})</span><div class="small muted">Final Net Worth: ${money(d.net)}</div></div></div>`;
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;">${mini}<div><strong>Gen ${d.gen}: ${escapeHtml(d.name)}</strong> ${genderTag(d.gender || inferGenderFromPerson(d))} <span class="muted small">(Age ${d.age} • ${d.country})</span><div class="small muted">Final Net Worth: ${money(d.net)}</div></div></div>`;
  }).join('') + `</div>`;
  }
 
@@ -6823,7 +6862,8 @@
 
  function spawnBaby(count, verb) {
  const c = getCountry(state.country);
- const coParent = state.partner ? { name: state.partner.name, role: state.gender === 'M' ? 'Mother' : 'Father', age: state.partner.age, alive: true, bond: 82 } : null;
+ const cpGen = state.partner ? (state.partner.gender || (state.gender === 'M' ? 'F' : 'M')) : 'F';
+ const coParent = state.partner ? { name: state.partner.name, gender: cpGen, role: cpGen === 'F' ? 'Mother' : 'Father', age: state.partner.age, alive: true, bond: 82 } : null;
  for (let i = 0; i < count; i++) {
  const g = Math.random() < 0.5 ? 'M' : 'F';
  const nm = genPersonName(c.pool, g, state.lastName, getUsedFamilyFirstNames());
@@ -9165,7 +9205,7 @@
  state.dynasty.push({ gen: state.gen, name: dispName, age: state.age, country: c.name, countryCode: c.code, gender: state.gender, elite: state.elite, reigning: state.reigning, appearance: _wbClone(state.appearance), net: finalNet });
 
  const saved = window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []);
- saved.unshift({ name: dispName, age: state.age, country: c.name, gen: state.gen, net: finalNet });
+ saved.unshift({ name: dispName, gender: state.gender, age: state.age, country: c.name, gen: state.gen, net: finalNet });
  window.Store.set('wb_saved_v6', saved.slice(0, 60));
  window.Store.remove('wb_active_v6');
 
@@ -9176,7 +9216,7 @@
  const bizLegacyNote = state.business ? ` • Inherits Gen-${state.business.gen + 1} Family Business (${escapeHtml(state.business.name)})` : '';
 
  const heirsHtml = heirs.length
- ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${k.name} (${k.gender === 'F' ? '♀' : '♂'} • Age ${k.age})</strong><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${bizLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
+ ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${escapeHtml(k.name)}</strong> ${genderTag(k.gender || inferGenderFromPerson(k))} <span class="muted small">(Age ${k.age})</span><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${bizLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
  : '<p class="muted small">No eligible non-estranged heirs to continue the dynasty.</p>';
 
  const civicNotes = [];
@@ -9206,7 +9246,7 @@
  ${obitPort}
  <div style="min-width:0;flex:1;">
  <h2 style="margin-bottom:4px;">${dispName}</h2>
- <div class="muted small">${state.gender === 'F' ? 'Female (♀)' : 'Male (♂)'} • Age ${state.age} • Lived in ${c.name}</div>
+ <div class="muted small">${genderTag(state.gender, true)} • Age ${state.age} • Lived in ${c.name}</div>
  <div class="small" style="margin-top:4px;">Final Net Worth: <strong>${money(finalNet)}</strong></div>
  </div>
  </div>
@@ -9227,9 +9267,10 @@
  const bizValHeld = prev.business ? safeNum(prev.business.valuation, 0) : 0;
  const finalNet = netWorth(prev);
  const perHeir = Math.round(Math.max(0, finalNet - bizValHeld) / heirs.length);
- const parents = [{ name: prev.name, role: prev.gender === 'M' ? 'Father' : 'Mother', age: prev.age, bond: child.bond, alive: false, needsCare: false, reigning: false }];
- const cp = child.coParent || (prev.partner ? { name: prev.partner.name, role: prev.gender === 'M' ? 'Mother' : 'Father', age: prev.partner.age, alive: true, bond: 82 } : null);
- if (cp) parents.push({ name: cp.name, role: cp.role, age: cp.age, bond: cp.bond || 80, alive: Boolean(cp.alive), needsCare: false, reigning: false });
+ const parents = [{ name: prev.name, gender: prev.gender, role: prev.gender === 'M' ? 'Father' : 'Mother', age: prev.age, bond: child.bond, alive: false, needsCare: false, reigning: false }];
+ const pPartnerGen = prev.partner ? (prev.partner.gender || (prev.gender === 'M' ? 'F' : 'M')) : 'F';
+ const cp = child.coParent || (prev.partner ? { name: prev.partner.name, gender: pPartnerGen, role: pPartnerGen === 'F' ? 'Mother' : 'Father', age: prev.partner.age, alive: true, bond: 82 } : null);
+ if (cp) parents.push({ name: cp.name, gender: cp.gender || inferGenderFromPerson(cp), role: cp.role, age: cp.age, bond: cp.bond || 80, alive: Boolean(cp.alive), needsCare: false, reigning: false });
 
  const inheritedConditions = prev.conditions.filter(x => x.type === 'chronic' && x.hereditary && Math.random() < 0.25);
 
@@ -9262,7 +9303,7 @@
  function renderSavedModal() {
  const saved = window.Store.getChain(['wb_saved_v6', 'wb_saved_v5', 'wb_saved_v4'], []);
  document.getElementById('saved-list').innerHTML = saved.length
- ? saved.map(s => `<div class="card-sub"><strong>${s.name}</strong> (Age ${s.age}, Gen ${s.gen})<div class="muted small">${s.country} • Net Worth: ${money(s.net)}</div></div>`).join('')
+ ? saved.map(s => `<div class="card-sub"><strong>${escapeHtml(s.name)}</strong> ${s.gender ? genderTag(s.gender) + ' ' : ''}(Age ${s.age}, Gen ${s.gen})<div class="muted small">${s.country} • Net Worth: ${money(s.net)}</div></div>`).join('')
  : '<p class="muted small">No completed lives archived yet.</p>';
  }
 
@@ -9285,9 +9326,8 @@
  const wearingGlasses = app.glasses === 1 || (app.glasses === 2 && state.age >= 48);
  const eyewearLbl = wearingGlasses ? (app.glasses === 2 && state.age >= 48 ? 'Reading Glasses' : 'Glasses') : 'None';
 
- const gLabel = state.gender === 'F' ? 'Female (♀)' : 'Male (♂)';
  const statusItems = [
- `<li>Gender: <strong>${gLabel}</strong> • Life Stage: <strong>${meta.stage}</strong></li>`,
+ `<li>Gender: ${genderTag(state.gender, true)} • Life Stage: <strong>${meta.stage}</strong></li>`,
  `<li>Expression: <strong>${meta.mood}</strong>${meta.masked ? ' + <strong>Pandemic Mask</strong>' : ''}</li>`,
  `<li>Attire: <strong>${meta.outfit}</strong></li>`,
  `<li>Hair: <strong>${hairStyleLbl}</strong> (${hairColorLbl})</li>`
