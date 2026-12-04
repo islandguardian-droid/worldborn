@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1120">
-<title>Worldborn — Global Life Simulator (Wave 9A.5)</title>
+<title>Worldborn — Global Life Simulator (Wave 9B)</title>
 <style>
  :root {
  --bg: #0b1120;
@@ -315,7 +315,7 @@
  <div id="boot-warning" class="card" style="display:none;border-color:var(--bad);"></div>
 
  <div class="card" style="text-align:center;padding:24px 16px;">
- <div class="badge" style="margin-bottom:8px;">Wave 9A.5 • Dating Sim, Real Estate, Fame &amp; Tourism</div>
+ <div class="badge" style="margin-bottom:8px;">Wave 9B • Extended Dynasty, Portraits &amp; Climate • 195 Nations</div>
  <div class="hero-title">WORLDBORN</div>
  <p class="muted" style="margin:8px auto 18px;max-width:395px;">
  Population-weighted global life simulator. Play randomized global births, design custom lives, or conquer curated Challenge Scenarios across geopolitics, careers, military, politics, retirement, and dynasties.
@@ -491,7 +491,7 @@
  <h3>❓ Worldborn Help Guide (0 AP)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-help')">Close</button>
  </div>
- <input id="help-search" type="text" placeholder="Search dating, spouse income, rentals, fame, tourism, ledger, majors, fishing..." oninput="renderHelpList()">
+ <input id="help-search" type="text" placeholder="Search siblings, grandkids, will, climate, weather, pet portraits, dating, rentals..." oninput="renderHelpList()">
  <div id="help-list" style="max-height:62vh;overflow-y:auto;margin-top:10px;"></div>
  </div>
 </div>
@@ -1189,6 +1189,9 @@
  retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
  vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
  pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.',
+ extended_family: 'Demographic & Family Continuity Research: Multi-generational ties across siblings, adult children, and grandchildren provide measurable emotional resilience and social support throughout late adulthood.',
+ estate_will: 'Estate & Wealth Transfer Studies: Clear succession planning (balancing equal inheritance, business continuity, and charitable bequests) prevents estate fragmentation while unequal wills frequently strain family bonds.',
+ climate_shocks: 'WMO & UNDRR Climate Benchmarks: Extreme heatwaves, wildfires, severe droughts, cyclones, and flood surges are increasing in frequency and insured-loss severity, making property resilience and disaster coverage essential.',
  dating_dual: 'OECD Family & Household Economics: Dual-income married households enjoy significantly higher savings buffers and resilience against layoffs or inflation shocks, while shared values and communication remain key predictors of relationship stability.',
  rentals: 'Global Real Estate Benchmarks: Net residential rental yields typically trail gross yields by 1.5–2.2 percentage points after maintenance, property taxes, insurance, and periodic vacancy gaps—especially during regional recessions.',
  fame_media: 'Creator & Public Figure Economy: Organic renown from mastery, entrepreneurship, or civic leadership creates lucrative speaking and brand partnerships, paired with heightened public scrutiny and reputation volatility.',
@@ -1201,6 +1204,10 @@
  };
 
  const HELP_TOPICS = [
+ {cat:'Wave 9B: Extended Dynasty & Will', title:'Siblings, Grandchildren & Continue as Grandchild', body:'Characters can spawn with 0–3 Siblings (and welcome a younger sibling while under Age 10); when you Continue as Child, your previous character’s other non-estranged kids automatically carry over as your new character’s Siblings! Non-estranged adult children (Ages 22–42) can start families of their own, adding Grandchildren you can spoil/visit (1 AP) or bond via Family Outing. If no eligible children remain when you die, you can Continue as Grandchild to keep your dynasty alive.'},
+ {cat:'Wave 9B: Extended Dynasty & Will', title:'Will & Estate Planner (People → Dynasty, 0 AP)', body:'Configure Equal Split vs. Sole Beneficiary (100% to 1 designated heir), Charitable Estate Split (0% / 25% / 50% / 100% — boosts heir starting Civic Rep & Fame), and whether an active Family Business passes to your heir or liquidates. Rental properties always auto-liquidate net of mortgages & cap gains tax into the estate pool. Warning: cutting kids out via Sole Beneficiary or 50%+ Charity can cause passed-over children to find out while you are alive, costing Bond!'},
+ {cat:'Wave 9B: Portraits & Climate', title:'Family, Social & Pet Procedural SVG Portraits', body:'Parents, Siblings, Partner, Children, Grandchildren, and Social Circle NPCs (Friends, Mentors, Rivals) all display live aging procedural SVG portraits alongside color-coded ♂ M / ♀ F gender pills. Companion Pets (Dogs, Cats, Parrots, Rabbits) feature custom zero-CDN SVG portraits with randomized coats/plumage, sick states, and graying senior muzzles.'},
+ {cat:'Wave 9B: Portraits & Climate', title:'Climate & Extreme Weather Shocks + Disaster Insurance', body:'Independent of economic/unrest shocks, up to 2 global Extreme Weather disasters (Wildfire & Heatwave, Super-Typhoon/Cyclone, Severe Drought, Historic Flood) can strike regions for 1–2 yrs. Active local weather wears down rental properties, adds stress/illness risk, raises storm-damage event risk, disrupts tourism, boosts Rare/Trophy fish bites during storms, and unlocks a 1-AP Disaster Relief Drive in Living → Civic (+Civic Rep, +Stability, +Fame). Toggle 0-AP Disaster Insurance in Living → Home & Auto to cut storm wear & repair costs by 75%.'},
  {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Interactive Dating Mini-Game (People → Family, 1 AP)', body:'Adults Age 18+ can browse 3 local matches with procedural SVG portraits, jobs, hobbies, and personality vibes (Deep Thinker, Thrill-Seeker, Homebody, Ambitious, Hopeless Romantic). Toggle Women / Men / Everyone anytime and use up to 2 Rerolls per year (resets on Age Up). Launch a 3-Round Interactive Date (1 AP) — pick a venue, read their vibe across Icebreaker, Deep Cut (with bonus synergies for matching Hobbies or University Majors!), and End-of-Night Move to build the Chemistry Meter (50%+ becomes Partners, 75%+ Electric Spark high Bond, <50% can still Add as Friend). Quick Match (1 AP) is also available for fast runs.'},
  {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Married Shared Household Income (Account Ledger)', body:'Every partner keeps their procedural portrait, job, salary, vibe, and hobby on the Family tab. Once you Marry, your spouse contributes 60% of their net salary (or a spouse retirement pension once they reach local retirement age) into household income every year—fully itemized in your 📒 Account Ledger, Cashflow Forecast, and Annual P&L Statements.'},
  {cat:'Wave 9A: Real Estate Empire', title:'Rental Properties (1–3 Investments in Living → Home & Auto)', body:'Legal residents Age 21+ can own up to 3 rental properties (Starter Studio/Condo, Suburban Duplex, Boutique Mixed-Use) via 25% Down Mortgage or 100% Cash (0 AP). Collect annual net rent (gross yield minus ~2% maintenance/tax, mortgage payments, and recession/unrest vacancy risk). Renovate & Upgrade (1 AP) boosts Condition (+20%) and Property Value (+8%). Engineering Major trims upkeep 20%; Business Major boosts occupancy. Rentals plug into the Account Ledger and auto-liquidate equity on emigration.'},
@@ -1719,8 +1726,261 @@
  }).join('');
  }
 
+
+ // ==================== WAVE 9B: EXTENDED DYNASTY, PET SVG PORTRAITS & CLIMATE SHOCKS ====================
+ const WEATHER_TYPES = [
+ { type:'wildfire', icon:'🔥', name:'Wildfire & Heatwave',       regions:['N. America','Europe','Oceania'],           desc:'Extreme heat & wildfire smoke: property wear, +6% heat/smoke illness risk, +3 Stress/yr.' },
+ { type:'cyclone',  icon:'🌀', name:'Super-Typhoon / Cyclone',   regions:['Asia','Oceania','N. America'],             desc:'Severe cyclonic winds & surge: heavy property wear, storm repair risk, +35% Rare/Trophy fish bites.' },
+ { type:'drought',  icon:'☀️', name:'Severe Drought & Crop Crisis', regions:['Africa','S. America','Asia'],           desc:'Agricultural & water stress: +8% living costs, -3 stability/yr, +3 Stress/yr.' },
+ { type:'flood',    icon:'🌊', name:'Historic Flood & Storm Surge', regions:['Europe','Asia','S. America','N. America'], desc:'Widespread flooding: property wear, storm repair & waterborne illness risk, +35% Rare/Trophy fish bites.' }
+ ];
+ const WEATHER_MAP = Object.create(null);
+ WEATHER_TYPES.forEach(wt => { WEATHER_MAP[wt.type] = wt; });
+
+ function getRegionWeather(region, w) {
+ const world = w || (state && state.world);
+ if (!world || !Array.isArray(world.weather)) return [];
+ return world.weather.filter(ev => ev && ev.region === region && safeNum(ev.yearsLeft, 0) > 0);
+ }
+
+ function getDisasterInsCost(s) {
+ const st = s || state;
+ if (!st) return 0;
+ const ownsPrimary = (st.housing === 4 || (st.housing === 5 && st.elite !== 'royal'));
+ const rCount = Array.isArray(st.rentals) ? st.rentals.length : 0;
+ if (!ownsPrimary && rCount === 0) return 0;
+ const m = tierMult(getCountry(st.country).tier);
+ const base = (ownsPrimary ? 620 : 0) + (rCount * 520);
+ return Math.max(120, Math.round(base * m));
+ }
+
+ function normalizeSiblings(arr, countryCode, parentApp) {
+ if (!Array.isArray(arr)) return [];
+ return arr.filter(x => x && x.name).slice(0, 4).map(x => {
+ const g = inferGenderFromPerson(x);
+ const first = x.firstName || String(x.name).split(' ')[0];
+ return {
+ id: safeNum(x.id, Date.now() + Math.random()),
+ name: String(x.name).slice(0, 40),
+ firstName: String(first).slice(0, 20),
+ gender: g,
+ age: Math.max(0, Math.round(safeNum(x.age, 10))),
+ bond: Math.max(0, Math.min(100, Math.round(safeNum(x.bond, 72)))),
+ alive: x.alive !== false,
+ appearance: normalizeAppearance(x.appearance, x.countryCode || countryCode || 'US', g, x.name)
+ };
+ });
+ }
+
+ function normalizeGrandkids(arr, countryCode, parentApp) {
+ if (!Array.isArray(arr)) return [];
+ return arr.filter(x => x && x.name).slice(0, 8).map(x => {
+ const g = inferGenderFromPerson(x);
+ const first = x.firstName || String(x.name).split(' ')[0];
+ return {
+ id: safeNum(x.id, Date.now() + Math.random()),
+ name: String(x.name).slice(0, 40),
+ firstName: String(first).slice(0, 20),
+ gender: g,
+ age: Math.max(0, Math.round(safeNum(x.age, 0))),
+ bond: Math.max(0, Math.min(100, Math.round(safeNum(x.bond, 82)))),
+ parentName: String(x.parentName || 'Adult Child').slice(0, 40),
+ appearance: normalizeAppearance(x.appearance, x.countryCode || countryCode || 'US', g, x.name)
+ };
+ });
+ }
+
+ function normalizeWill(w) {
+ const src = (w && typeof w === 'object') ? w : {};
+ const mode = src.mode === 'sole' ? 'sole' : 'equal';
+ const rawCh = Math.round(safeNum(src.charityPct, 0));
+ const charityPct = [0, 25, 50, 100].includes(rawCh) ? rawCh : 0;
+ return {
+ mode,
+ soleHeirName: String(src.soleHeirName || '').slice(0, 40),
+ charityPct,
+ bizPass: src.bizPass !== false
+ };
+ }
+
+ function getEligibleHeirs(s) {
+ const st = s || state;
+ if (!st) return { kind: 'kids', list: [] };
+ const kids = (st.kids || []).filter(k => !k.estranged);
+ if (kids.length) return { kind: 'kids', list: kids };
+ const gks = (st.grandkids || []);
+ if (gks.length) return { kind: 'grandkids', list: gks };
+ return { kind: 'none', list: [] };
+ }
+
+ function calcEstateSummary(s) {
+ const st = s || state;
+ const finalNet = netWorth(st);
+ const will = normalizeWill(st.will);
+ const heirsInfo = getEligibleHeirs(st);
+ const heirs = heirsInfo.list;
+
+ // Rentals ALWAYS auto-liquidate on death (net of mortgages & 15% cap gains tax)
+ let rentalGrossEq = 0, rentalTax = 0, rentalNet = 0;
+ (st.rentals || []).forEach(r => {
+ const eq = Math.max(0, safeNum(r.value, 0) - safeNum(r.mortgage, 0));
+ const gain = Math.max(0, safeNum(r.value, 0) - safeNum(r.costBasis, 0));
+ const tx = Math.round(gain * 0.15);
+ rentalGrossEq += eq;
+ rentalTax += tx;
+ rentalNet += Math.max(0, eq - tx);
+ });
+
+ // Business: pass intact OR liquidate at 15% cap gains tax
+ let bizHeldVal = 0, bizLiqTax = 0;
+ if (st.business) {
+ const val = safeNum(st.business.valuation, 0);
+ if (will.bizPass && heirs.length > 0) {
+ bizHeldVal = val;
+ } else {
+ const gain = Math.max(0, val - safeNum(st.business.equityInjected, 0));
+ bizLiqTax = Math.round(gain * 0.15);
+ }
+ }
+
+ const distributable = Math.max(0, finalNet - bizHeldVal - rentalTax - bizLiqTax);
+ const charityAmt = Math.round(distributable * (will.charityPct / 100));
+ const toHeirsPool = Math.max(0, distributable - charityAmt);
+
+ let soleTarget = null;
+ if (will.mode === 'sole' && heirs.length > 0) {
+ soleTarget = heirs.find(h => h.name === will.soleHeirName) || heirs[0];
+ }
+
+ const getShare = (heir) => {
+ if (!heirs.length || toHeirsPool <= 0) return 0;
+ if (will.mode === 'sole') return (soleTarget && heir.name === soleTarget.name) ? toHeirsPool : 0;
+ return Math.round(toHeirsPool / heirs.length);
+ };
+
+ return {
+ finalNet, will, heirsInfo, heirs,
+ rentalCount: (st.rentals || []).length, rentalNet, rentalTax,
+ bizPassActive: Boolean(st.business && will.bizPass && heirs.length > 0),
+ distributable, charityAmt, toHeirsPool, soleTarget, getShare
+ };
+ }
+
+ // Procedural Zero-CDN SVG Pet Portraits (Dogs, Cats, Parrots, Rabbits)
+ const PET_PALETTES = {
+ dog: [
+ { main:'#c58c52', sec:'#f4dec0', ear:'#8c5828', nose:'#2b1e16' },
+ { main:'#4b4642', sec:'#d6d3d1', ear:'#262320', nose:'#0f172a' },
+ { main:'#d9a05b', sec:'#fef3c7', ear:'#b45309', nose:'#2b1e16' },
+ { main:'#f1f5f9', sec:'#cbd5e1', ear:'#9a5b32', nose:'#2b1e16' } // Brittany-inspired white/orange
+ ],
+ cat: [
+ { main:'#e58e49', sec:'#fde6c8', ear:'#c26728', nose:'#f472b6' },
+ { main:'#475569', sec:'#e2e8f0', ear:'#1e293b', nose:'#f472b6' },
+ { main:'#1e293b', sec:'#334155', ear:'#0f172a', nose:'#94a3b8' },
+ { main:'#f8fafc', sec:'#e2e8f0', ear:'#cbd5e1', nose:'#f472b6' }
+ ],
+ parrot: [
+ { main:'#16a34a', sec:'#facc15', ear:'#2563eb', nose:'#f59e0b' },
+ { main:'#dc2626', sec:'#2563eb', ear:'#facc15', nose:'#fbbf24' },
+ { main:'#0284c7', sec:'#fbbf24', ear:'#0369a1', nose:'#334155' },
+ { main:'#f8fafc', sec:'#fde047', ear:'#facc15', nose:'#475569' }
+ ],
+ rabbit: [
+ { main:'#e2e8f0', sec:'#f8fafc', ear:'#f9a8d4', nose:'#f472b6' },
+ { main:'#a8896c', sec:'#e7dcd1', ear:'#d4a39c', nose:'#8b5e55' },
+ { main:'#64748b', sec:'#cbd5e1', ear:'#94a3b8', nose:'#475569' },
+ { main:'#d6a574', sec:'#fef3c7', ear:'#f5b5a8', nose:'#c07a72' }
+ ]
+ };
+
+ function renderPetSVG(pet, size) {
+ if (!pet) return '';
+ const uid = ++_svgUid;
+ const sp = PET_PALETTES[pet.species] ? pet.species : 'dog';
+ const pals = PET_PALETTES[sp];
+ const pal = pals[Math.abs(Math.round(safeNum(pet.coat, hashStr(pet.name)))) % pals.length];
+ const isSick = Boolean(pet.sick) || safeNum(pet.health, 90) < 45;
+ const isSenior = safeNum(pet.age, 0) >= Math.max(6, Math.round(safeNum(pet.maxAge, 12) * 0.72));
+ const muzzleCol = isSenior ? '#e2e8f0' : pal.sec;
+ const ringCol = isSick ? '#f87171' : '#34d399';
+ const bg1 = isSick ? '#2c1a24' : '#132a36';
+ const bg2 = isSick ? '#130b12' : '#0a1424';
+ const sz = size || 54;
+
+ let art = '';
+ const eyeSvg = isSick
+ ? '<path d="M35 45 L42 51 M42 45 L35 51 M58 45 L65 51 M65 45 L58 51" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>'
+ : '<circle cx="38.5" cy="48" r="4.2" fill="#0f172a"/><circle cx="61.5" cy="48" r="4.2" fill="#0f172a"/><circle cx="40" cy="46.5" r="1.4" fill="#ffffff"/><circle cx="63" cy="46.5" r="1.4" fill="#ffffff"/>';
+
+ if (sp === 'dog') {
+ art = `
+ <ellipse cx="24" cy="48" rx="11" ry="20" transform="rotate(14 24 48)" fill="${pal.ear}"/>
+ <ellipse cx="76" cy="48" rx="11" ry="20" transform="rotate(-14 76 48)" fill="${pal.ear}"/>
+ <ellipse cx="50" cy="54" rx="28" ry="26" fill="${pal.main}"/>
+ <ellipse cx="50" cy="64" rx="16" ry="13" fill="${muzzleCol}"/>
+ ${eyeSvg}
+ <ellipse cx="50" cy="60" rx="5.8" ry="4" fill="${pal.nose}"/>
+ ${isSick
+ ? '<path d="M44 70 Q50 66 56 70" fill="none" stroke="#2b1e16" stroke-width="2.2" stroke-linecap="round"/>'
+ : '<path d="M43 67 Q50 74 57 67" fill="none" stroke="#2b1e16" stroke-width="2.2" stroke-linecap="round"/><path d="M47 71 Q50 78 53 71 Z" fill="#f472b6"/>'}`;
+ } else if (sp === 'cat') {
+ art = `
+ <polygon points="24,42 22,16 44,32" fill="${pal.main}"/>
+ <polygon points="27,38 26,22 39,32" fill="${pal.ear}" opacity="0.65"/>
+ <polygon points="76,42 78,16 56,32" fill="${pal.main}"/>
+ <polygon points="73,38 74,22 61,32" fill="${pal.ear}" opacity="0.65"/>
+ <ellipse cx="50" cy="56" rx="27" ry="24" fill="${pal.main}"/>
+ <ellipse cx="50" cy="64" rx="13" ry="10" fill="${muzzleCol}"/>
+ ${eyeSvg}
+ <polygon points="46,59 54,59 50,63" fill="${pal.nose}"/>
+ <path d="M18 58 L35 61 M18 65 L35 64 M82 58 L65 61 M82 65 L65 64" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+ ${isSick ? '<path d="M44 70 Q50 67 56 70" fill="none" stroke="#0f172a" stroke-width="2"/>' : '<path d="M44 67 Q50 71 56 67" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>'}`;
+ } else if (sp === 'parrot') {
+ art = `
+ <path d="M40 24 Q48 10 58 20 Q52 24 46 28 Z" fill="${pal.sec}"/>
+ <ellipse cx="50" cy="60" rx="25" ry="28" fill="${pal.main}"/>
+ <ellipse cx="50" cy="74" rx="17" ry="15" fill="${pal.ear}" opacity="0.85"/>
+ <ellipse cx="38" cy="48" rx="9" ry="8" fill="#f8fafc"/>
+ <ellipse cx="62" cy="48" rx="9" ry="8" fill="#f8fafc"/>
+ ${eyeSvg}
+ <path d="M42 56 Q50 51 58 56 Q56 72 50 73 Q44 72 42 56 Z" fill="${pal.nose}"/>
+ <path d="M45 62 Q50 65 55 62" fill="none" stroke="#0f172a" stroke-width="1.5"/>`;
+ } else {
+ // rabbit
+ art = `
+ <ellipse cx="36" cy="24" rx="7.5" ry="20" transform="rotate(-10 36 24)" fill="${pal.main}"/>
+ <ellipse cx="36" cy="25" rx="4" ry="14" transform="rotate(-10 36 25)" fill="${pal.ear}" opacity="0.75"/>
+ <ellipse cx="64" cy="24" rx="7.5" ry="20" transform="rotate(10 64 24)" fill="${pal.main}"/>
+ <ellipse cx="64" cy="25" rx="4" ry="14" transform="rotate(10 64 25)" fill="${pal.ear}" opacity="0.75"/>
+ <ellipse cx="50" cy="58" rx="27" ry="23" fill="${pal.main}"/>
+ <ellipse cx="50" cy="65" rx="14" ry="10" fill="${muzzleCol}"/>
+ ${eyeSvg}
+ <ellipse cx="50" cy="61" rx="4" ry="2.8" fill="${pal.nose}"/>
+ ${isSick ? '<path d="M44 70 Q50 67 56 70" fill="none" stroke="#475569" stroke-width="2"/>' : '<path d="M44 68 Q47 72 50 68 Q53 72 56 68" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>'}`;
+ }
+
+ const sickBadge = isSick ? '<circle cx="82" cy="18" r="9" fill="#ef4444"/><path d="M78 18 H86 M82 14 V22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : '';
+
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="display:block;">
+ <defs>
+ <radialGradient id="wbpet-${uid}" cx="50%" cy="35%" r="70%">
+ <stop offset="0%" stop-color="${bg1}"/>
+ <stop offset="100%" stop-color="${bg2}"/>
+ </radialGradient>
+ <clipPath id="wbpet-cl-${uid}"><rect x="1.5" y="1.5" width="97" height="97" rx="20"/></clipPath>
+ </defs>
+ <g clip-path="url(#wbpet-cl-${uid})">
+ <rect width="100" height="100" fill="url(#wbpet-${uid})"/>
+ ${art}
+ ${sickBadge}
+ </g>
+ <rect x="1.5" y="1.5" width="97" height="97" rx="20" fill="none" stroke="${ringCol}" stroke-width="2.8"/>
+ </svg>`;
+ }
+
  function createYearCaps() {
- return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false, prPush: false, brandDeal: false, vacation: false };
+ return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false, prPush: false, brandDeal: false, vacation: false, relief: false };
  }
 
  function normalizeYearCaps(yc) {
@@ -1734,7 +1994,8 @@
  bizGrow: Boolean(src.bizGrow),
  prPush: Boolean(src.prPush),
  brandDeal: Boolean(src.brandDeal),
- vacation: Boolean(src.vacation)
+ vacation: Boolean(src.vacation),
+ relief: Boolean(src.relief)
  };
  }
 
@@ -1930,6 +2191,8 @@
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
  let w = rm.weight;
  if (sp.rarity === 'Rare' || sp.rarity === 'Trophy' || sp.rarity === 'Legendary') w *= tInfo.rareMult;
+ const regWx = getRegionWeather(region);
+ if (regWx.some(ev => ev.type === 'cyclone' || ev.type === 'flood') && (sp.rarity === 'Rare' || sp.rarity === 'Trophy')) w *= 1.35;
  if (sp.peaks.includes(seasonId)) w *= 2.4;
  return w;
  });
@@ -2723,7 +2986,8 @@
  bond: 56,
  metAge: state.age,
  lastContactAge: state.age,
- jobTitle: cand.jobTitle
+ jobTitle: cand.jobTitle,
+ appearance: _wbClone(cand.appearance)
  });
  addJournal(`Stayed friends with ${cand.name} (${cand.jobTitle}) after a friendly first date.`, 'social');
  toast(`Added ${cand.name} to your Social Circle!`, 'good');
@@ -2955,7 +3219,8 @@
  const nextAge = st.age + 1;
  const localShocks = getRegionShocks(c.region);
  const hasInflation = localShocks.some(sh => sh.type === 'inflation');
- const inflMult = hasInflation ? 1.18 : 1.0;
+ const hasDrought = getRegionWeather(c.region).some(ev => ev.type === 'drought');
+ const inflMult = (hasInflation ? 1.18 : 1.0) * (hasDrought ? 1.08 : 1.0);
 
  // Elite dividends / allowances
  if (elite && !inPrison) {
@@ -3034,6 +3299,8 @@
  }, 0);
  if (petUpkeep > 0) exp.push({ label: `🐾 Pet Care (${st.pets.length})`, amt: petUpkeep });
 
+ const disInsEst = (!inPrison && st.disasterIns) ? getDisasterInsCost(st) : 0;
+ if (disInsEst > 0) exp.push({ label: '🛡️ Disaster Insurance Rider', amt: disInsEst });
  if (st.childSupport > 0) exp.push({ label: '👶 Child Support', amt: st.childSupport });
  }
 
@@ -3315,12 +3582,26 @@
  s.tourism = normalizeTourism(s.tourism);
  s.dating = normalizeDating(s.dating, s.gender);
  if (s.partner) s.partner = normalizePartner(s.partner, s.country, s.gender);
- s.parents.forEach(p => { if (p && !p.gender) p.gender = inferGenderFromPerson(p); });
- s.kids.forEach(k => {
- if (k && !k.gender) k.gender = inferGenderFromPerson(k);
- if (k && k.coParent && !k.coParent.gender) k.coParent.gender = inferGenderFromPerson(k.coParent);
+ s.parents.forEach(p => {
+ if (!p) return;
+ if (!p.gender) p.gender = inferGenderFromPerson(p);
+ p.appearance = normalizeAppearance(p.appearance, s.birthCountry || s.country, p.gender, p.name);
  });
- s.social.forEach(n => { if (n && !n.gender) n.gender = inferGenderFromPerson(n); });
+ s.kids.forEach(k => {
+ if (!k) return;
+ if (!k.gender) k.gender = inferGenderFromPerson(k);
+ k.appearance = normalizeAppearance(k.appearance, s.country, k.gender, k.name);
+ if (k.coParent && !k.coParent.gender) k.coParent.gender = inferGenderFromPerson(k.coParent);
+ });
+ s.social.forEach(n => {
+ if (!n) return;
+ if (!n.gender) n.gender = inferGenderFromPerson(n);
+ n.appearance = normalizeAppearance(n.appearance, s.country, n.gender, n.name);
+ });
+ s.siblings = normalizeSiblings(s.siblings, s.birthCountry || s.country, s.appearance);
+ s.grandkids = normalizeGrandkids(s.grandkids, s.country, s.appearance);
+ s.will = normalizeWill(s.will);
+ s.disasterIns = Boolean(s.disasterIns);
 
  s.ap = Math.max(0, Math.min(getMaxAp(s), Math.round(safeNum(s.ap, getMaxAp(s)))));
  return s;
@@ -3688,6 +3969,7 @@
  health: Math.max(1, Math.min(100, Math.round(safeNum(p.health, 95)))),
  bond: Math.max(0, Math.min(100, Math.round(safeNum(p.bond, 75)))),
  sick: Boolean(p.sick),
+ coat: Math.max(0, Math.min(3, Math.round(safeNum(p.coat, hashStr(p.name || sp.id) % 4)))),
  lastPlayAge: Math.max(0, Math.round(safeNum(p.lastPlayAge, 0)))
  };
  });
@@ -4225,6 +4507,7 @@
  tierTrends: {},
  recentShifts: [],
  shocks: [],
+ weather: [],
  pandemic: { active: null, cooldown: 0, count: 0 },
  aiWave: { active: null, cooldown: randInt(firstAiMin, firstAiMax), count: 0 }
  };
@@ -4247,6 +4530,14 @@
  type: sh.type,
  name: sh.name || 'Regional Shock',
  yearsLeft: Math.max(1, Math.round(safeNum(sh.yearsLeft, 2)))
+ })) : [],
+ weather: Array.isArray(w.weather) ? w.weather.filter(ev => ev && ev.region && ev.type && WEATHER_MAP[ev.type] && safeNum(ev.yearsLeft, 0) > 0).slice(0, 2).map(ev => ({
+ id: safeNum(ev.id, Date.now()),
+ region: ev.region,
+ type: ev.type,
+ icon: WEATHER_MAP[ev.type].icon,
+ name: WEATHER_MAP[ev.type].name,
+ yearsLeft: Math.max(1, Math.round(safeNum(ev.yearsLeft, 1)))
  })) : [],
  pandemic: {
  active: (w.pandemic && w.pandemic.active && safeNum(w.pandemic.active.yearsLeft, 0) > 0) ? {
@@ -4409,6 +4700,8 @@
  const used = [state.firstName];
  (state.parents || []).forEach(p => used.push((p.name || '').split(' ')[0]));
  (state.kids || []).forEach(k => used.push(k.firstName || (k.name || '').split(' ')[0]));
+ (state.siblings || []).forEach(sb => used.push(sb.firstName || (sb.name || '').split(' ')[0]));
+ (state.grandkids || []).forEach(gk => used.push(gk.firstName || (gk.name || '').split(' ')[0]));
  if (state.partner) used.push((state.partner.name || '').split(' ')[0]);
  return used;
  }
@@ -4727,9 +5020,37 @@
  const mother = genPersonName(c.pool, 'F', nm.last, [nm.first]);
  const father = genPersonName(c.pool, 'M', nm.last, [nm.first, mother.first]);
  parentsArr = [
- { name: mother.full, gender: 'F', role: elite === 'royal' ? 'Royal Consort' : 'Mother', age: 28, bond: 85, alive: true, needsCare: false, reigning: false },
- { name: father.full, gender: 'M', role: elite === 'royal' ? 'Reigning Monarch' : 'Father', age: 31, bond: 82, alive: true, needsCare: false, reigning: elite === 'royal' }
+ { name: mother.full, gender: 'F', role: elite === 'royal' ? 'Royal Consort' : 'Mother', age: 28, bond: 85, alive: true, needsCare: false, reigning: false, appearance: generateAppearance(c.code, 'F', null) },
+ { name: father.full, gender: 'M', role: elite === 'royal' ? 'Reigning Monarch' : 'Father', age: 31, bond: 82, alive: true, needsCare: false, reigning: elite === 'royal', appearance: generateAppearance(c.code, 'M', null) }
  ];
+ }
+
+ const playerApp = (legacy && legacy.childAppearance)
+ ? normalizeAppearance(legacy.childAppearance, c.code, gender, nm.full)
+ : generateAppearance(c.code, gender, legacy ? legacy.parentAppearance : (parentsArr[0] ? parentsArr[0].appearance : null));
+
+ let siblingsArr = [];
+ if (legacy && Array.isArray(legacy.siblings)) {
+ siblingsArr = normalizeSiblings(legacy.siblings, c.code, playerApp);
+ } else if (!legacy) {
+ const rSib = Math.random();
+ const sibCount = rSib < 0.25 ? 0 : (rSib < 0.60 ? 1 : (rSib < 0.85 ? 2 : 3));
+ const usedSibNames = [nm.first, ...parentsArr.map(p => (p.name || '').split(' ')[0])];
+ for (let si = 0; si < sibCount; si++) {
+ const sg = Math.random() < 0.5 ? 'M' : 'F';
+ const snm = genPersonName(c.pool, sg, nm.last, usedSibNames);
+ usedSibNames.push(snm.first);
+ siblingsArr.push({
+ id: Date.now() + Math.random() + si,
+ name: snm.full,
+ firstName: snm.first,
+ gender: sg,
+ age: randInt(1, 6),
+ bond: randInt(68, 86),
+ alive: true,
+ appearance: generateAppearance(c.code, sg, playerApp)
+ });
+ }
  }
 
  const innatePool = TRAITS.filter(t => t.cat === 'innate');
@@ -4792,7 +5113,7 @@
  hwWallet: false, macroIdx: 0, macroHint: false,
  heat: 0, record: false, violentRecord: false, cleanYears: 0, prisonYears: 0,
  traits: [innate], hobby: null, hobbySkill: 0, hobbyMonetized: false,
- conditions: startConditions, parents: parentsArr, partner: null, kids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({}), tourism: normalizeTourism({}), dating: normalizeDating({}, gender),
+ conditions: startConditions, parents: parentsArr, siblings: siblingsArr, partner: null, kids: [], grandkids: [], social: [], journal: [], ledger: [], annualLedger: [], rentals: [], fame: normalizeFame({ score: legacy ? safeNum(legacy.inheritFame, 0) : 0 }), tourism: normalizeTourism({}), dating: normalizeDating({}, gender), will: normalizeWill({}), disasterIns: false,
  elite, trustFund, trustStanding, crownApproval, sovereignStipend,
  royalHouse, royalTitle, reigning, lastDutyAge: legacy ? legacy.age : 0, ultimatumWarned: false,
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
@@ -4804,7 +5125,7 @@
  pets: normalizePets([]),
  customBirth: Boolean(cfg && cfg.isCustom),
  challenge: chalDef ? { id: chalDef.id, name: chalDef.name, icon: chalDef.icon, won: false, wonAge: 0, failed: false, failReason: '' } : null,
- appearance: generateAppearance(c.code, gender, legacy ? legacy.parentAppearance : null)
+ appearance: playerApp
  });
 
  state.ap = getMaxAp(state);
@@ -4969,6 +5290,8 @@
  if (aiW) pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('ai')">🤖 AI Wave (${aiW.yearsLeft}y)${isAiProtected(state) ? ' • Shielded' : ''} <span class="info-dot">ⓘ</span></button>`);
  const locShocks = getRegionShocks(c.region);
  locShocks.forEach((sh, sIdx) => pills.push(`<button type="button" class="badge badge-warn badge-tap" onclick="openDetailPopup('shock', ${sIdx})">⚡ ${sh.name} (${sh.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`));
+ const locWx = getRegionWeather(c.region);
+ locWx.forEach((wx, wIdx) => pills.push(`<button type="button" class="badge badge-bad badge-tap" onclick="openDetailPopup('weather', ${wIdx})">${wx.icon} ${wx.name} (${wx.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`));
  if (isServingMilitary(state)) {
  const rName = state.military.type === 'alt' ? 'Alt. Service' : (MIL_RANKS[state.military.rankIdx] || MIL_RANKS[0]).name;
  pills.push(`<button type="button" class="badge badge-good badge-tap" onclick="openDetailPopup('military')">🪖 ${rName} (${state.military.yearsLeft}y) <span class="info-dot">ⓘ</span></button>`);
@@ -6413,11 +6736,16 @@
  const hpCol = p.health < 45 ? 'var(--bad)' : (p.health < 75 ? 'var(--warn)' : 'var(--good)');
  return `
  <div class="card-sub" ${p.sick ? 'style="border-color:var(--bad);"' : ''}>
+ <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:6px;">
+ <div class="portrait-frame" style="width:54px;height:54px;border-radius:13px;">${renderPetSVG(p, 54)}</div>
+ <div style="min-width:0;flex:1;">
  <div class="row" style="margin-bottom:4px;">
- <strong>${sp.icon} ${escapeHtml(p.name)} <span class="muted small">(${sp.label}, Age ${p.age})</span></strong>
+ <strong>${escapeHtml(p.name)} <span class="muted small">(${sp.label}, Age ${p.age})</span></strong>
  <span class="badge ${p.sick ? 'badge-bad' : 'badge-good'}">${p.sick ? '🤒 Sick' : `Bond ${p.bond}/100`}</span>
  </div>
  <div class="row small"><span>Pet Health</span><strong style="color:${hpCol};">${p.health}/100</strong></div>
+ </div>
+ </div>
  <div class="bar-bg" style="margin-bottom:6px;"><div class="bar-fill" style="width:${p.health}%;background:${hpCol};"></div></div>
  <div class="muted small" style="margin-bottom:8px;">Annual Care: <strong>${upkeep === 0 ? 'Parents Cover' : money(upkeep) + '/yr'}</strong> • Bond: <strong>${p.bond}/100</strong></div>
  <div class="row-wrap">
@@ -6489,6 +6817,7 @@
  health: 96,
  bond: 76,
  sick: false,
+ coat: randInt(0, 3),
  lastPlayAge: state.age
  });
  state.happy = Math.min(100, state.happy + 8);
@@ -6542,8 +6871,21 @@
 
  function renderFamilySub() {
  const parentsHtml = state.parents.length
- ? state.parents.map((p, idx) => `<div class="card-sub row"><div><strong>${escapeHtml(p.name)}</strong> ${genderTag(p.gender || inferGenderFromPerson(p))} <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`).join('')
+ ? state.parents.map((p, idx) => {
+ const pg = p.gender || inferGenderFromPerson(p);
+ const pSvg = renderPortraitSVG({ name: p.name, age: p.age, gender: pg, country: state.birthCountry, birthCountry: state.birthCountry, elite: state.elite, reigning: Boolean(p.reigning), appearance: p.appearance }, 44, !p.alive);
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${pSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(p.name)}</strong> ${genderTag(pg)} <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`;
+ }).join('')
  : '<p class="muted small">No recorded parents.</p>';
+
+ const siblingsHtml = (state.siblings && state.siblings.length)
+ ? state.siblings.map((sb, idx) => {
+ const sg = sb.gender || inferGenderFromPerson(sb);
+ const sRole = sg === 'F' ? 'Sister' : 'Brother';
+ const sSvg = renderPortraitSVG({ name: sb.name, age: sb.age, gender: sg, country: state.birthCountry, birthCountry: state.birthCountry, elite: state.elite, appearance: sb.appearance }, 44, !sb.alive);
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${sSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(sb.name)}</strong> ${genderTag(sg)} <span class="muted small">(${sRole}${sb.alive ? `, Age ${sb.age}` : ', Deceased'})</span>${sb.alive ? `<div class="small">Bond: <strong>${sb.bond}/100</strong></div>` : ''}</div>${sb.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondSibling(${idx})">Catch Up (1 AP)</button>` : ''}</div>`;
+ }).join('')
+ : '<p class="muted small">Only child — no siblings.</p>';
 
  let partnerHtml = '';
  if (state.age < 18) partnerHtml = `<p class="muted small">Romantic relationships unlock at Age 18.</p>`;
@@ -6584,12 +6926,28 @@
  }
 
  const kidsHtml = state.kids.length
- ? state.kids.map((k, i) => `<div class="card-sub row"><div><strong>${escapeHtml(k.name)}</strong> ${genderTag(k.gender || inferGenderFromPerson(k))} <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`).join('')
+ ? state.kids.map((k, i) => {
+ const kg = k.gender || inferGenderFromPerson(k);
+ const kSvg = renderPortraitSVG({ name: k.name, age: k.age, gender: kg, country: state.country, birthCountry: state.country, elite: state.elite, appearance: k.appearance }, 44, false);
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${kSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(k.name)}</strong> ${genderTag(kg)} <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span><div class="small">Bond: <strong>${k.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button></div>`;
+ }).join('')
  : '<p class="muted small">No children yet.</p>';
 
+ const gks = state.grandkids || [];
+ const grandkidsCard = gks.length
+ ? `<div class="card"><h3>🧒 Grandchildren (${gks.length})</h3>${gks.map((gk, idx) => {
+ const gg = gk.gender || inferGenderFromPerson(gk);
+ const gRole = gg === 'F' ? 'Granddaughter' : 'Grandson';
+ const gSvg = renderPortraitSVG({ name: gk.name, age: gk.age, gender: gg, country: state.country, birthCountry: state.country, elite: state.elite, appearance: gk.appearance }, 44, false);
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${gSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(gk.name)}</strong> ${genderTag(gg)} <span class="muted small">(${gRole}, Age ${gk.age} • Child of ${escapeHtml(gk.parentName)})</span><div class="small">Bond: <strong>${gk.bond}/100</strong></div></div><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondGrandkid(${idx})">Spoil (1 AP)</button></div>`;
+ }).join('')}</div>`
+ : '';
+
  const famCount = state.parents.filter(p => p.alive).length
+ + (state.siblings || []).filter(sb => sb.alive).length
  + (state.partner ? 1 : 0)
  + state.kids.filter(k => !k.estranged).length
+ + gks.length
  + (state.pets || []).length;
  const batchCard = `
  <div class="card">
@@ -6597,24 +6955,28 @@
  <h3 style="margin:0;">🧺 Family Outing (Batch Action)</h3>
  <span class="badge">${famCount} Eligible</span>
  </div>
- <p class="muted small" style="margin-bottom:8px;">Spend 1 AP to bond living parents, your partner, non-estranged kids, and companion pets together (+8 Happy, -8 Stress).</p>
+ <p class="muted small" style="margin-bottom:8px;">Spend 1 AP to bond parents, siblings, partner, kids, grandkids, and pets together (+8 Happy, -8 Stress).</p>
  <button type="button" class="btn btn-sm btn-good" style="width:100%;" ${state.ap < 1 || famCount === 0 ? 'disabled' : ''} onclick="doFamilyOuting()">🧺 Host Family Outing (1 AP)</button>
  </div>`;
- return `${batchCard}<div class="card"><h3>🏡 Parents</h3>${parentsHtml}</div><div class="card"><h3>❤️ Romance &amp; Family Planning</h3>${partnerHtml}</div><div class="card"><h3>👶 Children</h3>${kidsHtml}</div>`;
+ return `${batchCard}<div class="card"><h3>🏡 Parents</h3>${parentsHtml}</div><div class="card"><h3>🧑‍🤝‍🧑 Siblings</h3>${siblingsHtml}</div><div class="card"><h3>❤️ Romance &amp; Family Planning</h3>${partnerHtml}</div><div class="card"><h3>👶 Children</h3>${kidsHtml}</div>${grandkidsCard}`;
  }
 
  function doFamilyOuting() {
  if (state.ap < 1) return;
  const livingParents = state.parents.filter(p => p.alive);
+ const livingSibs = (state.siblings || []).filter(sb => sb.alive);
  const closeKids = state.kids.filter(k => !k.estranged);
+ const gks = state.grandkids || [];
  const pets = state.pets || [];
- const total = livingParents.length + (state.partner ? 1 : 0) + closeKids.length + pets.length;
+ const total = livingParents.length + livingSibs.length + (state.partner ? 1 : 0) + closeKids.length + gks.length + pets.length;
  if (total === 0) return;
  state.ap -= 1;
  const emp = state.traits.includes('Empathic');
  livingParents.forEach(p => { p.bond = Math.min(100, p.bond + (emp ? 10 : 8)); });
+ livingSibs.forEach(sb => { sb.bond = Math.min(100, sb.bond + (emp ? 11 : 9)); });
  if (state.partner) state.partner.bond = Math.min(100, state.partner.bond + (emp ? 10 : 8));
  closeKids.forEach(k => { k.bond = Math.min(100, k.bond + (emp ? 12 : 10)); });
+ gks.forEach(gk => { gk.bond = Math.min(100, gk.bond + (emp ? 12 : 10)); });
  pets.forEach(pt => {
  pt.bond = Math.min(100, pt.bond + 10);
  pt.health = Math.min(100, pt.health + 4);
@@ -6638,9 +7000,11 @@
  ? state.social.map((n, idx) => {
  const badgeCls = n.role === 'Mentor' ? 'badge-good' : (n.role === 'Rival' ? 'badge-bad' : 'badge');
  const driftWarn = (state.age - n.lastContactAge >= 2 && n.role !== 'Rival') ? ' • Drifting' : '';
+ const ng = n.gender || inferGenderFromPerson(n);
+ const nSvg = renderPortraitSVG({ name: n.name, age: n.age, gender: ng, country: state.country, birthCountry: state.country, appearance: n.appearance }, 44, false);
  return `
  <div class="card-sub">
- <div class="row"><div><strong>${escapeHtml(n.name)}</strong> ${genderTag(n.gender || inferGenderFromPerson(n))} <span class="badge ${badgeCls}">${n.role}</span><div class="muted small">Age ${n.age} • ${n.jobTitle} • Bond: <strong>${n.bond}/100</strong>${driftWarn}</div></div></div>
+ <div class="row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${nSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(n.name)}</strong> ${genderTag(ng)} <span class="badge ${badgeCls}">${n.role}</span><div class="muted small">Age ${n.age} • ${n.jobTitle} • Bond: <strong>${n.bond}/100</strong>${driftWarn}</div></div></div>
  <div class="row-wrap" style="margin-top:8px;">
  ${n.role !== 'Rival'
  ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="hangOutSocial(${idx})">☕ Hang Out (1 AP)</button>`
@@ -6703,7 +7067,7 @@
  if (state.traits.includes('Introverted') || state.traits.includes('Anxious')) bond -= 6;
  bond = Math.max(15, Math.min(85, bond));
 
- state.social.push({ id: Date.now() + Math.random(), name: nm.full, gender, role, age: npcAge, bond, metAge: state.age, lastContactAge: state.age, jobTitle });
+ state.social.push({ id: Date.now() + Math.random(), name: nm.full, gender, role, age: npcAge, bond, metAge: state.age, lastContactAge: state.age, jobTitle, appearance: generateAppearance(c.code, gender, null) });
  addJournal(role === 'Rival' ? `Crossed paths with ${nm.full} (${jobTitle})—an immediate rivalry sparked.` : `Connected with ${nm.full} (${jobTitle}) as a new ${role}.`, 'social');
  saveActive(); renderGame();
  }
@@ -6747,15 +7111,142 @@
 
  function dropSocial(idx) { const n = state.social[idx]; if (!n) return; state.social.splice(idx, 1); addJournal(`Parted ways with ${n.name}.`); saveActive(); renderGame(); }
 
+
+ function bondSibling(idx) {
+ if (state.ap < 1 || !state.siblings[idx] || !state.siblings[idx].alive) return;
+ state.ap -= 1;
+ const sb = state.siblings[idx];
+ sb.bond = Math.min(100, sb.bond + (state.traits.includes('Empathic') ? 15 : 12));
+ state.happy = Math.min(100, state.happy + 6);
+ state.stress = Math.max(0, state.stress - 5);
+ addJournal(`Caught up with your ${sb.gender === 'F' ? 'sister' : 'brother'} ${sb.name} (Bond ${sb.bond}/100).`, 'extended_family');
+ saveActive(); renderGame();
+ }
+
+ function bondGrandkid(idx) {
+ if (state.ap < 1 || !state.grandkids[idx]) return;
+ state.ap -= 1;
+ const gk = state.grandkids[idx];
+ gk.bond = Math.min(100, gk.bond + (state.traits.includes('Empathic') ? 18 : 15));
+ state.happy = Math.min(100, state.happy + 8);
+ state.stress = Math.max(0, state.stress - 5);
+ addJournal(`Spent quality time spoiling your ${gk.gender === 'F' ? 'granddaughter' : 'grandson'} ${gk.name} (Bond ${gk.bond}/100).`, 'extended_family');
+ saveActive(); renderGame();
+ }
+
+ function triggerWillFriction(reason) {
+ if (!state || !state.kids.length) return;
+ const will = state.will;
+ const heirs = state.kids.filter(k => !k.estranged && k.age >= 14);
+ if (!heirs.length) return;
+ let hitNames = [];
+ heirs.forEach(k => {
+ const passedOver = (will.mode === 'sole' && k.name !== will.soleHeirName) || will.charityPct >= 50;
+ if (passedOver && Math.random() < 0.48) {
+ k.bond = Math.max(0, k.bond - 14);
+ hitNames.push(k.name);
+ }
+ });
+ if (hitNames.length) {
+ addJournal(`📜 WILL FRICTION: ${hitNames.join(', ')} caught wind of your ${reason} (-14 Bond).`, 'estate_will');
+ toast(`⚠️ ${hitNames.join(', ')} found out about the Will change (-14 Bond)!`, 'warn');
+ }
+ }
+
+ function setWillMode(mode) {
+ if (!state || (mode !== 'equal' && mode !== 'sole')) return;
+ state.will.mode = mode;
+ if (mode === 'sole') {
+ const info = getEligibleHeirs(state);
+ if (info.list.length && !info.list.some(h => h.name === state.will.soleHeirName)) {
+ state.will.soleHeirName = info.list[0].name;
+ }
+ triggerWillFriction('Sole Beneficiary Will');
+ }
+ saveActive(); renderGame();
+ }
+
+ function setWillSoleHeir(idx) {
+ if (!state) return;
+ const info = getEligibleHeirs(state);
+ const target = info.list[idx];
+ if (!target) return;
+ state.will.mode = 'sole';
+ state.will.soleHeirName = target.name;
+ triggerWillFriction(`Sole Beneficiary designation (${state.will.soleHeirName})`);
+ saveActive(); renderGame();
+ }
+
+ function setWillCharity(pct) {
+ if (!state || ![0, 25, 50, 100].includes(pct)) return;
+ state.will.charityPct = pct;
+ if (pct >= 50) triggerWillFriction(`${pct}% Charitable Estate split`);
+ toast(`Charitable Estate Split set to ${pct}%.`, pct >= 50 ? 'warn' : 'good');
+ saveActive(); renderGame();
+ }
+
+ function toggleWillBizPass() {
+ if (!state) return;
+ state.will.bizPass = !state.will.bizPass;
+ toast(state.will.bizPass ? 'Family Business will pass intact to your heir.' : 'Family Business will liquidate into the Estate pool.', 'good');
+ saveActive(); renderGame();
+ }
+
  function renderLineageSub() {
- if (!state.dynasty.length) return `<div class="card"><h3>🌳 Dynasty Tree</h3><p class="muted small">Complete a life and choose "Continue as Child" to trace generations here.</p></div>`;
- return `<div class="card"><h3>🌳 Dynasty Tree</h3>` + state.dynasty.map(d => {
+ const est = calcEstateSummary(state);
+ const will = est.will;
+ const heirs = est.heirs;
+ const willCard = state.age < 18
+ ? `<div class="card"><h3>📜 Will &amp; Estate Planner (0 AP)</h3><p class="muted small">Estate planning unlocks at Age 18.</p></div>`
+ : `
+ <div class="card">
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">📜 Will &amp; Estate Planner (0 AP)</h3>
+ <span class="badge badge-gold">Est. Estate: ${moneyShort(est.distributable)}</span>
+ </div>
+ <p class="muted small" style="margin-bottom:9px;">
+ Control how your wealth transfers on death. ${est.rentalCount > 0 ? `<strong>${est.rentalCount} Rental propert${est.rentalCount > 1 ? 'ies' : 'y'} auto-liquidate</strong> (${moneyShort(est.rentalNet)} net after tax) into the estate pool. ` : ''}Cutting kids out can spark Bond friction if they find out!
+ </p>
+ <div class="small muted" style="margin-bottom:4px;"><strong>Heir Distribution Mode:</strong></div>
+ <div class="grid-2" style="margin-bottom:9px;">
+ <button type="button" class="btn btn-sm ${will.mode === 'equal' ? 'btn-primary' : ''}" onclick="setWillMode('equal')">⚖️ Equal Split</button>
+ <button type="button" class="btn btn-sm ${will.mode === 'sole' ? 'btn-warn' : ''}" ${heirs.length === 0 ? 'disabled' : ''} onclick="setWillMode('sole')">👑 Sole Beneficiary</button>
+ </div>
+ ${will.mode === 'sole' && heirs.length > 0 ? `
+ <div class="card-sub" style="margin-bottom:9px;border-color:var(--warn);">
+ <div class="small" style="margin-bottom:5px;"><strong>Designated Sole Beneficiary (100% of Heir Pool):</strong></div>
+ <div class="row-wrap">
+ ${heirs.map((h, hIdx) => `<button type="button" class="btn btn-sm ${est.soleTarget && est.soleTarget.name === h.name ? 'btn-gold' : ''}" onclick="setWillSoleHeir(${hIdx})">${escapeHtml(h.name)} (${h.gender === 'F' ? '♀' : '♂'})</button>`).join('')}
+ </div>
+ </div>` : ''}
+ <div class="small muted" style="margin-bottom:4px;"><strong>Charitable Estate Bequest (Boosts Heir Starting Civic Rep &amp; Fame):</strong></div>
+ <div class="row-wrap" style="margin-bottom:9px;">
+ ${[0, 25, 50, 100].map(p => `<button type="button" class="btn btn-sm ${will.charityPct === p ? 'btn-gold' : ''}" onclick="setWillCharity(${p})">${p}%</button>`).join('')}
+ </div>
+ ${state.business ? `
+ <button type="button" class="btn btn-sm ${will.bizPass ? 'btn-good' : ''}" style="width:100%;margin-bottom:9px;" onclick="toggleWillBizPass()">
+ ${will.bizPass ? `🏢 Family Business (${escapeHtml(state.business.name)}) Passes Intact to Heir` : `🏷️ Liquidate ${escapeHtml(state.business.name)} into Estate Cash`}
+ </button>` : ''}
+ <div class="card-sub small">
+ <div class="row"><span>Charity Bequest (${will.charityPct}%):</span><strong>${money(est.charityAmt)}</strong></div>
+ <div class="row"><span>Heir Estate Pool (${est.heirsInfo.kind === 'grandkids' ? 'Grandkids' : 'Children'}):</span><strong style="color:var(--good);">${money(est.toHeirsPool)}</strong></div>
+ ${heirs.length ? heirs.map(h => `<div class="row muted" style="margin-top:3px;"><span>${escapeHtml(h.name)} ${genderTag(h.gender || inferGenderFromPerson(h))}</span><strong>${money(est.getShare(h))}</strong></div>`).join('') : '<div class="muted" style="margin-top:4px;">No eligible heirs yet.</div>'}
+ </div>
+ ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Estate Planning</summary><p>${CONTEXT_NOTES.estate_will}</p></details>` : ''}
+ </div>`;
+
+ const treeCard = !state.dynasty.length
+ ? `<div class="card"><h3>🌳 Dynasty Tree</h3><p class="muted small">Complete a life and choose "Continue as Child" (or Grandchild) to trace generations here.</p></div>`
+ : `<div class="card"><h3>🌳 Dynasty Tree</h3>` + state.dynasty.map(d => {
  const mini = d.appearance
  ? `<div class="portrait-frame" style="width:42px;height:42px;border-radius:11px;">${renderPortraitSVG({ name:d.name, age:d.age, gender:d.gender || 'M', country:d.countryCode || 'US', birthCountry:d.countryCode || 'US', elite:d.elite || null, reigning:Boolean(d.reigning), appearance:d.appearance }, 42, true)}</div>`
  : '';
  return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;">${mini}<div><strong>Gen ${d.gen}: ${escapeHtml(d.name)}</strong> ${genderTag(d.gender || inferGenderFromPerson(d))} <span class="muted small">(Age ${d.age} • ${d.country})</span><div class="small muted">Final Net Worth: ${money(d.net)}</div></div></div>`;
  }).join('') + `</div>`;
+
+ return willCard + treeCard;
  }
+
 
  function bondParent(i) {
  if (state.ap < 1 || !state.parents[i]) return;
@@ -6867,7 +7358,7 @@
  for (let i = 0; i < count; i++) {
  const g = Math.random() < 0.5 ? 'M' : 'F';
  const nm = genPersonName(c.pool, g, state.lastName, getUsedFamilyFirstNames());
- state.kids.push({ name: nm.full, firstName: nm.first, gender: g, age: 0, bond: 90, estranged: false, coParent: coParent ? Object.assign({}, coParent) : null });
+ state.kids.push({ name: nm.full, firstName: nm.first, gender: g, age: 0, bond: 90, estranged: false, coParent: coParent ? Object.assign({}, coParent) : null, appearance: generateAppearance(c.code, g, state.appearance) });
  const royalTag = state.elite === 'royal' ? ` — royal heir to the ${state.royalHouse}` : '';
  addJournal(`${verb === 'adopted' ? 'Adopted' : 'Welcomed'} baby ${g === 'F' ? 'girl' : 'boy'} ${nm.full}${royalTag}!`, 'fertility');
  }
@@ -6985,11 +7476,12 @@
 
  <div class="card">
  <h3>📢 Activism &amp; Community Organizing</h3>
- <p class="muted small" style="margin-bottom:9px;">Grassroots action builds Civic Reputation and helps stabilize your country during Wave 6A shocks (Age 16+).</p>
+ <p class="muted small" style="margin-bottom:9px;">Grassroots action builds Civic Reputation and helps stabilize your country during Wave 6A shocks &amp; climate disasters (Age 16+).</p>
  <div class="grid-2">
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.age < 16 ? 'disabled' : ''} onclick="doCivicRally()">📢 Organize Rally (1 AP)</button>
  <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 || state.age < 12 ? 'disabled' : ''} onclick="doCivicVolunteer()">🤝 Volunteer (1 AP)</button>
  </div>
+ ${getRegionWeather(c.region).length ? `<button type="button" class="btn btn-sm btn-warn" style="width:100%;margin-top:8px;" ${state.ap < 1 || state.age < 14 || state.yearCaps.relief ? 'disabled' : ''} onclick="doDisasterRelief()">${state.yearCaps.relief ? '✅ Disaster Relief Completed (1/yr)' : `🛟 Lead Disaster Relief Drive (${getRegionWeather(c.region)[0].icon} +8 Rep, +3 Stability, +4 Fame, 1 AP)`}</button>` : ''}
  </div>
 
  <div class="card">
@@ -7090,6 +7582,23 @@
  }
  addJournal(`📢 Organized a grassroots community petition & rally in ${c.name} (+${repGain} Civic Rep, +2 Stability).${riskMsg}`, 'activism');
  toast(riskMsg ? 'Rally succeeded, but drew police scrutiny (+12 Heat).' : `Community rally boosted Civic Rep +${repGain}!`, riskMsg ? 'warn' : 'good');
+ saveActive(); renderGame();
+ }
+
+ function doDisasterRelief() {
+ if (!state || state.ap < 1 || state.age < 14 || state.yearCaps.relief) return;
+ const c = getCountry(state.country);
+ const locWx = getRegionWeather(c.region);
+ if (!locWx.length) return;
+ state.ap -= 1;
+ state.yearCaps.relief = true;
+ state.civic.reputation = Math.min(100, state.civic.reputation + 8);
+ boostCountryStability(c.code, 3);
+ modFame(4);
+ state.happy = Math.min(100, state.happy + 7);
+ state.stress = Math.min(100, state.stress + 3);
+ addJournal(`🛟 Led a local Disaster Relief Drive during ${locWx[0].name} in ${c.name} (+8 Civic Rep, +3 Stability, +4 Fame)!`, 'climate_shocks');
+ toast('Disaster Relief Drive succeeded (+8 Rep, +3 Stability, +4 Fame)!', 'gold');
  saveActive(); renderGame();
  }
 
@@ -7253,6 +7762,24 @@
  </div>
 
  <div class="card">
+ <h3>🌦️ Extreme Weather &amp; Climate Shocks</h3>
+ ${(w.weather && w.weather.length)
+ ? w.weather.map(wx => {
+ const isHere = wx.region === c.region;
+ const meta = WEATHER_MAP[wx.type] || { desc: '' };
+ return `<div class="card-sub" ${isHere ? 'style="border-color:var(--bad);"' : ''}>
+ <div class="row">
+ <strong>${wx.icon} ${wx.region}: ${wx.name}${isHere ? ' (Your Region)' : ''}</strong>
+ <span class="badge badge-bad">${wx.yearsLeft} yr${wx.yearsLeft === 1 ? '' : 's'}</span>
+ </div>
+ <div class="muted small" style="margin-top:3px;">${meta.desc}</div>
+ </div>`;
+ }).join('')
+ : '<p class="muted small">No major extreme weather disasters active globally this year. Runs independently of economic &amp; unrest shocks (max 2 global).</p>'}
+ ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Climate &amp; Extreme Weather</summary><p>${CONTEXT_NOTES.climate_shocks}</p></details>` : ''}
+ </div>
+
+ <div class="card">
  <h3>📊 Recent Geopolitical Tier Shifts</h3>
  ${shiftsHtml}
  </div>
@@ -7410,8 +7937,25 @@
  return `<div class="card-sub row"><div><strong>${h.name}</strong><div class="muted small">${h.tier === 4 ? `Price ${money(price)} (${money(down)} down)` : `Rent ${money(rent)}/mo`}</div></div><button type="button" class="btn btn-sm" ${lockedPalace || state.housing === h.tier || (h.tier === 4 && (state.cash < down || state.status === 'undocumented')) ? 'disabled' : ''} onclick="changeHousing(${h.tier})">${lockedPalace ? 'Palace Resident' : (state.housing === h.tier ? 'Current' : (h.tier === 4 ? 'Buy (0 AP)' : 'Move (0 AP)'))}</button></div>`;
  }).join('')}
  </div>
+ ${getDisasterInsCost(state) > 0 ? `
+ <div class="card">
+ <div class="row" style="margin-bottom:5px;">
+ <h3 style="margin:0;">🛡️ Property Disaster Insurance</h3>
+ <span class="badge ${state.disasterIns ? 'badge-good' : 'badge-warn'}">${state.disasterIns ? 'Protected (-75% Damage)' : 'Uninsured'}</span>
+ </div>
+ <p class="muted small" style="margin-bottom:8px;">Covers owned homes &amp; rental properties against Wildfire, Cyclone, Flood, and Storm Damage repairs (${money(getDisasterInsCost(state))}/yr in Account Ledger).</p>
+ <button type="button" class="btn btn-sm ${state.disasterIns ? 'btn-good' : 'btn-primary'}" style="width:100%;" onclick="toggleDisasterIns()">${state.disasterIns ? `✅ Disaster Rider Active (${money(getDisasterInsCost(state))}/yr • 0 AP)` : `🛡️ Enroll Disaster Rider (${money(getDisasterInsCost(state))}/yr • 0 AP)`}</button>
+ </div>` : ''}
  ${rentalCard}
  ${vehCard}`;
+ }
+
+ function toggleDisasterIns() {
+ if (!state || getDisasterInsCost(state) <= 0) return;
+ state.disasterIns = !state.disasterIns;
+ addJournal(state.disasterIns ? `Enrolled in Property Disaster Insurance (${money(getDisasterInsCost(state))}/yr).` : 'Canceled Property Disaster Insurance.', 'climate_shocks');
+ toast(state.disasterIns ? 'Disaster Insurance active (-75% storm damage)!' : 'Disaster Insurance canceled.', state.disasterIns ? 'good' : 'warn');
+ saveActive(); renderGame();
  }
 
  function buyRental(typeId, financed) {
@@ -7628,7 +8172,8 @@
 
  const destC = getCountry(lm.code);
  const unrest = getRegionShocks(lm.region).some(sh => sh.type === 'unrest');
- const disrupted = unrest && Math.random() < 0.25;
+ const destWx = getRegionWeather(lm.region);
+ const disrupted = (unrest || destWx.length > 0) && Math.random() < 0.25;
 
  const sDrop = disrupted ? Math.round(lm.stressDrop * 0.4) : lm.stressDrop;
  const hGain = disrupted ? Math.round(lm.happyGain * 0.5) : lm.happyGain;
@@ -7684,7 +8229,7 @@
  <div class="card-sub row" ${visited ? 'style="border-color:rgba(245,158,11,0.45);"' : ''}>
  <div style="min-width:0;flex:1;">
  <strong>${lm.icon} ${lm.name}</strong> ${visited ? '<span class="badge badge-gold">✓ Visited</span>' : ''}
- <div class="muted small">${destC.name} (${lm.region}) • ${money(cost)}${unrest ? ' <span style="color:var(--warn);">(-30% Unrest)</span>' : ''} • -${lm.stressDrop} Stress, +${lm.happyGain} Happy + 2 🎣 Casts</div>
+ <div class="muted small">${destC.name} (${lm.region}) • ${money(cost)}${unrest ? ' <span style="color:var(--warn);">(-30% Unrest)</span>' : ''}${getRegionWeather(lm.region).length ? ` <span style="color:var(--bad);">(${getRegionWeather(lm.region)[0].icon} Weather)</span>` : ''} • -${lm.stressDrop} Stress, +${lm.happyGain} Happy + 2 🎣 Casts</div>
  </div>
  <button type="button" class="btn btn-sm ${visited ? '' : 'btn-primary'}" ${locked ? 'disabled' : ''} onclick="takeVacation('${lm.id}')">${pand ? 'Frozen' : (state.yearCaps.vacation ? '1/yr Used' : 'Trip (1 AP)')}</button>
  </div>`;
@@ -8088,6 +8633,35 @@
  }
  }
 
+ // A2. Wave 9B: Independent Climate & Extreme Weather Slot (max 2 global, 1-2 yrs)
+ if (!Array.isArray(w.weather)) w.weather = [];
+ const nextWx = [];
+ w.weather.forEach(ev => {
+ ev.yearsLeft -= 1;
+ if (ev.yearsLeft > 0) nextWx.push(ev);
+ else if (ev.region === curBase.region) {
+ addJournal(`🌤️ ${ev.name} in ${ev.region} has cleared.`, 'climate_shocks');
+ }
+ });
+ w.weather = nextWx;
+
+ const decadeLift = w.year >= 2040 ? Math.min(0.08, ((w.year - 2040) / 50) * 0.08) : 0;
+ const wxSpawnOdds = (w.pace === 'turbulent' ? 0.20 : (w.pace === 'calm' ? 0.06 : 0.12)) + decadeLift;
+ if (w.weather.length < 2 && Math.random() < wxSpawnOdds) {
+ const busyWxRegs = new Set(w.weather.map(ev => ev.region));
+ const candTypes = WEATHER_TYPES.filter(wt => wt.regions.some(r => !busyWxRegs.has(r)));
+ if (candTypes.length) {
+ const wt = pick(candTypes);
+ const reg = pick(wt.regions.filter(r => !busyWxRegs.has(r)));
+ const dur = randInt(1, 2);
+ w.weather.push({ id: Date.now() + Math.random(), region: reg, type: wt.type, icon: wt.icon, name: wt.name, yearsLeft: dur });
+ if (reg === curBase.region) {
+ addJournal(`${wt.icon} EXTREME WEATHER: ${wt.name} struck ${reg} (${dur} yr${dur > 1 ? 's' : ''}). ${wt.desc}`, 'climate_shocks');
+ toast(`${wt.icon} ${wt.name} in ${reg}!`, 'bad');
+ }
+ }
+ }
+
  // B. Gradual Stability & Tier Shifts (current country + birth country + 10 sampled nations)
  const sampleSet = new Set([state.country, state.birthCountry]);
  for (let k = 0; k < 10; k++) sampleSet.add(COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)][0]);
@@ -8377,7 +8951,9 @@
  if (r.mortgage > 0) r.mortgage = Math.max(0, r.mortgage - Math.round(est.mortPay * 0.45));
  const appRate = (mac.name === 'Expansion' || mac.name === 'Tech Boom') ? 1.04 : ((mac.name === 'Recession' || mac.name === 'Market Crash') ? 0.96 : 1.025);
  r.value = Math.max(5000, Math.round(r.value * appRate));
- r.condition = Math.max(20, r.condition - 5);
+ const locWxRent = getRegionWeather(c.region);
+ const wxWear = locWxRent.length ? (state.disasterIns ? 3 : 11) : 0;
+ r.condition = Math.max(20, r.condition - 5 - wxWear);
  });
  annualIn += (totRentGross - totRentMaint - totRentMort);
  if (totRentGross > 0) yrInc.push({ label: `🏘️ Rental Income (${state.rentals.length} prop.)`, amt: totRentGross });
@@ -8385,7 +8961,10 @@
  if (totRentMort > 0) yrExp.push({ label: '🏦 Rental Mortgages', amt: totRentMort });
  }
  const h = HOUSING[state.housing] || HOUSING[0];
- const inflMult = hasInflation ? 1.18 : 1.0;
+ const locWxHere = getRegionWeather(c.region);
+ const hasDroughtHere = locWxHere.some(ev => ev.type === 'drought');
+ const inflMult = (hasInflation ? 1.18 : 1.0) * (hasDroughtHere ? 1.08 : 1.0);
+ const disInsCost = (!inPrison && state.disasterIns) ? getDisasterInsCost(state) : 0;
  const freeBarracks = isServingMilitary(state) && state.housing <= 3;
  const rentCost = state.housing === 4 ? Math.round(state.mortgage * 0.075) : (inPrison || freeBarracks || (state.housing === 5 && elite) ? 0 : Math.round(h.rent * 12 * m * inflMult));
  const livingCost = inPrison ? 0 : Math.round((4200 + state.kids.filter(k => k.age < 18).length * 2400) * m * inflMult * (state.traits.includes('Pragmatic') ? 0.85 : 1));
@@ -8399,10 +8978,11 @@
  return sum + Math.round(sp.upkeep * m * inflMult);
  }, 0);
 
- state.cash += (annualIn - rentCost - livingCost - insCost - medUpkeep - vehUpkeep - petUpkeep - (state.childSupport || 0));
+ state.cash += (annualIn - rentCost - livingCost - insCost - disInsCost - medUpkeep - vehUpkeep - petUpkeep - (state.childSupport || 0));
  if (rentCost > 0) yrExp.push({ label: state.housing === 4 ? '🏠 Mortgage Payment' : `🏠 Rent (${h.name})`, amt: rentCost });
  if (livingCost > 0) yrExp.push({ label: '🛒 Household Living Costs', amt: livingCost });
  if (insCost > 0) yrExp.push({ label: '🛡️ Private Health Plan', amt: insCost });
+ if (disInsCost > 0) yrExp.push({ label: '🛡️ Disaster Insurance Rider', amt: disInsCost });
  if (medUpkeep > 0) yrExp.push({ label: '💊 Chronic Medical Upkeep', amt: medUpkeep });
  if (vehUpkeep > 0) yrExp.push({ label: `${curVehObj.icon} ${curVehObj.name} Upkeep`, amt: vehUpkeep });
  if (petUpkeep > 0) yrExp.push({ label: `🐾 Pet Care (${state.pets.length})`, amt: petUpkeep });
@@ -8474,6 +9054,67 @@
  }
  }
  });
+
+ // 6b. Wave 9B: Siblings, Grandchildren & Ongoing Will Friction
+ (state.siblings || []).forEach(sb => {
+ if (!sb.alive) return;
+ sb.age += 1;
+ if (inPrison) sb.bond = Math.max(0, sb.bond - 2);
+ if (sb.age > 72 && Math.random() < (sb.age - 70) * 0.024) {
+ sb.alive = false;
+ state.happy = Math.max(0, state.happy - 12);
+ state.stress = Math.min(100, state.stress + 6);
+ addJournal(`Your ${sb.gender === 'F' ? 'sister' : 'brother'} ${sb.name} passed away at Age ${sb.age}.`, 'extended_family');
+ }
+ });
+ // Small chance of welcoming a baby sibling while under Age 10
+ if (state.age < 10 && (state.siblings || []).length < 3 && state.parents.filter(p => p.alive && p.age < 44).length >= 2 && Math.random() < 0.10) {
+ const sg = Math.random() < 0.5 ? 'M' : 'F';
+ const snm = genPersonName(c.pool, sg, state.lastName, getUsedFamilyFirstNames());
+ state.siblings.push({
+ id: Date.now() + Math.random(),
+ name: snm.full, firstName: snm.first, gender: sg, age: 0, bond: 84, alive: true,
+ appearance: generateAppearance(c.code, sg, state.appearance)
+ });
+ state.happy = Math.min(100, state.happy + 6);
+ addJournal(`👶 Your parents welcomed a baby ${sg === 'F' ? 'sister' : 'brother'}, ${snm.full}!`, 'extended_family');
+ }
+
+ // Grandchildren aging & natural arrival from adult children (Ages 22-42)
+ (state.grandkids || []).forEach(gk => {
+ gk.age += 1;
+ if (inPrison) gk.bond = Math.max(0, gk.bond - 2);
+ });
+ state.kids.forEach(k => {
+ if (!k.estranged && k.age >= 22 && k.age <= 42 && (state.grandkids || []).length < 8) {
+ const ownGks = (state.grandkids || []).filter(g => g.parentName === k.name).length;
+ if (ownGks < 3 && Math.random() < 0.14) {
+ const gg = Math.random() < 0.5 ? 'M' : 'F';
+ const gnm = genPersonName(c.pool, gg, state.lastName, getUsedFamilyFirstNames());
+ state.grandkids.push({
+ id: Date.now() + Math.random(),
+ name: gnm.full, firstName: gnm.first, gender: gg, age: 0, bond: 86,
+ parentName: k.name,
+ appearance: generateAppearance(c.code, gg, k.appearance || state.appearance)
+ });
+ state.happy = Math.min(100, state.happy + 10);
+ addJournal(`👶 GRANDCHILD: ${k.name} welcomed your new ${gg === 'F' ? 'granddaughter' : 'grandson'}, ${gnm.full}!`, 'extended_family');
+ toast(`👶 New ${gg === 'F' ? 'granddaughter' : 'grandson'}: ${gnm.full}!`, 'gold');
+ }
+ }
+ });
+
+ // Ongoing Will Friction if cutting out non-estranged kids while alive
+ if (state.will && (state.will.mode === 'sole' || state.will.charityPct >= 50)) {
+ state.kids.forEach(k => {
+ if (k.estranged || k.age < 16) return;
+ const cutOut = (state.will.mode === 'sole' && k.name !== state.will.soleHeirName) || state.will.charityPct >= 50;
+ if (cutOut && Math.random() < 0.20) {
+ k.bond = Math.max(0, k.bond - 8);
+ addJournal(`📜 ${k.name} expressed resentment over your Will & Estate terms (-8 Bond).`, 'estate_will');
+ }
+ });
+ }
 
  // 7. Social Circle aging, drift & Strong Circle buff
  const isAbroad = state.country !== state.birthCountry;
@@ -8774,13 +9415,20 @@
 
  // 11. Background illness & chronic onset
  if (!inPrison) {
+ const wxLocalNow = getRegionWeather(c.region);
+ if (wxLocalNow.length) {
+ state.stress = Math.min(100, state.stress + 3);
+ if (wxLocalNow.some(ev => ev.type === 'drought')) boostCountryStability(c.code, -2);
+ }
  let acuteOdds = isElite(state) ? 0.10 : (c.hc === 'oop' ? 0.24 : 0.14);
+ if (wxLocalNow.some(ev => ev.type === 'wildfire' || ev.type === 'flood')) acuteOdds += 0.06;
  if (pandActive) acuteOdds = Math.min(0.85, acuteOdds * 2);
  if (Math.random() < acuteOdds) {
  const isTropical = !isElite(state) && c.hc === 'oop' && (c.region === 'Africa' || c.region === 'Asia' || c.region === 'Oceania');
+ const wxIll = wxLocalNow.some(ev => ev.type === 'wildfire') ? 'Wildfire Smoke Inhalation' : (wxLocalNow.some(ev => ev.type === 'flood') ? 'Flood Waterborne Illness' : null);
  const illness = (pandActive && Math.random() < 0.55)
  ? 'Pandemic Respiratory Virus'
- : ((isTropical && Math.random() < 0.45) ? 'Tropical Vector Fever' : pick(['Seasonal Flu', 'Acute Bronchitis', 'Workplace/Sports Injury']));
+ : ((wxIll && Math.random() < 0.45) ? wxIll : ((isTropical && Math.random() < 0.45) ? 'Tropical Vector Fever' : pick(['Seasonal Flu', 'Acute Bronchitis', 'Workplace/Sports Injury'])));
  if (addCondition({ name: illness, type: 'acute', years: 2 })) {
  state.health -= (illness === 'Pandemic Respiratory Virus' ? 8 : 5);
  addJournal(`Developed ${illness} (-${illness === 'Pandemic Respiratory Virus' ? 8 : 5} Health). Visit a clinic in Life to treat it.`, pandActive ? 'pandemic' : 'who_uhc');
@@ -9086,6 +9734,22 @@
  });
  }
 
+ const activeLocWx = getRegionWeather(c.region);
+ if (activeLocWx.length && (state.housing === 4 || (state.housing === 5 && state.elite !== 'royal') || (state.rentals && state.rentals.length > 0)) && state.age >= 18) {
+ const wx = activeLocWx[0];
+ const rawRep = Math.max(900, Math.round(6800 * m));
+ const repCost = state.disasterIns ? Math.round(rawRep * 0.25) : rawRep;
+ pool.push({
+ title: `${wx.icon} ${wx.name}: Property Damage!`,
+ desc: `${wx.name} battered ${c.name}, causing roof and structural damage to your property.${state.disasterIns ? ' Your Disaster Insurance Rider covers 75% of repairs!' : ''}`,
+ ctx: 'climate_shocks',
+ choices: [
+ { label: `Complete Full Repairs (-${money(repCost)}${state.disasterIns ? ' • Insured -75%' : ''}, -4 Stress)`, disabled: repCost > 0 && state.cash < repCost, fn: () => { state.cash -= repCost; state.stress = Math.max(0, state.stress - 4); (state.rentals || []).forEach(r => { r.condition = Math.min(100, r.condition + 10); }); addJournal(`${wx.icon} Repaired storm damage from ${wx.name} (-${money(repCost)}).`, 'climate_shocks'); } },
+ { label: 'Patch It Yourself (Free, -8% Property Value/Cond, +8 Stress)', fn: () => { if (state.homeValue > 0) state.homeValue = Math.max(10000, Math.round(state.homeValue * 0.94)); (state.rentals || []).forEach(r => { r.condition = Math.max(20, r.condition - 8); }); state.stress += 8; addJournal(`Patched ${wx.name} damage on a tight budget (+8 Stress).`, 'climate_shocks'); } }
+ ]
+ });
+ }
+
  if (state.fame && state.fame.score >= 35 && state.age >= 16) {
  const prCost = Math.max(800, Math.round(4500 * m));
  pool.push({
@@ -9209,15 +9873,27 @@
  window.Store.set('wb_saved_v6', saved.slice(0, 60));
  window.Store.remove('wb_active_v6');
 
- const heirs = state.kids.filter(k => !k.estranged);
- const bizValHeld = state.business ? safeNum(state.business.valuation, 0) : 0;
- const perHeir = heirs.length ? Math.round(Math.max(0, finalNet - bizValHeld) / heirs.length) : 0;
+ const est = calcEstateSummary(state);
+ const heirs = est.heirs;
+ const isGkFallback = est.heirsInfo.kind === 'grandkids';
  const eliteLegacyNote = isElite(state) ? (state.elite === 'royal' ? ` • Inherits ${state.royalHouse} Crown` : ` • Inherits ${moneyShort(state.trustFund)} Family Trust`) : '';
- const bizLegacyNote = state.business ? ` • Inherits Gen-${state.business.gen + 1} Family Business (${escapeHtml(state.business.name)})` : '';
+ const bizLegacyNote = est.bizPassActive ? ` • Inherits Gen-${state.business.gen + 1} Family Business (${escapeHtml(state.business.name)})` : '';
+ const estateSummaryLine = `<div class="card-sub small" style="margin-bottom:10px;">
+ <strong>📜 Will &amp; Estate Settlement:</strong> Mode: <strong>${est.will.mode === 'sole' ? 'Sole Beneficiary' : 'Equal Split'}</strong>
+ ${est.rentalCount > 0 ? ` • ${est.rentalCount} Rental${est.rentalCount > 1 ? 's' : ''} liquidated (${money(est.rentalNet)} net)` : ''}
+ ${est.charityAmt > 0 ? ` • <span style="color:var(--gold);">Charity Bequest (${est.will.charityPct}%): ${money(est.charityAmt)}</span>` : ''}
+ </div>`;
 
- const heirsHtml = heirs.length
- ? heirs.map((k, idx) => `<div class="card-sub row"><div><strong>${escapeHtml(k.name)}</strong> ${genderTag(k.gender || inferGenderFromPerson(k))} <span class="muted small">(Age ${k.age})</span><div class="muted small">Inherits ${money(perHeir)}${eliteLegacyNote}${bizLegacyNote}${k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : ''}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">Continue as Child</button></div>`).join('')
- : '<p class="muted small">No eligible non-estranged heirs to continue the dynasty.</p>';
+ const heirsHtml = estateSummaryLine + (heirs.length
+ ? heirs.map((k, idx) => {
+ const hg = k.gender || inferGenderFromPerson(k);
+ const hShare = est.getShare(k);
+ const hSvg = renderPortraitSVG({ name: k.name, age: k.age, gender: hg, country: state.country, birthCountry: state.country, elite: state.elite, appearance: k.appearance }, 44, false);
+ const btnTxt = isGkFallback ? 'Continue as Grandchild' : 'Continue as Child';
+ const parentSub = isGkFallback ? ` • Child of ${escapeHtml(k.parentName)}` : (k.coParent && k.coParent.alive ? ` • Surviving co-parent: ${k.coParent.name}` : '');
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${hSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(k.name)}</strong> ${genderTag(hg)} <span class="muted small">(Age ${k.age})</span><div class="muted small">Inherits ${money(hShare)}${eliteLegacyNote}${bizLegacyNote}${parentSub}</div></div><button type="button" class="btn btn-sm ${isElite(state) ? 'btn-gold' : 'btn-primary'}" onclick="continueAsChild(${idx})">${btnTxt}</button></div>`;
+ }).join('')
+ : '<p class="muted small">No eligible non-estranged children or grandchildren to continue the dynasty.</p>');
 
  const civicNotes = [];
  if (state.military.veteran) civicNotes.push(`🎖️ Veteran (${state.military.yearsServed} yrs)`);
@@ -9260,31 +9936,58 @@
  function continueAsChild(heirIdx) {
  const prev = state;
  if (!prev) return;
- const heirs = prev.kids.filter(k => !k.estranged);
+ const est = calcEstateSummary(prev);
+ const heirs = est.heirs;
+ const isGk = est.heirsInfo.kind === 'grandkids';
  const child = heirs[heirIdx];
  if (!child) return;
 
- const bizValHeld = prev.business ? safeNum(prev.business.valuation, 0) : 0;
- const finalNet = netWorth(prev);
- const perHeir = Math.round(Math.max(0, finalNet - bizValHeld) / heirs.length);
- const parents = [{ name: prev.name, gender: prev.gender, role: prev.gender === 'M' ? 'Father' : 'Mother', age: prev.age, bond: child.bond, alive: false, needsCare: false, reigning: false }];
+ const inheritShare = est.getShare(child);
+ let parents = [];
+ let carrySiblings = [];
+ if (isGk) {
+ const parKid = (prev.kids || []).find(k => k.name === child.parentName);
+ parents = [{
+ name: child.parentName || 'Parent',
+ gender: parKid ? (parKid.gender || inferGenderFromPerson(parKid)) : 'M',
+ role: parKid && parKid.gender === 'F' ? 'Mother' : 'Father',
+ age: parKid ? parKid.age : Math.max(25, child.age + 24),
+ bond: 78, alive: true, needsCare: false, reigning: false,
+ appearance: parKid ? _wbClone(parKid.appearance) : null
+ }];
+ carrySiblings = (prev.grandkids || [])
+ .filter(g => g.name !== child.name && g.parentName === child.parentName)
+ .slice(0, 3)
+ .map(g => ({ id: g.id, name: g.name, firstName: g.firstName, gender: g.gender, age: g.age, bond: 76, alive: true, appearance: _wbClone(g.appearance) }));
+ } else {
+ parents = [{ name: prev.name, gender: prev.gender, role: prev.gender === 'M' ? 'Father' : 'Mother', age: prev.age, bond: child.bond, alive: false, needsCare: false, reigning: false, appearance: _wbClone(prev.appearance) }];
  const pPartnerGen = prev.partner ? (prev.partner.gender || (prev.gender === 'M' ? 'F' : 'M')) : 'F';
- const cp = child.coParent || (prev.partner ? { name: prev.partner.name, gender: pPartnerGen, role: pPartnerGen === 'F' ? 'Mother' : 'Father', age: prev.partner.age, alive: true, bond: 82 } : null);
- if (cp) parents.push({ name: cp.name, gender: cp.gender || inferGenderFromPerson(cp), role: cp.role, age: cp.age, bond: cp.bond || 80, alive: Boolean(cp.alive), needsCare: false, reigning: false });
+ const cp = child.coParent || (prev.partner ? { name: prev.partner.name, gender: pPartnerGen, role: pPartnerGen === 'F' ? 'Mother' : 'Father', age: prev.partner.age, alive: true, bond: 82, appearance: _wbClone(prev.partner.appearance) } : null);
+ if (cp) parents.push({ name: cp.name, gender: cp.gender || inferGenderFromPerson(cp), role: cp.role, age: cp.age, bond: cp.bond || 80, alive: Boolean(cp.alive), needsCare: false, reigning: false, appearance: cp.appearance ? _wbClone(cp.appearance) : null });
+ carrySiblings = heirs
+ .filter(k => k.name !== child.name)
+ .slice(0, 3)
+ .map(k => ({ id: Date.now() + Math.random(), name: k.name, firstName: k.firstName, gender: k.gender, age: k.age, bond: 76, alive: true, appearance: _wbClone(k.appearance) }));
+ }
 
  const inheritedConditions = prev.conditions.filter(x => x.type === 'chronic' && x.hereditary && Math.random() < 0.25);
+ const charityRepBonus = Math.round(est.will.charityPct * 0.25);
+ const charityFameBonus = Math.round(est.will.charityPct * 0.20);
+ const getsHome = prev.housing >= 4 && (est.will.mode === 'equal' || (est.soleTarget && est.soleTarget.name === child.name));
 
  startNewLife({
  gen: prev.gen + 1, dynasty: prev.dynasty.slice(), country: prev.country,
- name: child.name, firstName: child.firstName, lastName: prev.lastName, gender: child.gender, age: child.age,
- inheritCash: perHeir, inheritHome: prev.housing >= 4, inheritHomeValue: prev.homeValue,
- parents, inheritedConditions,
+ name: child.name, firstName: child.firstName, lastName: prev.lastName, gender: child.gender || inferGenderFromPerson(child), age: child.age,
+ inheritCash: inheritShare, inheritHome: getsHome, inheritHomeValue: prev.homeValue,
+ parents, siblings: carrySiblings, inheritedConditions,
  elite: prev.elite, trustFund: prev.trustFund, royalHouse: prev.royalHouse,
  sovereignStipend: prev.sovereignStipend, ascendOnStart: prev.elite === 'royal' && prev.reigning,
  world: prev.world,
- inheritCivicRep: prev.civic ? Math.round(prev.civic.reputation * 0.25) + (prev.civic.foundation ? 10 : 0) : 10,
- inheritBusiness: prev.business ? Object.assign({}, _wbClone(prev.business), { gen: prev.business.gen + 1, health: Math.min(100, prev.business.health + 10) }) : null,
- parentAppearance: prev.appearance
+ inheritCivicRep: (prev.civic ? Math.round(prev.civic.reputation * 0.25) + (prev.civic.foundation ? 10 : 0) : 10) + charityRepBonus,
+ inheritFame: charityFameBonus,
+ inheritBusiness: est.bizPassActive ? Object.assign({}, _wbClone(prev.business), { gen: prev.business.gen + 1, health: Math.min(100, prev.business.health + 10) }) : null,
+ parentAppearance: prev.appearance,
+ childAppearance: child.appearance
  });
  }
 
@@ -9502,6 +10205,7 @@
  <li>Grow &amp; Market Business: <strong>${yc.bizGrow ? 'Used' : 'Available'}</strong></li>
  <li>Media PR Push / Brand Deal: <strong>${yc.prPush ? 'PR Used' : 'PR Open'} • ${yc.brandDeal ? 'Deal Used' : 'Deal Open'}</strong></li>
  <li>Annual Vacation (1 AP): <strong>${yc.vacation ? 'Used' : 'Available'}</strong></li>
+ <li>Disaster Relief Drive (1 AP): <strong>${yc.relief ? 'Used' : 'Available'}</strong></li>
  <li>Global Fishing Casts (0 AP): <strong>${state.fishing ? state.fishing.castsLeft : 5}/5 remaining</strong></li>
  </ul>
  </div>`;
@@ -9552,6 +10256,21 @@
  <li>Your Protection: <strong>${isAiProtected(state) ? '🛡️ AI-Shielded for this wave' : 'Exposed (Use 1 AP Upskill/Retrain or Network Referral in Career)'}</strong></li>
  <li>Routine Tracks (Retail &amp; Service, Operations Coordinator): <strong>${layoffPct}%/yr layoff odds</strong> or -5%/yr wage drag &amp; -15% new hire pay unless shielded</li>
  <li>Resilient Tracks (Software &amp; Data, Clinical Specialist, Skilled Trades): <strong>+15% hiring pay, +4%/yr demand raises, +14% promotion odds</strong></li>
+ </ul></div>`;
+ } else if (kind === 'weather') {
+ const wx = getRegionWeather(c.region)[key];
+ if (!wx) return;
+ const meta = WEATHER_MAP[wx.type] || { desc: '' };
+ badgeCls = 'badge badge-bad';
+ badgeTxt = `Extreme Weather • ${wx.region} (${wx.yearsLeft}y left)`;
+ title = `${wx.icon} ${wx.name}`;
+ body = `
+ <p class="muted small">${meta.desc}</p>
+ <div class="card-sub"><ul class="detail-list">
+ <li>Independent Climate Slot (can overlap with Regional Economic/Unrest Shocks).</li>
+ <li>Disaster Insurance Rider: <strong>${state.disasterIns ? 'Active (-75% storm wear & repairs)' : 'Not Enrolled (Living → Home & Auto)'}</strong></li>
+ <li>Civic Counterplay: <strong>Lead Disaster Relief Drive (1 AP)</strong> in Living → Civic (+8 Rep, +3 Stability, +4 Fame).</li>
+ ${(wx.type === 'cyclone' || wx.type === 'flood') ? '<li>Fishing Dock Synergy: <strong>+35% Rare &amp; Trophy bite odds</strong> while active!</li>' : ''}
  </ul></div>`;
  } else if (kind === 'shock') {
  const sh = getRegionShocks(c.region)[key];
@@ -9846,7 +10565,7 @@
  adoptPet, playWithPet, vetPet, rehomePet,
  runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
- bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, doFamilyOuting,
+ bondParent, findPartner, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, bondSibling, bondGrandkid, setWillMode, setWillSoleHeir, setWillCharity, toggleWillBizPass, toggleDisasterIns, doDisasterRelief, doFamilyOuting,
  openFishingDock, closeFishingDock, buyTackleTier, startFishingCast, tapFishingMeter, resolveFishCatch,
  openFishopediaModal, setFishopediaRegion, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
