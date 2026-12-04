@@ -1387,7 +1387,9 @@
  achievements: ['wb_achievements_v11'],
  eraFish: ['wb_erafish_v12'],
  eraBucket: ['wb_erabucket_v12'],
- eraMeta: ['wb_erameta_v12']
+ eraMeta: ['wb_erameta_v12'],
+ arcaneMode: ['wb_arcane_v13'],
+ arcaneMeta: ['wb_arcanemeta_v13']
  };
 
  function getAtlas() {
@@ -1635,6 +1637,7 @@
  function getPartnerJobs(s) { return getEraTable('partnerJobs', PARTNER_JOBS, s); }
 
  function applyEraAgingDecay(s) {
+ if (isImmortalVampire(s)) return;
  const mCfg = getEraPack(s).mortality;
  if (s.age >= mCfg.decayMid && s.age < mCfg.decaySenior) s.health -= 1;
  else if (s.age >= mCfg.decaySenior && s.age < mCfg.decayElder) s.health -= (2 + Math.floor((s.age - mCfg.decaySenior) / 6));
@@ -1642,6 +1645,7 @@
  }
  function calcEraDeathRisk(s) {
  if (s.health <= 0) return 1;
+ if (isImmortalVampire(s)) return 0;
  const mCfg = getEraPack(s).mortality;
  if (s.age > mCfg.oldAgeStart) {
  return (s.age - mCfg.ageBase) * mCfg.ageSlope + (100 - s.health) * mCfg.healthSlope;
@@ -3510,6 +3514,394 @@
 
  if (!ERA_PACKS[selectedEra] || !ERA_PACKS[selectedEra].enabled) selectedEra = 'modern';
 
+ // ==================== WAVE 13.0: SUPERNATURAL / ARCANE ENGINE FOUNDATION ====================
+ let arcaneModeEnabled = Boolean(window.Store.getChain(STORE_KEYS.arcaneMode, false));
+
+ const ARCANE_PATHS = [
+ {
+ id: 'wizard',
+ icon: '🧙',
+ name: 'Wizard',
+ title: 'Arcanist & Spellweaver',
+ unlockAge: 14,
+ primaryStat: { key: 'mastery', label: 'Arcane Mastery', min: 0, max: 100, def: 20 },
+ resourceStat: { key: 'mana', label: 'Mana Pool', min: 0, max: 100, def: 65 },
+ eyeColor: '#a855f7',
+ auraColor: '#38bdf8',
+ factions: {
+ ancient: 'Oracle Covens & Astral Colleges',
+ medieval: 'Hermetic Towers & Grand Arcanists',
+ modern: 'Arcane Syndicates & Occult Cabals',
+ futuristic: 'Techno-Mages & Quantum Sorcerers'
+ },
+ desc: 'Wields transmutation, vitality elixirs, illusion cloaks, and foresight—balanced against arcane backlash and Veil exposure.'
+ },
+ {
+ id: 'vampire',
+ icon: '🧛',
+ name: 'Vampire',
+ title: 'True Immortal Bloodline',
+ unlockAge: 16,
+ immortal: true,
+ primaryStat: { key: 'potency', label: 'Blood Potency', min: 0, max: 100, def: 25 },
+ resourceStat: { key: 'hunger', label: 'Crimson Hunger', min: 0, max: 100, def: 20 },
+ eyeColor: '#ef4444',
+ auraColor: '#991b1b',
+ factions: {
+ ancient: 'Sanguine Blood Cults',
+ medieval: 'Nocturnal Crimson Courts',
+ modern: 'Velvet Night Syndicates',
+ futuristic: 'Synth-Blood Aristocracy'
+ },
+ desc: 'True immortal bloodline halting natural aging around 28 with Mesmerize, Identity Resets, and Torpor handoffs—bound by Hunger.'
+ },
+ {
+ id: 'werewolf',
+ icon: '🐺',
+ name: 'Werewolf',
+ title: 'Packborn & Lunar Shifter',
+ unlockAge: 14,
+ primaryStat: { key: 'packRank', label: 'Pack Rank', min: 0, max: 100, def: 20 },
+ resourceStat: { key: 'fury', label: 'Lunar Fury', min: 0, max: 100, def: 15 },
+ eyeColor: '#f59e0b',
+ auraColor: '#fbbf24',
+ factions: {
+ ancient: 'Sacred Moon Packs',
+ medieval: 'Wildwood & Highland Packs',
+ modern: 'Urban & Frontier Packs',
+ futuristic: 'Bio-Alpha & Feral Packs'
+ },
+ desc: 'Apex vitality, pack rallies, and lunar hunts—tested by 4-season Full Moon surges and feral control.'
+ },
+ {
+ id: 'hunter',
+ icon: '🏹',
+ name: 'Occult Hunter',
+ title: 'Masquerade Enforcer',
+ unlockAge: 16,
+ mortalOrder: true,
+ primaryStat: { key: 'orderRank', label: 'Order Rank', min: 0, max: 100, def: 20 },
+ resourceStat: { key: 'resolve', label: 'Hunter Resolve', min: 0, max: 100, def: 70 },
+ eyeColor: '#38bdf8',
+ auraColor: '#cbd5e1',
+ factions: {
+ ancient: 'Temple Exorcists & Imperial Augurs',
+ medieval: 'The Silver Inquisition',
+ modern: 'Black-Ops Containment Agency',
+ futuristic: 'Orbital Thaumaturgy Enforcement'
+ },
+ desc: 'Enforces the Veil via monster bounties, warded gear, and cover-ups—balancing mortal fragility against Order scrutiny.'
+ },
+ {
+ id: 'seer',
+ icon: '👁️',
+ name: 'Eldritch Seer',
+ title: 'Cosmic & Mythos Conduit',
+ unlockAge: 15,
+ primaryStat: { key: 'insight', label: 'Cosmic Insight', min: 0, max: 100, def: 20 },
+ resourceStat: { key: 'sanity', label: 'Lucid Sanity', min: 0, max: 100, def: 85 },
+ eyeColor: '#6366f1',
+ auraColor: '#818cf8',
+ factions: {
+ ancient: 'Star-Oracles of the Outer Deep',
+ medieval: 'Forbidden Grimoire Scholars',
+ modern: 'Miskatonic & Deep-State Occultists',
+ futuristic: 'Void-Signal & Outer-Rim Conduits'
+ },
+ desc: 'Peers into Cthulhu Mythos truths and cosmic star-sight—trading Sanity and calm for uncanny foresight and Elder Sign wards.'
+ },
+ {
+ id: 'fae',
+ icon: '🧚',
+ name: 'Fae',
+ title: 'Glamour & Oath Weaver',
+ unlockAge: 14,
+ primaryStat: { key: 'glamour', label: 'Fae Glamour', min: 0, max: 100, def: 25 },
+ resourceStat: { key: 'oathDebt', label: 'Oath Debt', min: 0, max: 100, def: 10 },
+ eyeColor: '#34d399',
+ auraColor: '#a7f3d0',
+ factions: {
+ ancient: 'Grove Nymphs & Primordial Courts',
+ medieval: 'Seelie & Unseelie Court Changelings',
+ modern: 'Glamour & Bargain Houses',
+ futuristic: 'Holo-Fae & Astral Dream-Weavers'
+ },
+ desc: 'Weaves glamour, luck, and binding bargains across romance, fame, and business—bound strictly by iron-clad oaths.'
+ }
+ ];
+
+ const ARCANE_PATH_MAP = Object.create(null);
+ for (let i = 0; i < ARCANE_PATHS.length; i++) {
+ ARCANE_PATH_MAP[ARCANE_PATHS[i].id] = ARCANE_PATHS[i];
+ }
+
+ // Cross-path relationship matrix for Wave 13B crossover events & 3 Occult Story Chains
+ const ARCANE_CROSSOVERS = [
+ { a: 'vampire', b: 'werewolf', dynamic: 'rivalry', label: 'Midnight Territory Rivalry' },
+ { a: 'wizard',  b: 'seer',     dynamic: 'tension', label: 'Scholar vs. Forbidden Rift' },
+ { a: 'fae',     b: 'wizard',   dynamic: 'bargain', label: 'Velvet Glamour Bargain' },
+ { a: 'fae',     b: 'vampire',  dynamic: 'bargain', label: 'Daylight Pact & Oath' },
+ { a: 'werewolf',b: 'fae',      dynamic: 'kinship', label: 'Moonlit Grove Accord' },
+ { a: 'seer',    b: 'hunter',   dynamic: 'crisis',  label: 'Void Containment Dilemma' },
+ { a: 'hunter',  b: 'all',      dynamic: 'purge',   label: 'Masquerade Enforcement' }
+ ];
+
+ // Registry for Wave 13B arcane event builders (kept empty in Wave 13.0 so Wave 12D event pools remain untouched)
+ const ARCANE_EVENT_BUILDERS = [];
+
+ function getArcanePathDef(pathId) {
+ return (pathId && ARCANE_PATH_MAP[pathId]) ? ARCANE_PATH_MAP[pathId] : null;
+ }
+
+ function getArcaneFactionName(pathId, eraId) {
+ const def = getArcanePathDef(pathId);
+ if (!def || !def.factions) return 'Hidden Occult Order';
+ const eid = normalizeEraId(eraId);
+ return def.factions[eid] || def.factions.modern || 'Hidden Occult Order';
+ }
+
+ function getArcaneHunterOrderName(eraId) {
+ const def = ARCANE_PATH_MAP.hunter;
+ const eid = normalizeEraId(eraId);
+ return (def && def.factions && (def.factions[eid] || def.factions.modern)) || 'Black-Ops Containment Agency';
+ }
+
+ function getVeilBand(veil) {
+ const v = Math.max(0, Math.min(100, Math.round(safeNum(veil, 85))));
+ if (v >= 70) return { id: 'hidden', label: 'Hidden', badgeCls: 'badge-good', ambushMult: 0.0 };
+ if (v >= 35) return { id: 'whispered', label: 'Whispered', badgeCls: 'badge-warn', ambushMult: 0.35 };
+ return { id: 'exposed', label: 'Exposed', badgeCls: 'badge-bad', ambushMult: 1.0 };
+ }
+
+ function normalizeArcaneMeta(raw) {
+ const src = (raw && typeof raw === 'object') ? raw : {};
+ const validPaths = new Set(ARCANE_PATHS.map(p => p.id));
+ const validEras = new Set(ERA_ORDER);
+ const cleanArr = (arr, valid) => Array.isArray(arr) ? Array.from(new Set(arr.filter(x => valid.has(x)))) : [];
+ return {
+ pathsExperienced: cleanArr(src.pathsExperienced, validPaths),
+ erasExperienced: cleanArr(src.erasExperienced, validEras),
+ awakeningCount: Math.max(0, Math.round(safeNum(src.awakeningCount, 0))),
+ torporHandoffs: Math.max(0, Math.round(safeNum(src.torporHandoffs, 0))),
+ identityResets: Math.max(0, Math.round(safeNum(src.identityResets, 0))),
+ ambushesSurvived: Math.max(0, Math.round(safeNum(src.ambushesSurvived, 0))),
+ mythosVisions: Math.max(0, Math.round(safeNum(src.mythosVisions, 0))),
+ oathsHonored: Math.max(0, Math.round(safeNum(src.oathsHonored, 0))),
+ bountiesCleared: Math.max(0, Math.round(safeNum(src.bountiesCleared, 0))),
+ chainsCompleted: Math.max(0, Math.round(safeNum(src.chainsCompleted, 0)))
+ };
+ }
+
+ function getArcaneMeta() {
+ return normalizeArcaneMeta(window.Store.getChain(STORE_KEYS.arcaneMeta, {}));
+ }
+
+ function saveArcaneMeta(meta) {
+ window.Store.set('wb_arcanemeta_v13', normalizeArcaneMeta(meta));
+ }
+
+ function syncArcaneMetaLive() {
+ if (!state || !state.arcane || !state.arcane.enabled) return;
+ const arc = state.arcane;
+ const meta = getArcaneMeta();
+ let changed = false;
+ const eId = getEraId(state);
+ if (arc.path && ARCANE_PATH_MAP[arc.path] && !meta.pathsExperienced.includes(arc.path)) {
+ meta.pathsExperienced.push(arc.path);
+ changed = true;
+ }
+ if (ERA_ORDER.includes(eId) && !meta.erasExperienced.includes(eId)) {
+ meta.erasExperienced.push(eId);
+ changed = true;
+ }
+ if (arc.identityResetCount > meta.identityResets) { meta.identityResets = arc.identityResetCount; changed = true; }
+ if (arc.mythosVisions > meta.mythosVisions) { meta.mythosVisions = arc.mythosVisions; changed = true; }
+ if (arc.oathsHonored > meta.oathsHonored) { meta.oathsHonored = arc.oathsHonored; changed = true; }
+ if (arc.bountiesCleared > meta.bountiesCleared) { meta.bountiesCleared = arc.bountiesCleared; changed = true; }
+ if (changed) saveArcaneMeta(meta);
+ }
+
+ function createDefaultArcane(opts) {
+ const o = (opts && typeof opts === 'object') ? opts : {};
+ const rawPath = o.path;
+ const path = (rawPath && ARCANE_PATH_MAP[rawPath]) ? rawPath : null;
+ const enabled = Boolean(o.enabled || path);
+ const pDef = getArcanePathDef(path);
+ const clamp100 = (val, defVal) => Math.max(0, Math.min(100, Math.round(safeNum(val, defVal))));
+ const rawBuffs = (o.activeBuffs && typeof o.activeBuffs === 'object') ? o.activeBuffs : {};
+ const rawChains = (o.chains && typeof o.chains === 'object') ? o.chains : {};
+ return {
+ enabled,
+ path,
+ awakened: Boolean(path && (o.awakened !== undefined ? o.awakened : true)),
+ bornBloodline: Boolean(path && o.bornBloodline),
+ bloodlineInherited: Boolean(path && o.bloodlineInherited),
+ awakenedAge: Math.max(0, Math.round(safeNum(o.awakenedAge, 0))),
+ veil: clamp100(o.veil, enabled ? 85 : 100),
+ hunterHeat: clamp100(o.hunterHeat, 0),
+ ambushCooldown: Math.max(0, Math.round(safeNum(o.ambushCooldown, 0))),
+ mastery: clamp100(o.mastery, path === 'wizard' ? (pDef ? pDef.primaryStat.def : 20) : 0),
+ mana: clamp100(o.mana, path === 'wizard' ? (pDef ? pDef.resourceStat.def : 65) : 0),
+ potency: clamp100(o.potency, path === 'vampire' ? (pDef ? pDef.primaryStat.def : 25) : 0),
+ hunger: clamp100(o.hunger, path === 'vampire' ? (pDef ? pDef.resourceStat.def : 20) : 0),
+ packRank: clamp100(o.packRank, path === 'werewolf' ? (pDef ? pDef.primaryStat.def : 20) : 0),
+ fury: clamp100(o.fury, path === 'werewolf' ? (pDef ? pDef.resourceStat.def : 15) : 0),
+ orderRank: clamp100(o.orderRank, path === 'hunter' ? (pDef ? pDef.primaryStat.def : 20) : 0),
+ resolve: clamp100(o.resolve, path === 'hunter' ? (pDef ? pDef.resourceStat.def : 70) : 0),
+ insight: clamp100(o.insight, path === 'seer' ? (pDef ? pDef.primaryStat.def : 20) : 0),
+ sanity: clamp100(o.sanity, path === 'seer' ? (pDef ? pDef.resourceStat.def : 85) : 100),
+ glamour: clamp100(o.glamour, path === 'fae' ? (pDef ? pDef.primaryStat.def : 25) : 0),
+ oathDebt: clamp100(o.oathDebt, path === 'fae' ? (pDef ? pDef.resourceStat.def : 10) : 0),
+ immortalAgeAnchor: Math.max(18, Math.min(45, Math.round(safeNum(o.immortalAgeAnchor, 28)))),
+ lastIdentityResetAge: Math.max(0, Math.round(safeNum(o.lastIdentityResetAge, 0))),
+ identityResetCount: Math.max(0, Math.round(safeNum(o.identityResetCount, 0))),
+ torporReady: Boolean(o.torporReady),
+ lunarPrepared: Boolean(o.lunarPrepared),
+ fullMoonsSurvived: Math.max(0, Math.round(safeNum(o.fullMoonsSurvived, 0))),
+ elderSignWarded: Boolean(o.elderSignWarded),
+ mythosVisions: Math.max(0, Math.round(safeNum(o.mythosVisions, 0))),
+ oathsHonored: Math.max(0, Math.round(safeNum(o.oathsHonored, 0))),
+ oathBrokenCount: Math.max(0, Math.round(safeNum(o.oathBrokenCount, 0))),
+ bountiesCleared: Math.max(0, Math.round(safeNum(o.bountiesCleared, 0))),
+ sparedCount: Math.max(0, Math.round(safeNum(o.sparedCount, 0))),
+ disguiseActive: Boolean(o.disguiseActive),
+ confidedPartner: Boolean(o.confidedPartner),
+ activeBuffs: {
+ daylightWard: Math.max(0, Math.round(safeNum(rawBuffs.daylightWard, 0))),
+ glamourDate: Boolean(rawBuffs.glamourDate),
+ luckWeave: Boolean(rawBuffs.luckWeave),
+ foresight: Boolean(rawBuffs.foresight),
+ wardedGear: Math.max(0, Math.min(3, Math.round(safeNum(rawBuffs.wardedGear, 0))))
+ },
+ chains: {
+ inquisitor: Math.max(0, Math.min(3, Math.round(safeNum(rawChains.inquisitor, 0)))),
+ velvetAuction: Math.max(0, Math.min(3, Math.round(safeNum(rawChains.velvetAuction, 0)))),
+ bloodMoon: Math.max(0, Math.min(3, Math.round(safeNum(rawChains.bloodMoon, 0))))
+ },
+ history: Array.isArray(o.history) ? o.history.slice(-20).map(x => String(x).slice(0, 120)) : []
+ };
+ }
+
+ // Pure normalizer (no localStorage side effects so save loads & backup previews stay clean)
+ function normalizeArcane(raw) {
+ return createDefaultArcane(raw && typeof raw === 'object' ? raw : {});
+ }
+
+ function isArcaneEnabled(s) {
+ const st = s || state;
+ return Boolean(st && st.arcane && st.arcane.enabled);
+ }
+
+ function getArcanePath(s) {
+ const st = s || state;
+ if (!st || !st.arcane || !st.arcane.enabled || !st.arcane.path) return null;
+ return ARCANE_PATH_MAP[st.arcane.path] || null;
+ }
+
+ function isArcaneActivePower(s) {
+ const st = s || state;
+ if (!st || !st.arcane || !st.arcane.enabled || !st.arcane.path || !st.arcane.awakened) return false;
+ const def = ARCANE_PATH_MAP[st.arcane.path];
+ return Boolean(def && safeNum(st.age, 0) >= safeNum(def.unlockAge, 14));
+ }
+
+ function isImmortalVampire(s) {
+ const st = s || state;
+ return Boolean(
+ st && st.arcane && st.arcane.enabled &&
+ st.arcane.path === 'vampire' && st.arcane.awakened &&
+ safeNum(st.age, 0) >= safeNum(st.arcane.immortalAgeAnchor, 28)
+ );
+ }
+
+ function getPortraitEffectiveAge(s) {
+ const age = safeNum(s && s.age, 0);
+ if (isImmortalVampire(s)) {
+ return Math.min(age, safeNum(s.arcane.immortalAgeAnchor, 28));
+ }
+ return age;
+ }
+
+ // Portrait extension hook for Wave 13A (returns null while Arcane is OFF or disguised)
+ function getArcanePortraitOverlay(s, memorial) {
+ if (!s || memorial || !isArcaneActivePower(s) || s.arcane.disguiseActive) return null;
+ const def = getArcanePath(s);
+ if (!def) return null;
+ return {
+ pathId: def.id,
+ eyeColor: def.eyeColor,
+ auraColor: def.auraColor,
+ showFangs: def.id === 'vampire',
+ showWards: def.id === 'hunter'
+ };
+ }
+
+ function buildChildArcaneLegacy(prev, child) {
+ if (!prev || !prev.arcane || !prev.arcane.enabled) return null;
+ const prevArc = normalizeArcane(prev.arcane);
+ const childAge = Math.max(0, Math.round(safeNum(child && child.age, 0)));
+ const inheritPath = prevArc.path && prevArc.path !== 'hunter' && Math.random() < 0.70 ? prevArc.path : null;
+ return createDefaultArcane({
+ enabled: true,
+ path: inheritPath,
+ awakened: Boolean(inheritPath),
+ bornBloodline: Boolean(inheritPath),
+ bloodlineInherited: Boolean(inheritPath),
+ awakenedAge: inheritPath ? Math.min(childAge, safeNum(ARCANE_PATH_MAP[inheritPath].unlockAge, 14)) : 0,
+ veil: Math.max(65, Math.min(95, prevArc.veil)),
+ hunterHeat: Math.round(prevArc.hunterHeat * 0.25),
+ lastIdentityResetAge: childAge
+ });
+ }
+
+ function rollArcaneBirthSetup(cfg, legacy) {
+ if (legacy && legacy.arcane && legacy.arcane.enabled) {
+ return normalizeArcane(_wbClone(legacy.arcane));
+ }
+ const explicitPath = (cfg && cfg.arcanePath && ARCANE_PATH_MAP[cfg.arcanePath]) ? cfg.arcanePath : null;
+ const wantsArcane = Boolean(
+ (cfg && cfg.arcaneEnabled !== undefined) ? cfg.arcaneEnabled : (explicitPath ? true : arcaneModeEnabled)
+ );
+ if (!wantsArcane) {
+ return createDefaultArcane({ enabled: false });
+ }
+ const lineageChoice = (cfg && cfg.arcanePath) ? cfg.arcanePath : 'random';
+ if (lineageChoice === 'mortal') {
+ return createDefaultArcane({ enabled: true, path: null, awakened: false, bornBloodline: false, veil: 90, hunterHeat: 0 });
+ }
+ if (explicitPath) {
+ return createDefaultArcane({
+ enabled: true,
+ path: explicitPath,
+ awakened: true,
+ bornBloodline: true,
+ veil: 85,
+ hunterHeat: 0
+ });
+ }
+ // 50/50 split: Born into a supernatural bloodline vs. start Mortal in an awakened world
+ if (Math.random() < 0.5) {
+ const p = pick(ARCANE_PATHS);
+ return createDefaultArcane({
+ enabled: true,
+ path: p.id,
+ awakened: true,
+ bornBloodline: true,
+ veil: 85,
+ hunterHeat: 0
+ });
+ }
+ return createDefaultArcane({
+ enabled: true,
+ path: null,
+ awakened: false,
+ bornBloodline: false,
+ veil: 90,
+ hunterHeat: 0
+ });
+ }
+
+
  function cycleStartEra() {
  const enabledEras = ERA_ORDER.filter(id => ERA_PACKS[id] && ERA_PACKS[id].enabled);
  const idx = enabledEras.indexOf(selectedEra);
@@ -4437,7 +4829,7 @@
  }
 
  function createYearCaps() {
- return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false, prPush: false, brandDeal: false, vacation: false, relief: false };
+ return { promote: false, reform: false, crime: false, degree: false, launchBiz: false, bizGrow: false, prPush: false, brandDeal: false, vacation: false, relief: false, arcaneRitual: false, arcaneHunt: false };
  }
 
  function normalizeYearCaps(yc) {
@@ -4452,7 +4844,9 @@
  prPush: Boolean(src.prPush),
  brandDeal: Boolean(src.brandDeal),
  vacation: Boolean(src.vacation),
- relief: Boolean(src.relief)
+ relief: Boolean(src.relief),
+ arcaneRitual: Boolean(src.arcaneRitual),
+ arcaneHunt: Boolean(src.arcaneHunt)
  };
  }
 
@@ -6464,6 +6858,7 @@
  s.referralJobBoost = Boolean(s.referralJobBoost);
  s.era = normalizeEraId(s.era);
  s.chronicle = normalizeChronicle(s.chronicle);
+ s.arcane = normalizeArcane(s.arcane);
  s.world = normalizeWorld(s.world);
  s.military = normalizeMilitary(s.military);
  s.civic = normalizeCivic(s.civic);
@@ -6719,7 +7114,15 @@
  lifeCompleted: Boolean(src.lifeCompleted),
  eraVaultSaved: Boolean(src.eraVaultSaved),
  chronicleLeaped: Boolean(src.chronicleLeaped),
- chronicleBizLeap: Boolean(src.chronicleBizLeap)
+ chronicleBizLeap: Boolean(src.chronicleBizLeap),
+ arcaneAwakened: Boolean(src.arcaneAwakened),
+ arcaneAmbushesSurvived: Math.max(0, Math.round(safeNum(src.arcaneAmbushesSurvived, 0))),
+ arcaneIdentityResets: Math.max(0, Math.round(safeNum(src.arcaneIdentityResets, 0))),
+ arcaneTorporHandoff: Boolean(src.arcaneTorporHandoff),
+ arcaneMythosVisions: Math.max(0, Math.round(safeNum(src.arcaneMythosVisions, 0))),
+ arcaneOathsHonored: Math.max(0, Math.round(safeNum(src.arcaneOathsHonored, 0))),
+ arcaneBountiesCleared: Math.max(0, Math.round(safeNum(src.arcaneBountiesCleared, 0))),
+ arcaneChainCompleted: Boolean(src.arcaneChainCompleted)
  };
  }
 
@@ -6798,6 +7201,7 @@
  const eraBucket = getEraBucket();
  const eraBucketSet = new Set(eraBucket);
  const eraMeta = getEraMeta();
+ const arcaneMeta = getArcaneMeta();
  const bookIds = Object.keys(book);
  const eraIds = Object.keys(eraBook);
  const seasonSet = new Set();
@@ -6843,7 +7247,7 @@
  challenges: getCompletedChallenges(),
  bucket: getBucketList(),
  eraBucket,
- eraMeta,
+ eraMeta, arcaneMeta,
  fishCount: bookIds.length,
  eraFishCount: eraIds.length,
  eraFishPacksDone,
@@ -6862,6 +7266,7 @@
 
  function evaluateAchievements(silent) {
  syncEraMetaLive();
+ syncArcaneMetaLive();
  const unlocked = getAchievements();
  const ctx = buildAchEvalContext(unlocked);
  const who = state && state.name ? getDisplayName(state) : 'Career Record';
@@ -7431,7 +7836,7 @@
  }
 
  function getPortraitMeta(s) {
- const age = safeNum(s.age, 0);
+ const age = getPortraitEffectiveAge(s);
  const hasAcute = Array.isArray(s.conditions) && s.conditions.some(x => x.type === 'acute');
  const isSick = safeNum(s.health, 80) < 45 || hasAcute;
  const isStressed = safeNum(s.stress, 10) >= 75 || (Array.isArray(s.conditions) && s.conditions.some(x => x.name === 'Burnout'));
@@ -8335,7 +8740,8 @@
  const runChronicle = normalizeChronicle((legacy && legacy.chronicle) ? legacy.chronicle : (cfg && cfg.chronicle ? cfg.chronicle : null));
  const nextWorld = (legacy && legacy.world) ? normalizeWorld(_wbClone(legacy.world)) : createDefaultWorld(runPace, runEra);
  // Temporarily bind era & world on a lightweight lookup context so era/legacy tier carries over into start cash/housing
- state = { era: runEra, chronicle: runChronicle, world: nextWorld };
+ const initialArcane = rollArcaneBirthSetup(cfg, legacy);
+ state = { era: runEra, chronicle: runChronicle, arcane: initialArcane, world: nextWorld };
 
  let elite = null, royalHouse = '', royalTitle = '', reigning = false;
  let trustFund = 0, sovereignStipend = 0, trustStanding = 0, crownApproval = 0;
@@ -8504,6 +8910,7 @@
  upskilledWaveId: 0, networkShieldWaveId: 0, referralJobBoost: false,
  era: runEra,
  chronicle: runChronicle,
+ arcane: initialArcane,
  world: nextWorld,
  military: normalizeMilitary({}),
  civic: normalizeCivic({ reputation: legacy ? Math.max(10, Math.min(35, safeNum(legacy.inheritCivicRep, 10))) : (elite ? 22 : 10) }),
@@ -14516,6 +14923,13 @@
  });
  }
 
+ if (isArcaneEnabled(state) && ARCANE_EVENT_BUILDERS.length) {
+ const arcCtx = { c, m, covered, elite, state, canFireEv, evMod, evGamble, scaled };
+ ARCANE_EVENT_BUILDERS.forEach(fn => {
+ const extra = fn(arcCtx);
+ if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) pool.push(e); });
+ });
+ }
  return pool;
  }
 
@@ -14765,6 +15179,7 @@
  sovereignStipend: prev.sovereignStipend, ascendOnStart: prev.elite === 'royal' && prev.reigning,
  era: leapRes.era,
  chronicle: leapRes.chronicle,
+ arcane: buildChildArcaneLegacy(prev, child),
  chronicleLeaped: leapRes.leaped,
  leapFromEra: leapRes.fromEra,
  world: leapRes.nextWorld || prev.world,
@@ -15293,6 +15708,7 @@
  bucketList: getBucketList(),
  eraBucket: getEraBucket(),
  eraMeta: getEraMeta(),
+ arcaneMeta: getArcaneMeta(),
  active: getActiveRaw()
  });
  }
@@ -15339,6 +15755,7 @@
  const curB = getBucketList();
  const curEB = getEraBucket();
  const curEM = getEraMeta();
+ const curAM = getArcaneMeta();
 
  // FIX #3: Flush cache before writing restored data
  window.Store.flushCache();
@@ -15389,6 +15806,19 @@
  leaps: Math.max(curEM.leaps, incEM.leaps),
  chronicleCompleted: curEM.chronicleCompleted || incEM.chronicleCompleted
  });
+  const incAM = normalizeArcaneMeta(data.arcaneMeta || {});
+ saveArcaneMeta({
+ pathsExperienced: [...curAM.pathsExperienced, ...incAM.pathsExperienced],
+ erasExperienced: [...curAM.erasExperienced, ...incAM.erasExperienced],
+ awakeningCount: Math.max(curAM.awakeningCount, incAM.awakeningCount),
+ torporHandoffs: Math.max(curAM.torporHandoffs, incAM.torporHandoffs),
+ identityResets: Math.max(curAM.identityResets, incAM.identityResets),
+ ambushesSurvived: Math.max(curAM.ambushesSurvived, incAM.ambushesSurvived),
+ mythosVisions: Math.max(curAM.mythosVisions, incAM.mythosVisions),
+ oathsHonored: Math.max(curAM.oathsHonored, incAM.oathsHonored),
+ bountiesCleared: Math.max(curAM.bountiesCleared, incAM.bountiesCleared),
+ chainsCompleted: Math.max(curAM.chainsCompleted, incAM.chainsCompleted)
+ });
  } else {
  saveAtlas(data.atlas || []);
  saveSavedLives(data.saved || []);
@@ -15399,6 +15829,7 @@
  window.Store.set('wb_bucket_v9', Array.isArray(data.bucketList) ? data.bucketList.filter(id => Boolean(BUCKET_MAP[id])) : []);
  saveEraBucket(Array.isArray(data.eraBucket) ? data.eraBucket : []);
  saveEraMeta(data.eraMeta || {});
+ saveArcaneMeta(data.arcaneMeta || {});
  if (data.eventCadence && EVENT_CADENCE_CONFIG[data.eventCadence]) { eventCadence = data.eventCadence; window.Store.set('wb_evcad_v10', eventCadence); }
  if (data.active) window.Store.set('wb_active_v6', normalizeState(data.active));
  else window.Store.remove('wb_active_v6');
@@ -15436,7 +15867,8 @@
  commitCrime, resolveTrial, expungeRecord, prisonAct,
  resolveAnnualEvent, pickFormative, continueAsChild,
  openModal, closeModal, openDetailPopup, cyclePortraitStyle, openHelpModal, renderHelpList,
- downloadBackup, copyBackup, uploadBackupFile, restoreBackup
+ downloadBackup, copyBackup, uploadBackupFile, restoreBackup,
+ getArcanePathDef, getArcaneFactionName, getArcaneHunterOrderName, getArcaneMeta, getVeilBand
  });
 
  // ==================== BOOT ====================
