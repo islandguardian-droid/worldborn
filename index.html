@@ -1769,8 +1769,8 @@
  {cat:'Wave 7A: Everyday Life', title:'Vehicles & Commuting (Living → Home & Auto)', body:'Upgrade from Public Transit to a Used Sedan, Reliable SUV, or Luxury EV (0 AP, Age 18+). Vehicles reduce work commute stress (-2 to -6/yr) and boost Happiness, count toward Net Worth, wear down over time (0 AP Tune-Up), and auto-liquidate at depreciated market value when emigrating.'},
  {cat:'Wave 7A: Everyday Life', title:'Companion Pets (People → Pets)', body:'Adopt up to 3 companion pets (Dog, Cat, Parrot, Rabbit) from Age 6+ with optional custom names. Walk/Play (1 AP) builds Bond and restores Mood/Health; Vet Checkups (0 AP) keep aging pets healthy. Maintaining a healthy bonded pet (Bond 60+) grants a passive +2 Happy / -3 Stress/yr Companion Buffer (+1 Health/yr for Dogs).'},
  {cat:'Wave 6B: Military & Civic', title:'Mandatory Conscription (Ages 18–20)', body:'Citizens in ~60 real-world conscription countries receive a Draft Notice between Ages 18–20 (respecting gender rules like universal conscription in Israel, Norway & Sweden). Choose Active Duty (free barracks, military healthcare, Veteran perks), Deferment (University/Health), Civilian Alternative Service (Tier 3+), Draft Evasion (Heat/Record risk), or Elite Rich quiet exemption.'},
- {cat:'Wave 6B: Military & Civic', title:'Voluntary Military Service & Veterans', body:'Adults Age 18–32 in any of the 195 nations can enlist in the Enlisted or Officer (Uni Degree) track via Career. Serving grants military pay, free healthcare, barracks housing, and deployment hazard pay/risk. Honorable Discharge unlocks Veteran status: -60% University/Postgrad tuition (GI Bill), +10% civilian hiring pay, +15% election win odds, and a lifetime Pension after 12+ yrs served.'},
- {cat:'Wave 6B: Military & Civic', title:'Living → Civic (Politics, Activism, Philanthropy)', body:'Build Civic Reputation (0–100) via volunteering, rallies, and philanthropy. Citizens Age 21+ (non-Royal) can run for City Councilor → Mayor/Governor → National Legislator. Passing Policy Reforms (1 AP) directly boosts your nation’s Wave 6A Stability! Establish a Civic Foundation for lasting reputation and stability.'},
+ {cat:'Wave 6B: Military & Civic', title:'Voluntary Military Service & Veterans', body:'Adults Age 18–32 in any of the 195 nations (excluding active Crime Syndicate members) can enlist in the Enlisted or Officer (Uni Degree) track via Career. Enlisting honorably vacates any active public office (+5 Civic Rep) and places any existing business into Blind Trust / Manager Mode (-20% profit fee, ops paused until discharge). Serving grants military pay, free healthcare, barracks housing, and deployment hazard pay/risk. Honorable Discharge unlocks Veteran status: -60% University/Postgrad tuition (GI Bill), +10% civilian hiring pay, +15% election win odds, and a lifetime Pension after 12+ yrs served.'},
+ {cat:'Wave 6B: Military & Civic', title:'Living → Civic (Politics, Activism, Philanthropy)', body:'Build Civic Reputation (0–100) via volunteering, rallies, and philanthropy. Civilian citizens Age 21+ (non-Royal, clean record, not in a Crime Syndicate) can run for City Councilor → Mayor/Governor → National Legislator. Passing Policy Reforms (1 AP) directly boosts your nation’s Wave 6A Stability! Establish a Civic Foundation for lasting reputation and stability.'},
  {cat:'Wave 6A: Dynamic World', title:'World Pace (Calm / Realistic / Turbulent)', body:'Set on the Start Screen before beginning a Gen-1 life (carries over across Continue as Child). Controls geopolitical tier drift speed, regional shock frequency, pandemic risk, and AI wave cadence.'},
  {cat:'Wave 6A: Dynamic World', title:'Evolving Country Tiers & Regional Shocks', body:'All 195 nations gradually drift in stability (0-100) and can rise or fall in Economic Tier across decades and generations. Periodic 2-4 yr Regional Shocks (Inflation, Recession, Civil Unrest) alter costs, wages, and stability—and active Unrest/Crisis significantly boosts Asylum approval odds in Migration.'},
  {cat:'Wave 6A: Dynamic World', title:'Global Pandemics', body:'Under Realistic pace (~2-2.5%/yr, 2-3 yr duration, 15-yr cooldown), pandemics double acute illness odds (Wave 5B), freeze Legal Visas worldwide (Wave 3A), trigger a Year-1 market dip followed by a post-pandemic recovery (Wave 2A), and accelerate social circle drift (Wave 5A).'},
@@ -4892,6 +4892,8 @@
  health: Math.max(0, Math.min(100, Math.round(safeNum(b.health, 75)))),
  staff: Math.max(0, Math.min(bt.maxStaff, Math.round(safeNum(b.staff, 1)))),
  lastProfit: Math.round(safeNum(b.lastProfit, 0)),
+ lastRev: Math.max(0, Math.round(safeNum(b.lastRev, 0))),
+ lastManaged: Boolean(b.lastManaged),
  years: Math.max(0, Math.round(safeNum(b.years, 0))),
  equityInjected: Math.max(0, Math.round(safeNum(b.equityInjected, bt.baseCost))),
  aiShieldWaveId: Math.max(0, Math.round(safeNum(b.aiShieldWaveId, 0)))
@@ -4944,8 +4946,8 @@
  }
 
  function calcAnnualBizPerformance(b, s, mac, localShocks, pandActive, aiWave) {
- const bt = BUSINESS_MAP[b.type];
- if (!bt) return { profit: 0, rev: 0 };
+ const bt = getBusinessById(b.type, s) || BUSINESS_MAP[b.type];
+ if (!bt) return { profit: 0, rev: 0, managed: false, managerFee: 0 };
  const c = getCountry(s.country);
  const m = tierMult(c.tier);
  const staffFactor = 1 + (b.staff * 0.14);
@@ -4984,8 +4986,11 @@
 
  const payroll = Math.round(b.staff * 1800 * m);
  const noise = 0.92 + Math.random() * 0.16;
- const profit = Math.round((rev * margin * noise) - (payroll * 0.22));
- return { profit, rev: Math.round(rev) };
+ const rawProfit = Math.round((rev * margin * noise) - (payroll * 0.22));
+ const managed = isServingMilitary(s);
+ const managerFee = (managed && rawProfit > 0) ? Math.round(rawProfit * 0.20) : 0;
+ const profit = rawProfit - managerFee;
+ return { profit, rev: Math.round(rev), managed, managerFee };
  }
 
 
@@ -8882,8 +8887,13 @@
  }
  if (!inPrison && st.business) {
  const bt = getBusinessById(st.business.type, st);
- const estP = st.business.years > 0 ? st.business.lastProfit : Math.round((bt ? bt.baseRev * bt.margin : 8000) * m);
- if (estP >= 0) inc.push({ label: `🏢 ${st.business.name} (Est. Profit)`, amt: estP });
+ const milMgr = isServingMilitary(st);
+ let estP = st.business.years > 0 ? st.business.lastProfit : Math.round((bt ? bt.baseRev * bt.margin : 8000) * m * (milMgr ? 0.80 : 1.0));
+ if (st.business.years > 0 && estP > 0) {
+ if (milMgr && !st.business.lastManaged) estP = Math.round(estP * 0.80);
+ else if (!milMgr && st.business.lastManaged) estP = Math.round(estP / 0.80);
+ }
+ if (estP >= 0) inc.push({ label: `🏢 ${st.business.name} (${milMgr ? 'Blind Trust • -20% Mgr' : 'Est. Profit'})`, amt: estP });
  else exp.push({ label: `🏢 ${st.business.name} (Est. Loss)`, amt: Math.abs(estP) });
  }
  if (!inPrison && Array.isArray(st.rentals) && st.rentals.length) {
@@ -12489,7 +12499,8 @@
  </div>`;
  jobCard = `<p class="muted small">Civilian employment is paused while serving on active ${isAlt ? 'alternative' : 'military'} duty. Complete your term to unlock Veteran hiring &amp; ${getEraVocab(state).giLabel} benefits.</p>`;
  } else if (state.age >= 18) {
- const canEnlist = state.age <= 32 && state.status !== 'undocumented' && !state.violentRecord && !mil.dishonorable;
+ const inSyndicate = Boolean(state.underworld && state.underworld.syndicate);
+ const canEnlist = state.age <= 32 && state.status !== 'undocumented' && !state.violentRecord && !mil.dishonorable && !inSyndicate;
  const mRanksE = getMilRanks(state); const enlistEst = Math.round(mRanksE[0].pay * tierMult(c.tier));
  const officerEst = Math.round(mRanksE[3].pay * tierMult(c.tier));
  const vetSummary = mil.veteran
@@ -12498,12 +12509,16 @@
  const consNote = (consInfo && !mil.draftResolved && state.age <= 20 && state.status === 'citizen' && (consInfo.both || state.gender === 'M'))
  ? `<div class="muted small" style="margin-bottom:8px;">⚠️ ${c.name} maintains mandatory conscription (${consInfo.term} yr term) for eligible citizens ages 18–20.</div>`
  : '';
+ const enlistWarnNotes = canEnlist ? [
+ (state.civic && state.civic.office) ? `<div class="small" style="color:var(--warn);margin-bottom:6px;">⚠️ Enlisting will honorably vacate your office as <strong>${escapeHtml(state.civic.office.title)}</strong> (+5 Civic Rep).</div>` : '',
+ state.business ? `<div class="small muted" style="margin-bottom:6px;">🛡️ <strong>${escapeHtml(state.business.name)}</strong> will enter Military Blind Trust / Manager Mode (-20% profit fee, active ops paused) while serving.</div>` : ''
+ ].join('') : '';
  const enlistControls = canEnlist
- ? `<div class="grid-2">
+ ? `${enlistWarnNotes}<div class="grid-2">
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="enlistMilitary('enlisted')">🪖 Enlist 4 Yrs (${money(enlistEst)}/yr, 1 AP)</button>
  <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.edu < 2 ? 'disabled' : ''} onclick="enlistMilitary('officer')">⭐ Officer 4 Yrs (${money(officerEst)}/yr, ${getEraVocab(state).eduShort[2]}, 1 AP)</button>
  </div>`
- : `<p class="muted small">${mil.dishonorable ? 'Ineligible for military service due to prior dishonorable discharge.' : (state.age > 32 ? 'Voluntary enlistment window (Ages 18–32) has closed.' : 'Requires legal residency and no violent felony record.')}</p>`;
+ : `<p class="muted small">${mil.dishonorable ? 'Ineligible for military service due to prior dishonorable discharge.' : (inSyndicate ? 'Active Crime Syndicate members must negotiate a Clean Exit in Living → Underworld before voluntarily enlisting.' : (state.age > 32 ? 'Voluntary enlistment window (Ages 18–32) has closed.' : 'Requires legal residency and no violent felony record.'))}</p>`;
  militaryCardHtml = `<div class="card"><h3>🪖 Military Service &amp; Veterans</h3>${vetSummary}${consNote}${enlistControls}</div>`;
  }
 
@@ -12798,6 +12813,7 @@
 
  function doBizGrow() {
  if (!state || !state.business || state.ap < 1 || state.yearCaps.bizGrow) return;
+ if (isServingMilitary(state)) { toast('Business is in Military Blind Trust / Manager Mode while on active duty.', 'warn'); return; }
  state.ap -= 1;
  state.yearCaps.bizGrow = true;
  const b = state.business;
@@ -12812,8 +12828,9 @@
 
  function doBizHire() {
  if (!state || !state.business || state.ap < 1) return;
+ if (isServingMilitary(state)) { toast('Business is in Military Blind Trust / Manager Mode while on active duty.', 'warn'); return; }
  const b = state.business;
- const bt = BUSINESS_MAP[b.type];
+ const bt = getBusinessById(b.type, state) || BUSINESS_MAP[b.type];
  if (!bt || b.staff >= bt.maxStaff) return;
  const m = tierMult(getCountry(state.country).tier);
  const hireCost = Math.max(400, Math.round(2500 * m));
@@ -12833,6 +12850,7 @@
 
  function doBizStabilize() {
  if (!state || !state.business || state.ap < 1) return;
+ if (isServingMilitary(state)) { toast('Business is in Military Blind Trust / Manager Mode while on active duty.', 'warn'); return; }
  state.ap -= 1;
  const b = state.business;
  b.health = Math.min(100, b.health + 16);
@@ -12908,6 +12926,7 @@
  const estNetSale = b.valuation - Math.round(gain * 0.15);
  const aiW = getActiveAiWave(state);
  const aiShielded = aiW && b.aiShieldWaveId === aiW.id;
+ const inBlindTrust = isServingMilitary(state);
 
  return `
  <div class="card" style="border-color:var(--gold);">
@@ -12920,17 +12939,19 @@
  <span class="badge">Staff: ${b.staff}/${bt.maxStaff}</span>
  <span class="badge ${b.lastProfit >= 0 ? 'badge-good' : 'badge-bad'}">Last Profit: ${money(b.lastProfit)}/yr</span>
  <span class="badge">${b.years} yr${b.years === 1 ? '' : 's'} operating</span>
+ ${inBlindTrust ? '<span class="badge badge-warn">🛡️ Blind Trust (-20% Mgr Fee)</span>' : ''}
  ${bt.remote ? '<span class="badge badge-violet">🌐 Portable Abroad</span>' : ''}
  ${aiShielded ? '<span class="badge badge-good">🛡️ AI-Shielded</span>' : ''}
  </div>
+ ${inBlindTrust ? `<div class="card-sub small" style="border-color:var(--warn);color:#fde68a;margin-bottom:9px;">🪖 <strong>Military Blind Trust / Manager Mode:</strong> A hired manager runs daily operations while you serve (-20% profit fee, lower stress). Active management unlocks upon discharge; passive ownership controls below remain open.</div>` : ''}
  <div class="row small"><span>Brand &amp; Operational Health</span><strong style="color:${hpCol};">${b.health}/100</strong></div>
  <div class="bar-bg" style="margin-bottom:10px;"><div class="bar-fill" style="width:${b.health}%;background:${hpCol};"></div></div>
 
  <div class="grid-2" style="margin-bottom:8px;">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.bizGrow ? 'disabled' : ''} onclick="doBizGrow()">${state.yearCaps.bizGrow ? '✅ Grew This Yr (1/yr)' : '📈 Grow &amp; Market (1 AP • 1/yr)'}</button>
- <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 || b.staff >= bt.maxStaff || state.cash < hireCost ? 'disabled' : ''} onclick="doBizHire()">${b.staff >= bt.maxStaff ? '✅ Max Staff' : `👥 Hire Staff (${money(hireCost)}, 1 AP)`}</button>
+ <button type="button" class="btn btn-sm btn-primary" ${inBlindTrust || state.ap < 1 || state.yearCaps.bizGrow ? 'disabled' : ''} onclick="doBizGrow()">${inBlindTrust ? '🛡️ Blind Trust (Paused)' : (state.yearCaps.bizGrow ? '✅ Grew This Yr (1/yr)' : '📈 Grow &amp; Market (1 AP • 1/yr)')}</button>
+ <button type="button" class="btn btn-sm btn-good" ${inBlindTrust || state.ap < 1 || b.staff >= bt.maxStaff || state.cash < hireCost ? 'disabled' : ''} onclick="doBizHire()">${inBlindTrust ? '🛡️ Blind Trust (Paused)' : (b.staff >= bt.maxStaff ? '✅ Max Staff' : `👥 Hire Staff (${money(hireCost)}, 1 AP)`)}</button>
  </div>
- <button type="button" class="btn btn-sm" style="width:100%;margin-bottom:8px;" ${state.ap < 1 ? 'disabled' : ''} onclick="doBizStabilize()">🛠️ Pivot &amp; Stabilize (+16 Health${aiW ? ' + AI Shield' : ''}, 1 AP)</button>
+ <button type="button" class="btn btn-sm" style="width:100%;margin-bottom:8px;" ${inBlindTrust || state.ap < 1 ? 'disabled' : ''} onclick="doBizStabilize()">${inBlindTrust ? '🛡️ Blind Trust — Active Ops Resume After Discharge' : `🛠️ Pivot &amp; Stabilize (+16 Health${aiW ? ' + AI Shield' : ''}, 1 AP)`}</button>
 
  <div class="grid-3">
  <button type="button" class="btn btn-sm" ${state.cash < injCost ? 'disabled' : ''} onclick="doBizInject()">💰 Inject ${moneyShort(injCost)}</button>
@@ -13122,12 +13143,34 @@
  }
 
  // ==================== WAVE 6B: MILITARY ACTIONS & CONSCRIPTION MODAL ====================
+ function vacateOfficeForMilitary() {
+ if (!state || !state.civic || !state.civic.office) return null;
+ const oldTitle = state.civic.office.title;
+ state.civic.office = null;
+ state.civic.reputation = Math.min(100, state.civic.reputation + 5);
+ addJournal(`🏛️ Honorably stepped down as ${oldTitle} to enter active military service (+5 Civic Rep).`, 'civic_politics');
+ return oldTitle;
+ }
+
+ function severSyndicateForConscription() {
+ if (!state || !state.underworld || !state.underworld.syndicate) return null;
+ const meta = getSyndicateMeta(state);
+ state.underworld.syndicate = null;
+ addJournal(`🕶️ ${meta.name} quietly severed formal ties upon your mandatory call-up so military vetting would not compromise the organization.`, 'crime');
+ return meta.name;
+ }
+
  function enlistMilitary(track) {
  if (state.ap < 1 || state.age < 18 || state.age > 32 || isServingMilitary(state)) return;
  if (state.status === 'undocumented' || state.violentRecord || state.military.dishonorable) return;
+ if (state.underworld && state.underworld.syndicate) {
+ toast('Negotiate a Clean Exit from your Crime Syndicate in Living → Underworld before enlisting.', 'bad');
+ return;
+ }
  if (track === 'officer' && state.edu < 2) { toast('Officer track requires a University Degree.', 'bad'); return; }
  state.ap -= 1;
  state.job = null; state.salary = 0;
+ const vacatedOffice = vacateOfficeForMilitary();
  state.military.active = true;
  state.military.type = 'volunteer';
  state.military.rankIdx = track === 'officer' ? 3 : 0;
@@ -13135,8 +13178,9 @@
  state.military.promoProg = 0;
  state.military.draftResolved = true;
  const rankName = (getMilRanks(state)[state.military.rankIdx] || getMilRanks(state)[0]).name;
- addJournal(`🪖 Voluntarily enlisted in the armed forces (${track === 'officer' ? 'Officer Corps' : 'Enlisted Track'}, 4-yr contract) as ${rankName}.`, 'veterans');
- toast(`Enlisted as ${rankName} (4-yr term)!`, 'good');
+ const bizNote = state.business ? ` ${state.business.name} entered Blind Trust / Manager Mode (-20% profit fee while serving).` : '';
+ addJournal(`🪖 Voluntarily enlisted in the armed forces (${track === 'officer' ? 'Officer Corps' : 'Enlisted Track'}, 4-yr contract) as ${rankName}.${bizNote}`, 'veterans');
+ toast(`Enlisted as ${rankName}!${vacatedOffice ? ` Vacated ${vacatedOffice}.` : ''}${state.business ? ' Business in Blind Trust.' : ''}`, 'good');
  saveActive(); renderGame();
  }
 
@@ -13226,6 +13270,8 @@
  const info = CONSCRIPTION_MAP[c.code] || { term: 1 };
  if (choice === 'serve') {
  state.job = null; state.salary = 0;
+ vacateOfficeForMilitary();
+ severSyndicateForConscription();
  state.military.active = true;
  state.military.type = 'conscript';
  state.military.rankIdx = state.edu >= 2 ? 3 : 0;
@@ -13233,16 +13279,20 @@
  state.military.promoProg = 0;
  state.military.draftResolved = true;
  if (state.elite === 'royal') modStanding(state, 12);
- addJournal(`🪖 Reported for ${info.term}-year mandatory military service in ${c.name}.${state.elite === 'royal' ? ' (+12 Crown Approval for royal duty!)' : ''}`, 'conscription');
+ const bizNote = state.business ? ` ${state.business.name} entered Blind Trust / Manager Mode (-20% profit fee).` : '';
+ addJournal(`🪖 Reported for ${info.term}-year mandatory military service in ${c.name}.${state.elite === 'royal' ? ' (+12 Crown Approval for royal duty!)' : ''}${bizNote}`, 'conscription');
  toast(`Inducted into ${c.name} Armed Forces (${info.term} yr)!`, 'good');
  } else if (choice === 'alt') {
  state.job = null; state.salary = 0;
+ vacateOfficeForMilitary();
+ severSyndicateForConscription();
  state.military.active = true;
  state.military.type = 'alt';
  state.military.yearsLeft = info.term;
  state.military.draftResolved = true;
  state.civic.reputation = Math.min(100, state.civic.reputation + 8);
- addJournal(`🏥 Elected ${info.term}-year Civilian Alternative Service in ${c.name} (+8 Civic Rep).`, 'conscription');
+ const bizNote = state.business ? ` ${state.business.name} entered Blind Trust / Manager Mode (-20% profit fee).` : '';
+ addJournal(`🏥 Elected ${info.term}-year Civilian Alternative Service in ${c.name} (+8 Civic Rep).${bizNote}`, 'conscription');
  toast(`Entered Civilian Alternative Service (${info.term} yr)!`, 'good');
  } else if (choice === 'defer') {
  const medExempt = state.health < 65 || state.conditions.some(x => x.type === 'chronic');
@@ -13260,9 +13310,12 @@
  toast('Exemption approved!', 'good');
  } else {
  state.job = null; state.salary = 0;
+ vacateOfficeForMilitary();
+ severSyndicateForConscription();
  state.military.active = true; state.military.type = 'conscript';
  state.military.rankIdx = 0; state.military.yearsLeft = info.term; state.military.draftResolved = true;
- addJournal(`Deferment request denied—inducted for ${info.term}-year mandatory service in ${c.name}.`, 'conscription');
+ const bizNote = state.business ? ` ${state.business.name} entered Blind Trust / Manager Mode (-20% profit fee).` : '';
+ addJournal(`Deferment request denied—inducted for ${info.term}-year mandatory service in ${c.name}.${bizNote}`, 'conscription');
  toast('Deferment denied — inducted into service!', 'warn');
  }
  } else if (choice === 'bribe' && state.elite === 'rich' && state.cash >= 150000) {
@@ -16009,6 +16062,8 @@
  </div>`;
  } else if (state.age < 21) {
  politicsHtml = `<p class="muted small">Running for local public office unlocks at Age 21 (citizens with clean records).</p>`;
+ } else if (state.underworld && state.underworld.syndicate) {
+ politicsHtml = `<p class="muted small" style="color:var(--bad);">Active Crime Syndicate members cannot run for public office. Negotiate a Clean Exit in Living → Underworld first.</p>`;
  } else if (state.status !== 'citizen' || state.record || isServingMilitary(state)) {
  politicsHtml = `<p class="muted small">Public office requires full citizenship in ${c.name}, a clean criminal record, and civilian status.</p>`;
  } else {
@@ -16086,6 +16141,7 @@
 
  function runForOffice(id) {
  if (state.ap < 2 || state.age < 21 || state.elite === 'royal' || state.civic.office || state.civic.electionCooldown > 0) return;
+ if (state.underworld && state.underworld.syndicate) { toast('Active Crime Syndicate members must negotiate a Clean Exit before running for office.', 'bad'); return; }
  if (state.status !== 'citizen' || state.record || isServingMilitary(state) || isFugitiveHere(state)) return;
  const o = getCivicOffices(state).find(x => x.id === id);
  if (!o) return;
@@ -17025,7 +17081,7 @@
  state.rentals = [];
  }
  if (state.business) {
- const bt = BUSINESS_MAP[state.business.type];
+ const bt = getBusinessById(state.business.type, state) || BUSINESS_MAP[state.business.type];
  if (bt && !bt.remote) {
  const gross = Math.round(state.business.valuation * 0.80);
  const gain = Math.max(0, gross - state.business.equityInjected);
@@ -17496,10 +17552,11 @@
 
  if (channel === 'business') {
  if (!state.business) { toast('Launch or own a Business in Career → Business first!', 'bad'); return; }
+ if (isServingMilitary(state)) { toast('Business is in Military Blind Trust / Manager Mode — cannot launder through it while serving.', 'warn'); return; }
  state.ap -= 1;
  state.yearCaps.launder = true;
  const b = state.business;
- const bType = getBusinessById(b.typeId, state);
+ const bType = getBusinessById(b.type, state) || BUSINESS_MAP[b.type];
  const feeRate = (hasMajor(state, 'biz') || hasMajor(state, 'law') || b.health >= 75) ? 0.10 : 0.14;
  const safeCap = Math.max(Math.round(18000 * m), safeNum(b.lastRev, 0) || Math.round((bType ? bType.baseRev : 35000) * m));
  const overRatio = amt > safeCap ? Math.min(2.5, (amt - safeCap) / safeCap) : 0;
@@ -17685,7 +17742,7 @@
  state.rentals = [];
  }
  if (state.business) {
- const bt = getBusinessById(state.business.typeId, state);
+ const bt = getBusinessById(state.business.type, state) || BUSINESS_MAP[state.business.type];
  if (bt && !bt.remote) {
  const net = Math.round(safeNum(state.business.valuation, 0) * 0.78);
  state.cash += net;
@@ -18538,6 +18595,7 @@
 
  // 2. Dirty Cash & Money Laundering Card
  const hasBiz = Boolean(state.business);
+ const bizBlindTrust = hasBiz && isServingMilitary(state);
  const bizFeePct = (hasMajor(state, 'biz') || hasMajor(state, 'law') || (hasBiz && state.business.health >= 75)) ? 10 : 14;
  const dirtyCardHtml = `
  <div class="card">
@@ -18552,9 +18610,9 @@
  <div class="card-sub row" style="margin-bottom:7px;">
  <div>
  <strong class="small">🏢 Owned Business Front (${bizFeePct}% Fee)</strong>
- <div class="muted small">${hasBiz ? `Launder through ${escapeHtml(state.business.name)} (lowest fee; excess above revenue risks audit).` : 'Launch a Business in Career → Business to unlock the lowest wash rate.'}</div>
+ <div class="muted small">${bizBlindTrust ? `${escapeHtml(state.business.name)} is in Military Blind Trust — business-front laundering paused until discharge.` : (hasBiz ? `Launder through ${escapeHtml(state.business.name)} (lowest fee; excess above revenue risks audit).` : 'Launch a Business in Career → Business to unlock the lowest wash rate.')}</div>
  </div>
- <button type="button" class="btn btn-sm btn-gold" ${!hasBiz || uw.dirtyCash <= 0 || state.ap < 1 || state.yearCaps.launder ? 'disabled' : ''} onclick="launderDirtyCash('business')">${state.yearCaps.launder ? 'Used (1/yr)' : 'Wash (1 AP)'}</button>
+ <button type="button" class="btn btn-sm btn-gold" ${!hasBiz || bizBlindTrust || uw.dirtyCash <= 0 || state.ap < 1 || state.yearCaps.launder ? 'disabled' : ''} onclick="launderDirtyCash('business')">${bizBlindTrust ? 'Blind Trust' : (state.yearCaps.launder ? 'Used (1/yr)' : 'Wash (1 AP)')}</button>
  </div>
  <div class="card-sub row" style="margin-bottom:7px;">
  <div>
@@ -19145,8 +19203,10 @@
  const perf = calcAnnualBizPerformance(b, state, mac, localShocks, pandActive, aiWave);
  b.years += 1;
  b.lastProfit = perf.profit;
+ b.lastRev = perf.rev;
+ b.lastManaged = Boolean(perf.managed);
  annualIn += perf.profit;
- if (perf.profit > 0) yrInc.push({ label: `🏢 ${b.name} Profit`, amt: perf.profit });
+ if (perf.profit > 0) yrInc.push({ label: perf.managerFee > 0 ? `🏢 ${b.name} Profit (Blind Trust -20% Mgr)` : `🏢 ${b.name} Profit`, amt: perf.profit });
  else if (perf.profit < 0) yrExp.push({ label: `🏢 ${b.name} Loss`, amt: Math.abs(perf.profit) });
  if (perf.profit > 0) {
  b.valuation = Math.max(1000, Math.round(b.valuation * (1.03 + Math.min(0.12, perf.profit / Math.max(10000, b.valuation) * 0.25))));
@@ -19459,7 +19519,7 @@
  state.happy -= (state.age < 14 ? (3 + Math.floor(Math.random() * 2)) : (5 + Math.floor(Math.random() * 3)));
  if (state.age >= 18 && !inPrison) {
  if (!(state.retirement && state.retirement.retired)) state.stress += 2;
- if (state.business) state.stress += 4;
+ if (state.business) state.stress += isServingMilitary(state) ? 1 : 4;
  if (state.job) {
  state.careerExp += 1; state.stress += 6;
  const jobAiCls = state.job.aiClass || (getCareerById(state.job.id, state) || {}).aiClass || 'neutral';
@@ -23106,6 +23166,7 @@
  <li>Valuation: <strong>${money(b.valuation)}</strong> (counts toward Net Worth)</li>
  <li>Brand Health: <strong>${b.health}/100</strong> • Staff: <strong>${b.staff}/${bt.maxStaff}</strong> • Operating: <strong>${b.years} yr(s)</strong></li>
  <li>Last Annual Profit/Loss: <strong>${money(b.lastProfit)}/yr</strong></li>
+ ${isServingMilitary(state) ? '<li><strong>Military Blind Trust:</strong> Hired manager runs daily ops (-20% profit fee); active ops resume upon discharge.</li>' : ''}
  <li>Mobility: <strong>${bt.remote ? 'Portable Digital Venture (moves with you abroad)' : 'Local Brick-and-Mortar (auto-liquidates at 80% on emigration)'}</strong></li>
  ${b.gen >= 2 ? '<li><strong>Family Business Bonus:</strong> +10% generational customer loyalty on annual revenue!</li>' : ''}
  </ul></div>`;
