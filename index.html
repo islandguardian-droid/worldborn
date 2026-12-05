@@ -450,6 +450,37 @@
  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(56, 189, 248, 0.12));
  border: 1px solid rgba(168, 85, 247, 0.45); font-size: 0.79rem; color: #e9d5ff;
  }
+ /* Choice Modal Live Status Snapshot */
+ .choice-status-box {
+ background: rgba(7, 12, 24, 0.88);
+ border: 1px solid rgba(56, 189, 248, 0.28);
+ border-radius: 11px; padding: 8px 10px; margin-bottom: 11px;
+ text-align: left;
+ }
+ .choice-status-hdr {
+ font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
+ text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+ }
+ .choice-vitals-grid {
+ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+ }
+ .choice-vital-item .row { font-size: 0.76rem; }
+ .choice-vital-item .bar-bg { height: 5px; margin-top: 3px; }
+ .choice-stat-pills {
+ display: flex; flex-wrap: wrap; gap: 5px;
+ }
+ .choice-stat-pills.has-vitals { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(38, 53, 84, 0.65); }
+ .choice-stat-pill {
+ display: inline-flex; align-items: center; gap: 4px;
+ padding: 2px 7px; border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+ background: rgba(25, 36, 62, 0.92); color: #e2e8f0;
+ border: 1px solid var(--border); white-space: nowrap;
+ }
+ .choice-stat-pill strong { color: #ffffff; }
+ .choice-stat-pill.pill-good { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+ .choice-stat-pill.pill-warn { border-color: rgba(251, 191, 36, 0.48); color: #fde68a; }
+ .choice-stat-pill.pill-bad { border-color: rgba(248, 113, 113, 0.52); color: #fecaca; }
+ .choice-stat-pill.pill-violet { border-color: rgba(168, 85, 247, 0.48); color: #e9d5ff; }
 </style>
 </head>
 <body>
@@ -6157,6 +6188,7 @@
  <div>🎯 Hobby: <strong>${lf.hobby ? `${lf.hobby} (Skill ${lf.hobbySkill}${lf.hobbyMonetized ? ' • Monetized' : ''})` : 'None yet'}</strong></div>
  <div>❤️ Family: <strong>${lf.partner ? `${lf.partner.married ? '💍 Married to ' : 'Dating '}${escapeHtml(lf.partner.name)} (${escapeHtml(lf.partner.jobTitle)})` : 'Single'}</strong></div>
  </div>
+ ${renderChoiceStatusBar(['vitals', 'cash'])}
  <div class="small muted" style="margin-bottom:8px;">
  ${nudgedYr ? '✅ You already gave life advice to ' + escapeHtml(person.firstName) + ' this year (resets on Age Up).' : 'Choose 1 mentorship action (1 AP • 1/yr per heir):'}
  </div>
@@ -7276,7 +7308,8 @@
  ${!fishSession.isFirstShinyEver && fishSession.justUnlockedShinySense ? '<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fde68a;"><strong>✨ SHINY SENSE UNLOCKED!</strong> With 5 unique Shinies landed, future Shiny bites will shimmer gold on the reel meter!</div>' : ''}
  <div class="fish-card-art ${isSh ? 'shiny-card' : ''}" style="margin:0 auto 10px;max-width:210px;">${renderFishSVG(sp, 180, 96, false, isSh)}</div>
  <h3 style="margin-bottom:3px;">${isSh ? '✨ Shiny ' : ''}${sp.name}</h3>
- <div class="small muted" style="margin-bottom:12px;">Weight: <strong style="color:var(--text);">${fishSession.weightLb} lb</strong> (${kg} kg) • Caught in ${fishSession.countryName}</div>
+ <div class="small muted" style="margin-bottom:10px;">Weight: <strong style="color:var(--text);">${fishSession.weightLb} lb</strong> (${kg} kg) • Caught in ${fishSession.countryName}</div>
+ ${renderChoiceStatusBar(['vitals', 'cash'])}
  <div class="grid-2">
  <button type="button" class="btn btn-gold" onclick="resolveFishCatch('sell')">💰 Keep &amp; Sell (${isSh ? '3× • ' : ''}+${money(fishSession.saleVal)})</button>
  <button type="button" class="btn btn-good" onclick="resolveFishCatch('release')">🌊 Release (-${relStress} Stress, +${relHappy} Happy)</button>
@@ -8079,6 +8112,7 @@
  let stepHtml = '';
  if (dateSession.phase === 'venue') {
  stepHtml = `
+ ${renderChoiceStatusBar(['vitals', 'cash'])}
  <div class="small muted" style="margin-bottom:6px;"><strong>Step 1 of 4 — Choose the Venue:</strong></div>
  ${getDateVenues(state).map(v => {
  const cost = getDateVenueCost(v, c);
@@ -10540,6 +10574,244 @@
  });
  }
 
+
+ // ==================== CHOICE POP-UP LIVE STATUS SNAPSHOT ====================
+ function detectChoiceAffectedKeys(choices) {
+ const keys = new Set();
+ if (!Array.isArray(choices) || !choices.length) return keys;
+ let combinedLabel = '';
+ let combinedCode = '';
+ for (let i = 0; i < choices.length; i++) {
+ const ch = choices[i];
+ if (!ch) continue;
+ if (ch.label) combinedLabel += ' ' + String(ch.label);
+ if (typeof ch.fn === 'function') {
+ try { combinedCode += ' ' + ch.fn.toString(); } catch (e) {}
+ }
+ }
+ const lbl = combinedLabel.toLowerCase();
+ const code = combinedCode;
+ const both = lbl + ' ' + code.toLowerCase();
+
+ // Core vitals: if ANY of health, happy, or stress is involved, show the full trio
+ if (
+ /\b(health|happy|happiness|stress|illness|wound|injury|fever|rehab|clinic)\b/.test(lbl) ||
+ /\b(health|happy|stress|cond)\s*:/.test(code) ||
+ /state\.(health|happy|stress)\b/.test(code) ||
+ /st\.(health|happy|stress)\b/.test(code)
+ ) {
+ keys.add('vitals');
+ }
+
+ // Cash / Money / Wager / Cost
+ if (
+ /(\$|🪙|◈|\bcash\b|\bgold\b|\bcredits\b|\bwager\b|\bfine\b|\bbribe\b|\bbonus\b|\breward\b|\bloot\b|\bpayout\b|\bcost\b|\bpay\b|\brent\b|\bfee\b|\btuition\b)/.test(lbl) ||
+ /\bcash\s*:/.test(code) ||
+ /(?:state|st)\.cash\b/.test(code)
+ ) {
+ keys.add('cash');
+ }
+
+ // Debts / Student Loans
+ if (/\bmed(?:ical)?\s*debt\b/.test(lbl) || /(?:state|st)\.medicalDebt\b/.test(code)) keys.add('medDebt');
+ if (/\bstudent\s*loan|\bloan\b/.test(lbl) || /(?:state|st)\.studentLoan\b/.test(code)) keys.add('studentLoan');
+ if (/\bdebt\b/.test(lbl) && !/\boath\s*debt\b/.test(lbl) || /(?:state|st)\.debt\b/.test(code)) keys.add('debt');
+
+ // Civic Rep, Fame, Police Heat, Stability
+ if (/\bcivic\s*rep\b|\b\+?[-−]?\d+\s*rep\b/.test(lbl) || /\brep\s*:/.test(code) || /civic\.reputation\b/.test(code)) keys.add('rep');
+ if (/\bfame\b/.test(lbl) || /\bfame\s*:/.test(code) || /fame\.score\b/.test(code)) keys.add('fame');
+ if (/\bpolice\s*heat\b|\b\+?[-−]?\d+\s*heat\b/.test(lbl) || /\bheat\s*:/.test(code) || /(?:state|st)\.heat\b/.test(code)) keys.add('heat');
+ if (/\bstability\b/.test(lbl) || /boostCountryStability\b/.test(code)) keys.add('stability');
+
+ // Elite Standing / Crown Approval & Office Approval
+ if (/\bstanding\b|\bcrown\s*approval\b/.test(lbl) || /\bstand\s*:/.test(code) || /modStanding\b/.test(code)) keys.add('stand');
+ if (/\bapproval\b/.test(lbl) && !/\bcrown\s*approval\b/.test(lbl) && (state && state.civic && state.civic.office)) keys.add('officeApproval');
+ if (/off\.approval\b/.test(code)) keys.add('officeApproval');
+
+ // Career / Business / Rental / Vehicle / Hobby / Fishing
+ if (/\bsalary\b|\b\+\d+%\s*pay\b|\braise\b/.test(lbl) || /\bsalPct\s*:/.test(code) || /(?:state|st)\.salary\b/.test(code)) keys.add('salary');
+ if (/\bhobby\b/.test(lbl) || /\bhobby\s*:/.test(code) || /(?:state|st)\.hobbySkill\b/.test(code)) keys.add('hobby');
+ if (/\bcast\b|\bcasts\b/.test(lbl) || /\bcasts\s*:/.test(code)) keys.add('casts');
+ if (/\bbrand\b|\bvaluation\b/.test(lbl) || /b\.health\b|b\.valuation\b/.test(code)) keys.add('business');
+ if (/\bcondition\b/.test(lbl) || /anyRental\.condition\b|r\.condition\b/.test(code)) keys.add('rental');
+ if (/\bvehicle\b|\bcar\b|\bchariot\b|\bshuttle\b/.test(lbl) && /vehicle\.condition\b/.test(code)) keys.add('vehicle');
+
+ // Relationship Bonds
+ if (/\bpartner\b|\bspouse\b/.test(lbl) && /\bbond\b/.test(lbl) || /\bpartnerBond\s*:/.test(code) || /partner\.bond\b/.test(code)) keys.add('partnerBond');
+ if (/\bparent\b/.test(lbl) && /\bbond\b/.test(lbl) || /\bparentBond\s*:/.test(code)) keys.add('parentBond');
+ if (/\bkid|\bchild/.test(lbl) && /\bbond\b/.test(lbl) || /\bkidBond\s*:/.test(code)) keys.add('kidBond');
+ if (/\bsibling|\bsib\b/.test(lbl) && /\bbond\b/.test(lbl) || /\bsibBond\s*:/.test(code)) keys.add('sibBond');
+ if (/\bgrandkid|\bgrandchild/.test(lbl) && /\bbond\b/.test(lbl) || /\bgkBond\s*:/.test(code)) keys.add('gkBond');
+ if (/\bsocial\b|\bfriend\b|\bmentor\b|\brival\b/.test(lbl) && /\bbond\b/.test(lbl) || /\bsocBond\s*:/.test(code) || /friendNpc\.bond\b/.test(code)) keys.add('socBond');
+ if (/\bpet\b/.test(lbl) && /\bbond\b/.test(lbl) || /anyPet\.bond\b/.test(code)) keys.add('petBond');
+ if (/\bfamily\s*bond/.test(lbl)) { keys.add('parentBond'); keys.add('partnerBond'); keys.add('kidBond'); keys.add('sibBond'); }
+
+ // Arcane Mode Stats
+ if (isArcaneEnabled(state)) {
+ if (/\bveil\b/.test(lbl) || /\bveil\s*:/.test(code) || /arcane\.veil\b/.test(code)) keys.add('veil');
+ if (/\bhunter\s*heat\b/.test(lbl) || /\bhunterHeat\s*:/.test(code) || /arcane\.hunterHeat\b/.test(code)) keys.add('hunterHeat');
+ if (/\bmana\b/.test(lbl) || /\bmana\s*:/.test(code) || /arcane\.mana\b/.test(code)) keys.add('mana');
+ if (/\bmastery\b/.test(lbl) || /\bmastery\s*:/.test(code)) keys.add('mastery');
+ if (/\bhunger\b/.test(lbl) || /\bhunger\s*:/.test(code) || /arcane\.hunger\b/.test(code)) keys.add('hunger');
+ if (/\bpotency\b/.test(lbl) || /\bpotency\s*:/.test(code)) keys.add('potency');
+ if (/\bfury\b/.test(lbl) || /\bfury\s*:/.test(code) || /arcane\.fury\b/.test(code)) keys.add('fury');
+ if (/\bpack\s*rank\b|\bpack\b/.test(lbl) || /\bpackRank\s*:/.test(code)) keys.add('packRank');
+ if (/\bresolve\b/.test(lbl) || /\bresolve\s*:/.test(code)) keys.add('resolve');
+ if (/\border\s*rank\b/.test(lbl) || /\borderRank\s*:/.test(code)) keys.add('orderRank');
+ if (/\bsanity\b/.test(lbl) || /\bsanity\s*:/.test(code) || /arcane\.sanity\b/.test(code)) keys.add('sanity');
+ if (/\binsight\b/.test(lbl) || /\binsight\s*:/.test(code)) keys.add('insight');
+ if (/\boath\s*debt\b|\boath\b/.test(lbl) || /\boathDebt\s*:/.test(code)) keys.add('oathDebt');
+ if (/\bglamour\b/.test(lbl) || /\bglamour\s*:/.test(code)) keys.add('glamour');
+ }
+
+ // Also catch bare `both` references if needed for safety
+ if (!keys.size && /\b(health|happy|stress)\b/.test(both)) keys.add('vitals');
+ return keys;
+ }
+
+ function renderChoiceStatusBar(explicitKeys, choices) {
+ if (!state) return '';
+ const keys = new Set(Array.isArray(explicitKeys) ? explicitKeys : []);
+ if (Array.isArray(choices) && choices.length) {
+ detectChoiceAffectedKeys(choices).forEach(k => keys.add(k));
+ }
+ if (!keys.size) return '';
+
+ let vitalsHtml = '';
+ const showVitals = keys.has('vitals') || keys.has('health') || keys.has('happy') || keys.has('stress');
+ if (showVitals) {
+ const h = Math.round(safeNum(state.health, 0));
+ const hap = Math.round(safeNum(state.happy, 0));
+ const str = Math.round(safeNum(state.stress, 0));
+ const hCol = h >= 65 ? 'var(--good)' : (h >= 35 ? 'var(--warn)' : 'var(--bad)');
+ const hapCol = hap >= 60 ? 'var(--accent)' : (hap >= 30 ? 'var(--warn)' : 'var(--bad)');
+ const strCol = str <= 40 ? 'var(--good)' : (str <= 74 ? 'var(--warn)' : 'var(--bad)');
+ vitalsHtml = `
+ <div class="choice-vitals-grid">
+ <div class="choice-vital-item">
+ <div class="row"><span>❤️ Health</span><strong style="color:${hCol};">${h}</strong></div>
+ <div class="bar-bg"><div class="bar-fill" style="width:${h}%;background:${hCol};"></div></div>
+ </div>
+ <div class="choice-vital-item">
+ <div class="row"><span>😊 Happy</span><strong style="color:${hapCol};">${hap}</strong></div>
+ <div class="bar-bg"><div class="bar-fill" style="width:${hap}%;background:${hapCol};"></div></div>
+ </div>
+ <div class="choice-vital-item">
+ <div class="row"><span>😰 Stress</span><strong style="color:${strCol};">${str}</strong></div>
+ <div class="bar-bg"><div class="bar-fill" style="width:${str}%;background:${strCol};"></div></div>
+ </div>
+ </div>`;
+ }
+
+ const pills = [];
+ const addPill = (icon, label, val, cls) => {
+ pills.push(`<span class="choice-stat-pill ${cls || ''}">${icon} ${label}: <strong>${val}</strong></span>`);
+ };
+ const avgBond = (arr) => {
+ if (!Array.isArray(arr) || !arr.length) return null;
+ return Math.round(arr.reduce((sum, x) => sum + safeNum(x.bond, 50), 0) / arr.length);
+ };
+
+ if (keys.has('cash')) {
+ const cCls = state.cash < 0 ? 'pill-bad' : (state.cash >= 10000 ? 'pill-good' : '');
+ addPill('💰', 'Cash', money(state.cash), cCls);
+ }
+ if (keys.has('debt') && state.debt > 0) addPill('💳', 'Debt', money(state.debt), 'pill-bad');
+ if (keys.has('medDebt') && state.medicalDebt > 0) addPill('🏥', 'Med Debt', money(state.medicalDebt), 'pill-bad');
+ if (keys.has('studentLoan') && state.studentLoan > 0) addPill('🎓', 'Loans', money(state.studentLoan), 'pill-warn');
+ if (keys.has('rep') && state.civic) addPill('🏛️', 'Civic Rep', `${Math.round(safeNum(state.civic.reputation, 0))}/100`, '');
+ if (keys.has('fame') && state.fame) addPill('🌟', 'Fame', `${Math.round(safeNum(state.fame.score, 0))}/100`, state.fame.score >= 50 ? 'pill-warn' : '');
+ if (keys.has('heat')) addPill('🚨', 'Police Heat', `${Math.round(safeNum(state.heat, 0))}/100`, state.heat >= 50 ? 'pill-bad' : (state.heat >= 25 ? 'pill-warn' : ''));
+ if (keys.has('stand') && isElite(state)) {
+ const isRoy = state.elite === 'royal';
+ const sv = Math.round(safeNum(isRoy ? state.crownApproval : state.trustStanding, 0));
+ addPill(isRoy ? '👑' : '💎', isRoy ? 'Crown Approval' : 'Trust Standing', `${sv}/100`, sv < 35 ? 'pill-bad' : (sv < 60 ? 'pill-warn' : 'pill-good'));
+ }
+ if (keys.has('officeApproval') && state.civic && state.civic.office) {
+ const av = Math.round(safeNum(state.civic.office.approval, 50));
+ addPill('🗳️', 'Approval', `${av}/100`, av < 40 ? 'pill-bad' : (av >= 65 ? 'pill-good' : ''));
+ }
+ if (keys.has('stability')) {
+ const stv = getCountryStability(state.country);
+ addPill('🌍', 'Stability', `${stv}/100`, stv < 40 ? 'pill-bad' : (stv >= 70 ? 'pill-good' : ''));
+ }
+ if (keys.has('salary') && state.job && state.salary > 0) addPill('💼', 'Salary', `${money(state.salary)}/yr`, '');
+ if (keys.has('hobby') && state.hobby) addPill('🎯', escapeHtml(state.hobby), `${Math.round(safeNum(state.hobbySkill, 0))}/100`, '');
+ if (keys.has('casts') && state.age >= 6) addPill('🎣', 'Casts Left', `${getActiveFishingWaters().totalCasts}`, '');
+ if (keys.has('business') && state.business) addPill('🏢', 'Biz Brand', `${Math.round(safeNum(state.business.health, 50))}/100`, state.business.health < 40 ? 'pill-bad' : '');
+ if (keys.has('rental') && Array.isArray(state.rentals) && state.rentals.length) {
+ const rAvg = Math.round(state.rentals.reduce((s, r) => s + safeNum(r.condition, 80), 0) / state.rentals.length);
+ addPill('🏘️', 'Rental Cond', `${rAvg}%`, rAvg < 55 ? 'pill-warn' : '');
+ }
+ if (keys.has('vehicle') && state.vehicle && state.vehicle.tier > 0) {
+ addPill('🚗', 'Vehicle Cond', `${Math.round(safeNum(state.vehicle.condition, 100))}%`, state.vehicle.condition < 45 ? 'pill-warn' : '');
+ }
+
+ // Relationship Bonds
+ if (keys.has('partnerBond') && state.partner) {
+ addPill('💑', 'Partner Bond', `${Math.round(safeNum(state.partner.bond, 60))}/100`, state.partner.bond < 40 ? 'pill-bad' : '');
+ }
+ if (keys.has('parentBond')) {
+ const lp = (state.parents || []).filter(p => p && p.alive);
+ const pb = avgBond(lp);
+ if (pb !== null) addPill('👪', 'Parent Bond', `${pb}/100`, pb < 40 ? 'pill-warn' : '');
+ }
+ if (keys.has('kidBond')) {
+ const lk = (state.kids || []).filter(k => k && !k.estranged);
+ const kb = avgBond(lk);
+ if (kb !== null) addPill('👶', 'Kids Bond', `${kb}/100`, kb < 40 ? 'pill-warn' : '');
+ }
+ if (keys.has('sibBond')) {
+ const ls = (state.siblings || []).filter(s => s && s.alive);
+ const sb = avgBond(ls);
+ if (sb !== null) addPill('🤝', 'Sibling Bond', `${sb}/100`, sb < 40 ? 'pill-warn' : '');
+ }
+ if (keys.has('gkBond')) {
+ const lg = (state.grandkids || []).filter(g => g);
+ const gb = avgBond(lg);
+ if (gb !== null) addPill('👴', 'Grandkids Bond', `${gb}/100`, '');
+ }
+ if (keys.has('socBond')) {
+ const ln = (state.social || []).filter(n => n && n.role !== 'Rival');
+ const nb = avgBond(ln);
+ if (nb !== null) addPill('🫂', 'Social Bond', `${nb}/100`, '');
+ }
+ if (keys.has('petBond') && Array.isArray(state.pets) && state.pets.length) {
+ const pet = state.pets[0];
+ const ptb = state.pets.length === 1 ? Math.round(safeNum(pet.bond, 70)) : avgBond(state.pets);
+ addPill('🐾', state.pets.length === 1 ? escapeHtml(pet.name) : 'Pet Bond', `${ptb}/100`, '');
+ }
+
+ // Arcane Stats
+ if (isArcaneEnabled(state) && state.arcane) {
+ const arc = state.arcane;
+ const pDef = getArcanePath(state);
+ if (keys.has('veil')) addPill('👁️', 'Veil', `${Math.round(safeNum(arc.veil, 85))}/100`, arc.veil < 35 ? 'pill-bad' : (arc.veil < 70 ? 'pill-warn' : 'pill-violet'));
+ if (keys.has('hunterHeat')) addPill('🏹', 'Hunter Heat', `${Math.round(safeNum(arc.hunterHeat, 0))}/100`, arc.hunterHeat >= 70 ? 'pill-bad' : (arc.hunterHeat >= 40 ? 'pill-warn' : 'pill-violet'));
+ if (keys.has('arcaneRes') && pDef) {
+ const rKey = pDef.resourceStat.key;
+ addPill(pDef.icon, pDef.resourceStat.label, `${Math.round(safeNum(arc[rKey], pDef.resourceStat.def))}/100`, 'pill-violet');
+ } else {
+ if (keys.has('mana') && arc.path === 'wizard') addPill('💧', 'Mana', `${Math.round(safeNum(arc.mana, 65))}/100`, arc.mana < 25 ? 'pill-warn' : 'pill-violet');
+ if (keys.has('mastery') && arc.path === 'wizard') addPill('🧙', 'Mastery', `${Math.round(safeNum(arc.mastery, 20))}/100`, 'pill-violet');
+ if (keys.has('hunger') && arc.path === 'vampire') addPill('🩸', 'Hunger', `${Math.round(safeNum(arc.hunger, 20))}/100`, arc.hunger >= 70 ? 'pill-bad' : 'pill-violet');
+ if (keys.has('potency') && arc.path === 'vampire') addPill('🧛', 'Potency', `${Math.round(safeNum(arc.potency, 25))}/100`, 'pill-violet');
+ if (keys.has('fury') && arc.path === 'werewolf') addPill('🌕', 'Lunar Fury', `${Math.round(safeNum(arc.fury, 15))}/100`, arc.fury >= 70 ? 'pill-bad' : 'pill-violet');
+ if (keys.has('packRank') && arc.path === 'werewolf') addPill('🐺', 'Pack Rank', `${Math.round(safeNum(arc.packRank, 20))}/100`, 'pill-violet');
+ if (keys.has('resolve') && arc.path === 'hunter') addPill('🛡️', 'Resolve', `${Math.round(safeNum(arc.resolve, 70))}/100`, arc.resolve < 30 ? 'pill-warn' : 'pill-violet');
+ if (keys.has('orderRank') && arc.path === 'hunter') addPill('🏹', 'Order Rank', `${Math.round(safeNum(arc.orderRank, 20))}/100`, 'pill-violet');
+ if (keys.has('sanity') && arc.path === 'seer') addPill('🧠', 'Sanity', `${Math.round(safeNum(arc.sanity, 85))}/100`, arc.sanity < 40 ? 'pill-bad' : (arc.sanity < 65 ? 'pill-warn' : 'pill-violet'));
+ if (keys.has('insight') && arc.path === 'seer') addPill('👁️', 'Insight', `${Math.round(safeNum(arc.insight, 20))}/100`, 'pill-violet');
+ if (keys.has('oathDebt') && arc.path === 'fae') addPill('⚖️', 'Oath Debt', `${Math.round(safeNum(arc.oathDebt, 10))}/100`, arc.oathDebt >= 60 ? 'pill-bad' : 'pill-violet');
+ if (keys.has('glamour') && arc.path === 'fae') addPill('🧚', 'Glamour', `${Math.round(safeNum(arc.glamour, 25))}/100`, 'pill-violet');
+ }
+ }
+
+ if (!vitalsHtml && !pills.length) return '';
+ const pillsHtml = pills.length ? `<div class="choice-stat-pills ${vitalsHtml ? 'has-vitals' : ''}">${pills.join('')}</div>` : '';
+ return `<div class="choice-status-box"><div class="choice-status-hdr">📊 Your Current Status</div>${vitalsHtml}${pillsHtml}</div>`;
+ }
+
  // ==================== FIX #4: BLOCKING MODAL SOFT-LOCK PROTECTION ====================
  function setBlockingModal(isOpen) {
  blockingModalOpen = Boolean(isOpen);
@@ -10906,6 +11178,7 @@
  <p class="muted small" style="margin-bottom:12px;">
  Stepping down from the <strong>${state.royalHouse}</strong> turns you into a private citizen. You keep your personal cash (${money(state.cash)}) and investments, but permanently forfeit your title, Royal Palace, Royal Physicians, and ${money(state.sovereignStipend)}/yr Sovereign Stipend.
  </p>
+ ${renderChoiceStatusBar(['vitals', 'cash', 'stand'])}
  <button type="button" class="btn btn-bad" style="margin-bottom:8px;" onclick="confirmAbdicate()">Yes — Voluntarily Abdicate (0 AP)</button>
  <button type="button" class="btn" onclick="closeModal('modal-event')">Stay in the Royal Court</button>`;
  openModal('modal-event', true);
@@ -12337,9 +12610,10 @@
  document.getElementById('modal-event-body').innerHTML = `
  <div class="badge badge-warn" style="margin-bottom:6px;">National Defense Notice • Age ${state.age}</div>
  <h3>🪖 Mandatory Conscription Call-Up (${c.name})</h3>
- <p class="muted small" style="margin-bottom:11px;">
+ <p class="muted small" style="margin-bottom:10px;">
  ${c.name} requires eligible citizens ages 18–20 to complete <strong>${info.term} year${info.term > 1 ? 's' : ''}</strong> of national service. Choose how you respond:
  </p>
+ ${renderChoiceStatusBar(['vitals', 'cash', 'rep', 'heat', 'stand'])}
  <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="resolveConscription('serve')">🪖 Report for Active Duty (${info.term} yr${info.term > 1 ? 's' : ''} — Barracks, Healthcare, Veteran Perks${state.elite === 'royal' ? ', +12 Approval' : ''})</button>
  ${canAlt ? `<button type="button" class="btn btn-good" style="margin-bottom:8px;" onclick="resolveConscription('alt')">🏥 Choose Civilian Alternative Service (${info.term} yr${info.term > 1 ? 's' : ''} — No Combat Risk, +8 Civic Rep)</button>` : ''}
  <button type="button" class="btn" style="margin-bottom:8px;" onclick="resolveConscription('defer')">📄 Request Medical / University Deferment (${hasDeferGrounds ? 'High Approval Odds' : 'Low Odds'})</button>
@@ -14674,9 +14948,10 @@
  document.getElementById('modal-event-body').innerHTML = `
  <div class="badge badge-bad" style="margin-bottom:6px;">⚔️ Masquerade Breach • Hunter Ambush!</div>
  <h3>🏹 ${escapeHtml(orderName)} Cornered You!</h3>
- <p class="muted small" style="margin-bottom:12px;">
+ <p class="muted small" style="margin-bottom:10px;">
  With the Veil at <strong>${arc.veil}/100</strong> and Hunter Heat at <strong>${arc.hunterHeat}/100</strong>, armed operatives from <strong>${escapeHtml(orderName)}</strong> closed in on your ${def.icon} ${def.name} sanctum!
  </p>
+ ${renderChoiceStatusBar(['vitals', 'cash', 'veil', 'hunterHeat', 'arcaneRes'])}
  <button type="button" class="btn btn-gold" style="margin-bottom:8px;" ${!hasWard ? 'disabled' : ''} onclick="resolveHunterAmbush('power')">${wardLbl}</button>
  <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="resolveHunterAmbush('fight')">⚔️ Fight Back With Supernatural Might (60% Odds)</button>
  <button type="button" class="btn btn-good" style="margin-bottom:8px;" onclick="resolveHunterAmbush('flee')">💨 Slip Into the Shadows &amp; Flee (Safe, -10 Happy, +10 Stress)</button>
@@ -16242,6 +16517,7 @@
  <div class="badge badge-bad" style="margin-bottom:6px;">Criminal Court</div>
  <h3>⚖️ Criminal Trial</h3>
  <p class="muted small" style="margin-bottom:10px;">Arrested on <strong>${kind}</strong> charges. Choose your legal defense:</p>
+ ${renderChoiceStatusBar(['vitals', 'cash', 'heat', 'stand'])}
  ${eliteOpt}
  <button type="button" class="btn btn-primary" style="margin-bottom:8px;" ${state.cash < 3000 ? 'disabled' : ''} onclick="resolveTrial('${kind}', 'private')">Hire Private Counsel (${money(3000)} — Stronger Acquittal Odds)</button>
  <button type="button" class="btn" onclick="resolveTrial('${kind}', 'public')">Public Defender (Free)</button>`;
@@ -19526,7 +19802,8 @@
  document.getElementById('modal-event-body').innerHTML = `
  <div class="badge ${tm.cls}" style="margin-bottom:6px;">${tm.txt} • Age ${state.age}</div>
  <h3>${currentEvent.title}</h3>
- <p class="muted small" style="margin-bottom:12px;">${currentEvent.desc}</p>
+ <p class="muted small" style="margin-bottom:10px;">${currentEvent.desc}</p>
+ ${renderChoiceStatusBar([], currentEvent.choices)}
  ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${btnClsFor(ch, idx)}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}
  ${showContext && currentEvent.ctx && CONTEXT_NOTES[currentEvent.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[currentEvent.ctx]}</p></details>` : ''}`;
  openModal('modal-event', true);
