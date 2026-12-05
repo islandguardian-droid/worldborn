@@ -2075,6 +2075,266 @@
  function getPandemicNames(s) { return getEraTable('pandemicNames', PANDEMIC_NAMES, s); }
  function getDateVenues(s) { return getEraTable('dateVenues', DATE_VENUES, s); }
  function getPartnerJobs(s) { return getEraTable('partnerJobs', PARTNER_JOBS, s); }
+ // ==================== ERA AUTHENTICITY VOCABULARY & RULES HELPER ====================
+ const ERA_VOCAB_DATA = {
+ ancient: {
+ eduNames: ['Unlettered / Folk', 'Grammar & Rhetoric', 'Classical Academy', 'Master Scholar (Lyceum)'],
+ eduShort: ['Folk', 'Grammar', 'Academy', 'Lyceum'],
+ eduTab: '📜 Academy',
+ majorLabel: 'Academy Discipline',
+ allowEduLoan: false,
+ scholarshipLabel: 'Patronage Grant',
+ giLabel: 'Legionary Academy Grant',
+ pslfLabel: 'Civic Service Release',
+ fertMode: 'rite',
+ fertIcon: '🏛️',
+ fertBtn: '🏛️ Temple Fertility Rite (1 AP)',
+ fertName: 'Temple & Herbal Fertility Rite',
+ fertCostBase: 450,
+ fertOdds: 0.28,
+ fertEliteOdds: 0.36,
+ fertVerb: 'blessed via Temple Rite',
+ fertFailMsg: 'Offered incense & apothecary herbs at the temple shrine',
+ clinicBtn: '🌿 Apothecary Visit',
+ clinicNoun: 'the apothecary',
+ medDebtLabel: 'Apothecary Tab',
+ rehabLabel: '🏛️ Temple Sanctuary Retreat',
+ peerLabel: '🤝 Philosopher Circle',
+ richGalaBtn: '🏛️ Patrician Banquet',
+ richGalaLog: 'Patrician Banquet & Civic Patronage',
+ richRetreatBtn: '⛵ Coastal Villa Retreat',
+ richRetreatLog: 'Coastal Trireme & Villa Retreat',
+ richRetreatVerb: 'Sailed by private trireme to a secluded coastal marble villa',
+ richBacklash: ' Forum gossips whispered of lavish excess (-8 Standing).',
+ richCareLabel: 'Retained Patrician Physician',
+ royalCareLabel: 'Imperial Court Physicians',
+ retTitle: '🏛️ Elder Retirement & Civic Stipend',
+ pensionLabel: 'Civic Elder Stipend',
+ fundLabel: 'Private Gold Chest & Land Annuity',
+ penaltyFreeAge: 50,
+ homeAutoTab: '🏠 Villa & Mounts',
+ travelTab: '⛵ Voyages',
+ vehSectionTitle: '🐴 Mounts & Chariots',
+ vehUnder18: 'Mount & chariot ownership unlocks at Age 18.',
+ vehTuneBtn: '🐴 Stable & Tack Care',
+ vehResaleLabel: 'Mount & Chariot Value',
+ disasterLabel: '🛡️ Guild Storm Covenant',
+ disasterBtnAct: '✅ Storm Covenant Active',
+ disasterBtnOff: '🛡️ Join Storm Covenant',
+ marketsUnder18: 'Merchant exchange & caravan shares unlock at Age 18.',
+ ledgerPortLabel: 'Merchant Guild & Bullion Holdings',
+ tourismBtn: '🏛️ Wonders & Voyages',
+ migrateBtn: '⛵ Realms & Passages',
+ bordersTitle: '⛵ Realms & Sea Passages (All 194 Destinations)',
+ legalVisaLbl: '📜 Safe-Conduct Pass',
+ goldenVisaLbl: '🪙 Patrician Charter',
+ vipVisaLbl: '👑 Imperial Envoy Seal',
+ remitNames: { bank: 'Road Courier', app: 'Guild Factor', crypto: 'Merchant Galley' },
+ prPushBtn: '📣 Forum Criers & Patronage (1 AP)',
+ prPushLog: 'Hired forum criers & patrician sponsors',
+ brandDealBtn: '🏛️ Noble Commission / Orator (1 AP)',
+ brandDealLock: '🏛️ Commission (Fame 25+)',
+ brandDealLog: 'Noble Commission & Orator Tour',
+ dateLightBtn: '🏺 Keep things breezy with travel & amphitheater tales',
+ bizLaunchTitle: '🏛️ Found a Guild or Trade House',
+ bizMajorBadge: 'Treasury Discipline: -15% Capital & +5% Margin'
+ },
+ medieval: {
+ eduNames: ['Unlettered / Folk', 'Abbey & Guild School', 'Scholastic University', 'Master Doctor'],
+ eduShort: ['Folk', 'Abbey School', 'University', 'Master Doctor'],
+ eduTab: '📜 University',
+ majorLabel: 'Scholastic Faculty',
+ allowEduLoan: false,
+ scholarshipLabel: 'Abbey & Crown Bursary',
+ giLabel: 'Knightly Order Bursary',
+ pslfLabel: 'Crown Service Release',
+ fertMode: 'rite',
+ fertIcon: '🌿',
+ fertBtn: '🌿 Abbey Fertility Tonic (1 AP)',
+ fertName: 'Abbey Blessing & Herbal Tonic',
+ fertCostBase: 500,
+ fertOdds: 0.28,
+ fertEliteOdds: 0.36,
+ fertVerb: 'blessed via Abbey Rite',
+ fertFailMsg: 'Sought an abbey blessing & herbalist fertility tonic',
+ clinicBtn: '⚗️ Infirmary Visit',
+ clinicNoun: 'the monastery infirmary',
+ medDebtLabel: 'Infirmary Tab',
+ rehabLabel: '⛪ Abbey Sanctuary Retreat',
+ peerLabel: '🤝 Parish Fellowship',
+ richGalaBtn: '👑 Noble Banquet',
+ richGalaLog: 'Noble Banquet & Alms Feast',
+ richRetreatBtn: '🦌 Royal Lodge Retreat',
+ richRetreatLog: 'Royal Hunting Lodge Retreat',
+ richRetreatVerb: 'Rode with retainers to a secluded forest hunting lodge',
+ richBacklash: ' Town criers mocked your lavish feast (-8 Standing).',
+ richCareLabel: 'Private Noble Physician',
+ royalCareLabel: 'Royal Court Apothecaries',
+ retTitle: '🏰 Elder Retirement & Guild Pension',
+ pensionLabel: 'Crown / Guild Pension',
+ fundLabel: 'Private Florin Chest & Estate Annuity',
+ penaltyFreeAge: 52,
+ homeAutoTab: '🏰 Keep & Steeds',
+ travelTab: '⛵ Voyages',
+ vehSectionTitle: '🐎 Steeds & Coaches',
+ vehUnder18: 'Steed & coach ownership unlocks at Age 18.',
+ vehTuneBtn: '🐎 Farrier & Tack Care',
+ vehResaleLabel: 'Steed & Coach Value',
+ disasterLabel: '🛡️ Guild Storm & Fire Charter',
+ disasterBtnAct: '✅ Storm Charter Active',
+ disasterBtnOff: '🛡️ Enroll Storm Charter',
+ marketsUnder18: 'Guild exchange & maritime voyages unlock at Age 18.',
+ ledgerPortLabel: 'Guild Shares & Exotic Chests',
+ tourismBtn: '🏰 Wonders & Pilgrimages',
+ migrateBtn: '⛵ Kingdoms & Charters',
+ bordersTitle: '⛵ Kingdoms & Charters (All 194 Destinations)',
+ legalVisaLbl: '📜 Royal Charter Pass',
+ goldenVisaLbl: '👑 Noble Patent',
+ vipVisaLbl: '👑 Royal Envoy Seal',
+ remitNames: { bank: 'Mounted Courier', app: 'Guild Factor', crypto: 'Merchant Cog' },
+ prPushBtn: '📣 Town Criers & Bards (1 AP)',
+ prPushLog: 'Sponsored town criers & wandering bards',
+ brandDealBtn: '👑 Patron Commission / Tour (1 AP)',
+ brandDealLock: '👑 Commission (Fame 25+)',
+ brandDealLog: 'Patron Commission & Court Tour',
+ dateLightBtn: '🪕 Keep things breezy with travel & troubadour tales',
+ bizLaunchTitle: '🏰 Found a Guild or Merchant House',
+ bizMajorBadge: 'Guildcraft Faculty: -15% Capital & +5% Margin'
+ },
+ modern: {
+ eduNames: ['None / Primary', 'Secondary School', 'University Degree', 'Postgraduate'],
+ eduShort: ['Primary', 'High School', 'University', 'Postgrad'],
+ eduTab: '🎓 Education',
+ majorLabel: 'University Major',
+ allowEduLoan: true,
+ scholarshipLabel: 'Merit / Need Scholarship',
+ giLabel: 'Veteran GI Bill',
+ pslfLabel: 'Public Service Loan Forgiveness (PSLF)',
+ fertMode: 'ivf',
+ fertIcon: '🧬',
+ fertBtn: '🧬 IVF (1 AP)',
+ fertName: 'IVF Fertility Cycle',
+ fertCostBase: 16000,
+ fertOdds: 0.44,
+ fertEliteOdds: 0.55,
+ fertVerb: 'welcomed via IVF',
+ fertFailMsg: 'Underwent an IVF cycle',
+ clinicBtn: '🏥 Clinic Visit',
+ clinicNoun: 'clinic',
+ medDebtLabel: 'Medical Debt',
+ rehabLabel: '🏥 Clinical Rehab',
+ peerLabel: '🤝 Peer Support',
+ richGalaBtn: '🏛️ Board Gala',
+ richGalaLog: 'Family Board & Charity Gala',
+ richRetreatBtn: '✈️ Jet Retreat',
+ richRetreatLog: 'Private Jet Luxury Retreat',
+ richRetreatVerb: 'Chartered a Private Jet to a luxury retreat',
+ richBacklash: ' Paparazzi leaked jet photos (-8 Trust Standing).',
+ richCareLabel: 'Concierge Healthcare',
+ royalCareLabel: 'Royal Physicians',
+ retTitle: '🏖️ Retirement & State Pension',
+ pensionLabel: 'State Pension',
+ fundLabel: 'Private Retirement Fund (401k/IRA)',
+ penaltyFreeAge: 60,
+ homeAutoTab: '🏠 Home & Auto',
+ travelTab: '✈️ Travel',
+ vehSectionTitle: '🚗 Vehicles & Commute',
+ vehUnder18: 'Vehicle ownership unlocks at Age 18.',
+ vehTuneBtn: '🔧 Tune-Up',
+ vehResaleLabel: 'Vehicle Resale Value',
+ disasterLabel: '🛡️ Property Disaster Insurance',
+ disasterBtnAct: '✅ Disaster Rider Active',
+ disasterBtnOff: '🛡️ Enroll Disaster Rider',
+ marketsUnder18: 'Brokerage and crypto accounts unlock at Age 18.',
+ ledgerPortLabel: 'Investments & Crypto',
+ tourismBtn: '🌴 Tourism & Bucket List',
+ migrateBtn: '🛂 Emigrate & Borders',
+ bordersTitle: '✈️ Borders & Migration (All 194 Destinations)',
+ legalVisaLbl: '🛂 Legal Visa',
+ goldenVisaLbl: '💎 Golden Visa',
+ vipVisaLbl: '👑 VIP Visa',
+ remitNames: { bank: 'Bank Wire', app: 'Digital App', crypto: 'Crypto Rail' },
+ prPushBtn: '📣 Media & PR Push (1 AP)',
+ prPushLog: 'Ran a Media & PR campaign',
+ brandDealBtn: '🎤 Brand Deal / Tour (1 AP)',
+ brandDealLock: '🎤 Brand Deal (Fame 25+)',
+ brandDealLog: 'Brand Deal & Speaking Tour',
+ dateLightBtn: '🍿 Keep things breezy with travel & movie banter',
+ bizLaunchTitle: '🏢 Launch a Venture',
+ bizMajorBadge: 'Business Major: -15% Startup & +5% Margin'
+ },
+ futuristic: {
+ eduNames: ['Foundational Grid', 'Arcology Secondary', 'Quantum University', 'Fellowship / Doctorate'],
+ eduShort: ['Grid', 'Secondary', 'Quantum Uni', 'Fellowship'],
+ eduTab: '🎓 Academy',
+ majorLabel: 'Specialization Track',
+ allowEduLoan: true,
+ scholarshipLabel: 'Merit & Civic Grant',
+ giLabel: 'Orbital Service Grant',
+ pslfLabel: 'Planetary Service Forgiveness (PSLF)',
+ fertMode: 'ivf',
+ fertIcon: '🧬',
+ fertBtn: '🧬 Bio-IVF (1 AP)',
+ fertName: 'Bio-IVF Fertility Cycle',
+ fertCostBase: 16000,
+ fertOdds: 0.48,
+ fertEliteOdds: 0.58,
+ fertVerb: 'welcomed via Bio-IVF',
+ fertFailMsg: 'Underwent a Bio-IVF cycle',
+ clinicBtn: '💉 Nano-Clinic Visit',
+ clinicNoun: 'the nano-clinic',
+ medDebtLabel: 'Bio-Med Debt',
+ rehabLabel: '🧠 Neural Recovery Clinic',
+ peerLabel: '🤝 Support Mesh',
+ richGalaBtn: '✨ Orbital Gala',
+ richGalaLog: 'Orbital Consortium Charity Gala',
+ richRetreatBtn: '🚀 Orbital Yacht Retreat',
+ richRetreatLog: 'Orbital Yacht Resort Retreat',
+ richRetreatVerb: 'Launched your private orbital yacht to a lunar luxury dome',
+ richBacklash: ' Holo-feeds leaked yacht footage (-8 Trust Standing).',
+ richCareLabel: 'Cryo-Longevity Concierge',
+ royalCareLabel: 'Royal Bio-Regen Suite',
+ retTitle: '🌌 Longevity Retirement & Civic Dividend',
+ pensionLabel: 'Planetary Civic Dividend',
+ fundLabel: 'Quantum Longevity Annuity',
+ penaltyFreeAge: 80,
+ homeAutoTab: '🏙️ Habitat & Pods',
+ travelTab: '🚀 Transit',
+ vehSectionTitle: '🛸 Aero-Pods & Shuttles',
+ vehUnder18: 'Aero-Pod & shuttle ownership unlocks at Age 18.',
+ vehTuneBtn: '⚡ Diagnostics & Tuning',
+ vehResaleLabel: 'Craft Resale Value',
+ disasterLabel: '🛡️ Climate Shield Policy',
+ disasterBtnAct: '✅ Climate Shield Active',
+ disasterBtnOff: '🛡️ Enroll Climate Shield',
+ marketsUnder18: 'Orbital exchange and quantum accounts unlock at Age 18.',
+ ledgerPortLabel: 'Orbital Equities & Quantum',
+ tourismBtn: '🚀 Off-World & Wonders',
+ migrateBtn: '🛰️ Blocs & Visas',
+ bordersTitle: '🚀 Planetary Blocs & Visas (All 194 Destinations)',
+ legalVisaLbl: '🛂 Orbital Visa',
+ goldenVisaLbl: '💎 Sovereign Pass',
+ vipVisaLbl: '👑 Diplomatic Pass',
+ remitNames: { bank: 'Credit Wire', app: 'Holo-Transfer', crypto: 'Quantum Ledger' },
+ prPushBtn: '📡 Holo-Feed PR Push (1 AP)',
+ prPushLog: 'Broadcast a planetary Holo-Feed PR campaign',
+ brandDealBtn: '🌟 Holo-Brand Deal (1 AP)',
+ brandDealLock: '🌟 Holo-Deal (Fame 25+)',
+ brandDealLog: 'Holo-Brand Partnership & Keynote',
+ dateLightBtn: '🕶️ Keep things breezy with orbital travel & holo-sim banter',
+ bizLaunchTitle: '🚀 Launch a Planetary Venture',
+ bizMajorBadge: 'Commerce Track: -15% Startup & +5% Margin'
+ }
+ };
+
+ function getEraVocab(s) {
+ const id = getEraId(s);
+ return ERA_VOCAB_DATA[id] || ERA_VOCAB_DATA.modern;
+ }
+ function showModernContext(s) {
+ return Boolean(showContext && !isPreModernEra(s || state));
+ }
+
 
  function applyEraAgingDecay(s) {
  if (isImmortalVampire(s)) return;
@@ -4675,7 +4935,7 @@
 
  function getBizStartupCost(typeId, s) {
  const st = s || state;
- const bt = BUSINESS_MAP[typeId];
+ const bt = getBusinessById(typeId, st);
  if (!bt) return 0;
  const c = getCountry(st.country);
  let cost = Math.max(1200, Math.round(bt.baseCost * tierMult(c.tier)));
@@ -6071,7 +6331,8 @@
  }
  }
 
- // Age 18: High School Graduation & Post-Secondary Path
+ // Age 18: Secondary Graduation & Higher Study Path (Era-Authentic)
+ const _hv = getEraVocab(state);
  if (age === 18 && lf.edu < 1) {
  lf.edu = 1;
  const uniOdds = lf.archetype === 'gogetter' ? 0.78 : (lf.archetype === 'steady' ? 0.48 : (lf.archetype === 'freespirit' ? 0.35 : (lf.archetype === 'wildcard' ? 0.28 : 0.08)));
@@ -6079,28 +6340,28 @@
  const majPool = lf.archetype === 'freespirit' ? ['arts','arts','cs','biz'] : (lf.archetype === 'gogetter' ? ['cs','biz','med','law','eng'] : MAJORS.map(x => x.id));
  lf.major = pick(majPool);
  const mj = getMajorById(lf.major, state);
- if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} enrolled in University studying ${mj ? mj.name : 'Liberal Arts'}!`, 'extended_family');
+ if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} enrolled in ${_hv.eduNames[2]} studying ${mj ? mj.name : 'Classical Arts'}!`, 'extended_family');
  } else if (lf.archetype === 'freeloader') {
  lf.housing = elite ? 5 : 1;
- if (!person.estranged) addJournal(`🛋️ Your ${relWord} ${person.name} turned 18 with no plans for school or a job — consider giving them a Life Advice Nudge!`, 'extended_family');
+ if (!person.estranged) addJournal(`🛋️ Your ${relWord} ${person.name} turned 18 with no plans for study or work — consider giving them a Life Advice Nudge!`, 'extended_family');
  }
  }
 
- // Age 22: University Graduation if major enrolled
+ // Age 22: Higher Study Graduation if major enrolled (no loans in Ancient/Medieval!)
  if (age === 22 && lf.edu === 1 && lf.major) {
  lf.edu = 2;
- if (!elite && c.hc !== 'univ' && Math.random() < 0.62) {
+ if (_hv.allowEduLoan && !elite && c.hc !== 'univ' && Math.random() < 0.62) {
  lf.studentLoan += Math.round(16500 * m);
  }
  const mj = getMajorById(lf.major, state);
- if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} graduated University with a ${mj ? mj.short : ''} degree!`, 'extended_family');
+ if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} completed ${_hv.eduNames[2]} in ${mj ? mj.short : 'General Studies'}!`, 'extended_family');
  }
 
- // Age 25: Postgrad for ambitious / med grads
+ // Age 25: Master Scholar / Postgrad for ambitious / med grads
  if (age === 25 && lf.edu === 2 && ((lf.archetype === 'gogetter' && Math.random() < 0.38) || (lf.major === 'med' && Math.random() < 0.65))) {
  lf.edu = 3;
- if (!elite && c.hc !== 'univ') lf.studentLoan += Math.round(12000 * m);
- if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} completed a Postgraduate / Doctorate degree!`, 'extended_family');
+ if (_hv.allowEduLoan && !elite && c.hc !== 'univ') lf.studentLoan += Math.round(12000 * m);
+ if (!person.estranged) addJournal(`🎓 Your ${relWord} ${person.name} achieved ${_hv.eduNames[3]}!`, 'extended_family');
  }
 
  // Career, Income, Savings, Debt & Housing (Ages 18+)
@@ -6326,7 +6587,7 @@
  </div>
  </div>
  <div class="card-sub small" style="margin-bottom:10px;">
- <div>🎓 Education: <strong>${lf.edu === 3 ? 'Postgraduate' : (lf.edu === 2 ? 'University Degree' : (lf.edu === 1 ? 'High School' : 'In School'))}${majObj ? ` (${majObj.icon} ${majObj.short})` : ''}</strong></div>
+ <div>🎓 Education: <strong>${(getEraVocab(state).eduNames[lf.edu] || getEraVocab(state).eduNames[0])}${majObj ? ` (${majObj.icon} ${majObj.short})` : ''}</strong></div>
  <div>💼 Career: <strong>${jObj ? `${jObj.title} (${money(lf.salary)}/yr, ${lf.careerExp} yrs)` : (person.age < 18 ? 'Student' : 'Unemployed')}</strong></div>
  <div>🏠 Living: <strong>${hObj.name}</strong> • 💰 Savings: <strong style="color:var(--good);">${money(lf.savings)}</strong>${lf.debt > 0 ? ` • Debt: <strong style="color:var(--bad);">${money(lf.debt)}</strong>` : ''}${lf.studentLoan > 0 ? ` • Loans: <strong style="color:var(--warn);">${money(lf.studentLoan)}</strong>` : ''}</div>
  <div>🎯 Hobby: <strong>${lf.hobby ? `${lf.hobby} (Skill ${lf.hobbySkill}${lf.hobbyMonetized ? ' • Monetized' : ''})` : 'None yet'}</strong></div>
@@ -6338,7 +6599,7 @@
  </div>
  <button type="button" class="btn btn-primary" style="margin-bottom:7px;" ${noAp ? 'disabled' : ''} onclick="giveHeirAdvice('${kind}',${idx},'career')">${careerBtnLbl}</button>
  ${canSponsorEdu
- ? `<button type="button" class="btn btn-gold" style="margin-bottom:7px;" ${noAp || state.cash < tuitionCost ? 'disabled' : ''} onclick="giveHeirAdvice('${kind}',${idx},'sponsor_edu')">🎓 Sponsor ${lf.edu === 2 ? 'Postgrad' : 'University'} Tuition (${tuitionCost === 0 ? 'Covered' : '-' + money(tuitionCost)} • 1 AP)</button>`
+ ? `<button type="button" class="btn btn-gold" style="margin-bottom:7px;" ${noAp || state.cash < tuitionCost ? 'disabled' : ''} onclick="giveHeirAdvice('${kind}',${idx},'sponsor_edu')">🎓 Sponsor ${getEraVocab(state).eduNames[lf.edu === 2 ? 3 : 2]} (${tuitionCost === 0 ? 'Covered' : '-' + money(tuitionCost)} • 1 AP)</button>`
  : `<button type="button" class="btn btn-good" style="margin-bottom:7px;" ${noAp ? 'disabled' : ''} onclick="giveHeirAdvice('${kind}',${idx},'mentor_hobby')">🎯 Coach Hobby &amp; Craft (+12 Skill, +8 Bond • 1 AP)</button>`}
  <button type="button" class="btn" style="margin-bottom:7px;" ${noAp ? 'disabled' : ''} onclick="giveHeirAdvice('${kind}',${idx},'love')">${loveBtnLbl}</button>
  ${hasDebt
@@ -8258,7 +8519,8 @@
  } else if (dateSession.phase === 'round2') {
  if (choiceKey === 'synergy') {
  delta = 22;
- const shared = (state.hobby && state.hobby === cand.hobby) ? state.hobby : (cand.major && MAJOR_MAP[cand.major] ? MAJOR_MAP[cand.major].name : cand.hobby);
+ const sharedMj = cand.major ? getMajorById(cand.major, state) : null;
+ const shared = (state.hobby && state.hobby === cand.hobby) ? state.hobby : (sharedMj ? sharedMj.name : cand.hobby);
  react = `"Wait, you're into ${shared} too?! Okay, now we're definitely going to lose track of time!"`;
  } else if (choiceKey === 'career') {
  delta = (cand.vibe === 'ambit' || cand.vibe === 'thinker') ? 17 : 9;
@@ -8427,14 +8689,14 @@
  const matchHobby = state.hobby && state.hobby === cand.hobby;
  const matchMajor = cand.major && hasMajor(state, cand.major);
  const synBtn = (matchHobby || matchMajor)
- ? `<button type="button" class="btn btn-gold" style="margin-bottom:7px;" onclick="pickDateChoice('synergy')">✨ Bond over shared ${matchHobby ? state.hobby + ' hobby' : MAJOR_MAP[cand.major].short + ' degree'}! (+22% Chem)</button>`
+ ? `<button type="button" class="btn btn-gold" style="margin-bottom:7px;" onclick="pickDateChoice('synergy')">✨ Bond over shared ${matchHobby ? state.hobby + ' hobby' : (getMajorById(cand.major, state) || MAJOR_MAP[cand.major]).short + ' studies'}! (+22% Chem)</button>`
  : '';
  stepHtml = `
  <div class="small muted" style="margin-bottom:6px;"><strong>Round 2 of 3 — The Deep Cut:</strong></div>
  ${synBtn}
  <button type="button" class="btn btn-primary" style="margin-bottom:7px;" onclick="pickDateChoice('career')">💼 Dive into their work as a ${escapeHtml(cand.jobTitle)} &amp; ambitions</button>
  <button type="button" class="btn btn-good" style="margin-bottom:7px;" onclick="pickDateChoice('dream')">🎨 Talk about ${cand.hobby}, favorite memories &amp; future dreams</button>
- <button type="button" class="btn" onclick="pickDateChoice('light')">🍿 Keep things breezy with travel &amp; movie banter</button>`;
+ <button type="button" class="btn" onclick="pickDateChoice('light')">${getEraVocab(state).dateLightBtn}</button>`;
  } else if (dateSession.phase === 'round3') {
  stepHtml = `
  <div class="small muted" style="margin-bottom:6px;"><strong>Round 3 of 3 — End-of-Night Move:</strong></div>
@@ -8607,11 +8869,11 @@
  const retAge = getRetirementAge(c);
  if (nextAge >= retAge) {
  const sp = st.retirement.statePension > 0 ? st.retirement.statePension : calcStatePension(st);
- if (sp > 0) inc.push({ label: '🏖️ State Pension', amt: sp });
+ if (sp > 0) inc.push({ label: `🏖️ ${getEraVocab(st).pensionLabel}`, amt: sp });
  }
  if (st.retirement.fund > 0) {
  const draw = Math.min(st.retirement.fund, Math.max(500, Math.round(st.retirement.fund * 0.04)));
- inc.push({ label: '🏦 Retirement Fund Draw (4%)', amt: draw });
+ inc.push({ label: `🏦 ${getEraVocab(st).fundLabel} Draw (4%)`, amt: draw });
  }
  }
  if (!inPrison && st.hobby && st.hobbyMonetized && st.hobbySkill >= 65) {
@@ -8619,7 +8881,7 @@
  if (hp > 0) inc.push({ label: `🎨 Monetized Hobby (${st.hobby})`, amt: hp });
  }
  if (!inPrison && st.business) {
- const bt = BUSINESS_MAP[st.business.type];
+ const bt = getBusinessById(st.business.type, st);
  const estP = st.business.years > 0 ? st.business.lastProfit : Math.round((bt ? bt.baseRev * bt.margin : 8000) * m);
  if (estP >= 0) inc.push({ label: `🏢 ${st.business.name} (Est. Profit)`, amt: estP });
  else exp.push({ label: `🏢 ${st.business.name} (Est. Loss)`, amt: Math.abs(estP) });
@@ -8662,7 +8924,7 @@
  if (petUpkeep > 0) exp.push({ label: `🐾 Pet Care (${st.pets.length})`, amt: petUpkeep });
 
  const disInsEst = (!inPrison && st.disasterIns) ? getDisasterInsCost(st) : 0;
- if (disInsEst > 0) exp.push({ label: '🛡️ Disaster Insurance Rider', amt: disInsEst });
+ if (disInsEst > 0) exp.push({ label: getEraVocab(st).disasterLabel, amt: disInsEst });
  if (st.childSupport > 0) exp.push({ label: '👶 Child Support', amt: st.childSupport });
  }
 
@@ -8775,14 +9037,14 @@
  <strong class="small">🏦 Net Worth Breakdown</strong>
  <div class="ledger-row"><span>Liquid Cash</span><strong>${money(state.cash)}</strong></div>
  ${state.underworld && state.underworld.dirtyCash > 0 ? `<div class="ledger-row"><span style="color:var(--warn);">🔥 Unwashed Dirty Cash (Seized if Convicted)</span><strong style="color:var(--warn);">${money(state.underworld.dirtyCash)}</strong></div>` : ''}
- ${portVal > 0 ? `<div class="ledger-row"><span>Investments &amp; Crypto</span><strong>${money(portVal)}</strong></div>` : ''}
- ${retFund > 0 ? `<div class="ledger-row"><span>Private Retirement Fund</span><strong>${money(retFund)}</strong></div>` : ''}
+ ${portVal > 0 ? `<div class="ledger-row"><span>${getEraVocab(state).ledgerPortLabel}</span><strong>${money(portVal)}</strong></div>` : ''}
+ ${retFund > 0 ? `<div class="ledger-row"><span>${getEraVocab(state).fundLabel}</span><strong>${money(retFund)}</strong></div>` : ''}
  ${homeEq > 0 ? `<div class="ledger-row"><span>Home / Estate Equity</span><strong>${money(homeEq)}</strong></div>` : ''}
  ${rentEq > 0 ? `<div class="ledger-row"><span>Rental Portfolio Equity (${state.rentals.length})</span><strong>${money(rentEq)}</strong></div>` : ''}
  ${bizVal > 0 ? `<div class="ledger-row"><span>Business Valuation</span><strong>${money(bizVal)}</strong></div>` : ''}
- ${vehVal > 0 ? `<div class="ledger-row"><span>Vehicle Resale Value</span><strong>${money(vehVal)}</strong></div>` : ''}
+ ${vehVal > 0 ? `<div class="ledger-row"><span>${getEraVocab(state).vehResaleLabel}</span><strong>${money(vehVal)}</strong></div>` : ''}
  ${state.studentLoan > 0 ? `<div class="ledger-row"><span>Student Loans</span><span class="amt-neg">-${money(state.studentLoan)}</span></div>` : ''}
- ${state.medicalDebt > 0 ? `<div class="ledger-row"><span>Medical Debt</span><span class="amt-neg">-${money(state.medicalDebt)}</span></div>` : ''}
+ ${state.medicalDebt > 0 ? `<div class="ledger-row"><span>${getEraVocab(state).medDebtLabel}</span><span class="amt-neg">-${money(state.medicalDebt)}</span></div>` : ''}
  ${state.debt > 0 ? `<div class="ledger-row"><span>Other Debt</span><span class="amt-neg">-${money(state.debt)}</span></div>` : ''}
  ${totDebt === 0 ? `<div class="ledger-row"><span class="muted">Total Debts</span><span class="amt-pos">${money(0)}</span></div>` : ''}
  </div>`;
@@ -11625,8 +11887,8 @@
  const gTag = state.business.gen >= 2 ? ` (Gen ${state.business.gen})` : '';
  pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('business')">🏢 ${escapeHtml(state.business.name)}${gTag} <span class="info-dot">ⓘ</span></button>`);
  }
- if (state.edu >= 2 && state.education && state.education.major && MAJOR_MAP[state.education.major]) {
- const mj = MAJOR_MAP[state.education.major];
+ if (state.edu >= 2 && state.education && state.education.major && getMajorById(state.education.major, state)) {
+ const mj = getMajorById(state.education.major, state);
  pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('education')">${mj.icon} ${mj.short} <span class="info-dot">ⓘ</span></button>`);
  }
  if (state.fame && state.fame.score >= 20) {
@@ -11703,12 +11965,12 @@
  <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${stand}%;background:${barColor};"></div></div>
  <div class="muted small" style="margin-bottom:9px;">
  ${state.age >= 18 ? `4% Annual Dividends: <strong>${money(annDiv)}/yr</strong>` : `Allowance: <strong>${money(50000)}/yr</strong> (Ages 10–17; 4% dividends ${money(annDiv)}/yr at 18)`}
- • Concierge Healthcare • +3 Scrutiny Stress/yr.
- ${stand < 35 ? '<div style="color:var(--bad);margin-top:4px;"><strong>⚠️ Trust Board Ultimatum:</strong> Standing below 35! Hitting 0 triggers Disinheritance.</div>' : ''}
+ • ${getEraVocab(state).richCareLabel} • +3 Scrutiny Stress/yr.
+ ${stand < 35 ? '<div style="color:var(--bad);margin-top:4px;"><strong>⚠️ Family Council Ultimatum:</strong> Standing below 35! Hitting 0 triggers Disinheritance.</div>' : ''}
  </div>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.cash < 15000 ? 'disabled' : ''} onclick="doFamilyBoardGala()">🏛️ Board Gala (${moneyShort(15000)}, 1 AP)</button>
- <button type="button" class="btn btn-sm" ${state.ap < 1 || state.cash < 25000 ? 'disabled' : ''} onclick="doPrivateJetRetreat()">✈️ Jet Retreat (${moneyShort(25000)}, 1 AP)</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.cash < 15000 ? 'disabled' : ''} onclick="doFamilyBoardGala()">${getEraVocab(state).richGalaBtn} (${moneyShort(15000)}, 1 AP)</button>
+ <button type="button" class="btn btn-sm" ${state.ap < 1 || state.cash < 25000 ? 'disabled' : ''} onclick="doPrivateJetRetreat()">${getEraVocab(state).richRetreatBtn} (${moneyShort(25000)}, 1 AP)</button>
  </div>
  </div>`;
  }
@@ -11723,7 +11985,7 @@
  <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${stand}%;background:${barColor};"></div></div>
  <div class="muted small" style="margin-bottom:9px;">
  ${state.age >= 18 ? `Tax-Free Sovereign Stipend: <strong>${money(state.sovereignStipend)}/yr</strong>` : `Royal Allowance: <strong>${money(40000)}/yr</strong> (Ages 10–17; ${money(state.sovereignStipend)}/yr at 18)`}
- • Royal Physicians • +4 Scrutiny Stress/yr.
+ • ${getEraVocab(state).royalCareLabel} • +4 Scrutiny Stress/yr.
  ${stand < 30 ? '<div style="color:var(--bad);margin-top:4px;"><strong>⚠️ Parliamentary Scrutiny:</strong> Approval below 30! Hitting 0 triggers Forced Abdication &amp; Exile.</div>' : ''}
  </div>
  <div class="grid-2" style="margin-bottom:8px;">
@@ -11736,27 +11998,29 @@
 
  function doFamilyBoardGala() {
  if (state.ap < 1 || state.elite !== 'rich' || state.cash < 15000) return;
+ const ev = getEraVocab(state);
  state.ap -= 1; state.cash -= 15000;
- addLedger('💎 Family Board & Charity Gala', -15000, 'civic');
+ addLedger(`💎 ${ev.richGalaLog}`, -15000, 'civic');
  modStanding(state, 12); state.stress = Math.min(100, state.stress + 6); state.lastDutyAge = state.age;
  state.parents.forEach(p => { if (p.alive) p.bond = Math.min(100, p.bond + 8); });
  state.social.forEach(n => { if (n.role === 'Mentor') { n.bond = Math.min(100, n.bond + 8); n.lastContactAge = state.age; } });
- addJournal(`Attended the Family Board & Charity Gala (-${money(15000)}, +12 Trust Standing, +8 parent/mentor bonds).`, 'elite_rich');
+ addJournal(`Attended the ${ev.richGalaLog} (-${money(15000)}, +12 Trust Standing, +8 parent/mentor bonds).`, 'elite_rich');
  toast('Trust Standing +12!', 'gold');
  saveActive(); renderGame();
  }
 
  function doPrivateJetRetreat() {
  if (state.ap < 1 || state.elite !== 'rich' || state.cash < 25000) return;
+ const ev = getEraVocab(state);
  state.ap -= 1; state.cash -= 25000;
- addLedger('✈️ Private Jet Luxury Retreat', -25000, 'expense');
+ addLedger(`💎 ${ev.richRetreatLog}`, -25000, 'expense');
  state.stress = Math.max(0, state.stress - 28); state.happy = Math.min(100, state.happy + 18);
  if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
  let backlash = '';
- if (Math.random() < 0.28) { modStanding(state, -8); backlash = ' Paparazzi leaked jet photos (-8 Trust Standing).'; }
- addJournal(`Chartered a Private Jet to a luxury retreat (-${money(25000)}, -28 Stress, +18 Happy).${backlash}`, 'elite_rich');
- toast(backlash ? 'Relaxed, but tabloids leaked photos (-8 Standing).' : 'Luxury retreat wiped away stress!', backlash ? 'warn' : 'good');
- if (getStanding(state) <= 0) triggerDisinheritance('Repeated extravagance exhausted the board’s patience.');
+ if (Math.random() < 0.28) { modStanding(state, -8); backlash = ev.richBacklash; }
+ addJournal(`${ev.richRetreatVerb} (-${money(25000)}, -28 Stress, +18 Happy).${backlash}`, 'elite_rich');
+ toast(backlash ? 'Relaxed, but excess drew gossip (-8 Standing).' : 'Luxury retreat wiped away stress!', backlash ? 'warn' : 'good');
+ if (getStanding(state) <= 0) triggerDisinheritance('Repeated extravagance exhausted the family council’s patience.');
  saveActive(); renderGame();
  }
 
@@ -11816,7 +12080,7 @@
  medDebtHtml = `
  <div class="card-sub" style="margin-top:9px;border-color:var(--bad);">
  <div class="row" style="margin-bottom:6px;">
- <strong class="small" style="color:var(--bad);">🏥 Medical Debt: ${money(state.medicalDebt)}</strong>
+ <strong class="small" style="color:var(--bad);">🏥 ${getEraVocab(state).medDebtLabel}: ${money(state.medicalDebt)}</strong>
  <span class="muted small">5% APR</span>
  </div>
  <div class="grid-2">
@@ -11833,8 +12097,8 @@
  <div class="card-sub" style="margin-top:9px;border-color:var(--warn);">
  <div class="small" style="margin-bottom:6px;"><strong>🧠 ${addictionObj.name}:</strong> Draining Health, Cash &amp; Standing. Peer Support: <strong>${state.copingSessions}/3</strong>.</div>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || (rCost > 0 && state.cash < rCost) ? 'disabled' : ''} onclick="doClinicalRehab(${rCost})">🏥 Clinical Rehab (${rCost === 0 ? 'Covered' : money(rCost)}, 2 AP)</button>
- <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 ? 'disabled' : ''} onclick="doPeerSupport()">🤝 Peer Support (Free, 1 AP)</button>
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || (rCost > 0 && state.cash < rCost) ? 'disabled' : ''} onclick="doClinicalRehab(${rCost})">${getEraVocab(state).rehabLabel} (${rCost === 0 ? 'Covered' : money(rCost)}, 2 AP)</button>
+ <button type="button" class="btn btn-sm btn-good" ${state.ap < 1 ? 'disabled' : ''} onclick="doPeerSupport()">${getEraVocab(state).peerLabel} (Free, 1 AP)</button>
  </div>
  </div>`;
  }
@@ -11880,7 +12144,7 @@
  <div class="muted small" style="margin-bottom:8px;">${hcInfo.desc}</div>
  <div class="row-wrap small" style="margin-bottom:9px;"><strong>Active Conditions:</strong> ${condHtml}</div>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doClinicVisit()">🏥 Clinic Visit (${clinicCost === 0 ? 'Free' : money(clinicCost)}, 1 AP)</button>
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doClinicVisit()">${getEraVocab(state).clinicBtn} (${clinicCost === 0 ? 'Free' : money(clinicCost)}, 1 AP)</button>
  <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="doRestFitness()">🧘 Rest &amp; Fitness (1 AP)</button>
  </div>
  ${specBtnHtml}
@@ -11904,8 +12168,8 @@
  </p>
  ${state.age >= 14 ? `
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office)) ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ PR Push Used (1/yr)' : '📣 Media &amp; PR Push (1 AP)'}</button>
- <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Deal Done (1/yr)' : (state.fame.score < 25 ? '🎤 Brand Deal (Fame 25+)' : '🎤 Brand Deal / Tour (1 AP)')}</button>
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office)) ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ Used (1/yr)' : getEraVocab(state).prPushBtn}</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Done (1/yr)' : (state.fame.score < 25 ? getEraVocab(state).brandDealLock : getEraVocab(state).brandDealBtn)}</button>
  </div>` : ''}
  </div>
 
@@ -11949,8 +12213,9 @@
  if (state.ap < 1) return;
  const cost = getClinicVisitCost(state);
  if (cost > 0) {
- if (state.cash < cost) { state.medicalDebt += cost; toast(`Unpaid clinic bill (${money(cost)}) added to Medical Debt.`, 'warn'); }
- else { state.cash -= cost; addLedger('🏥 Clinic Visit', -cost, 'health'); }
+ const _evC = getEraVocab(state);
+ if (state.cash < cost) { state.medicalDebt += cost; toast(`Unpaid care bill (${money(cost)}) added to ${_evC.medDebtLabel}.`, 'warn'); }
+ else { state.cash -= cost; addLedger(_evC.clinicBtn, -cost, 'health'); }
  }
  state.ap -= 1;
  const medBonus = hasMajor(state, 'med') ? 4 : 0;
@@ -11962,7 +12227,8 @@
  msg = ` Treated and cleared ${cured.name}.`;
  if (cured.name === 'Burnout') state.stress = Math.max(0, state.stress - 18);
  }
- const careType = isElite(state) ? (state.elite === 'royal' ? 'Royal Physicians' : 'Concierge Healthcare') : 'clinic';
+ const _evC2 = getEraVocab(state);
+ const careType = isElite(state) ? (state.elite === 'royal' ? _evC2.royalCareLabel : _evC2.richCareLabel) : _evC2.clinicNoun;
  addJournal(`Visited ${careType} (${cost === 0 ? 'covered' : '-' + money(cost)}).${msg}`, 'who_uhc');
  saveActive(); renderGame();
  }
@@ -11988,18 +12254,19 @@
  const idx = state.conditions.findIndex(x => x.type === 'addiction');
  if (idx === -1) return;
  state.ap -= 2; state.cash -= cost;
- if (cost > 0) addLedger('🏥 Clinical Rehab', -cost, 'health');
+ const _evR = getEraVocab(state);
+ if (cost > 0) addLedger(_evR.rehabLabel, -cost, 'health');
  const bonus = (isElite(state) ? 0.14 : 0) + (state.traits.includes('Resilient') ? 0.12 : 0) + (hasMajor(state, 'med') ? 0.08 : 0) + (state.social.some(n => n.role !== 'Rival' && n.bond >= 65) ? 0.1 : 0);
  if (Math.random() < 0.72 + bonus) {
  const done = state.conditions.splice(idx, 1)[0];
  state.coping = false; state.copingSessions = 0;
  state.stress = Math.max(0, state.stress - 20); state.happy = Math.min(100, state.happy + 12);
- addJournal(`Completed Clinical Rehab and overcame ${done.name}!`, 'addiction');
+ addJournal(`Completed ${_evR.rehabLabel} and overcame ${done.name}!`, 'addiction');
  toast(`Overcame ${done.name}!`, 'good');
  } else {
  state.copingSessions = Math.min(3, state.copingSessions + 1);
  state.stress = Math.max(0, state.stress - 10);
- addJournal(`Attended Clinical Rehab—built coping tools (${state.copingSessions}/3).`, 'addiction');
+ addJournal(`Attended ${_evR.rehabLabel} — built resilience (${state.copingSessions}/3).`, 'addiction');
  toast('Rehab progress increased!', 'warn');
  }
  saveActive(); renderGame();
@@ -12043,7 +12310,7 @@
  state.fame.lastPrAge = state.age;
  state.stress = Math.min(100, state.stress + 5);
  state.civic.reputation = Math.min(100, state.civic.reputation + 3);
- addJournal(`📣 Ran a Media & PR campaign — Fame rose to ${state.fame.score}/100 (${getFameTier(state.fame.score).label})!`, 'fame_media');
+ addJournal(`📣 ${getEraVocab(state).prPushLog} — Fame rose to ${state.fame.score}/100 (${getFameTier(state.fame.score).label})!`, 'fame_media');
  toast(`Fame +${gain} (${getFameTier(state.fame.score).label})!`, 'gold');
  saveActive(); renderGame();
  }
@@ -12056,13 +12323,14 @@
  let pay = Math.round((state.fame.score * state.fame.score * 4.5 + 1200) * (0.45 + m * 0.75));
  if (state.traits.includes('Charismatic')) pay = Math.round(pay * 1.25);
  state.cash += pay;
- addLedger(`🎤 Brand Deal & Speaking Tour (Fame ${state.fame.score})`, pay, 'income');
+ const _evB = getEraVocab(state);
+ addLedger(`⭐ ${_evB.brandDealLog} (Fame ${state.fame.score})`, pay, 'income');
  state.fame.brandDeals += 1;
  state.fame.lastPrAge = state.age;
  state.stress = Math.min(100, state.stress + 6);
  state.happy = Math.min(100, state.happy + 5);
- addJournal(`🎤 Headlined a Brand Partnership & Speaking Tour (+${money(pay)}, Fame ${state.fame.score}/100)!`, 'fame_media');
- toast(`Earned ${money(pay)} from Brand Deal!`, 'gold');
+ addJournal(`⭐ Completed ${_evB.brandDealLog} (+${money(pay)}, Fame ${state.fame.score}/100)!`, 'fame_media');
+ toast(`Earned ${money(pay)}!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -12091,7 +12359,7 @@
  return `
  <div class="sub-tabs">
  <button type="button" class="sub-tab ${careerSub === 'jobs' ? 'active' : ''}" onclick="setCareerSub('jobs')">💼 Jobs &amp; Mil</button>
- <button type="button" class="sub-tab ${careerSub === 'edu' ? 'active' : ''}" onclick="setCareerSub('edu')">🎓 Education${state.studentLoan > 0 ? ' • Loan' : ''}</button>
+ <button type="button" class="sub-tab ${careerSub === 'edu' ? 'active' : ''}" onclick="setCareerSub('edu')">${getEraVocab(state).eduTab}${state.studentLoan > 0 ? ' • Loan' : ''}</button>
  <button type="button" class="sub-tab ${careerSub === 'biz' ? 'active' : ''}" onclick="setCareerSub('biz')">${bizLabel}</button>
  </div>
  ${careerSub === 'jobs' ? renderCareerJobsSub() : (careerSub === 'edu' ? renderEducationSub() : renderBusinessSub())}`;
@@ -12099,7 +12367,7 @@
 
  function renderCareerJobsSub() {
  const c = getCountry(state.country);
- const eduNames = ['None / Primary', 'Secondary School', 'University Degree', 'Postgraduate'];
+ const eduNames = getEraVocab(state).eduNames;
  const abroadPenalty = (state.country !== state.birthCountry && !state.recertified && state.edu >= 2);
  const fluPenalty = state.fluency < 60;
  const closeNetwork = state.social.filter(n => (n.role === 'Mentor' || n.role === 'Friend') && n.bond >= 65);
@@ -12219,13 +12487,13 @@
  </div>
  ${!isAlt && mil.yearsLeft <= 1 ? `<button type="button" class="btn btn-sm btn-good" style="margin-top:8px;width:100%;" onclick="reenlistMilitary()">🔄 Re-enlist +4 Years (0 AP — Build 12-Yr Pension)</button>` : ''}
  </div>`;
- jobCard = `<p class="muted small">Civilian employment is paused while serving on active ${isAlt ? 'alternative' : 'military'} duty. Complete your term to unlock Veteran hiring &amp; GI Bill tuition benefits.</p>`;
+ jobCard = `<p class="muted small">Civilian employment is paused while serving on active ${isAlt ? 'alternative' : 'military'} duty. Complete your term to unlock Veteran hiring &amp; ${getEraVocab(state).giLabel} benefits.</p>`;
  } else if (state.age >= 18) {
  const canEnlist = state.age <= 32 && state.status !== 'undocumented' && !state.violentRecord && !mil.dishonorable;
  const mRanksE = getMilRanks(state); const enlistEst = Math.round(mRanksE[0].pay * tierMult(c.tier));
  const officerEst = Math.round(mRanksE[3].pay * tierMult(c.tier));
  const vetSummary = mil.veteran
- ? `<div class="card-sub small" style="border-color:var(--accent);margin-bottom:8px;">🎖️ <strong>Honorable Veteran</strong> (${mil.yearsServed} yrs served${mil.pension > 0 ? ` • Pension: <strong>${money(mil.pension)}/yr</strong>` : ''}). Active perks: <strong>-60% Uni Tuition (GI Bill)</strong>, <strong>+10% Civilian Starting Pay</strong>, <strong>+15% Election Odds</strong>.</div>`
+ ? `<div class="card-sub small" style="border-color:var(--accent);margin-bottom:8px;">🎖️ <strong>Honorable Veteran</strong> (${mil.yearsServed} yrs served${mil.pension > 0 ? ` • Pension: <strong>${money(mil.pension)}/yr</strong>` : ''}). Active perks: <strong>-60% ${getEraVocab(state).eduNames[2]} (${getEraVocab(state).giLabel})</strong>, <strong>+10% Civilian Starting Pay</strong>, <strong>+15% Election Odds</strong>.</div>`
  : '';
  const consNote = (consInfo && !mil.draftResolved && state.age <= 20 && state.status === 'citizen' && (consInfo.both || state.gender === 'M'))
  ? `<div class="muted small" style="margin-bottom:8px;">⚠️ ${c.name} maintains mandatory conscription (${consInfo.term} yr term) for eligible citizens ages 18–20.</div>`
@@ -12233,7 +12501,7 @@
  const enlistControls = canEnlist
  ? `<div class="grid-2">
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="enlistMilitary('enlisted')">🪖 Enlist 4 Yrs (${money(enlistEst)}/yr, 1 AP)</button>
- <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.edu < 2 ? 'disabled' : ''} onclick="enlistMilitary('officer')">⭐ Officer 4 Yrs (${money(officerEst)}/yr, Uni, 1 AP)</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.edu < 2 ? 'disabled' : ''} onclick="enlistMilitary('officer')">⭐ Officer 4 Yrs (${money(officerEst)}/yr, ${getEraVocab(state).eduShort[2]}, 1 AP)</button>
  </div>`
  : `<p class="muted small">${mil.dishonorable ? 'Ineligible for military service due to prior dishonorable discharge.' : (state.age > 32 ? 'Voluntary enlistment window (Ages 18–32) has closed.' : 'Requires legal residency and no violent felony record.')}</p>`;
  militaryCardHtml = `<div class="card"><h3>🪖 Military Service &amp; Veterans</h3>${vetSummary}${consNote}${enlistControls}</div>`;
@@ -12250,23 +12518,25 @@
  const annualDraw = ret.retired ? Math.round(ret.fund * 0.04) : 0;
  const canRet = canRetireNow(state);
  const tenPctCash = state.cash >= 20000 ? Math.floor(state.cash * 0.10) : 0;
- const earlyPen = (!ret.retired && state.age < 60);
+ const _evRet = getEraVocab(state);
+ const penAge = _evRet.penaltyFreeAge;
+ const earlyPen = (!ret.retired && state.age < penAge);
  retirementCardHtml = `
  <div class="card" ${ret.retired ? 'style="border-color:var(--good);"' : ''}>
  <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">🏖️ Retirement &amp; State Pension</h3>
+ <h3 style="margin:0;">${_evRet.retTitle}</h3>
  <button type="button" class="badge ${ret.retired ? 'badge-good' : ''} badge-tap" onclick="openDetailPopup('retirement')">${ret.retired ? 'Retired' : `Target Age ${retAge}`} <span class="info-dot">ⓘ</span></button>
  </div>
  <div class="small" style="margin-bottom:6px;">
- Career History: <strong>${ret.workYears} yr(s)</strong> • ${ret.retired ? (state.age >= retAge ? `State Pension: <strong>${money(activePension)}/yr</strong>` : `Early Retired (State Pension ${money(projPension)}/yr starts at ${retAge})`) : `Est. State Pension at ${retAge}: <strong>${money(projPension)}/yr</strong>`}
+ Career History: <strong>${ret.workYears} yr(s)</strong> • ${ret.retired ? (state.age >= retAge ? `${_evRet.pensionLabel}: <strong>${money(activePension)}/yr</strong>` : `Early Retired (${_evRet.pensionLabel} ${money(projPension)}/yr starts at ${retAge})`) : `Est. ${_evRet.pensionLabel} at ${retAge}: <strong>${money(projPension)}/yr</strong>`}
  </div>
  <div class="card-sub">
  <div class="row" style="margin-bottom:6px;">
- <strong class="small">🏦 Private Retirement Fund (401k/IRA)</strong>
+ <strong class="small">🏦 ${_evRet.fundLabel}</strong>
  <span class="badge badge-good">${money(ret.fund)}</span>
  </div>
  <div class="muted small" style="margin-bottom:8px;">
- ${ret.retired ? `Auto-drawing 4%/yr (<strong>${money(annualDraw)}/yr</strong>). Penalty-free withdrawals.` : `Compounds tax-advantaged each year. ${earlyPen ? '10% penalty if withdrawn before Age 60.' : 'Penalty-free withdrawals unlocked (Age 60+).'}`}
+ ${ret.retired ? `Auto-drawing 4%/yr (<strong>${money(annualDraw)}/yr</strong>). Penalty-free withdrawals.` : `Compounds steadily each year. ${earlyPen ? `10% penalty if withdrawn before Age ${penAge}.` : `Penalty-free withdrawals unlocked (Age ${penAge}+).`}`}
  </div>
  <div class="row-wrap">
  <button type="button" class="btn btn-sm btn-good" ${state.cash < 1000 ? 'disabled' : ''} onclick="contributeRetirement(1000)">+${moneyShort(1000)} (0 AP)</button>
@@ -12278,7 +12548,7 @@
  </div>
  ${ret.retired
  ? `<button type="button" class="btn btn-sm" style="width:100%;" onclick="toggleRetire()">💼 Unretire / Return to Work (0 AP)</button>`
- : `<button type="button" class="btn btn-sm ${canRet ? 'btn-good' : ''}" style="width:100%;" ${canRet ? '' : 'disabled'} onclick="toggleRetire()">${canRet ? `🏖️ Officially Retire (0 AP${state.age < retAge ? ' — Early Retirement' : ''})` : `🏖️ Retire Unlocks at Age ${retAge} (or Age 55+ with Savings)`}</button>`}
+ : `<button type="button" class="btn btn-sm ${canRet ? 'btn-good' : ''}" style="width:100%;" ${canRet ? '' : 'disabled'} onclick="toggleRetire()">${canRet ? `🏖️ Officially Retire (0 AP${state.age < retAge ? ' — Early Retirement' : ''})` : `🏖️ Retire Unlocks at Age ${retAge} (or Age ${getEraPack(state).retirement.minAge}+ with Savings)`}</button>`}
  </div>`;
  }
 
@@ -12317,21 +12587,24 @@
  }
  state.education.scholarshipRolledEdu = nextEdu;
  state.education.scholarshipPct = pct;
+ const _evS = getEraVocab(state);
  if (pct > 0) {
- addJournal(`🎓 Awarded a ${pct}% Merit/Need Scholarship for ${['None','Secondary School','University Degree','Postgraduate'][nextEdu]}!`, 'edu_loans');
- toast(`🎓 Awarded ${pct}% Scholarship!`, 'gold');
+ addJournal(`🎓 Awarded a ${pct}% ${_evS.scholarshipLabel} for ${_evS.eduNames[nextEdu]}!`, 'edu_loans');
+ toast(`🎓 Awarded ${pct}% ${_evS.scholarshipLabel}!`, 'gold');
  } else {
- toast('No scholarship awarded this cycle — Student Loans remain available.', 'warn');
+ toast(_evS.allowEduLoan ? `No ${_evS.scholarshipLabel} awarded — Student Loans remain available.` : `No ${_evS.scholarshipLabel} awarded this cycle — save Gold to enroll.`, 'warn');
  }
  saveActive(); renderGame();
  }
 
  function enrollEducation(useLoan) {
  if (!state || state.age < 18 || state.edu >= 3 || state.ap < 2 || state.yearCaps.degree) return;
- const eduNames = ['None / Primary', 'Secondary School', 'University Degree', 'Postgraduate'];
+ const _evE = getEraVocab(state);
+ const eduNames = _evE.eduNames;
  const info = getTuitionBreakdown(state);
  const cost = info.netCost;
- if (!useLoan && cost > 0 && state.cash < cost) { toast(`Need ${money(cost)} cash (or use Student Loan financing).`, 'bad'); return; }
+ if (useLoan && !_evE.allowEduLoan) { toast(`Loan financing is unavailable in the ${getEraPack(state).name}.`, 'bad'); return; }
+ if (!useLoan && cost > 0 && state.cash < cost) { toast(_evE.allowEduLoan ? `Need ${money(cost)} cash (or use Student Loan financing).` : `Need ${money(cost)} to enroll (seek a ${_evE.scholarshipLabel} to lower tuition).`, 'bad'); return; }
 
  let borrowed = 0;
  let paidCash = 0;
@@ -12355,15 +12628,16 @@
  if (state.edu === 2) {
  const chosen = MAJOR_MAP[selectedMajor] ? selectedMajor : 'cs';
  state.education.major = chosen;
- majorMsg = ` majoring in ${MAJOR_MAP[chosen].name}`;
+ const chosenObj = getMajorById(chosen, state) || MAJOR_MAP[chosen];
+ majorMsg = ` in ${chosenObj.name}`;
  if (state.studentLoan === 0 && (info.schPct > 0 || info.giPct > 0) && state.achStats) state.achStats.debtFreeGrad = true;
  }
  state.education.scholarshipRolledEdu = 0;
  state.education.scholarshipPct = 0;
 
  const aidParts = [];
- if (info.schPct > 0) aidParts.push(`${info.schPct}% Scholarship`);
- if (info.giPct > 0) aidParts.push('GI Bill -60%');
+ if (info.schPct > 0) aidParts.push(`${info.schPct}% ${_evE.scholarshipLabel}`);
+ if (info.giPct > 0) aidParts.push(`${_evE.giLabel} -60%`);
  if (borrowed > 0) aidParts.push(`${money(borrowed)} Student Loan`);
  const aidText = aidParts.length ? ` (${aidParts.join(', ')})` : '';
  addJournal(`🎓 Completed ${eduNames[state.edu]}${majorMsg} — paid ${money(paidCash)} cash${aidText}.`, 'edu_loans');
@@ -12398,51 +12672,57 @@
 
  function renderEducationSub() {
  const c = getCountry(state.country);
- const eduNames = ['None / Primary', 'Secondary School', 'University Degree', 'Postgraduate'];
+ const ev = getEraVocab(state);
+ const eduNames = ev.eduNames;
  const ed = state.education;
- const curMajor = (state.edu >= 2 && ed.major && MAJOR_MAP[ed.major]) ? MAJOR_MAP[ed.major] : null;
+ const curMajor = (state.edu >= 2 && ed.major) ? getMajorById(ed.major, state) : null;
  const aprPct = (getStudentLoanApr(c) * 100).toFixed(1);
 
  let enrollCard = '';
  if (state.age < 18) {
- enrollCard = `<div class="card"><h3>🎓 Higher Education</h3><p class="muted small">University enrollment, majors, scholarships, and student loans unlock at Age 18.</p></div>`;
+ enrollCard = `<div class="card"><h3>${ev.eduTab}</h3><p class="muted small">${eduNames[2]} enrollment, ${ev.majorLabel.toLowerCase()}s, and ${ev.scholarshipLabel.toLowerCase()}s${ev.allowEduLoan ? ' &amp; student loans' : ''} unlock at Age 18.</p></div>`;
  } else if (state.edu >= 3) {
- enrollCard = `<div class="card"><h3>🎓 Higher Education Complete</h3><p class="muted small">You have achieved the highest academic credential (<strong>Postgraduate</strong>)${curMajor ? ` in <strong>${curMajor.icon} ${curMajor.name}</strong>` : ''}.</p></div>`;
+ enrollCard = `<div class="card"><h3>${ev.eduTab} Complete</h3><p class="muted small">You have achieved the highest scholarly rank (<strong>${eduNames[3]}</strong>)${curMajor ? ` in <strong>${curMajor.icon} ${curMajor.name}</strong>` : ''}.</p></div>`;
  } else {
  const info = getTuitionBreakdown(state);
  const rolled = ed.scholarshipRolledEdu === info.nextEdu;
  const pickMajorHtml = info.nextEdu === 2 ? `
  <div class="card-sub" style="margin-bottom:9px;">
- <div class="small" style="margin-bottom:6px;"><strong>Choose University Major (0 AP Preview):</strong></div>
+ <div class="small" style="margin-bottom:6px;"><strong>Choose ${ev.majorLabel} (0 AP Preview):</strong></div>
  <div class="grid-2" style="margin-bottom:6px;">
  ${getMajors(state).map(mj => `<button type="button" class="btn btn-sm ${selectedMajor === mj.id ? 'btn-primary' : ''}" onclick="selectMajor('${mj.id}')">${mj.icon} ${mj.short}</button>`).join('')}
  </div>
  <div class="muted small"><strong>${(getMajorById(selectedMajor, state) || MAJOR_MAP.cs).icon} ${(getMajorById(selectedMajor, state) || MAJOR_MAP.cs).name}:</strong> ${(getMajorById(selectedMajor, state) || MAJOR_MAP.cs).desc}</div>
  </div>` : '';
 
+ const enrollButtonsHtml = ev.allowEduLoan
+ ? `<div class="grid-2">
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || state.yearCaps.degree || (info.netCost > 0 && state.cash < info.netCost) ? 'disabled' : ''} onclick="enrollEducation(false)">💵 Pay Cash (${money(info.netCost)}, 2 AP)</button>
+ <button type="button" class="btn btn-sm btn-warn" ${state.ap < 2 || state.yearCaps.degree || info.netCost <= 0 ? 'disabled' : ''} onclick="enrollEducation(true)">🏦 Student Loan (${aprPct}% APR, 2 AP)</button>
+ </div>`
+ : `<button type="button" class="btn btn-sm btn-primary" style="width:100%;" ${state.ap < 2 || state.yearCaps.degree || (info.netCost > 0 && state.cash < info.netCost) ? 'disabled' : ''} onclick="enrollEducation(false)">🪙 Pay Tuition in Gold (${money(info.netCost)}, 2 AP)</button>
+ <div class="muted small" style="margin-top:6px;">No loan financing in the ${getEraPack(state).name} — fund studies with Gold, ${ev.scholarshipLabel}s, or ${ev.giLabel}s.</div>`;
+
  enrollCard = `
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">🎓 Enroll: ${eduNames[info.nextEdu]}</h3>
+ <h3 style="margin:0;">${ev.eduTab}: ${eduNames[info.nextEdu]}</h3>
  <span class="badge ${state.yearCaps.degree ? 'badge-warn' : ''}">${state.yearCaps.degree ? '1/yr Cap Used' : '2 AP • 1/yr'}</span>
  </div>
  ${pickMajorHtml}
  <div class="card-sub small" style="margin-bottom:9px;">
  <div class="row"><span>Base Tuition (${c.name}):</span><strong>${money(info.rawBase)}</strong></div>
- ${info.giPct > 0 ? `<div class="row" style="color:var(--good);"><span>🎖️ Veteran GI Bill:</span><strong>-60%</strong></div>` : ''}
- ${rolled ? `<div class="row" style="color:${info.schPct > 0 ? 'var(--gold)' : 'var(--muted)'};"><span>🏅 Merit/Need Scholarship:</span><strong>${info.schPct > 0 ? '-' + info.schPct + '%' : 'None awarded'}</strong></div>` : ''}
+ ${info.giPct > 0 ? `<div class="row" style="color:var(--good);"><span>🎖️ ${ev.giLabel}:</span><strong>-60%</strong></div>` : ''}
+ ${rolled ? `<div class="row" style="color:${info.schPct > 0 ? 'var(--gold)' : 'var(--muted)'};"><span>🏅 ${ev.scholarshipLabel}:</span><strong>${info.schPct > 0 ? '-' + info.schPct + '%' : 'None awarded'}</strong></div>` : ''}
  <div class="row" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border);"><span><strong>Net Tuition Due:</strong></span><strong style="color:var(--accent);">${money(info.netCost)}</strong></div>
  </div>
- ${!rolled && info.nextEdu >= 2 ? `<button type="button" class="btn btn-sm btn-gold" style="width:100%;margin-bottom:8px;" onclick="rollScholarship()">🏅 Apply for Merit / Need Scholarship (0 AP)</button>` : ''}
- <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || state.yearCaps.degree || (info.netCost > 0 && state.cash < info.netCost) ? 'disabled' : ''} onclick="enrollEducation(false)">💵 Pay Cash (${money(info.netCost)}, 2 AP)</button>
- <button type="button" class="btn btn-sm btn-warn" ${state.ap < 2 || state.yearCaps.degree || info.netCost <= 0 ? 'disabled' : ''} onclick="enrollEducation(true)">🏦 Student Loan (${aprPct}% APR, 2 AP)</button>
- </div>
+ ${!rolled && info.nextEdu >= 2 ? `<button type="button" class="btn btn-sm btn-gold" style="width:100%;margin-bottom:8px;" onclick="rollScholarship()">🏅 Seek ${ev.scholarshipLabel} (0 AP)</button>` : ''}
+ ${enrollButtonsHtml}
  </div>`;
  }
 
  let loanCard = '';
- if (state.studentLoan > 0 || ed.pslfYears > 0 || ed.loanForgiven) {
+ if (state.studentLoan > 0 || (ev.allowEduLoan && (ed.pslfYears > 0 || ed.loanForgiven))) {
  const pslfReady = state.studentLoan > 0 && ed.pslfYears >= 10;
  const pslfPct = Math.min(100, Math.round((ed.pslfYears / 10) * 100));
  loanCard = `
@@ -12451,7 +12731,7 @@
  <h3 style="margin:0;">🏦 Student Loans &amp; PSLF</h3>
  <span class="badge ${state.studentLoan > 0 ? 'badge-warn' : 'badge-good'}">${state.studentLoan > 0 ? money(state.studentLoan) + ' • ' + aprPct + '% APR' : (ed.loanForgiven ? '✨ Forgiven' : 'Debt Free')}</span>
  </div>
- <div class="row small"><span>Public Service Loan Forgiveness (Mil / Clinical / Office)</span><strong>${ed.pslfYears}/10 yrs</strong></div>
+ <div class="row small"><span>${ev.pslfLabel}</span><strong>${ed.pslfYears}/10 yrs</strong></div>
  <div class="bar-bg" style="margin-bottom:9px;"><div class="bar-fill" style="width:${pslfPct}%;background:var(--good);"></div></div>
  ${pslfReady ? `<button type="button" class="btn btn-gold" style="margin-bottom:8px;" onclick="claimPslfForgiveness()">✨ Claim PSLF Forgiveness (${money(state.studentLoan)} Forgiven, 0 AP)</button>` : ''}
  ${state.studentLoan > 0 ? `
@@ -12466,14 +12746,14 @@
  return `
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">📜 Academic Profile</h3>
+ <h3 style="margin:0;">📜 Scholarly Profile</h3>
  <span class="badge">Fluency ${state.fluency}%</span>
  </div>
- <div class="small" style="margin-bottom:6px;">Credential: <strong>${eduNames[state.edu]}</strong></div>
+ <div class="small" style="margin-bottom:6px;">Standing: <strong>${eduNames[state.edu]}</strong></div>
  ${curMajor
- ? `<div class="card-sub small" style="border-color:var(--accent2);"><strong>${curMajor.icon} Major: ${curMajor.name}</strong><div class="muted small" style="margin-top:3px;">${curMajor.desc}</div></div>`
- : `<p class="muted small">${state.edu >= 2 ? 'General Studies Degree (pre-Wave 8B save).' : 'Select a University Major when enrolling in a University Degree.'}</p>`}
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Tuition &amp; Student Loans</summary><p>${CONTEXT_NOTES.edu_loans}</p></details>` : ''}
+ ? `<div class="card-sub small" style="border-color:var(--accent2);"><strong>${curMajor.icon} ${ev.majorLabel}: ${curMajor.name}</strong><div class="muted small" style="margin-top:3px;">${curMajor.desc}</div></div>`
+ : `<p class="muted small">${state.edu >= 2 ? 'General Studies (legacy save).' : `Select your ${ev.majorLabel} when enrolling in ${eduNames[2]}.`}</p>`}
+ ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Tuition &amp; Student Loans</summary><p>${CONTEXT_NOTES.edu_loans}</p></details>` : ''}
  </div>
  ${enrollCard}
  ${loanCard}`;
@@ -12482,7 +12762,7 @@
  function launchBusiness(typeId) {
  if (!state || state.age < 18 || state.business || state.ap < 2 || state.yearCaps.launchBiz) return;
  if (state.violentRecord || isServingMilitary(state)) { toast('Requires civilian status and no violent felony record.', 'bad'); return; }
- const bt = BUSINESS_MAP[typeId];
+ const bt = getBusinessById(typeId, state);
  if (!bt) return;
  const cost = getBizStartupCost(typeId, state);
  if (state.cash < cost) { toast(`Startup capital requires ${money(cost)}.`, 'bad'); return; }
@@ -12658,16 +12938,16 @@
  <button type="button" class="btn btn-sm btn-bad" onclick="closeBusiness()">🚪 Close</button>
  </div>
  <p class="muted small" style="margin:8px 0 0;">Active businesses count toward Net Worth &amp; Retirement work years, and pass cleanly to your heir via Continue as Child.</p>
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Family Enterprises</summary><p>${CONTEXT_NOTES.family_business}</p></details>` : ''}
+ ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Family Enterprises</summary><p>${CONTEXT_NOTES.family_business}</p></details>` : ''}
  </div>`;
  }
 
  const blocked = state.violentRecord || isServingMilitary(state);
- const bizMajorNote = hasMajor(state, 'biz') ? ' <span class="badge badge-violet">Business Major: -15% Startup &amp; +5% Margin</span>' : '';
+ const bizMajorNote = hasMajor(state, 'biz') ? ` <span class="badge badge-violet">${getEraVocab(state).bizMajorBadge}</span>` : '';
  return `
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">🏢 Launch a Venture</h3>
+ <h3 style="margin:0;">${getEraVocab(state).bizLaunchTitle}</h3>
  <span class="badge ${state.yearCaps.launchBiz ? 'badge-warn' : ''}">${state.yearCaps.launchBiz ? '1/yr Cap Used' : '2 AP • 1/yr'}</span>
  </div>
  <p class="muted small" style="margin-bottom:8px;">Found your own company (1 active business at a time) and pass it down across generations.${bizMajorNote}</p>
@@ -12687,7 +12967,7 @@
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || state.yearCaps.launchBiz || state.cash < cost ? 'disabled' : ''} onclick="launchBusiness('${bt.id}')">Launch (2 AP)</button>
  </div>`;
  }).join('')}`}
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Entrepreneurship</summary><p>${CONTEXT_NOTES.entrepreneurship}</p></details>` : ''}
+ ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Entrepreneurship</summary><p>${CONTEXT_NOTES.entrepreneurship}</p></details>` : ''}
  </div>`;
  }
 
@@ -12804,7 +13084,7 @@
  if (cur <= 0) return;
  const req = amt < 0 ? cur : Math.min(cur, Math.round(safeNum(amt, 0)));
  if (req <= 0) return;
- const earlyPen = (!state.retirement.retired && state.age < 60);
+ const earlyPen = (!state.retirement.retired && state.age < getEraVocab(state).penaltyFreeAge);
  const penalty = earlyPen ? Math.round(req * 0.10) : 0;
  state.retirement.fund = Math.max(0, cur - req);
  state.cash += (req - penalty);
@@ -13217,7 +13497,7 @@
  <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="datePartner()">❤️ Quality Time (1 AP)</button>
  ${!p.married ? `<button type="button" class="btn btn-sm btn-good" ${state.ap < 1 || p.bond < 65 ? 'disabled' : ''} onclick="marryPartner()">💍 Marry (1 AP)</button>` : ''}
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="tryConceive()">👶 Try for Child (1 AP)</button>
- ${(c.tier >= 3 || isElite(state)) ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="tryIVF()">🧬 IVF (1 AP)</button>` : ''}
+ ${(isPreModernEra(state) || c.tier >= 3 || isElite(state)) ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="tryIVF()">${getEraVocab(state).fertBtn}</button>` : ''}
  <button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="adoptChild()">🏡 Adopt (1 AP)</button>
  ${isArcaneActivePower(state) && !state.arcane.confidedPartner ? `<button type="button" class="btn btn-sm btn-gold" ${p.bond < 65 ? 'disabled' : ''} onclick="confideArcanePartner()">🔮 Confide Secret (0 AP)</button>` : ''}
  ${isArcaneActivePower(state) && state.arcane.confidedPartner && p.married && !p.arcaneInitiated && state.arcane.path !== 'hunter' ? `<button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="initiateArcanePartner()">✨ Share Bloodline (1 AP)</button>` : ''}
@@ -13630,12 +13910,18 @@
  function tryIVF() {
  if (state.ap < 1 || !state.partner) return;
  const c = getCountry(state.country);
- const cost = isElite(state) ? 0 : Math.round((c.hc === 'univ' ? 4000 : 16000) * tierMult(c.tier));
- if (cost > 0 && state.cash < cost) { toast(`IVF requires ${money(cost)}.`, 'bad'); return; }
+ const ev = getEraVocab(state);
+ const isRite = ev.fertMode === 'rite';
+ const cost = isElite(state)
+ ? 0
+ : Math.round((isRite ? ev.fertCostBase : (c.hc === 'univ' ? 4000 : ev.fertCostBase)) * tierMult(c.tier));
+ if (cost > 0 && state.cash < cost) { toast(`${ev.fertName} requires ${money(cost)}.`, 'bad'); return; }
  state.ap -= 1; state.cash -= cost;
- if (cost > 0) addLedger('🧬 IVF Fertility Cycle', -cost, 'family');
- if (Math.random() < (isElite(state) ? 0.55 : 0.44)) spawnBaby(Math.random() < 0.12 ? 2 : 1, 'welcomed via IVF');
- else addJournal(`Underwent an IVF cycle (${cost === 0 ? 'covered' : '-' + money(cost)}), unsuccessful this round.`, 'ivf');
+ if (cost > 0) addLedger(`${ev.fertIcon} ${ev.fertName}`, -cost, 'family');
+ const odds = isElite(state) ? ev.fertEliteOdds : ev.fertOdds;
+ const twinOdds = isRite ? 0.06 : 0.12;
+ if (Math.random() < odds) spawnBaby(Math.random() < twinOdds ? 2 : 1, ev.fertVerb);
+ else addJournal(`${ev.fertFailMsg} (${cost === 0 ? 'covered' : '-' + money(cost)}), no child conceived this year.`, isRite ? 'fertility' : 'ivf');
  saveActive(); renderGame();
  }
 
@@ -14749,11 +15035,11 @@
  if (livingSub === 'arcane' && !showArcTab) livingSub = 'housing';
  return `
  <div class="sub-tabs">
- <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">🏠 Home &amp; Auto</button>
+ <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">${getEraVocab(state).homeAutoTab}</button>
  <button type="button" class="sub-tab ${livingSub === 'dock' ? 'active' : ''}" onclick="setLivingSub('dock')">🎣 Dock</button>
  <button type="button" class="sub-tab ${livingSub === 'track' ? 'active' : ''}" onclick="setLivingSub('track')">🏇 Track</button>
  <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets</button>
- <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">✈️ Travel</button>
+ <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">${getEraVocab(state).travelTab}</button>
  <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World</button>
  <button type="button" class="sub-tab ${livingSub === 'civic' ? 'active' : ''}" onclick="setLivingSub('civic')">🏛️ Civic</button>
  <button type="button" class="sub-tab ${livingSub === 'underworld' ? 'active' : ''}" onclick="setLivingSub('underworld')">🕶️ Underworld</button>
@@ -15749,7 +16035,7 @@
  const medGift = Math.max(600, Math.round(5000 * m));
  const foundCost = isElite(state) ? 250000 : Math.max(15000, Math.round(120000 * m));
 
- const ctxHtml = showContext ? `
+ const ctxHtml = showModernContext() ? `
  <div class="card">
  <h3>📚 Civic Context Notes</h3>
  <details class="ctx-details"><summary>🏛️ Local Governance &amp; Stability</summary><p>${CONTEXT_NOTES.civic_politics}</p></details>
@@ -15983,22 +16269,23 @@
  const pandHtml = pand
  ? `<div class="card-sub" style="border-color:var(--bad);">
  <div class="row"><strong>🦠 ${pand.name}</strong><span class="badge badge-bad">ACTIVE • ${pand.yearsLeft} yr${pand.yearsLeft === 1 ? '' : 's'} left</span></div>
- <div class="muted small" style="margin-top:4px;">2× acute illness odds (Wave 5B) • Legal Visas frozen worldwide (Wave 3A) • Elevated social drift (Wave 5A) • Year-1 market dip &amp; post-pandemic recovery (Wave 2A).</div>
+ <div class="muted small" style="margin-top:4px;">2× acute illness odds • Border passages frozen worldwide • Elevated social drift • Year-1 market slump &amp; post-outbreak recovery.</div>
  </div>`
  : `<div class="card-sub">
  <div class="row"><strong>🦠 Global Pandemic Watch</strong><span class="badge badge-good">Dormant</span></div>
  <div class="muted small" style="margin-top:4px;">${w.pandemic.cooldown > 0 ? `Post-pandemic immunity &amp; preparedness cooldown: ${w.pandemic.cooldown} yr(s).` : `Annual outbreak risk under ${pCfg.label} pace: ${(pCfg.pandemicOdds * 100).toFixed(1)}%/yr (2–3 yr duration).`}</div>
  </div>`;
 
- const aiHtml = aiW
+ const hasAiFeature = Boolean(getEraPack(state).features.aiWaves);
+ const aiHtml = !hasAiFeature ? '' : (aiW
  ? `<div class="card-sub" style="border-color:var(--accent2);">
  <div class="row"><strong>🤖 ${aiW.name}</strong><span class="badge badge-violet">ACTIVE • ${aiW.yearsLeft} yr${aiW.yearsLeft === 1 ? '' : 's'} left</span></div>
- <div class="muted small" style="margin-top:4px;">Routine roles (Retail &amp; Service, Operations Coordinator) face layoff/wage drag; Resilient tracks (Software &amp; Data, Clinical Specialist, Skilled Trades) gain wage &amp; hiring boosts. ${isAiProtected(state) ? '<strong style="color:var(--good);">You are AI-Shielded!</strong>' : 'Use 1 AP Upskill/Retrain or Network Referral in Career.'}</div>
+ <div class="muted small" style="margin-top:4px;">Routine roles face layoff/wage drag; Resilient tracks gain wage &amp; hiring boosts. ${isAiProtected(state) ? '<strong style="color:var(--good);">You are AI-Shielded!</strong>' : 'Use 1 AP Upskill/Retrain or Network Referral in Career.'}</div>
  </div>`
  : `<div class="card-sub">
  <div class="row"><strong>🤖 Automation &amp; AI Career Waves</strong><span class="badge">Dormant</span></div>
  <div class="muted small" style="margin-top:4px;">Technological adoption cycles occur every ${pCfg.aiMinGap}–${pCfg.aiMaxGap} yrs (${pCfg.label} pace), lasting 3–5 yrs.</div>
- </div>`;
+ </div>`);
 
  const shocksHtml = w.shocks.length
  ? w.shocks.map(sh => {
@@ -16018,7 +16305,7 @@
  ? w.recentShifts.map(sf => `<div class="card-sub row"><span><strong>${sf.name}</strong> <span class="muted small">(${formatYear(sf.year)})</span></span><span class="badge ${sf.toTier > sf.fromTier ? 'badge-good' : 'badge-bad'}">Tier ${sf.fromTier} → Tier ${sf.toTier}</span></div>`).join('')
  : '<p class="muted small">No nations have crossed an Economic Tier boundary yet in this dynasty.</p>';
 
- const ctxHtml = showContext ? `
+ const ctxHtml = showModernContext() ? `
  <div class="card">
  <h3>📚 Real-World Context Notes</h3>
  <details class="ctx-details"><summary>🌍 World Bank Income Tier Mobility</summary><p>${CONTEXT_NOTES.world_tiers}</p></details>
@@ -16131,8 +16418,9 @@
  const vCondCol = veh.condition < 40 ? 'var(--bad)' : (veh.condition < 70 ? 'var(--warn)' : 'var(--good)');
 
  let vehCard = '';
+ const _evH = getEraVocab(state);
  if (state.age < 18) {
- vehCard = `<div class="card"><h3>🚗 Vehicles &amp; Transit</h3><p class="muted small">Vehicle ownership unlocks at Age 18.</p></div>`;
+ vehCard = `<div class="card"><h3>${_evH.vehSectionTitle}</h3><p class="muted small">${_evH.vehUnder18}</p></div>`;
  } else {
  const ownedBox = veh.tier > 0 ? `
  <div class="card-sub">
@@ -16143,7 +16431,7 @@
  <div class="row small"><span>Condition (${veh.age} yr old)</span><strong style="color:${vCondCol};">${veh.condition}%</strong></div>
  <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${veh.condition}%;background:${vCondCol};"></div></div>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${veh.condition >= 95 || state.cash < tuneCost ? 'disabled' : ''} onclick="maintainVehicle()">🔧 Tune-Up (${money(tuneCost)}, 0 AP)</button>
+ <button type="button" class="btn btn-sm btn-primary" ${veh.condition >= 95 || state.cash < tuneCost ? 'disabled' : ''} onclick="maintainVehicle()">${_evH.vehTuneBtn} (${money(tuneCost)}, 0 AP)</button>
  <button type="button" class="btn btn-sm btn-warn" onclick="sellVehicle()">💰 Sell (${money(veh.value)}, 0 AP)</button>
  </div>
  </div>` : '';
@@ -16151,7 +16439,7 @@
  vehCard = `
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">🚗 Vehicles &amp; Commute</h3>
+ <h3 style="margin:0;">${_evH.vehSectionTitle}</h3>
  <button type="button" class="badge badge-tap" onclick="openDetailPopup('vehicle')">${curV.icon} ${curV.name} <span class="info-dot">ⓘ</span></button>
  </div>
  <p class="muted small" style="margin-bottom:8px;">${curV.desc} Annual upkeep: <strong>${money(Math.round(curV.upkeep * m))}/yr</strong>.</p>
@@ -16167,7 +16455,7 @@
  <button type="button" class="btn btn-sm ${v.tier === 3 ? 'btn-gold' : 'btn-primary'}" ${isCur || state.housing === 0 || state.cash < pCost ? 'disabled' : ''} onclick="buyVehicle(${v.tier})">${isCur ? 'Owned' : 'Buy (0 AP)'}</button>
  </div>`;
  }).join('')}
- ${showContext ? `<details class="ctx-details"><summary>🚗 Real-World Context: Mobility &amp; Upkeep</summary><p>${CONTEXT_NOTES.vehicles}</p></details>` : ''}
+ ${showModernContext() ? `<details class="ctx-details"><summary>🚗 Real-World Context: Mobility &amp; Upkeep</summary><p>${CONTEXT_NOTES.vehicles}</p></details>` : ''}
  </div>`;
  }
 
@@ -16250,11 +16538,11 @@
  ${getDisasterInsCost(state) > 0 ? `
  <div class="card">
  <div class="row" style="margin-bottom:5px;">
- <h3 style="margin:0;">🛡️ Property Disaster Insurance</h3>
- <span class="badge ${state.disasterIns ? 'badge-good' : 'badge-warn'}">${state.disasterIns ? 'Protected (-75% Damage)' : 'Uninsured'}</span>
+ <h3 style="margin:0;">${_evH.disasterLabel}</h3>
+ <span class="badge ${state.disasterIns ? 'badge-good' : 'badge-warn'}">${state.disasterIns ? 'Protected (-75% Damage)' : 'Unprotected'}</span>
  </div>
- <p class="muted small" style="margin-bottom:8px;">Covers owned homes &amp; rental properties against Wildfire, Cyclone, Flood, and Storm Damage repairs (${money(getDisasterInsCost(state))}/yr in Account Ledger).</p>
- <button type="button" class="btn btn-sm ${state.disasterIns ? 'btn-good' : 'btn-primary'}" style="width:100%;" onclick="toggleDisasterIns()">${state.disasterIns ? `✅ Disaster Rider Active (${money(getDisasterInsCost(state))}/yr • 0 AP)` : `🛡️ Enroll Disaster Rider (${money(getDisasterInsCost(state))}/yr • 0 AP)`}</button>
+ <p class="muted small" style="margin-bottom:8px;">Covers owned estates &amp; rental properties against Wildfire, Cyclone, Flood, and Storm Damage repairs (${money(getDisasterInsCost(state))}/yr in Account Ledger).</p>
+ <button type="button" class="btn btn-sm ${state.disasterIns ? 'btn-good' : 'btn-primary'}" style="width:100%;" onclick="toggleDisasterIns()">${state.disasterIns ? `${_evH.disasterBtnAct} (${money(getDisasterInsCost(state))}/yr • 0 AP)` : `${_evH.disasterBtnOff} (${money(getDisasterInsCost(state))}/yr • 0 AP)`}</button>
  </div>` : ''}
  ${rentalCard}
  ${vehCard}`;
@@ -16413,7 +16701,7 @@
  }
 
  function renderMarketsSub() {
- if (state.age < 18) return `<div class="card"><h3>📈 Global Markets</h3><p class="muted small">Brokerage and crypto accounts unlock at Age 18.</p></div>`;
+ if (state.age < 18) return `<div class="card"><h3>${isPreModernEra(state) ? '🏺 Merchant Exchange &amp; Vault' : (getEraId(state) === 'futuristic' ? '🛰️ Orbital Exchange' : '📈 Global Markets')}</h3><p class="muted small">${getEraVocab(state).marketsUnder18}</p></div>`;
  const c = getCountry(state.country), macList = getMacroCycles(state), mac = macList[state.macroIdx] || macList[0];
  const tenPct = state.cash >= 50000 ? Math.floor(state.cash * 0.1) : 0;
 
@@ -16438,23 +16726,25 @@
  function buyHwWallet() { if (state.hwWallet || state.cash < 150) return; state.cash -= 150; const preM = isPreModernEra(state), isFut = getEraId(state) === 'futuristic'; addLedger(preM ? '🗝️ Hidden Underground Vault' : (isFut ? '🔐 Quantum Cold-Key' : '🔐 Crypto Hardware Wallet'), -150, 'market'); state.hwWallet = true; addJournal(preM ? `Built a Hidden Underground Vault to shield exotic goods & bullion (-${money(150)}).` : (isFut ? `Air-gapped your orbital assets on a Quantum Cold-Key (-${money(150)}).` : `Secured crypto private keys on a Hardware Wallet (-${money(150)}).`), 'crypto'); toast(preM ? 'Hidden Vault active!' : (isFut ? 'Quantum Cold-Key active!' : 'Hardware Wallet active!'), 'good'); saveActive(); renderGame(); }
  function tradeAsset(id, delta) {
  const amt = safeNum(delta, 0);
+ const assetObj = getAssets(state).find(x => x.id === id);
+ const assetLbl = assetObj ? assetObj.name : id.toUpperCase();
  if (amt > 0) {
  if (state.cash < amt) return;
  state.cash = Math.round(state.cash - amt);
- addLedger(`📈 Bought ${id.toUpperCase()}`, -amt, 'market');
+ addLedger(`📈 Bought ${assetLbl}`, -amt, 'market');
  state.portfolio[id] = Math.round(safeNum(state.portfolio[id], 0) + amt);
  state.costBasis[id] = Math.round(safeNum(state.costBasis[id], 0) + amt);
- toast(`Bought ${money(amt)} of ${id.toUpperCase()} (0 AP).`, 'good');
+ toast(`Bought ${money(amt)} of ${assetLbl} (0 AP).`, 'good');
  } else {
  const val = safeNum(state.portfolio[id], 0);
  if (val <= 0) return;
  const gain = Math.max(0, val - safeNum(state.costBasis[id], 0));
  const tax = Math.round(gain * 0.15);
  state.cash = Math.round(state.cash + val - tax);
- addLedger(`📈 Sold ${id.toUpperCase()} (Net of Tax)`, val - tax, 'market');
+ addLedger(`📈 Sold ${assetLbl} (Net of Tax)`, val - tax, 'market');
  state.portfolio[id] = 0; state.costBasis[id] = 0;
- addJournal(`Sold ${id.toUpperCase()} for ${money(val)} (Cap Gains Tax: ${money(tax)}).`);
- toast(`Sold ${id.toUpperCase()} for ${money(val - tax)} net.`, 'good');
+ addJournal(`Sold ${assetLbl} for ${money(val)} (Tax: ${money(tax)}).`);
+ toast(`Sold ${assetLbl} for ${money(val - tax)} net.`, 'good');
  }
  saveActive(); renderGame();
  }
@@ -16565,15 +16855,16 @@
  ${excBanner}
  <p class="muted small" style="margin-bottom:9px;">Take 1 vacation per year (1 AP) to cut Stress, bond family, stamp your World Atlas, and unlock <strong>+2 Bonus 0-AP Fishing Casts</strong> in that region!</p>
  <div style="max-height:56vh;overflow-y:auto;">${cardsHtml}</div>
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Global Tourism</summary><p>${CONTEXT_NOTES.tourism_global}</p></details>` : ''}
+ ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Global Tourism</summary><p>${CONTEXT_NOTES.tourism_global}</p></details>` : ''}
  </div>`;
  }
 
  function renderMigrationSub() {
+ const evM = getEraVocab(state);
  const modeBar = `
  <div class="grid-2" style="margin-bottom:10px;">
- <button type="button" class="btn btn-sm ${travelSub === 'tourism' ? 'btn-primary' : ''}" onclick="setTravelSub('tourism')">🌴 Tourism &amp; Bucket List</button>
- <button type="button" class="btn btn-sm ${travelSub === 'migrate' ? 'btn-primary' : ''}" onclick="setTravelSub('migrate')">🛂 Emigrate &amp; Borders</button>
+ <button type="button" class="btn btn-sm ${travelSub === 'tourism' ? 'btn-primary' : ''}" onclick="setTravelSub('tourism')">${evM.tourismBtn}</button>
+ <button type="button" class="btn btn-sm ${travelSub === 'migrate' ? 'btn-primary' : ''}" onclick="setTravelSub('migrate')">${evM.migrateBtn}</button>
  </div>`;
  if (travelSub === 'tourism') return modeBar + renderTourismSub();
 
@@ -16598,7 +16889,7 @@
  </div>` : '';
 
  const eliteVisaBanner = isElite(state)
- ? `<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;margin-bottom:9px;">${state.elite === 'rich' ? `💎 Golden Visa Fast-Track Active: Instant legal residency worldwide (${moneyShort(100000)} fee).` : '👑 Royal VIP Diplomatic Passport Active: Fast-track VIP residency worldwide.'}</div>`
+ ? `<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;margin-bottom:9px;">${state.elite === 'rich' ? `${evM.goldenVisaLbl} Fast-Track Active: Instant legal residency worldwide (${moneyShort(100000)} fee).` : `${evM.vipVisaLbl} Active: Fast-track diplomatic residency worldwide.`}</div>`
  : '';
  const pandFreezeBanner = hasActivePandemic(state)
  ? `<div class="card-sub small" style="border-color:var(--bad);color:var(--bad);margin-bottom:9px;"><strong>🦠 Global Pandemic Border Freeze:</strong> Legal Visas are suspended worldwide until ${state.world.pandemic.active.name} ends (${state.world.pandemic.active.yearsLeft} yr left). Citizen repatriation (Return Home) and Asylum remain open.</div>`
@@ -16611,12 +16902,12 @@
  return modeBar + `
  ${abroadCard}
  <div class="card">
- <h3>✈️ Borders &amp; Migration (All 194 Destinations)</h3>
+ <h3>${evM.bordersTitle}</h3>
  ${pandFreezeBanner}
  ${eliteVisaBanner}
  ${asylumBanner}
  <div class="sub-tabs" id="emig-mode-tabs">
- <button type="button" class="sub-tab ${emigMode === 'legal' ? 'active' : ''}" data-mode="legal" onclick="setEmigMode('legal')">${isElite(state) ? (state.elite === 'rich' ? '💎 Golden Visa' : '👑 VIP Visa') : '🛂 Legal Visa'}</button>
+ <button type="button" class="sub-tab ${emigMode === 'legal' ? 'active' : ''}" data-mode="legal" onclick="setEmigMode('legal')">${isElite(state) ? (state.elite === 'rich' ? evM.goldenVisaLbl : evM.vipVisaLbl) : evM.legalVisaLbl}</button>
  <button type="button" class="sub-tab ${emigMode === 'undoc' ? 'active' : ''}" data-mode="undoc" onclick="setEmigMode('undoc')">🧭 Undocumented</button>
  <button type="button" class="sub-tab ${emigMode === 'asylum' ? 'active' : ''}" data-mode="asylum" onclick="setEmigMode('asylum')">🕊️ Asylum</button>
  </div>
@@ -16788,11 +17079,12 @@
  function sendRemittance(channel) {
  if (state.cash < 500) return;
  const fee = Math.round(500 * ({ bank: 0.064, app: 0.046, crypto: 0.015 }[channel] || 0.05));
+ const chLbl = (getEraVocab(state).remitNames && getEraVocab(state).remitNames[channel]) || channel;
  state.cash -= 500;
- addLedger(`💸 Remittance Home (${channel})`, -500, 'family');
+ addLedger(`💸 Remittance Home (${chLbl})`, -500, 'family');
  state.parents.forEach(p => { if (p.alive) p.bond = Math.min(100, p.bond + 8); });
- addJournal(`Sent ${money(500 - fee)} remittance home via ${channel} (${money(fee)} fee).`, 'remit');
- toast(`Remittance sent (${money(fee)} fee).`, 'good');
+ addJournal(`Sent ${money(500 - fee)} remittance home via ${chLbl} (${money(fee)} fee).`, 'remit');
+ toast(`Remittance sent via ${chLbl} (${money(fee)} fee).`, 'good');
  saveActive(); renderGame();
  }
  function returnHome() {
@@ -18407,7 +18699,7 @@
  ? `<div class="card"><h3>📒 Account Ledger &amp; Cashflow</h3>${renderLedgerContent()}</div>`
  : (journalSub === 'trophies'
  ? `<div class="card"><h3>🏅 Achievements (${achTot}/${ACHIEVEMENTS.length})</h3>${renderAchievementsBody()}</div>`
- : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div>${showContext && j.ctx && CONTEXT_NOTES[j.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[j.ctx]}</p></details>` : ''}</div>`).join('')}</div>`)}`;
+ : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div>${showModernContext() && j.ctx && CONTEXT_NOTES[j.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[j.ctx]}</p></details>` : ''}</div>`).join('')}</div>`)}`;
  }
 
  // ==================== WAVE 6A: ANNUAL WORLD TICK ====================
@@ -22004,7 +22296,7 @@
  <p class="muted small" style="margin-bottom:10px;">${currentEvent.desc}</p>
  ${renderChoiceStatusBar([], currentEvent.choices)}
  ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${btnClsFor(ch, idx)}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}
- ${showContext && currentEvent.ctx && CONTEXT_NOTES[currentEvent.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[currentEvent.ctx]}</p></details>` : ''}`;
+ ${showModernContext() && currentEvent.ctx && CONTEXT_NOTES[currentEvent.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[currentEvent.ctx]}</p></details>` : ''}`;
  openModal('modal-event', true);
  }
 
@@ -22726,7 +23018,7 @@
  title = `🎖️ Honorable Veteran (${mil.yearsServed} yrs)`;
  body = `
  <div class="card-sub"><ul class="detail-list">
- <li><strong>GI Bill Education:</strong> -60% University &amp; Postgraduate tuition</li>
+ <li><strong>${getEraVocab(state).giLabel}:</strong> -60% ${getEraVocab(state).eduNames[2]} &amp; ${getEraVocab(state).eduNames[3]} tuition</li>
  <li><strong>Civilian Careers:</strong> +10% starting salary on new civilian hires</li>
  <li><strong>Civic Politics:</strong> +15% election win odds in Living → Civic</li>
  <li><strong>Military Pension:</strong> ${mil.pension > 0 ? `<strong>${money(mil.pension)}/yr</strong> lifetime` : 'Unlocked at 12+ total years served'}</li>
@@ -22754,15 +23046,16 @@
  const ret = state.retirement;
  const retAge = getRetirementAge(c);
  const proj = calcStatePension(state);
+ const evP = getEraVocab(state);
  badgeCls = ret.retired ? 'badge badge-good' : 'badge';
  badgeTxt = `${ret.retired ? 'Officially Retired' : 'Retirement Planning'} • ${c.name}`;
  title = ret.retired ? '🏖️ Retirement Benefits' : `🏖️ Target Retirement Age: ${retAge}`;
  body = `
  <div class="card-sub"><ul class="detail-list">
- <li>Normal State Pension Age (${c.name}, Tier ${c.tier}): <strong>Age ${retAge}</strong></li>
- <li>Recorded Career Tenure: <strong>${ret.workYears} yr(s)</strong> • Peak Salary: <strong>${money(ret.peakSalary)}/yr</strong></li>
- <li>State Pension (${state.status === 'undocumented' ? 'Ineligible while Undocumented' : 'Starts at Age ' + retAge}): <strong>${money(ret.retired && ret.statePension > 0 ? ret.statePension : proj)}/yr</strong></li>
- <li>Private Retirement Fund: <strong>${money(ret.fund)}</strong> (auto-draws 4%/yr = ${money(Math.round(ret.fund * 0.04))}/yr once retired; penalty-free at 60+ or retired)</li>
+ <li>Normal ${evP.pensionLabel} Age (${c.name}, Tier ${c.tier}): <strong>Age ${retAge}</strong></li>
+ <li>Recorded Career Tenure: <strong>${ret.workYears} yr(s)</strong> • Peak Pay: <strong>${money(ret.peakSalary)}/yr</strong></li>
+ <li>${evP.pensionLabel} (${state.status === 'undocumented' ? 'Ineligible while Undocumented' : 'Starts at Age ' + retAge}): <strong>${money(ret.retired && ret.statePension > 0 ? ret.statePension : proj)}/yr</strong></li>
+ <li>${evP.fundLabel}: <strong>${money(ret.fund)}</strong> (auto-draws 4%/yr = ${money(Math.round(ret.fund * 0.04))}/yr once retired; penalty-free at Age ${evP.penaltyFreeAge}+ or retired)</li>
  <li>Retired Lifestyle Buff: Removes adult unemployment penalty &amp; grants <strong>+3 Happy / -4 Stress/yr</strong></li>
  </ul></div>`;
  } else if (kind === 'vehicle') {
@@ -22791,16 +23084,16 @@
  <li>Pets relocate with you automatically if you emigrate abroad.</li>
  </ul></div>`;
  } else if (kind === 'education') {
- const eduNames = ['None / Primary', 'Secondary School', 'University Degree', 'Postgraduate'];
- const mj = (state.education && state.education.major && MAJOR_MAP[state.education.major]) ? MAJOR_MAP[state.education.major] : null;
+ const evEd = getEraVocab(state);
+ const eduNames = evEd.eduNames;
+ const mj = (state.education && state.education.major) ? getMajorById(state.education.major, state) : null;
  badgeCls = 'badge badge-violet';
  badgeTxt = `${eduNames[state.edu]} • 0 AP`;
- title = mj ? `${mj.icon} ${mj.name}` : `🎓 ${eduNames[state.edu]}`;
+ title = mj ? `${mj.icon} ${mj.name}` : `${evEd.eduTab}: ${eduNames[state.edu]}`;
  body = `
  <div class="card-sub"><ul class="detail-list">
- ${mj ? `<li>Active Major Perk: <strong>${mj.desc}</strong></li>` : '<li>No University Major selected yet.</li>'}
- <li>Student Loan Balance: <strong>${money(state.studentLoan)}</strong> (${(getStudentLoanApr(c) * 100).toFixed(1)}% APR)</li>
- <li>PSLF Public Service Years: <strong>${state.education.pslfYears}/10</strong> (Military, Clinical Specialist, or Public Office)</li>
+ ${mj ? `<li>Active ${evEd.majorLabel} Perk: <strong>${mj.desc}</strong></li>` : `<li>No ${evEd.majorLabel} selected yet.</li>`}
+ ${evEd.allowEduLoan || state.studentLoan > 0 ? `<li>Student Loan Balance: <strong>${money(state.studentLoan)}</strong> (${(getStudentLoanApr(c) * 100).toFixed(1)}% APR)</li><li>${evEd.pslfLabel}: <strong>${state.education.pslfYears}/10 yrs</strong></li>` : `<li>Financing: <strong>Gold Cash, ${evEd.scholarshipLabel}s &amp; ${evEd.giLabel}s</strong> (no loans in the ${getEraPack(state).name}).</li>`}
  </ul></div>`;
  } else if (kind === 'business' && state.business) {
  const b = state.business;
