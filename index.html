@@ -481,6 +481,74 @@
  .choice-stat-pill.pill-warn { border-color: rgba(251, 191, 36, 0.48); color: #fde68a; }
  .choice-stat-pill.pill-bad { border-color: rgba(248, 113, 113, 0.52); color: #fecaca; }
  .choice-stat-pill.pill-violet { border-color: rgba(168, 85, 247, 0.48); color: #e9d5ff; }
+ /* Persistent Fishing Modal & Uncaught Fish Highlights */
+ #modal-fishing .modal-box {
+ height: min(640px, 88vh);
+ max-height: 90vh;
+ margin-top: 8px;
+ margin-bottom: 8px;
+ display: flex;
+ flex-direction: column;
+ overflow: hidden;
+ }
+ .fish-modal-hdr { flex-shrink: 0; }
+ .fish-modal-scroll {
+ flex: 1;
+ min-height: 0;
+ overflow-y: auto;
+ display: flex;
+ flex-direction: column;
+ padding-right: 2px;
+ }
+ .fish-modal-scroll.centered { justify-content: center; }
+ .fish-action-dock {
+ flex-shrink: 0;
+ padding-top: 10px;
+ margin-top: 8px;
+ border-top: 1px solid var(--border);
+ }
+ .fish-primary-btn {
+ min-height: 52px;
+ padding: 13px 14px;
+ font-size: 0.98rem;
+ touch-action: manipulation;
+ }
+ .fish-pill-list {
+ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px;
+ }
+ .fish-pill {
+ display: inline-flex; align-items: center; gap: 3px;
+ padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+ border: 1px solid var(--border); background: rgba(11, 17, 32, 0.72); color: var(--muted);
+ }
+ .fish-pill.uncaught {
+ background: rgba(245, 158, 11, 0.18);
+ border-color: rgba(245, 158, 11, 0.72);
+ color: #fde68a;
+ font-weight: 700;
+ box-shadow: 0 0 8px rgba(245, 158, 11, 0.18);
+ }
+ .fish-pill.caught { opacity: 0.68; }
+ .fish-row-uncaught {
+ background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), rgba(25, 36, 62, 0.96));
+ border-color: rgba(245, 158, 11, 0.68) !important;
+ }
+ .charter-season-btn {
+ display: flex; align-items: center; justify-content: space-between; gap: 4px;
+ padding: 7px 9px; font-size: 0.78rem;
+ }
+ .charter-season-btn.active {
+ border-color: var(--accent);
+ background: rgba(56, 189, 248, 0.18);
+ color: #e0f2fe;
+ }
+ .charter-season-btn.has-new:not(.active) {
+ border-color: rgba(245, 158, 11, 0.55);
+ }
+ .charter-preview-box {
+ margin-top: 8px; padding: 9px 10px; border-radius: 10px;
+ background: rgba(7, 12, 24, 0.85); border: 1px solid rgba(56, 189, 248, 0.42);
+ }
 </style>
 </head>
 <body>
@@ -1937,9 +2005,10 @@
  function applyEraAgingDecay(s) {
  if (isImmortalVampire(s)) return;
  const mCfg = getEraPack(s).mortality;
- if (s.age >= mCfg.decayMid && s.age < mCfg.decaySenior) s.health -= 1;
- else if (s.age >= mCfg.decaySenior && s.age < mCfg.decayElder) s.health -= (2 + Math.floor((s.age - mCfg.decaySenior) / 6));
- else if (s.age >= mCfg.decayElder) s.health -= (4 + Math.floor((s.age - mCfg.decayElder) / 5));
+ if (s.age >= 25 && s.age < mCfg.decayMid) s.health -= 1;
+ else if (s.age >= mCfg.decayMid && s.age < mCfg.decaySenior) s.health -= 2;
+ else if (s.age >= mCfg.decaySenior && s.age < mCfg.decayElder) s.health -= (3 + Math.floor((s.age - mCfg.decaySenior) / 6));
+ else if (s.age >= mCfg.decayElder) s.health -= (5 + Math.floor((s.age - mCfg.decayElder) / 5));
  }
  function calcEraDeathRisk(s) {
  if (s.health <= 0) return 1;
@@ -6919,6 +6988,7 @@
  let fishopediaRegion = 'All';
  let fishopediaFilter = 'all';
  let fishopediaArtMode = Object.create(null);
+ let charterPreviewSeason = null;
 
  function stopFishLoop() {
  if (fishRafId !== null) {
@@ -6930,6 +7000,7 @@
  function closeFishingDock() {
  stopFishLoop();
  fishSession = null;
+ charterPreviewSeason = null;
  closeModal('modal-fishing');
  renderGame();
  }
@@ -7003,6 +7074,7 @@
  if (!state || state.age < 6 || state.prisonYears > 0) return;
  stopFishLoop();
  fishSession = null;
+ charterPreviewSeason = null;
  renderFishingModal();
  openModal('modal-fishing', false);
  }
@@ -7211,10 +7283,121 @@
  renderFishingModal();
  }
 
+ function selectCharterSeason(seasonId) {
+ charterPreviewSeason = (charterPreviewSeason === seasonId) ? null : seasonId;
+ const scrollEl = document.getElementById('fish-modal-scroll');
+ const savedScroll = scrollEl ? scrollEl.scrollTop : 0;
+ if (document.getElementById('modal-fishing') && document.getElementById('modal-fishing').classList.contains('open')) {
+ renderFishingModal();
+ const nextScroll = document.getElementById('fish-modal-scroll');
+ if (nextScroll) nextScroll.scrollTop = savedScroll;
+ }
+ if (activeTab === 'living' && livingSub === 'dock') renderGame();
+ }
+
+ function isSpeciesCaught(sp, book, eraBook) {
+ return Boolean(sp && (sp.isEraFish ? eraBook[sp.id] : book[sp.id]));
+ }
+
+ function renderFishForecastPills(list, book, eraBook) {
+ if (!Array.isArray(list) || !list.length) return '';
+ const sorted = list.slice().sort((a, b) => (isSpeciesCaught(a, book, eraBook) ? 1 : 0) - (isSpeciesCaught(b, book, eraBook) ? 1 : 0));
+ return `<div class="fish-pill-list">${sorted.map(sp => {
+ const caught = isSpeciesCaught(sp, book, eraBook);
+ return caught
+ ? `<span class="fish-pill caught">✓ ${escapeHtml(sp.name)}</span>`
+ : `<span class="fish-pill uncaught">✨ ${escapeHtml(sp.name)}</span>`;
+ }).join('')}</div>`;
+ }
+
+ function getSeasonFishBreakdown(region, seasonId, book, eraBook) {
+ const eraId = getEraId(state);
+ const regFish = FISH_SPECIES.filter(f => f[2] === region).map(f => FISH_MAP[f[0]]);
+ const eraFish = eraId !== 'modern'
+ ? ERA_FISH_SPECIES.filter(f => f[14] === eraId && f[2] === region).map(f => ERA_FISH_MAP[f[0]])
+ : [];
+ const wxList = getRegionWeather(region);
+ const wxSet = new Set(wxList.map(ev => ev.type));
+
+ const apexAll = regFish.filter(f => f.weatherReq && f.seasonReq && f.seasonReq === seasonId);
+ const apexActive = apexAll.filter(f => wxSet.has(f.weatherReq));
+ const seasonOnly = regFish.filter(f => !f.weatherReq && f.seasonReq === seasonId);
+ const wxActive = regFish.filter(f => f.weatherReq && !f.seasonReq && wxSet.has(f.weatherReq));
+ const peaks = regFish.filter(f => !f.weatherReq && !f.seasonReq && f.peaks.includes(seasonId));
+ const yearRoundOther = regFish.filter(f => !f.weatherReq && !f.seasonReq && !f.peaks.includes(seasonId));
+
+ // Count unique uncaught featured species available in this season (Season-Only + Peaks + Active Apex + Active Weather + Era Fish)
+ const featured = apexActive.concat(wxActive, eraFish, seasonOnly, peaks);
+ const uncaughtFeatured = featured.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+ const uncaughtSeasonExcl = seasonOnly.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+
+ return {
+ regFish, eraFish, wxList, wxSet,
+ apexAll, apexActive, seasonOnly, wxActive, peaks, yearRoundOther,
+ uncaughtFeatured, uncaughtSeasonExcl
+ };
+ }
+
  function renderCharterBoxHtml(compact) {
  const target = getCharterTargetWaters();
  const maxAp = getMaxAp(state);
- const disabledAttr = state.ap < 1 ? 'disabled' : '';
+ const book = getFishopedia();
+ const eraBook = getEraFish();
+ const eraPack = getEraPack(state);
+ const selSeason = charterPreviewSeason ? (SEASONS.find(s => s.id === charterPreviewSeason) || null) : null;
+
+ const seasonBtns = SEASONS.map(s => {
+ const br = getSeasonFishBreakdown(target.region, s.id, book, eraBook);
+ const isSel = charterPreviewSeason === s.id;
+ const badgeHtml = br.uncaughtFeatured > 0
+ ? `<span class="badge badge-gold" style="padding:1px 6px;font-size:0.68rem;">${br.uncaughtFeatured} new</span>`
+ : `<span class="muted" style="font-size:0.68rem;">✓</span>`;
+ return `<button type="button" class="btn btn-sm charter-season-btn ${isSel ? 'active' : ''} ${br.uncaughtFeatured > 0 ? 'has-new' : ''}" onclick="selectCharterSeason('${s.id}')">
+ <span>${s.icon} ${s.name}</span>
+ ${badgeHtml}
+ </button>`;
+ }).join('');
+
+ let previewHtml = '';
+ if (selSeason) {
+ const br = getSeasonFishBreakdown(target.region, selSeason.id, book, eraBook);
+ const wxIcon = br.wxList.length ? br.wxList[0].icon : '';
+ const apexLines = br.apexAll.map(sp => {
+ const caught = isSpeciesCaught(sp, book, eraBook);
+ const wxMeta = WEATHER_MAP[sp.weatherReq];
+ const activeNow = br.wxSet.has(sp.weatherReq);
+ const pill = caught ? `<span class="fish-pill caught">✓ ${escapeHtml(sp.name)}</span>` : `<span class="fish-pill uncaught">✨ ${escapeHtml(sp.name)}</span>`;
+ return `<div class="small" style="margin-bottom:5px;">
+ <strong style="color:${activeNow ? '#fcd34d' : 'var(--muted)'};">⚡ Apex (${activeNow ? 'ACTIVE NOW!' : 'Needs ' + (wxMeta ? wxMeta.icon + ' ' + wxMeta.name.split(' ')[0] : 'Weather')}):</strong>
+ <div class="fish-pill-list">${pill}</div>
+ </div>`;
+ }).join('');
+
+ const uncSeasonCnt = br.seasonOnly.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+ const uncPeakCnt = br.peaks.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+ const uncWxCnt = br.wxActive.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+ const uncEraCnt = br.eraFish.filter(sp => !isSpeciesCaught(sp, book, eraBook)).length;
+
+ previewHtml = `
+ <div class="charter-preview-box">
+ <div class="row" style="margin-bottom:6px;">
+ <strong class="small" style="color:var(--accent);">${selSeason.icon} ${selSeason.name} Forecast — ${target.region}</strong>
+ <span class="badge ${br.uncaughtFeatured > 0 ? 'badge-gold' : 'badge-good'}">${br.uncaughtFeatured > 0 ? '✨ ' + br.uncaughtFeatured + ' Uncaught' : '✅ All Featured Caught'}</span>
+ </div>
+ ${apexLines}
+ ${br.wxActive.length ? `<div class="small" style="margin-bottom:5px;"><strong style="color:#fca5a5;">${wxIcon} Active Weather-Exclusive (${uncWxCnt > 0 ? uncWxCnt + ' new' : 'all caught'}):</strong>${renderFishForecastPills(br.wxActive, book, eraBook)}</div>` : ''}
+ ${br.eraFish.length ? `<div class="small" style="margin-bottom:5px;"><strong style="color:#fcd34d;">${eraPack.icon} ${eraPack.shortName} Era Exclusive (${uncEraCnt > 0 ? uncEraCnt + ' new' : 'all caught'}):</strong>${renderFishForecastPills(br.eraFish, book, eraBook)}</div>` : ''}
+ ${br.seasonOnly.length ? `<div class="small" style="margin-bottom:5px;"><strong style="color:var(--good);">${selSeason.icon} ${selSeason.name}-Only Exclusives (${uncSeasonCnt > 0 ? uncSeasonCnt + ' new' : 'all caught'}):</strong>${renderFishForecastPills(br.seasonOnly, book, eraBook)}</div>` : ''}
+ <div class="small" style="margin-bottom:8px;">
+ <strong>${selSeason.icon} Year-Round Peaks (${uncPeakCnt > 0 ? uncPeakCnt + ' new' : 'all caught'}):</strong>
+ ${renderFishForecastPills(br.peaks, book, eraBook)}
+ </div>
+ <button type="button" class="btn btn-gold btn-sm" style="width:100%;padding:9px 12px;" ${state.ap < 1 ? 'disabled' : ''} onclick="bookSeasonalCasts('${selSeason.id}')">
+ ${state.ap < 1 ? '⚡ Need 1 AP to Book Trip' : `🎯 Book +2 ${selSeason.icon} ${selSeason.name} Casts in ${target.region} (1 AP • -4 Stress)`}
+ </button>
+ </div>`;
+ }
+
  return `
  <div class="card-sub" style="margin-top:${compact ? '10px' : '0'};margin-bottom:${compact ? '0' : '9px'};text-align:left;border-color:rgba(56,189,248,0.4);">
  <div class="row" style="margin-bottom:4px;">
@@ -7222,11 +7405,10 @@
  <span class="badge">⚡ ${state.ap}/${maxAp} AP</span>
  </div>
  <div class="muted small" style="margin-bottom:7px;">
- Pick any season for 2 targeted casts in <strong>${target.isExcursion ? '✈️ Excursion: ' + target.region + ' (' + target.countryName + ')' : target.region + ' (' + target.countryName + ')'}</strong> (-4 Stress).
+ Tap a season (<strong>0 AP</strong>) to preview available fish in <strong>${target.isExcursion ? '✈️ Excursion: ' + target.region + ' (' + target.countryName + ')' : target.region + ' (' + target.countryName + ')'}</strong> before booking.
  </div>
- <div class="grid-2">
- ${SEASONS.map(s => `<button type="button" class="btn btn-sm" ${disabledAttr} onclick="bookSeasonalCasts('${s.id}')">${s.icon} ${s.name} (+2 • 1 AP)</button>`).join('')}
- </div>
+ <div class="grid-2">${seasonBtns}</div>
+ ${previewHtml}
  </div>`;
  }
 
@@ -7239,22 +7421,16 @@
  const tListM = getTackleTiers(state); const tInfo = tListM[state.fishing.tackleTier] || tListM[0];
  const book = getFishopedia();
  const eraBookM = getEraFish();
- const eraIdM = getEraId(state);
  const eraPackM = getEraPack(state);
- const activeEraFishM = eraIdM !== 'modern'
- ? ERA_FISH_SPECIES.filter(f => f[14] === eraIdM && f[2] === waters.region).map(f => ERA_FISH_MAP[f[0]])
- : [];
- const regFish = FISH_SPECIES.filter(f => f[2] === waters.region).map(f => FISH_MAP[f[0]]);
- const regCaught = regFish.filter(f => Boolean(book[f.id])).length;
- const activeWxList = getRegionWeather(waters.region);
- const activeWxSet = new Set(activeWxList.map(ev => ev.type));
- const activeApexFish = regFish.filter(f => f.weatherReq && f.seasonReq && f.seasonReq === season.id && activeWxSet.has(f.weatherReq));
- const activeSeasonOnly = regFish.filter(f => !f.weatherReq && f.seasonReq === season.id);
- const activeWxFish = regFish.filter(f => f.weatherReq && !f.seasonReq && activeWxSet.has(f.weatherReq));
- const peakNames = regFish.filter(f => !f.weatherReq && !f.seasonReq && f.peaks.includes(season.id)).map(f => f.name);
+ const br = getSeasonFishBreakdown(waters.region, season.id, book, eraBookM);
+ const regCaught = br.regFish.filter(f => Boolean(book[f.id])).length;
 
- let bodyHtml = '';
+ let scrollCls = 'fish-modal-scroll';
+ let mainHtml = '';
+ let dockHtml = '';
+
  if (fishSession && fishSession.phase === 'meter') {
+ scrollCls += ' centered';
  const rm = FISH_RARITY_META[fishSession.species.rarity] || FISH_RARITY_META.Common;
  const zX = ((fishSession.zoneStart / 100) * 284 + 8).toFixed(1);
  const zW = ((fishSession.zoneW / 100) * 284).toFixed(1);
@@ -7266,15 +7442,15 @@
  const biteLabel = showShinyMeter
  ? `✨ SHINY ${fishSession.isApex ? '⚡ APEX' : fishSession.species.rarity.toUpperCase()} BITE!`
  : `${fishSession.isApex ? '⚡ APEX LEGENDARY BITE!' : fishSession.species.rarity + ' Bite!'}${!fishSession.isApex && fishSession.weatherEvent ? ' • ' + fishSession.weatherEvent.icon + ' Weather' : (!fishSession.isApex && fishSession.isSeasonLocked ? ' • ' + season.icon + ' Season Exclusive' : (!fishSession.isApex && fishSession.inPeak ? ' • ' + season.icon + ' Peak' : ''))}`;
- bodyHtml = `
- <div class="fish-stage ${showShinyMeter ? 'shiny-stage' : ''}">
- <div class="row" style="margin-bottom:8px;">
+ mainHtml = `
+ <div class="fish-stage ${showShinyMeter ? 'shiny-stage' : ''}" style="margin-bottom:0;padding:18px 14px;">
+ <div class="row" style="margin-bottom:14px;">
  <span class="badge ${showShinyMeter ? 'badge-shiny' : rm.cls}">${biteLabel}</span>
  <span class="small muted">Line Slack: <strong>${fishSession.missesLeft}/2</strong></span>
  </div>
- <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px;">${pips}</div>
- <div class="fish-meter-wrap">
- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 46" style="width:100%;height:46px;display:block;">
+ <div class="row" style="justify-content:center;gap:12px;margin-bottom:14px;">${pips}</div>
+ <div class="fish-meter-wrap" style="margin:14px 0;">
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 46" style="width:100%;height:48px;display:block;">
  <rect x="8" y="12" width="284" height="22" rx="11" fill="#070c18" stroke="${showShinyMeter ? '#f59e0b' : '#263554'}" stroke-width="2"/>
  <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="${zoneColor}" opacity="${showShinyMeter ? '0.62' : '0.45'}"/>
  <rect x="${zX}" y="14" width="${zW}" height="18" rx="6" fill="none" stroke="${showShinyMeter ? '#fde68a' : zoneColor}" stroke-width="2"/>
@@ -7282,18 +7458,20 @@
  <circle id="fish-cursor-dot" cx="${curX}" cy="23" r="5" fill="${dotColor}" stroke="#f8fafc" stroke-width="1.5"/>
  </svg>
  </div>
- <div class="small" style="text-align:center;margin-bottom:10px;color:${showShinyMeter ? '#fde68a' : '#cbd5e1'};">${fishSession.feedback}</div>
- <button type="button" class="btn ${showShinyMeter ? 'btn-gold' : 'btn-primary'}" style="padding:15px;font-size:1.05rem;touch-action:manipulation;" onclick="tapFishingMeter()">🎣 STRIKE / REEL IN!</button>
+ <div class="small" style="text-align:center;color:${showShinyMeter ? '#fde68a' : '#cbd5e1'};min-height:36px;display:flex;align-items:center;justify-content:center;">${fishSession.feedback}</div>
  </div>`;
+ dockHtml = `
+ <button type="button" class="btn fish-primary-btn ${showShinyMeter ? 'btn-gold' : 'btn-primary'}" onclick="tapFishingMeter()">🎣 STRIKE / REEL IN!</button>`;
  } else if (fishSession && fishSession.phase === 'caught') {
+ scrollCls += ' centered';
  const sp = fishSession.species;
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
  const kg = (fishSession.weightLb * 0.4536).toFixed(1);
  const isSh = Boolean(fishSession.isShiny);
  const relStress = isSh ? Math.round(rm.stressDrop * 1.5) : rm.stressDrop;
  const relHappy = isSh ? Math.round(rm.happyGain * 1.5) : rm.happyGain;
- bodyHtml = `
- <div class="fish-stage ${isSh ? 'shiny-stage' : ''}" style="text-align:center;">
+ mainHtml = `
+ <div class="fish-stage ${isSh ? 'shiny-stage' : ''}" style="text-align:center;margin-bottom:0;">
  <div class="row-wrap" style="justify-content:center;margin-bottom:8px;">
  ${isSh ? '<span class="badge badge-shiny">✨ SHINY!</span>' : ''}
  <span class="badge ${rm.cls}">${sp.rarity}</span>
@@ -7310,66 +7488,86 @@
  <h3 style="margin-bottom:3px;">${isSh ? '✨ Shiny ' : ''}${sp.name}</h3>
  <div class="small muted" style="margin-bottom:10px;">Weight: <strong style="color:var(--text);">${fishSession.weightLb} lb</strong> (${kg} kg) • Caught in ${fishSession.countryName}</div>
  ${renderChoiceStatusBar(['vitals', 'cash'])}
+ </div>`;
+ dockHtml = `
  <div class="grid-2">
- <button type="button" class="btn btn-gold" onclick="resolveFishCatch('sell')">💰 Keep &amp; Sell (${isSh ? '3× • ' : ''}+${money(fishSession.saleVal)})</button>
- <button type="button" class="btn btn-good" onclick="resolveFishCatch('release')">🌊 Release (-${relStress} Stress, +${relHappy} Happy)</button>
- </div>
+ <button type="button" class="btn btn-gold fish-primary-btn" style="font-size:0.86rem;" onclick="resolveFishCatch('sell')">💰 Keep &amp; Sell (${isSh ? '3× • ' : ''}+${money(fishSession.saleVal)})</button>
+ <button type="button" class="btn btn-good fish-primary-btn" style="font-size:0.86rem;" onclick="resolveFishCatch('release')">🌊 Release (-${relStress} Stress, +${relHappy} Happy)</button>
  </div>`;
  } else if (fishSession && fishSession.phase === 'escaped') {
  const rm = FISH_RARITY_META[fishSession.species.rarity] || FISH_RARITY_META.Common;
  const showShinyEscape = Boolean(fishSession.isShiny && fishSession.senseActive);
- bodyHtml = `
+ mainHtml = `
  <div class="fish-stage ${showShinyEscape ? 'shiny-stage' : ''}" style="text-align:center;">
  <div class="badge ${showShinyEscape ? 'badge-shiny' : rm.cls}" style="margin-bottom:6px;">${showShinyEscape ? '✨ Shiny ' : ''}${fishSession.species.rarity} Bite Lost</div>
  <h3 style="margin-bottom:6px;">💦 ${showShinyEscape ? 'A Shimmering Shiny Got Away!' : 'The Fish Got Away!'}</h3>
- <p class="muted small" style="margin-bottom:12px;">Your line snapped before you could land 3 clean strikes. Upgrade your Tackle Tier to widen the sweet spot.</p>
- <button type="button" class="btn btn-primary" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast Again (${waters.seasonObj.icon} ${waters.seasonObj.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast Again (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Again (${waters.castsLeft} left • 0 AP)`)) : '⏳ Out of Free Casts'}</button>
- ${waters.castsLeft <= 0 || state.ap >= 1 ? renderCharterBoxHtml(true) : ''}
- </div>`;
+ <p class="muted small" style="margin:0;">Your line snapped before you could land 3 clean strikes. Upgrade your Tackle Tier to widen the sweet spot.</p>
+ </div>
+ ${waters.castsLeft <= 0 || state.ap >= 1 ? renderCharterBoxHtml(true) : ''}`;
+ dockHtml = `
+ <button type="button" class="btn btn-primary fish-primary-btn" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast Again (${waters.seasonObj.icon} ${waters.seasonObj.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast Again (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Again (${waters.castsLeft} left • 0 AP)`)) : '⏳ Out of Casts — Preview & Book Above (1 AP)'}</button>`;
  } else {
  const nextTackle = state.fishing.tackleTier < 3 ? tListM[state.fishing.tackleTier + 1] : null;
  const nextPrice = nextTackle ? getTacklePrice(nextTackle.tier, c) : 0;
- bodyHtml = `
+ const uncApex = br.apexActive.filter(sp => !isSpeciesCaught(sp, book, eraBookM)).length;
+ const uncWx = br.wxActive.filter(sp => !isSpeciesCaught(sp, book, eraBookM)).length;
+ const uncEra = br.eraFish.filter(sp => !isSpeciesCaught(sp, book, eraBookM)).length;
+ const uncSeason = br.seasonOnly.filter(sp => !isSpeciesCaught(sp, book, eraBookM)).length;
+ const uncPeaks = br.peaks.filter(sp => !isSpeciesCaught(sp, book, eraBookM)).length;
+
+ mainHtml = `
  <div class="fish-stage">
- <div class="row" style="margin-bottom:6px;">
- <strong>${waters.isExcursion ? '✈️ Excursion: ' : '📍 '}${waters.region} Waters (${waters.countryName})</strong>
- <span class="badge ${season.badgeCls}">${waters.isCharter ? '🎯 ' + season.label + ' Charter' : season.label}</span>
- </div>
  ${waters.isCharter ? `<div class="badge badge-violet" style="margin-bottom:6px;">🎯 Seasonal Charter Active: ${season.icon} ${season.name} (${waters.castsLeft} queued cast${waters.castsLeft === 1 ? '' : 's'})</div>` : (waters.isExcursion ? `<div class="badge badge-gold" style="margin-bottom:6px;">🌴 Vacation Excursion (${waters.landmarkName}) • ${waters.castsLeft} Bonus Cast${waters.castsLeft === 1 ? '' : 's'} Left</div>` : '')}
- <div class="small muted" style="margin-bottom:8px;">
- Tackle: <strong style="color:var(--text);">${tInfo.icon} ${tInfo.name}</strong> • Region Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆' : ''}</strong> • Total Casts: <strong>${waters.totalCasts}</strong>${state.fishing.castsLeft > 0 && waters.isCharter ? ` (${state.fishing.castsLeft} free home)` : ''}
+ <div class="row" style="margin-bottom:6px;">
+ <span class="small muted">Uncaught species highlighted in <strong style="color:#fde68a;">✨ gold</strong></span>
+ <span class="badge ${br.uncaughtFeatured > 0 ? 'badge-gold' : 'badge-good'}">${br.uncaughtFeatured > 0 ? '✨ ' + br.uncaughtFeatured + ' New Here' : '✅ Season Complete'}</span>
  </div>
- ${activeApexFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fcd34d;"><strong>⚡ APEX WINDOW OPEN:</strong> ${activeApexFish.map(f => f.name).join(', ')} (${season.icon} ${season.name} + ${activeWxList[0].icon} Weather • 6× surge!)</div>` : ''}
- ${activeWxFish.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--bad);color:#fca5a5;"><strong>${activeWxList[0].icon} Weather-Exclusive Bites Active:</strong> ${activeWxFish.map(f => f.name).join(', ')} (3.8× odds)</div>` : ''}
- ${activeEraFishM.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fcd34d;"><strong>${eraPackM.icon} ${eraPackM.shortName} Era Exclusive in ${waters.region}:</strong> ${activeEraFishM.map(f => eraBookM[f.id] ? (f.name + ' ✅') : f.name).join(', ')} (2.8× Era bite surge!)</div>` : ''}
- ${activeSeasonOnly.length ? `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--good);"><strong>${season.icon} ${season.name}-Only Exclusives In Season Now:</strong> ${activeSeasonOnly.map(f => f.name).join(', ')}</div>` : ''}
- <div class="card-sub small" style="margin-bottom:10px;">
- <strong>${season.icon} Year-Round Peaks (${season.name}):</strong> ${peakNames.join(', ')}
+ ${br.apexActive.length ? `<div class="card-sub small" style="margin-bottom:7px;border-color:var(--gold);color:#fcd34d;"><strong>⚡ APEX WINDOW OPEN (${season.icon} + ${br.wxList[0].icon} • 6× surge!)${uncApex > 0 ? ' • ✨ UNCAUGHT' : ' • ✅ Caught'}</strong>${renderFishForecastPills(br.apexActive, book, eraBookM)}</div>` : ''}
+ ${br.wxActive.length ? `<div class="card-sub small" style="margin-bottom:7px;border-color:var(--bad);color:#fca5a5;"><strong>${br.wxList[0].icon} Weather-Exclusive Active (3.8× odds • ${uncWx > 0 ? uncWx + ' uncaught' : 'all caught'})</strong>${renderFishForecastPills(br.wxActive, book, eraBookM)}</div>` : ''}
+ ${br.eraFish.length ? `<div class="card-sub small" style="margin-bottom:7px;border-color:var(--gold);color:#fcd34d;"><strong>${eraPackM.icon} ${eraPackM.shortName} Era Exclusive in ${waters.region} (2.8× surge • ${uncEra > 0 ? uncEra + ' uncaught' : 'all caught'})</strong>${renderFishForecastPills(br.eraFish, book, eraBookM)}</div>` : ''}
+ ${br.seasonOnly.length ? `<div class="card-sub small" style="margin-bottom:7px;border-color:var(--good);"><strong>${season.icon} ${season.name}-Only Exclusives (${uncSeason > 0 ? '<span style="color:#fde68a;">' + uncSeason + ' uncaught</span>' : 'all caught'})</strong>${renderFishForecastPills(br.seasonOnly, book, eraBookM)}</div>` : ''}
+ <div class="card-sub small" style="margin-bottom:0;">
+ <strong>${season.icon} Year-Round Peaks (${season.name} • ${uncPeaks > 0 ? '<span style="color:#fde68a;">' + uncPeaks + ' uncaught</span>' : 'all caught'})</strong>
+ ${renderFishForecastPills(br.peaks, book, eraBookM)}
  </div>
- <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.96rem;" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
- ${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast in ${waters.region} (${season.icon} ${season.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft} left • 0 AP)`)) : '⏳ Out of Free Casts — Book +2 Below (1 AP) or Age Up'}
- </button>
  </div>
  ${renderCharterBoxHtml(false)}
  ${nextTackle ? `
- <div class="card-sub row">
+ <div class="card-sub row" style="margin-bottom:0;">
  <div>
  <strong>${nextTackle.icon} Upgrade: ${nextTackle.name}</strong>
  <div class="muted small">${nextTackle.desc}</div>
  </div>
  <button type="button" class="btn btn-sm btn-gold" ${state.cash < nextPrice ? 'disabled' : ''} onclick="buyTackleTier(${nextTackle.tier})">${money(nextPrice)} (0 AP)</button>
- </div>` : `<div class="card-sub small" style="border-color:var(--gold);color:#fcd34d;">${tListM[3].icon} Max Tackle Equipped: ${tListM[3].name} (+12% sweet spot, 3.2× Rare+ odds${getTotalUniqueShinyCount() > 0 ? ', ✨ 1/350 Shiny odds' : ''})!</div>`}`;
+ </div>` : `<div class="card-sub small" style="margin-bottom:0;border-color:var(--gold);color:#fcd34d;">${tListM[3].icon} Max Tackle Equipped: ${tListM[3].name} (+12% sweet spot, 3.2× Rare+ odds${getTotalUniqueShinyCount() > 0 ? ', ✨ 1/350 Shiny odds' : ''})!</div>`}`;
+ dockHtml = `
+ <button type="button" class="btn btn-primary fish-primary-btn" ${waters.castsLeft <= 0 ? 'disabled' : ''} onclick="startFishingCast()">
+ ${waters.castsLeft > 0 ? (waters.isCharter ? `🎣 Cast in ${waters.region} (${season.icon} ${season.name} Charter • ${waters.castsLeft} left)` : (waters.isExcursion ? `🎣 Cast in ${waters.region} (${waters.castsLeft} Excursion left • 0 AP)` : `🎣 Cast Line (${state.fishing.castsLeft} left • 0 AP)`)) : '⏳ Out of Free Casts — Preview & Book Above (1 AP)'}
+ </button>`;
  }
 
  box.innerHTML = `
- <div class="row" style="margin-bottom:10px;">
+ <div class="fish-modal-hdr">
+ <div class="row" style="margin-bottom:6px;">
  <h3 style="margin:0;">🎣 Global Fishing Dock</h3>
  <div class="row-wrap">
  <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 ${Object.keys(book).length}/180</button>
  <button type="button" class="btn btn-sm" onclick="closeFishingDock()">Close</button>
  </div>
  </div>
- ${bodyHtml}`;
+ <div class="row" style="margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--border);">
+ <div class="small muted" style="min-width:0;flex:1;">
+ <strong style="color:var(--text);">${waters.isExcursion ? '✈️ ' : '📍 '}${waters.region}</strong> • ${tInfo.icon} ${tInfo.name} • Log <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆' : ''}</strong> • Casts <strong>${waters.totalCasts}</strong>
+ </div>
+ <span class="badge ${season.badgeCls}">${waters.isCharter ? '🎯 ' + season.label : season.label}</span>
+ </div>
+ </div>
+ <div id="fish-modal-scroll" class="${scrollCls}">
+ ${mainHtml}
+ </div>
+ <div class="fish-action-dock">
+ ${dockHtml}
+ </div>`;
  }
 
  function renderFishingDockSub() {
@@ -7411,6 +7609,13 @@
  }).join('');
 
  const locWxSet = new Set(getRegionWeather(c.region).map(ev => ev.type));
+ const uncaughtActiveNow = forecastFish.filter(sp => {
+ if (isSpeciesCaught(sp, book, eraBookS)) return false;
+ const wxOk = !sp.weatherReq || locWxSet.has(sp.weatherReq);
+ const szOk = !sp.seasonReq || sp.seasonReq === season.id;
+ return wxOk && szOk && (sp.isEraFish || sp.seasonReq || sp.weatherReq || sp.peaks.includes(season.id));
+ }).length;
+
  const forecastHtml = forecastFish.map(sp => {
  const rec = sp.isEraFish ? eraBookS[sp.id] : book[sp.id];
  const rm = FISH_RARITY_META[sp.rarity] || FISH_RARITY_META.Common;
@@ -7422,6 +7627,8 @@
  const wxActive = Boolean(sp.weatherReq && locWxSet.has(sp.weatherReq));
  const szActive = Boolean(sp.seasonReq && sp.seasonReq === season.id);
  const apexActive = isApex && wxActive && szActive;
+ const availNow = (!sp.weatherReq || wxActive) && (!sp.seasonReq || szActive);
+ const highlightUncaught = !rec && availNow && (sp.isEraFish || apexActive || wxActive || szActive || isPeak);
 
  let condBadges = '';
  if (sp.isEraFish) {
@@ -7435,7 +7642,10 @@
  } else {
  condBadges = isPeak ? `<span class="badge ${season.badgeCls}">${season.icon} Peak</span>` : `<span class="muted small">${peakIcons}</span>`;
  }
- const borderStyle = (sp.isEraFish || apexActive) ? 'border-color:var(--gold);' : (wxActive ? 'border-color:var(--bad);' : (szActive ? 'border-color:var(--good);' : ''));
+ const statusBadge = !rec
+ ? `<span class="badge ${highlightUncaught ? 'badge-gold' : 'badge-warn'}">✨ Uncaught</span>`
+ : '<span class="badge badge-good" style="opacity:0.78;">✓ Caught</span>';
+ const borderStyle = highlightUncaught ? '' : ((sp.isEraFish || apexActive) ? 'border-color:var(--gold);' : (wxActive ? 'border-color:var(--bad);' : (szActive ? 'border-color:var(--good);' : '')));
  const subHint = rec
  ? `PB: ${rec.bestLb} lb (${rec.country})`
  : (sp.isEraFish
@@ -7448,11 +7658,12 @@
  ? `Season-Exclusive • Only bites during ${szMeta.icon} ${szMeta.name}`
  : `Year-Round • Peaks: ${sp.peaks.map(p => p[0].toUpperCase() + p.slice(1)).join(', ')}`))));
 
- return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;${borderStyle}">
+ return `<div class="card-sub row ${highlightUncaught ? 'fish-row-uncaught' : ''}" style="justify-content:flex-start;gap:10px;${borderStyle}${rec ? 'opacity:0.78;' : ''}">
  <div class="fish-card-art" style="width:74px;height:44px;flex-shrink:0;">${renderFishSVG(sp, 64, 34, !rec)}</div>
  <div style="min-width:0;flex:1;">
  <div class="row-wrap">
- <strong>${rec ? sp.name : '???'}</strong>
+ <strong style="${!rec ? 'color:#fde68a;' : ''}">${rec ? sp.name : '???'}</strong>
+ ${statusBadge}
  <span class="badge ${rm.cls}">${sp.rarity}</span>
  ${condBadges}
  </div>
@@ -7470,10 +7681,11 @@
  <p class="muted small" style="margin-bottom:9px;">
  0 AP mini-game • <strong>${state.fishing.castsLeft}/4</strong> casts remaining this year • Equipped: <strong>${tInfo.icon} ${tInfo.name}</strong> • ${c.region} Log: <strong>${regCaught}/30${regCaught >= 30 ? ' 🏆 Master Angler!' : ''}</strong>
  </p>
- <div class="grid-2">
+ <div class="grid-2" style="margin-bottom:10px;">
  <button type="button" class="btn btn-primary" ${getActiveFishingWaters().castsLeft <= 0 && state.ap < 1 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isCharter ? `🎯 Cast ${getActiveFishingWaters().seasonObj.icon} ${getActiveFishingWaters().seasonObj.name} (${getActiveFishingWaters().castsLeft})` : (getActiveFishingWaters().castsLeft > 0 ? (getActiveFishingWaters().isExcursion ? `✈️ Cast in ${getActiveFishingWaters().region} (${getActiveFishingWaters().castsLeft} Bonus)` : '🎣 Open Dock &amp; Cast (0 AP)') : '🎯 Book +2 Casts (1 AP)')}</button>
  <button type="button" class="btn" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(book).length}/180)</button>
  </div>
+ ${renderCharterBoxHtml(false)}
  </div>
 
  <div class="card">
@@ -7482,12 +7694,14 @@
  </div>
 
  <div class="card">
- <h3>🌊 ${c.region} Species Forecast (${regCaught}/30${eraRegFish.length ? ` + ${eraRegCaught}/${eraRegFish.length} ${eraPackS.shortName}` : ''})</h3>
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">🌊 ${c.region} Species Forecast (${regCaught}/30${eraRegFish.length ? ` + ${eraRegCaught}/${eraRegFish.length} ${eraPackS.shortName}` : ''})</h3>
+ ${uncaughtActiveNow > 0 ? `<span class="badge badge-gold">✨ ${uncaughtActiveNow} Uncaught Active</span>` : '<span class="badge badge-good">✅ Season Caught</span>'}
+ </div>
  ${forecastHtml}
  ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Seasonal Fisheries</summary><p>${CONTEXT_NOTES.fishing_global}</p></details>` : ''}
  </div>`;
  }
-
  function openFishopediaModal(regionFilter) {
  if (regionFilter) fishopediaRegion = regionFilter;
  else if (state && state.country && fishopediaRegion === 'All') fishopediaRegion = 'All';
@@ -11137,6 +11351,7 @@
  stopFishLoop();
  stopRaceLoop();
  fishSession = null;
+ charterPreviewSeason = null;
  raceSession = null;
  raceCardCache = null;
  dateSession = null;
@@ -17041,9 +17256,12 @@
  }
 
  // 6. Family aging (Parents, Royal Ascension, Partner, Kids & Co-Parents)
+ const _famAbroad = state.country !== state.birthCountry;
  state.parents.forEach(p => {
  if (p.alive) {
  p.age += 1;
+ if (inPrison) p.bond = Math.max(0, p.bond - 4);
+ else if (state.age >= 13) p.bond = Math.max(0, p.bond - ((_famAbroad ? 3 : 2) + (p.needsCare ? 3 : 0)));
  if (p.age >= 72 && !p.needsCare && Math.random() < 0.22) p.needsCare = true;
  if (p.age > 68 && Math.random() < (p.age - 65) * 0.03) {
  p.alive = false;
@@ -17064,8 +17282,11 @@
 
  if (state.partner) {
  state.partner.age += 1;
- if (inPrison) state.partner.bond = Math.max(0, state.partner.bond - 4);
- else if (state.stress > 75 || state.cash < -2000) state.partner.bond = Math.max(0, state.partner.bond - 3);
+ if (inPrison) state.partner.bond = Math.max(0, state.partner.bond - 5);
+ else {
+ const partnerDrift = 3 + ((state.stress > 75 || state.cash < -2000) ? 3 : 0);
+ state.partner.bond = Math.max(0, state.partner.bond - partnerDrift);
+ }
 
  if (state.partner.bond < 25 && Math.random() < 0.35) {
  const pname = state.partner.name;
@@ -17084,7 +17305,8 @@
 
  state.kids.forEach(k => {
  k.age += 1;
- if (inPrison) k.bond = Math.max(0, k.bond - 3);
+ if (inPrison) k.bond = Math.max(0, k.bond - 5);
+ else if (!k.estranged && k.age >= 3) k.bond = Math.max(0, k.bond - (k.age >= 18 ? 3 : 2));
  if (k.age >= 18 && k.bond < 35 && !k.estranged) { k.estranged = true; addJournal(`${k.name} became estranged due to low bond.`); }
  if (k.coParent) {
  if (state.partner && state.partner.name === k.coParent.name) { k.coParent.age = state.partner.age; k.coParent.alive = true; }
@@ -17100,7 +17322,8 @@
  (state.siblings || []).forEach(sb => {
  if (!sb.alive) return;
  sb.age += 1;
- if (inPrison) sb.bond = Math.max(0, sb.bond - 2);
+ if (inPrison) sb.bond = Math.max(0, sb.bond - 4);
+ else if (state.age >= 14) sb.bond = Math.max(0, sb.bond - (_famAbroad ? 3 : 2));
  if (sb.age > 72 && Math.random() < (sb.age - 70) * 0.024) {
  sb.alive = false;
  state.happy = Math.max(0, state.happy - 12);
@@ -17124,7 +17347,8 @@
  // Grandchildren aging & Living Heirs background progression (great-grandkids handled inside tickHeirLife)
  (state.grandkids || []).forEach(gk => {
  gk.age += 1;
- if (inPrison) gk.bond = Math.max(0, gk.bond - 2);
+ if (inPrison) gk.bond = Math.max(0, gk.bond - 4);
+ else gk.bond = Math.max(0, gk.bond - 2);
  tickHeirLife(gk, true, inPrison);
  });
 
@@ -17147,8 +17371,8 @@
  n.age += 1;
  if (n.role !== 'Rival') {
  const pandDrift = pandActive ? 4 : 0;
- if (state.age - n.lastContactAge >= 2 || inPrison) n.bond = Math.max(0, n.bond - ((isAbroad ? 8 : 5) + pandDrift));
- else if (pandActive && state.age - n.lastContactAge >= 1) n.bond = Math.max(0, n.bond - 3);
+ if (state.age - n.lastContactAge >= 2 || inPrison) n.bond = Math.max(0, n.bond - ((isAbroad ? 10 : 7) + pandDrift));
+ else if (state.age - n.lastContactAge >= 1) n.bond = Math.max(0, n.bond - ((isAbroad ? 5 : 3) + (pandActive ? 3 : 0)));
  if (n.bond >= 70) closeSocialCount += 1;
  if (n.bond >= 50) moderateSocialCount += 1;
  } else if (!inPrison && n.bond < 35 && Math.random() < 0.18) {
@@ -17167,7 +17391,9 @@
  state.pets.forEach(p => {
  const sp = PET_SPECIES.find(x => x.id === p.species) || PET_SPECIES[0];
  p.age += 1;
- if (inPrison || state.age - p.lastPlayAge >= 2) p.bond = Math.max(15, p.bond - (inPrison ? 7 : 5));
+ if (inPrison) p.bond = Math.max(10, p.bond - 9);
+ else if (state.age - p.lastPlayAge >= 2) p.bond = Math.max(10, p.bond - 7);
+ else if (state.age - p.lastPlayAge >= 1) p.bond = Math.max(10, p.bond - 3);
  if (p.age >= Math.floor(p.maxAge * 0.72)) p.health = Math.max(5, p.health - randInt(5, 11));
  if (!p.sick && Math.random() < (p.age >= Math.floor(p.maxAge * 0.65) ? 0.16 : 0.05)) {
  p.sick = true;
@@ -17253,10 +17479,12 @@
  if (!inPrison) { state.happy += hObj.happy; state.health += hObj.health; }
  else { state.happy -= 5; state.health -= 2; state.stress += 4; }
 
- state.happy -= (3 + Math.floor(Math.random() * 3));
+ state.happy -= (state.age < 14 ? (3 + Math.floor(Math.random() * 2)) : (5 + Math.floor(Math.random() * 3)));
  if (state.age >= 18 && !inPrison) {
+ if (!(state.retirement && state.retirement.retired)) state.stress += 2;
+ if (state.business) state.stress += 4;
  if (state.job) {
- state.careerExp += 1; state.stress += 4;
+ state.careerExp += 1; state.stress += 6;
  const jobAiCls = state.job.aiClass || (getCareerById(state.job.id, state) || {}).aiClass || 'neutral';
  const shielded = isAiProtected(state);
  if (aiWave) {
@@ -17313,7 +17541,7 @@
  const mil = state.military;
  mil.yearsServed += 1;
  mil.yearsLeft -= 1;
- state.stress += (mil.type === 'alt' ? 3 : 5);
+ state.stress += (mil.type === 'alt' ? 4 : 6);
  if (mil.type !== 'alt') {
  mil.promoProg = Math.min(100, mil.promoProg + 22);
  if (mil.promoProg >= 100 && mil.rankIdx < MIL_RANKS.length - 1) {
@@ -17372,7 +17600,7 @@
  }
  if (state.civic.office) {
  const off = state.civic.office;
- state.stress += 3;
+ state.stress += 4;
  off.termLeft -= 1;
  off.approval = Math.max(0, Math.min(100, off.approval + (hasUnrest ? -6 : (hasRecession ? -4 : randInt(-3, 2)))));
  if (off.approval < 20) {
@@ -17400,7 +17628,8 @@
 
  if (state.traits.includes('Ambitious')) state.stress += 2;
  if (state.traits.includes('Anxious')) state.stress += 4;
- if (state.stress > 70) { state.health -= 4; state.happy -= 5; }
+ if (state.stress > 70) { state.health -= 5; state.happy -= 6; }
+ else if (state.stress >= 55) { state.health -= 2; state.happy -= 2; }
  if (state.stress >= 80) {
  if (addCondition({ name: 'Burnout', type: 'acute', years: 3 })) addJournal(`Sustained high stress triggered Burnout (-1 Max AP until rested or treated).`, 'who_uhc');
  } else if (state.stress < 55) {
@@ -19853,6 +20082,7 @@
  stopFishLoop();
  stopRaceLoop();
  fishSession = null;
+ charterPreviewSeason = null;
  raceSession = null;
  raceCardCache = null;
  dateSession = null;
@@ -20799,7 +21029,7 @@
  runForOffice, doCivicReform, doCivicTownHall, resignOffice, doCivicRally, doCivicVolunteer, doPhilanthropy,
  meetSocialPerson, hangOutSocial, makePeaceRival, buyOutRival, dropSocial, doSocialMixer,
  bondParent, openDatingModal, closeDatingModal, setDatingPref, rerollDatingDeck, startInteractiveDate, pickDateVenue, pickDateChoice, addDateAsFriend, quickMatchPartner, datePartner, marryPartner, breakupPartner, tryConceive, tryIVF, adoptChild, bondKid, bondSibling, bondGrandkid, openHeirAdviceModal, giveHeirAdvice, setWillMode, setWillSoleHeir, setWillCharity, toggleWillBizPass, toggleDisasterIns, doDisasterRelief, doFamilyOuting,
- openFishingDock, closeFishingDock, buyTackleTier, bookSeasonalCasts, startFishingCast, tapFishingMeter, resolveFishCatch,
+ openFishingDock, closeFishingDock, buyTackleTier, selectCharterSeason, bookSeasonalCasts, startFishingCast, tapFishingMeter, resolveFishCatch,
  openFishopediaModal, setFishopediaRegion, setFishopediaFilter, toggleFishArt, openBucketModal, setBucketRegion, takeVacation, doFamePrPush, doBrandDeal, buyRental, renovateRental, payRentalPrincipal, sellRental,
  changeHousing, payPrincipal, runMarketResearch, buyHwWallet, tradeAsset,
  setEmigMode, filterEmigList, migrateTo, studyLanguage, recertifyCreds, naturalize, sendRemittance, returnHome,
