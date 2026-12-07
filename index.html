@@ -155,14 +155,6 @@
  }
  .sub-tab.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
 
- .ctx-details { margin-top: 7px; }
- .ctx-details summary { cursor: pointer; font-size: 0.78rem; font-weight: 700; color: var(--accent); list-style: none; user-select: none; }
- .ctx-details summary::-webkit-details-marker { display: none; }
- .ctx-details p {
- margin: 5px 0 0; padding: 8px 10px; border-radius: 8px;
- background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent);
- font-size: 0.8rem; color: #cbd5e1;
- }
  .journal-entry { border-left: 2px solid var(--border); padding-left: 10px; margin-bottom: 10px; }
 
  .modal-backdrop {
@@ -805,16 +797,6 @@
  <button type="button" class="btn" onclick="openModal('modal-backup')">💾 Backup / Restore</button>
  <button type="button" class="btn" onclick="openHelpModal()">❓ Help Guide (0 AP)</button>
  </div>
- </div>
-
- <div class="card">
- <div class="row">
- <strong class="small">🌍 Real-World Context Notes</strong>
- <button id="btn-toggle-context" type="button" class="btn btn-sm" onclick="toggleContextNotes()">ON</button>
- </div>
- <p class="muted small" style="margin:6px 0 0;">
- Displays collapsible factual WHO, World Bank &amp; WEF benchmarks inside life events, World tab, and journal logs.
- </p>
  </div>
 
  <div class="card">
@@ -1778,55 +1760,6 @@
 
  const ARCANE_CHALLENGE_IDS = ['arc_immortal_veil', 'arc_mythos_watcher', 'arc_masquerade_warden'];
 
- const CONTEXT_NOTES = {
- birth_t1: 'World Bank: Over 700 million people globally live in extreme poverty (<$2.15/day), where early healthcare and schooling access heavily shape lifetime earnings.',
- birth_t5: 'UN Data: Fewer than 15% of the world’s population is born into Tier 5 high-income economies with strong social safety nets and passport mobility.',
- elite_rich: 'UBS Global Wealth Report: Ultra-high-net-worth families (>$30M) represent under 0.004% of adults globally, yet family trusts and estate governance frequently impose strict behavioral covenants on heirs.',
- elite_royal: 'Constitutional & Executive Monarchies: Only 27 sovereign states maintain resident hereditary royal houses today, balancing privilege and sovereign grants against intense parliamentary and tabloid scrutiny.',
- housing: 'UN-Habitat: Housing affordability is a leading driver of global wealth gaps; home equity remains the primary middle-class asset.',
- divorce: 'OECD Family Database: Divorce commonly triggers a steep short-term net worth drop due to asset division—making prenuptial agreements standard among ultra-wealthy families.',
- markets: 'Historical Equity Data: Broad diversified index funds have averaged ~7–10% nominal annual returns over multi-decade horizons despite periodic recessions.',
- crypto: 'Self-Custody Principle: Hardware wallets remove centralized exchange counterparty risk—protecting holdings during exchange insolvencies.',
- crime: 'Collateral Consequences: Felony convictions create long-term barriers to licensed careers, leases, and legal visas, though elite legal counsel dramatically alters trial outcomes.',
- expunge: 'Empirical Legal Studies: Record expungement for non-violent offenses correlates with average wage gains exceeding 20% within two years.',
- fertility: 'Clinical Epidemiology: Natural fecundity peaks in the 20s and declines noticeably after age 35, while stress and chronic illness further lower conception odds.',
- ivf: 'Global ART Registry: IVF access and costs vary wildly—subsidized in parts of Europe and Israel, while often costing $15,000–$25,000+ per cycle in the US.',
- migration: 'IOM World Migration Report: Over 280 million people live outside their birth nation; Golden Visa residency-by-investment programs offer fast-track mobility to the ultra-wealthy.',
- undoc: 'Labor Economics: Undocumented migrants often face informal wages, exclusion from mortgages and formal insurance, and ongoing deportation risk.',
- remit: 'World Bank Remittance Prices: Global remittances exceed $650B/year. Traditional bank wires average ~6.4% in fees, digital apps ~4.6%, and crypto rails under 2%.',
- social: 'Harvard Study of Adult Development: Across 85+ years of tracking, warm social relationships are the single strongest predictor of late-life health and happiness.',
- networking: 'Labor Market Research: An estimated 50–70% of mid- and senior-level roles are filled through professional referrals and trusted weak-tie networks.',
- who_uhc: 'WHO Global Monitoring Report: Roughly 4.6 billion people lack full coverage of essential health services, and 2.1 billion face financial hardship from out-of-pocket medical costs.',
- med_debt: 'Health Policy Research: In employer-tied and out-of-pocket systems, a single uninsured hospitalization is a leading driver of personal medical debt and insolvency.',
- chronic: 'WHO NCD Fact Sheet: Noncommunicable chronic conditions (cardiovascular disease, diabetes, chronic respiratory illness) account for 74% of all deaths worldwide.',
- addiction: 'WHO & UNODC: Sustained psychological scrutiny and stress elevate coping dependence across all income brackets; structured rehab and peer support improve long-term recovery.',
- legacy: 'Intergenerational Mobility: Inherited wealth, royal lineage, surviving family support, and parental health shape outcomes across multiple generations.',
- world_tiers: 'World Bank Country Classifications: Roughly 30+ nations have transitioned income tiers since 1990 through rapid industrialization, institutional reform, or conversely prolonged sovereign crises.',
- world_shock: 'IMF & Global Risk Benchmarks: Regional inflation spikes, sovereign recessions, and civil unrest typically persist 2–4 years, reshaping local purchasing power, labor markets, and emigration flows.',
- asylum_unrest: 'UNHCR Global Trends: Active armed conflict, civil unrest, and severe institutional breakdown are the primary legal grounds elevating refugee and asylum recognition rates under the 1951 Convention.',
- pandemic: 'WHO & IMF Pandemic Studies: Major global pandemics occur roughly every 35–50 years, straining hospitals, triggering sharp Year-1 equity drawdowns followed by fiscal recovery, and halting cross-border visas.',
- ai_wave: 'WEF Future of Jobs & IMF AI Exposure: Automation waves disproportionately displace routine clerical and retail tasks while boosting demand for technical, clinical, and physical skilled trades—making reskilling and peer referrals key buffers.',
- conscription: 'Global Defense Data: Roughly 60 UN member states enforce active mandatory military service (including South Korea, Finland, Israel, Singapore, and Switzerland), with many high-income states offering civilian alternative service.',
- veterans: 'Veteran Transition Studies: Education grants (such as GI Bill models), healthcare coverage, and structured transition programs significantly improve post-service earnings and civic leadership while mitigating deployment stress.',
- civic_politics: 'World Bank Governance Indicators: Accountable local councils, mayors, and national legislators measurably improve institutional stability, infrastructure resilience, and long-term economic tier mobility.',
- activism: 'Civic Space Monitoring: Community organizing and volunteering build social trust everywhere, though public protest carries heightened legal and policing risks in low-stability regimes.',
- philanthropy: 'Global Philanthropy Index: Sustained charitable endowments and local relief grants strengthen community safety nets and elevate public standing across generations.',
- retirement: 'OECD Pensions at a Glance (2025): Normal retirement ages across high-income economies average 64–66 and are rising as populations age. Mandatory public pensions replace roughly 63% of net wages for full-career OECD workers—making private retirement savings essential.',
- vehicles: 'Global Mobility Benchmarks: Household transportation is typically the second-largest expense after housing; reliable vehicles ease commute strain, though depreciation and maintenance require ongoing budgeting.',
- pets: 'HABRI (2026) & Geriatric Health Studies: Over 90% of bonded pet owners report lower stress and reduced loneliness, with regular dog walking linked to modest physical activity gains—balanced against routine food and veterinary expenses.',
- extended_family: 'Demographic & Family Continuity Research: Multi-generational ties across siblings, adult children, and grandchildren provide measurable emotional resilience and social support throughout late adulthood.',
- estate_will: 'Estate & Wealth Transfer Studies: Clear succession planning (balancing equal inheritance, business continuity, and charitable bequests) prevents estate fragmentation while unequal wills frequently strain family bonds.',
- climate_shocks: 'WMO & UNDRR Climate Benchmarks: Extreme heatwaves, wildfires, severe droughts, cyclones, and flood surges are increasing in frequency and insured-loss severity, making property resilience and disaster coverage essential.',
- dating_dual: 'OECD Family & Household Economics: Dual-income married households enjoy significantly higher savings buffers and resilience against layoffs or inflation shocks, while shared values and communication remain key predictors of relationship stability.',
- rentals: 'Global Real Estate Benchmarks: Net residential rental yields typically trail gross yields by 1.5–2.2 percentage points after maintenance, property taxes, insurance, and periodic vacancy gaps—especially during regional recessions.',
- fame_media: 'Creator & Public Figure Economy: Organic renown from mastery, entrepreneurship, or civic leadership creates lucrative speaking and brand partnerships, paired with heightened public scrutiny and reputation volatility.',
- tourism_global: 'UN Tourism Barometer (2025–2026): International tourist arrivals surpassed 1.5 billion annually, though pandemics and regional instability swiftly disrupt air corridors and destination travel.',
- edu_loans: 'OECD Education at a Glance: Higher-education financing varies sharply worldwide—from near-zero tuition and low-interest public loans in Northern Europe to substantial private/federal borrowing in the US, where public-service forgiveness programs reward careers in healthcare, defense, and governance.',
- entrepreneurship: 'Global Entrepreneurship Monitor (GEM): Small and mid-sized enterprises generate over 50% of global employment, though survival rates depend heavily on capital buffers, macro cycles, and adapting to technological shifts.',
- family_business: 'Family Business Institute: Roughly two-thirds of businesses worldwide are family-owned; multi-generational enterprises often benefit from deep customer trust and long-term stewardship when succession is planned cleanly.',
- fishing_global: 'FAO SOFIA Report: Recreational and artisanal fisheries span every continent, with seasonal water temperatures, spawning runs, and migratory currents dictating peak activity from Amazonian floodplains to deep pelagic reefs.',
- challenge_mobility: 'World Bank (July 2026 FY27) & UNHCR (Nov 2026): While six economies climbed income classifications in 2026, 1 in 70 people globally (1.4%) are forcibly displaced—making cross-border legal mobility and long-term asset building one of the steepest climbs in the modern world.'
- };
 
  const HELP_TOPICS = [
  {cat:'Wave 15B: Family Heirlooms & Vault', title:'🏺 Family Vault, Curio Market & Provenance Jackpot (People → Dynasty)', body:'Store up to 8 portable Family Heirlooms in People → 🌳 Dynasty → 🏺 Vault (with a 0-AP shortcut in Living → Home & Auto). Browse the rotating yearly Curio Market (0 AP), gamble on discounted ❓ Unappraised Estate Curios (could be a Cheap Replica or a 6× Hidden Grail!), craft a signed Hobby Masterwork (1 AP at Hobby Skill 80+), score rare finds on Bucket List vacations, or loot hot Stolen Relics on Major Heists. Genuine items appreciate 4–6%/yr and jump 4.5× per Chronicle Mode Epoch Leap!'},
@@ -1884,7 +1817,7 @@
  {cat:'Wave 6A: Dynamic World', title:'Evolving Country Tiers & Regional Shocks', body:'All 195 nations gradually drift in stability (0-100) and can rise or fall in Economic Tier across decades and generations. Periodic 2-4 yr Regional Shocks (Inflation, Recession, Civil Unrest) alter costs, wages, and stability—and active Unrest/Crisis significantly boosts Asylum approval odds in Migration.'},
  {cat:'Wave 6A: Dynamic World', title:'Global Pandemics', body:'Under Realistic pace (~2-2.5%/yr, 2-3 yr duration, 15-yr cooldown), pandemics double acute illness odds (Wave 5B), freeze Legal Visas worldwide (Wave 3A), trigger a Year-1 market dip followed by a post-pandemic recovery (Wave 2A), and accelerate social circle drift (Wave 5A).'},
  {cat:'Wave 6A: Dynamic World', title:'Automation & AI Career Waves + Counterplay', body:'Occur every ~12-18 yrs (3-5 yr duration on Realistic). Routine tracks (Retail & Service, Operations Coordinator) face elevated layoff risk and wage drag; Resilient tracks (Software & Data, Clinical Specialist, Skilled Trades) earn hiring/wage boosts. Counterplay: 1 AP Upskill/Retrain in Career, or use a Wave 5A Network Referral (Bond 65+) to shield your job.'},
- {cat:'Wave 6A: Dynamic World', title:'Living → World Sub-Tab (0 AP)', body:'Inspect the live Global Era, calendar year, active Pandemic/AI status, your country’s live stability & tier trend, global regional shocks, and Real-World Context notes at zero AP cost.'},
+ {cat:'Wave 6A: Dynamic World', title:'Living → World Sub-Tab (0 AP)', body:'Inspect the live Global Era, calendar year, active Pandemic/AI status, your country’s live stability & tier trend, and global regional shocks at zero AP cost.'},
  {cat:'Elite Births (1% Standard)', title:'Mega-Rich Billionaire Heir (0.5%)', body:'Starts with a $25M-$75M Family Trust (4% dividends at 18+, $50k/yr ages 10-17), debt-free Private Estate ($4M-$12M), Concierge Healthcare (free care, 0 medical debt), and Trust Standing (0-100). Gilded Cage risks: +3 annual Stress; low parent bond, Coping Dependence, or scandals drain Standing. Hit 0 or a violent felony to be Disinherited. Actions: Board/Charity Gala ($15k, 1 AP), Private Jet Retreat ($25k, 1 AP), Buy Out Rival ($150k, 1 AP), Elite Defense Team ($250k in Trial), Golden Visa.'},
  {cat:'Elite Births (1% Standard)', title:'Born Royalty (0.5% — 27 Monarchies)', body:'Spawns in one of the 27 real-world resident monarchies with authentic House name and regional title (ascending to Monarch when reigning parent passes if Crown Approval >= 30). State-held Royal Palace ($0 rent), Royal Physicians (free care), Sovereign Stipend ($600k-$2.4M/yr at 18+, $40k ages 10-17), and Crown Approval (0-100). Risks: +4 annual Stress; neglect, crimes, or scandals drain Approval. Hit 0 or violent felony for Forced Abdication & Exile. Actions: Royal Gala/Tour (1 AP), Palace Retreat (1 AP), Diplomatic Shield, VIP Visa, Voluntary Abdication (0 AP).'},
  {cat:'Core & AP', title:'Action Points (4 Base AP), Seasons & Detail Popups', body:'Every healthy newborn starts at Age 0 with 4/4 AP (3 AP in prison). Only Health < 35 (-1), Stress > 85 or Burnout (-1), or the Anxious innate trait (-1) reduces Max AP (minimum 1 AP). Remaining AP cycles 🌸 Spring → ☀️ Summer → 🍂 Fall → ❄️ Winter. Tap your procedural aging portrait in the header (0 AP) to inspect/style it, or tap the Season/AP pills and any Trait, Healthcare, Condition, Elite, or World/Civic pill (ⓘ) for live numbers.'},
@@ -1910,7 +1843,6 @@
  let selectedMajor = 'cs';
  let emigMode = 'legal';
  let emigQuery = '';
- let showContext = window.Store.getChain(['wb_ctx_v6', 'wb_ctx_v5', 'wb_ctx_v4'], true);
  const EVENT_CADENCE_ORDER = ['calm', 'balanced', 'eventful'];
  const EVENT_CADENCE_CONFIG = {
  calm: { label:'Calm (50%)', odds:0.50, btnCls:'btn btn-sm btn-good', desc:'Quieter pacing (~50%/yr, ~38–42 events/life) for fast-forwarding multi-gen runs.' },
@@ -1927,7 +1859,6 @@
 
  // ==================== WAVE 12.0: CENTRALIZED STORE KEYS & ERA ENGINE GROUNDWORK ====================
  const STORE_KEYS = {
- ctx: ['wb_ctx_v6', 'wb_ctx_v5', 'wb_ctx_v4'],
  pace: ['wb_pace_v6'],
  evcad: ['wb_evcad_v10'],
  atlas: ['wb_atlas_v6', 'wb_atlas_v5', 'wb_atlas_v4'],
@@ -2443,9 +2374,6 @@
  function getEraVocab(s) {
  const id = getEraId(s);
  return ERA_VOCAB_DATA[id] || ERA_VOCAB_DATA.modern;
- }
- function showModernContext(s) {
- return Boolean(showContext && !isPreModernEra(s || state));
  }
 
 
@@ -8961,7 +8889,6 @@
  ${uncaughtActiveNow > 0 ? `<span class="badge badge-gold">✨ ${uncaughtActiveNow} Uncaught Active</span>` : '<span class="badge badge-good">✅ Season Caught</span>'}
  </div>
  ${forecastHtml}
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Seasonal Fisheries</summary><p>${CONTEXT_NOTES.fishing_global}</p></details>` : ''}
  </div>`;
  }
  function openFishopediaModal(regionFilter) {
@@ -11985,8 +11912,6 @@
  resBtn.style.display = 'none';
  }
  }
- const ctxBtn = document.getElementById('btn-toggle-context');
- if (ctxBtn) ctxBtn.textContent = showContext ? 'ON' : 'OFF';
 
  const eraBtn = document.getElementById('btn-toggle-era');
  const eraDesc = document.getElementById('era-desc');
@@ -12046,11 +11971,6 @@
  toast(arcaneModeEnabled ? '🔮 Supernatural / Arcane Mode ENABLED!' : '🌍 Arcane Mode OFF (Realistic)', arcaneModeEnabled ? 'gold' : 'good');
  }
 
- function toggleContextNotes() {
- showContext = !showContext;
- window.Store.set('wb_ctx_v6', showContext);
- refreshStartScreen();
- }
 
  function cycleWorldPace() {
  const idx = PACE_ORDER.indexOf(worldPace);
@@ -13715,7 +13635,6 @@
  ${curMajor
  ? `<div class="card-sub small" style="border-color:var(--accent2);"><strong>${curMajor.icon} ${ev.majorLabel}: ${curMajor.name}</strong><div class="muted small" style="margin-top:3px;">${curMajor.desc}</div></div>`
  : `<p class="muted small">${state.edu >= 2 ? 'General Studies (legacy save).' : `Select your ${ev.majorLabel} when enrolling in ${eduNames[2]}.`}</p>`}
- ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Tuition &amp; Student Loans</summary><p>${CONTEXT_NOTES.edu_loans}</p></details>` : ''}
  </div>
  ${enrollCard}
  ${loanCard}`;
@@ -13906,7 +13825,6 @@
  <button type="button" class="btn btn-sm btn-bad" onclick="closeBusiness()">🚪 Close</button>
  </div>
  <p class="muted small" style="margin:8px 0 0;">Active businesses count toward Net Worth &amp; Retirement work years, and pass cleanly to your heir via Continue as Child.</p>
- ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Family Enterprises</summary><p>${CONTEXT_NOTES.family_business}</p></details>` : ''}
  </div>`;
  }
 
@@ -13935,7 +13853,6 @@
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 2 || state.yearCaps.launchBiz || state.cash < cost ? 'disabled' : ''} onclick="launchBusiness('${bt.id}')">Launch (2 AP)</button>
  </div>`;
  }).join('')}`}
- ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Entrepreneurship</summary><p>${CONTEXT_NOTES.entrepreneurship}</p></details>` : ''}
  </div>`;
  }
 
@@ -14206,8 +14123,7 @@
  ${canAlt ? `<button type="button" class="btn btn-good" style="margin-bottom:8px;" onclick="resolveConscription('alt')">🏥 Choose Civilian Alternative Service (${info.term} yr${info.term > 1 ? 's' : ''} — No Combat Risk, +8 Civic Rep)</button>` : ''}
  <button type="button" class="btn" style="margin-bottom:8px;" onclick="resolveConscription('defer')">📄 Request Medical / University Deferment (${hasDeferGrounds ? 'High Approval Odds' : 'Low Odds'})</button>
  ${isRich ? `<button type="button" class="btn btn-gold" style="margin-bottom:8px;" ${state.cash < 150000 ? 'disabled' : ''} onclick="resolveConscription('bribe')">💎 Quiet Family Exemption (${money(150000)} — Exempt, -10 Trust Standing)</button>` : ''}
- <button type="button" class="btn btn-bad" onclick="resolveConscription('evade')">🏃 Evade the Draft (+35 Police Heat, Non-Violent Record Risk)</button>
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES.conscription}</p></details>` : ''}`;
+ <button type="button" class="btn btn-bad" onclick="resolveConscription('evade')">🏃 Evade the Draft (+35 Police Heat, Non-Violent Record Risk)</button>`;
  openModal('modal-event', true);
  }
 
@@ -14357,18 +14273,13 @@
  }).join('')}`}
  </div>`;
 
- const ctxHtml = showContext
- ? `<div class="card"><details class="ctx-details"><summary>🐾 Real-World Context: Human-Animal Bond</summary><p>${CONTEXT_NOTES.pets}</p></details></div>`
- : '';
-
  return `
  <div class="card">
  <div class="row" style="margin-bottom:6px;"><h3>🐾 My Companion Pets</h3></div>
  <div style="margin-bottom:10px;">${buffBadge}</div>
  ${activePetsHtml}
  </div>
- ${adoptCard}
- ${ctxHtml}`;
+ ${adoptCard}`;
  }
 
  function adoptPet(speciesId) {
@@ -15466,7 +15377,6 @@
  <div class="row"><span>Heir Estate Pool (${est.heirsInfo.kind === 'grandkids' ? 'Grandkids' : 'Children'}):</span><strong style="color:var(--good);">${money(est.toHeirsPool)}</strong></div>
  ${heirs.length ? heirs.map(h => `<div class="row muted" style="margin-top:3px;"><span>${escapeHtml(h.name)} ${genderTag(h.gender || inferGenderFromPerson(h))}</span><strong>${money(est.getShare(h))}</strong></div>`).join('') : '<div class="muted" style="margin-top:4px;">No eligible heirs yet.</div>'}
  </div>
- ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Estate Planning</summary><p>${CONTEXT_NOTES.estate_will}</p></details>` : ''}
  </div>`;
 
  const visualTreeCard = `
@@ -17690,13 +17600,6 @@
  const medGift = Math.max(600, Math.round(5000 * m));
  const foundCost = isElite(state) ? 250000 : Math.max(15000, Math.round(120000 * m));
 
- const ctxHtml = showModernContext() ? `
- <div class="card">
- <h3>📚 Civic Context Notes</h3>
- <details class="ctx-details"><summary>🏛️ Local Governance &amp; Stability</summary><p>${CONTEXT_NOTES.civic_politics}</p></details>
- <details class="ctx-details"><summary>📢 Activism &amp; Civic Space</summary><p>${CONTEXT_NOTES.activism}</p></details>
- <details class="ctx-details"><summary>💛 Philanthropy &amp; Endowments</summary><p>${CONTEXT_NOTES.philanthropy}</p></details>
- </div>` : '';
 
  return `
  <div class="card">
@@ -17735,8 +17638,7 @@
  <button type="button" class="btn btn-sm btn-gold" style="width:100%;" ${cv.foundation || state.ap < 1 || state.age < 18 || state.cash < foundCost ? 'disabled' : ''} onclick="doPhilanthropy('foundation')">
  ${cv.foundation ? '✅ Civic Foundation Active (+3 Civic Rep/yr)' : `🏛️ Establish Civic Foundation (${money(foundCost)}, 1 AP)`}
  </button>
- </div>
- ${ctxHtml}`;
+ </div>`;
  }
 
  function runForOffice(id) {
@@ -17961,14 +17863,6 @@
  ? w.recentShifts.map(sf => `<div class="card-sub row"><span><strong>${sf.name}</strong> <span class="muted small">(${formatYear(sf.year)})</span></span><span class="badge ${sf.toTier > sf.fromTier ? 'badge-good' : 'badge-bad'}">Tier ${sf.fromTier} → Tier ${sf.toTier}</span></div>`).join('')
  : '<p class="muted small">No nations have crossed an Economic Tier boundary yet in this dynasty.</p>';
 
- const ctxHtml = showModernContext() ? `
- <div class="card">
- <h3>📚 Real-World Context Notes</h3>
- <details class="ctx-details"><summary>🌍 World Bank Income Tier Mobility</summary><p>${CONTEXT_NOTES.world_tiers}</p></details>
- <details class="ctx-details"><summary>🦠 WHO Pandemic Frequency &amp; Market Shocks</summary><p>${CONTEXT_NOTES.pandemic}</p></details>
- <details class="ctx-details"><summary>🤖 WEF / IMF Automation &amp; AI Labor Exposure</summary><p>${CONTEXT_NOTES.ai_wave}</p></details>
- <details class="ctx-details"><summary>🕊️ UNHCR Civil Unrest &amp; Asylum Recognition</summary><p>${CONTEXT_NOTES.asylum_unrest}</p></details>
- </div>` : '';
 
  return `
  <div class="card">
@@ -18029,14 +17923,12 @@
  </div>`;
  }).join('')
  : '<p class="muted small">No major extreme weather disasters active globally this year. Runs independently of economic &amp; unrest shocks (max 2 global).</p>'}
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Climate &amp; Extreme Weather</summary><p>${CONTEXT_NOTES.climate_shocks}</p></details>` : ''}
  </div>
 
  <div class="card">
  <h3>📊 Recent Geopolitical Tier Shifts</h3>
  ${shiftsHtml}
- </div>
- ${ctxHtml}`;
+ </div>`;
  }
  function setLivingSub(sub) { livingSub = sub; renderGame(); }
 
@@ -18111,7 +18003,6 @@
  <button type="button" class="btn btn-sm ${v.tier === 3 ? 'btn-gold' : 'btn-primary'}" ${isCur || state.housing === 0 || state.cash < pCost ? 'disabled' : ''} onclick="buyVehicle(${v.tier})">${isCur ? 'Owned' : 'Buy (0 AP)'}</button>
  </div>`;
  }).join('')}
- ${showModernContext() ? `<details class="ctx-details"><summary>🚗 Real-World Context: Mobility &amp; Upkeep</summary><p>${CONTEXT_NOTES.vehicles}</p></details>` : ''}
  </div>`;
  }
 
@@ -18177,7 +18068,6 @@
  </div>
  ${ownedRentalsHtml}
  ${buyListHtml}
- ${showContext ? `<details class="ctx-details"><summary>🌍 Real-World Context: Rental Yields</summary><p>${CONTEXT_NOTES.rentals}</p></details>` : ''}
  </div>`;
  }
 
@@ -18535,7 +18425,6 @@
  ${excBanner}
  <p class="muted small" style="margin-bottom:9px;">Take 1 vacation per year (1 AP) to cut Stress, bond family, stamp your World Atlas, and unlock <strong>+2 Bonus 0-AP Fishing Casts</strong> in that region!</p>
  <div style="max-height:56vh;overflow-y:auto;">${cardsHtml}</div>
- ${showModernContext() ? `<details class="ctx-details"><summary>🌍 Real-World Context: Global Tourism</summary><p>${CONTEXT_NOTES.tourism_global}</p></details>` : ''}
  </div>`;
  }
 
@@ -20399,7 +20288,7 @@
  ? `<div class="card"><h3>📒 Account Ledger &amp; Cashflow</h3>${renderLedgerContent()}</div>`
  : (journalSub === 'trophies'
  ? `<div class="card"><h3>🏅 Achievements (${achTot}/${ACHIEVEMENTS.length})</h3>${renderAchievementsBody()}</div>`
- : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div>${showModernContext() && j.ctx && CONTEXT_NOTES[j.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[j.ctx]}</p></details>` : ''}</div>`).join('')}</div>`)}`;
+ : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div></div>`).join('')}</div>`)}`;
  }
 
  // ==================== WAVE 6A: ANNUAL WORLD TICK ====================
@@ -24038,8 +23927,7 @@
  <h3>${currentEvent.title}</h3>
  <p class="muted small" style="margin-bottom:10px;">${currentEvent.desc}</p>
  ${renderChoiceStatusBar([], currentEvent.choices)}
- ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${btnClsFor(ch, idx)}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}
- ${showModernContext() && currentEvent.ctx && CONTEXT_NOTES[currentEvent.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[currentEvent.ctx]}</p></details>` : ''}`;
+ ${currentEvent.choices.map((ch, idx) => `<button type="button" class="btn ${btnClsFor(ch, idx)}" style="margin-bottom:8px;" ${ch.disabled ? 'disabled' : ''} onclick="resolveAnnualEvent(${idx})">${ch.label}</button>`).join('')}`;
  openModal('modal-event', true);
  }
 
@@ -24192,7 +24080,6 @@
  </div>
  </div>
  ${civicLine}
- <details class="ctx-details" open style="margin-bottom:12px;"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES.legacy}</p></details>
  <h4>🌳 Legacy &amp; Heirs</h4>${heirsHtml}
  <button type="button" class="btn" style="margin-top:12px;" onclick="returnToStart()">🏠 Return to Start Screen</button>`;
  showScreen('screen-obituary');
@@ -24804,8 +24691,7 @@
  <ul class="detail-list" style="list-style:none;padding-left:2px;">
  ${prog.items.map(it => `<li>${it.done ? '✅' : '⬜'} <span style="${it.done ? 'color:var(--good);' : ''}">${it.label}</span></li>`).join('')}
  </ul>
- </div>
- ${showContext && prog.def.ctx && CONTEXT_NOTES[prog.def.ctx] ? `<details class="ctx-details"><summary>🌍 Real-World Context</summary><p>${CONTEXT_NOTES[prog.def.ctx]}</p></details>` : ''}`;
+ </div>`;
  } else if (kind === 'retirement') {
  const ret = state.retirement;
  const retAge = getRetirementAge(c);
@@ -25481,7 +25367,7 @@
 
  // Expose interactive handlers globally
  Object.assign(window, {
- startNewLife, startChronicleMode, resumeActiveLife, returnToStart, toggleContextNotes, cycleStartEra, cycleWorldPace, cycleEventCadence, toggleEliteOdds,
+ startNewLife, startChronicleMode, resumeActiveLife, returnToStart, cycleStartEra, cycleWorldPace, cycleEventCadence, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge, openAchievementsModal, setAchFilter,
  switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp, confirmAgeUp,
