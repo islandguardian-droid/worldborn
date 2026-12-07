@@ -131,9 +131,63 @@
  .top-header {
  position: sticky; top: 0; z-index: 20;
  background: rgba(11, 17, 32, 0.98);
- border-bottom: 1px solid var(--border); padding: 10px 14px;
+ border-bottom: 1px solid var(--border); padding: 9px 12px 10px;
  }
- .elite-banner { margin-bottom: 5px; display: none; }
+ .elite-banner { margin-bottom: 6px; display: none; }
+ .elite-banner .badge-tap {
+ max-width: 100%; border-radius: 10px; padding: 3px 9px;
+ white-space: normal; text-align: left;
+ }
+ .hdr-identity { display: flex; align-items: center; gap: 10px; }
+ .hdr-id-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+ .hdr-name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+ .hdr-name-wrap {
+ display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;
+ font-size: 0.98rem; font-weight: 700; line-height: 1.2;
+ cursor: pointer; user-select: none;
+ }
+ .hdr-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .hdr-util-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+ .hdr-icon-btn {
+ padding: 5px 8px; font-size: 0.78rem; width: auto;
+ border-radius: 8px; line-height: 1;
+ }
+ .hdr-sub-row {
+ display: flex; align-items: center; justify-content: space-between;
+ gap: 6px; flex-wrap: wrap;
+ }
+ .hdr-meta {
+ font-size: 0.77rem; color: #cbd5e1; font-weight: 600;
+ white-space: nowrap; line-height: 1.25;
+ }
+ .hdr-ap-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+ .hdr-ap-group .badge-tap {
+ white-space: nowrap; padding: 2px 7px; font-size: 0.71rem;
+ }
+ .hdr-loc-row {
+ margin-top: 7px; padding-top: 6px;
+ border-top: 1px solid rgba(38, 53, 84, 0.55);
+ font-size: 0.78rem; color: var(--muted); line-height: 1.35;
+ }
+ .hdr-loc-row .loc-tap { display: inline; }
+ .hdr-pills {
+ display: flex; flex-wrap: wrap; align-items: center;
+ gap: 5px; margin-top: 6px;
+ }
+ .hdr-pills .badge-tap {
+ white-space: nowrap; padding: 2px 8px; font-size: 0.71rem; line-height: 1.35;
+ }
+ .hdr-footer-row {
+ display: flex; align-items: center; justify-content: space-between;
+ gap: 8px; margin-top: 8px; padding-top: 8px;
+ border-top: 1px solid var(--border);
+ }
+ .hdr-cash-btn { flex: 1; min-width: 0; padding: 6px 9px; }
+ .hdr-fin-vals {
+ display: flex; flex-wrap: wrap; align-items: center;
+ column-gap: 10px; row-gap: 2px; min-width: 0;
+ }
+ .hdr-fin-pair { white-space: nowrap; }
  .nav-bar {
  position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
  background: rgba(11, 17, 32, 0.98); border-top: 1px solid var(--border);
@@ -971,23 +1025,33 @@
  <div class="top-header">
  <div class="wrap" style="padding:0;">
  <div id="hdr-elite-banner" class="elite-banner"></div>
- <div class="row" style="align-items:flex-start;">
- <button type="button" id="hdr-portrait" class="portrait-btn" style="width:52px;height:52px;" onclick="openDetailPopup('portrait')" title="Tap to inspect &amp; style portrait (0 AP)"></button>
- <div style="min-width:0;flex:1;">
- <strong id="hdr-name" style="font-size:1rem;cursor:pointer;user-select:none;" onclick="tapDevUnlock()">—</strong>
- <div class="muted small"><span id="hdr-loc" class="loc-tap" role="button" tabindex="0" onclick="jumpToWorldMap()" title="Tap to open Interactive World Map (0 AP)">—</span></div>
- <div id="hdr-world-alerts" class="row-wrap" style="margin-top:4px;display:none;"></div>
+ <div class="hdr-identity">
+ <button type="button" id="hdr-portrait" class="portrait-btn" style="width:50px;height:50px;" onclick="openDetailPopup('portrait')" title="Tap to inspect &amp; style portrait (0 AP)"></button>
+ <div class="hdr-id-main">
+ <div class="hdr-name-row">
+ <div id="hdr-name" class="hdr-name-wrap" onclick="tapDevUnlock()">—</div>
+ <div class="hdr-util-btns">
+ <button type="button" id="btn-dev-console" class="btn hdr-icon-btn btn-gold" style="display:none;" onclick="openDevModal()" title="Dev Console (0 AP)">🛠️</button>
+ <button type="button" class="btn hdr-icon-btn" onclick="openHelpModal()" title="Help Guide (0 AP)">❓</button>
+ <button type="button" class="btn hdr-icon-btn" onclick="returnToStart()" title="Main Menu (0 AP)">🏠</button>
  </div>
- <div class="row-wrap" style="justify-content:flex-end;">
+ </div>
+ <div class="hdr-sub-row">
+ <div id="hdr-meta" class="hdr-meta">—</div>
+ <div class="hdr-ap-group">
  <button type="button" class="badge badge-good badge-tap" id="hdr-season" onclick="openDetailPopup('ap')" title="Live Season synced to remaining AP (0 AP)">🌸 Spring</button>
  <button type="button" class="badge badge-tap" id="hdr-ap" onclick="openDetailPopup('ap')" title="Tap for Max AP Breakdown (0 AP)">⚡ 4/4 AP</button>
- <button type="button" id="btn-dev-console" class="btn btn-sm btn-gold" style="display:none;" onclick="openDevModal()" title="Dev Console (0 AP)">🛠️</button>
- <button type="button" class="btn btn-sm" onclick="openHelpModal()" title="Help Guide (0 AP)">❓</button>
- <button type="button" class="btn btn-sm" onclick="returnToStart()" title="Main Menu (0 AP)">🏠</button>
+ </div>
+ </div>
  </div>
  </div>
 
- <div class="grid-3" style="margin-top:9px;">
+ <div class="hdr-loc-row">
+ <span id="hdr-loc" class="loc-tap" role="button" tabindex="0" onclick="jumpToWorldMap()" title="Tap to open Interactive World Map (0 AP)">—</span>
+ </div>
+ <div id="hdr-world-alerts" class="hdr-pills" style="display:none;"></div>
+
+ <div class="grid-3" style="margin-top:8px;">
  <div>
  <div class="row small"><span>❤️ Health</span><strong id="stat-health">100</strong></div>
  <div class="bar-bg"><div id="bar-health" class="bar-fill" style="width:100%;background:var(--good);"></div></div>
@@ -1002,15 +1066,15 @@
  </div>
  </div>
 
- <div class="row" style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border);">
- <button type="button" class="cash-btn small" onclick="openLedgerModal()" title="Open Account Ledger &amp; Cashflow (0 AP)">
+ <div class="hdr-footer-row">
+ <button type="button" class="cash-btn hdr-cash-btn small" onclick="openLedgerModal()" title="Open Account Ledger &amp; Cashflow (0 AP)">
  <span>📒</span>
- <span>
- <span class="muted">Cash:</span> <strong id="hdr-cash">$0</strong>
- <span class="muted" style="margin-left:6px;">Net:</span> <strong id="hdr-net">$0</strong>
+ <span class="hdr-fin-vals">
+ <span class="hdr-fin-pair"><span class="muted">Cash:</span> <strong id="hdr-cash">$0</strong></span>
+ <span class="hdr-fin-pair"><span class="muted">Net:</span> <strong id="hdr-net">$0</strong></span>
  </span>
  </button>
- <button id="btn-age-up" type="button" class="btn btn-primary btn-sm" style="padding:8px 14px;" onclick="ageUp()">
+ <button id="btn-age-up" type="button" class="btn btn-primary btn-sm" style="padding:8px 13px;white-space:nowrap;flex-shrink:0;" onclick="ageUp()">
  Age Up (+1 Yr)
  </button>
  </div>
@@ -18223,14 +18287,16 @@
  }
 
  const portEl = document.getElementById('hdr-portrait');
- if (portEl) portEl.innerHTML = renderPortraitSVG(state, 52, false);
- document.getElementById('hdr-name').innerHTML = `${escapeHtml(getDisplayName(state))} ${genderTag(state.gender)} • Age ${state.age}`;
+ if (portEl) portEl.innerHTML = renderPortraitSVG(state, 50, false);
+ document.getElementById('hdr-name').innerHTML = `<span class="hdr-name-text">${escapeHtml(getDisplayName(state))}</span>${genderTag(state.gender)}`;
+ const metaEl = document.getElementById('hdr-meta');
+ if (metaEl) metaEl.textContent = `Age ${state.age} • Gen ${state.gen} • ${formatYear(state.world.year)}`;
  const devBtnEl = document.getElementById('btn-dev-console');
  if (devBtnEl) devBtnEl.style.display = devModeEnabled ? 'inline-flex' : 'none';
- const abroadTag = state.country !== state.birthCountry ? ` (${state.status.toUpperCase()})` : '';
+ const abroadTag = state.country !== state.birthCountry ? ` • ${state.status.toUpperCase()}` : '';
  const tierArrow = c.tierDelta > 0 ? ' ↑' : (c.tierDelta < 0 ? ' ↓' : '');
  const realmTag = c.realm ? ` (${c.realm})` : '';
- document.getElementById('hdr-loc').textContent = `📍 ${c.name}${realmTag} (Tier ${c.tier}${tierArrow})${abroadTag} • Gen ${state.gen} • ${formatYear(state.world.year)}`;
+ document.getElementById('hdr-loc').textContent = `📍 ${c.name}${realmTag} • Tier ${c.tier}${tierArrow}${abroadTag}`;
 
  evaluateChallengeState(false);
  evaluateAchievements(false);
@@ -18243,11 +18309,11 @@
  const epH = getEraPack(state);
  const genInEp = ((state.gen - 1) % chH.gensPerEpoch) + 1;
  const totEnabledEp = getEnabledEraOrder().length;
- pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('chronicle')">📜 Chronicle • Ep ${chH.epoch + 1}/${totEnabledEp} (Gen ${genInEp}/${chH.gensPerEpoch}) <span class="info-dot">ⓘ</span></button>`);
+ pills.push(`<button type="button" class="badge badge-violet badge-tap" onclick="openDetailPopup('chronicle')">📜 Chronicle Ep ${chH.epoch + 1}/${totEnabledEp} • G${genInEp}/${chH.gensPerEpoch} <span class="info-dot">ⓘ</span></button>`);
  }
  if (!isModernEra(state)) {
  const epH = getEraPack(state);
- pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('era')">${epH.icon} ${epH.shortName} Era • ${epH.currency.symbol} ${epH.currency.name} <span class="info-dot">ⓘ</span></button>`);
+ pills.push(`<button type="button" class="badge badge-gold badge-tap" onclick="openDetailPopup('era')">${epH.icon} ${epH.shortName} • ${epH.currency.symbol} ${epH.currency.name} <span class="info-dot">ⓘ</span></button>`);
  }
  if (isArcaneEnabled(state)) {
  const aDef = getArcanePath(state);
