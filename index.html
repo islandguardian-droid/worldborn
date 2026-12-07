@@ -917,15 +917,15 @@
  }
  };
 
- setTimeout(function() {
+ window.__WB_BOOT_TIMER = setTimeout(function() {
  if (!window.__WB_READY) {
  var banner = document.getElementById('boot-warning');
  if (banner) {
  banner.style.display = 'block';
- banner.innerHTML = '<strong>⚠️ Boot Watchdog Warning:</strong> Main engine script did not finish initializing within 1.5s. Tap Reload if buttons do not respond.';
+ banner.innerHTML = '<strong>⚠️ Boot Watchdog Warning:</strong> Main engine script did not finish initializing within 4.5s. Tap Reload if buttons do not respond.';
  }
  }
- }, 1500);
+ }, 4500);
 </script>
 
 <!-- ==================== STATIC START SCREEN ==================== -->
@@ -32267,6 +32267,9 @@
 
  // ==================== BOOT ====================
  window.__WB_READY = true;
+ if (window.__WB_BOOT_TIMER) { clearTimeout(window.__WB_BOOT_TIMER); window.__WB_BOOT_TIMER = null; }
+ const _bootWarnEl = document.getElementById('boot-warning');
+ if (_bootWarnEl) { _bootWarnEl.style.display = 'none'; _bootWarnEl.innerHTML = ''; }
  evaluateAchievements(true);
  refreshStartScreen();
 })();
