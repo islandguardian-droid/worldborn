@@ -191,23 +191,41 @@
  .nav-bar {
  position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
  background: rgba(11, 17, 32, 0.98); border-top: 1px solid var(--border);
- display: flex; justify-content: space-around; padding: 6px 4px;
+ display: flex; justify-content: space-around; gap: 2px; padding: 5px 4px 7px;
  max-width: 540px; margin: 0 auto;
  }
  .nav-btn {
- background: none; border: none; color: var(--muted);
- font-size: 0.74rem; font-weight: 600; padding: 7px 4px;
- border-radius: 9px; cursor: pointer; flex: 1; text-align: center; font-family: inherit;
+ position: relative; background: none; border: none; color: var(--muted);
+ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+ font-size: 0.67rem; font-weight: 600; padding: 5px 2px;
+ border-radius: 9px; cursor: pointer; flex: 1; min-width: 0; text-align: center; font-family: inherit;
  }
+ .nav-ico { font-size: 1.08rem; line-height: 1; }
+ .nav-lbl { line-height: 1.1; white-space: nowrap; }
  .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+ .nav-dot {
+ position: absolute; top: 3px; right: 10px; width: 7px; height: 7px;
+ border-radius: 50%; background: var(--good);
+ box-shadow: 0 0 6px rgba(52, 211, 153, 0.9);
+ border: 1px solid var(--bg);
+ }
+ .nav-dot.warn { background: var(--gold); box-shadow: 0 0 6px rgba(251, 191, 36, 0.9); }
 
  .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+ .sub-tabs.sub-wrap { flex-wrap: wrap; overflow-x: visible; }
  .sub-tab {
- padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
- background: var(--card2); color: var(--muted); font-size: 0.8rem;
+ display: inline-flex; align-items: center; gap: 5px;
+ padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+ background: var(--card2); color: var(--muted); font-size: 0.78rem;
  font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit;
  }
  .sub-tab.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+ .sub-dot {
+ display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+ background: var(--good); box-shadow: 0 0 5px rgba(52, 211, 153, 0.85);
+ }
+ .sub-dot.warn { background: var(--gold); box-shadow: 0 0 5px rgba(251, 191, 36, 0.85); }
+ .sub-dot.bad { background: var(--bad); box-shadow: 0 0 5px rgba(248, 113, 113, 0.85); }
 
  .journal-entry { border-left: 2px solid var(--border); padding-left: 10px; margin-bottom: 10px; }
 
@@ -1254,11 +1272,12 @@
  <div id="game-content" class="wrap"></div>
 
  <div class="nav-bar">
- <button type="button" class="nav-btn active" data-tab="life" onclick="switchTab('life')">🧬 Life</button>
- <button type="button" class="nav-btn" data-tab="career" onclick="switchTab('career')">💼 Career</button>
- <button type="button" class="nav-btn" data-tab="family" onclick="switchTab('family')">🤝 People</button>
- <button type="button" class="nav-btn" data-tab="living" onclick="switchTab('living')">🏙️ Living</button>
- <button type="button" class="nav-btn" data-tab="journal" onclick="switchTab('journal')">📖 Journal</button>
+ <button type="button" class="nav-btn active" data-tab="life" onclick="switchTab('life')"><span class="nav-ico">🧬</span><span class="nav-lbl">Life</span><span id="nav-dot-life" class="nav-dot warn" style="display:none;"></span></button>
+ <button type="button" class="nav-btn" data-tab="career" onclick="switchTab('career')"><span class="nav-ico">💼</span><span class="nav-lbl">Career</span><span id="nav-dot-career" class="nav-dot warn" style="display:none;"></span></button>
+ <button type="button" class="nav-btn" data-tab="family" onclick="switchTab('family')"><span class="nav-ico">🤝</span><span class="nav-lbl">People</span></button>
+ <button type="button" class="nav-btn" data-tab="play" onclick="switchTab('play')"><span class="nav-ico">🎮</span><span class="nav-lbl">Play</span><span id="nav-dot-play" class="nav-dot" style="display:none;"></span></button>
+ <button type="button" class="nav-btn" data-tab="living" onclick="switchTab('living')"><span class="nav-ico">🏙️</span><span class="nav-lbl">World</span></button>
+ <button type="button" class="nav-btn" data-tab="journal" onclick="switchTab('journal')"><span class="nav-ico">📖</span><span class="nav-lbl">Log</span></button>
  </div>
 </div>
 
@@ -1471,8 +1490,8 @@
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-fishopedia')">Close</button>
  </div>
  <div id="fishopedia-summary" class="muted small" style="margin-bottom:8px;"></div>
- <div class="sub-tabs" id="fishopedia-tabs" style="margin-bottom:6px;"></div>
- <div class="sub-tabs" id="fishopedia-filters" style="margin-bottom:10px;"></div>
+ <div class="sub-tabs sub-wrap" id="fishopedia-tabs" style="margin-bottom:6px;"></div>
+ <div class="sub-tabs sub-wrap" id="fishopedia-filters" style="margin-bottom:10px;"></div>
  <div id="fishopedia-list" style="max-height:56vh;overflow-y:auto;"></div>
  </div>
 </div>
@@ -1528,8 +1547,8 @@
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-huntcodex')">Close</button>
  </div>
  <div id="huntcodex-summary" class="muted small" style="margin-bottom:8px;"></div>
- <div class="sub-tabs" id="huntcodex-tabs" style="margin-bottom:6px;"></div>
- <div class="sub-tabs" id="huntcodex-filters" style="margin-bottom:10px;"></div>
+ <div class="sub-tabs sub-wrap" id="huntcodex-tabs" style="margin-bottom:6px;"></div>
+ <div class="sub-tabs sub-wrap" id="huntcodex-filters" style="margin-bottom:10px;"></div>
  <div id="huntcodex-list" style="max-height:56vh;overflow-y:auto;"></div>
  </div>
 </div>
@@ -2274,8 +2293,10 @@
  // ==================== GLOBAL STATE ====================
  let state = null;
  let activeTab = 'life';
+ let lifeSub = 'health';
  let careerSub = 'jobs';
  let peopleSub = 'family';
+ let playSub = 'fish';
  let dynastyView = 'tree';
  let ftShowNieces = true;
  let heirloomMuseumTab = 'All';
@@ -2283,7 +2304,7 @@
  let wildsSub = 'fish';
  let homeSub = 'residence';
  let garageSub = 'fleet';
- let travelSub = 'tourism';
+ let travelSub = 'map';
  let bucketRegion = 'All';
  let journalSub = 'events';
  let ledgerView = 'forecast';
@@ -9004,6 +9025,7 @@
  if (!state) return;
  activeTab = 'living';
  livingSub = 'world';
+ travelSub = 'map';
  mapLens = 'live';
  mapRegion = 'World';
  renderGame();
@@ -9095,8 +9117,8 @@
  closeModal('modal-detail');
  closeModal('modal-atlas');
  activeTab = 'living';
- livingSub = 'migration';
- travelSub = 'migration';
+ livingSub = 'world';
+ travelSub = 'migrate';
  emigQuery = COUNTRY_MAP[code].name;
  renderGame();
  const inp = document.getElementById('emig-search');
@@ -9109,7 +9131,7 @@
  closeModal('modal-detail');
  closeModal('modal-atlas');
  activeTab = 'living';
- livingSub = 'migration';
+ livingSub = 'world';
  travelSub = 'tourism';
  renderGame();
  const lm = BUCKET_MAP[landmarkId] || ERA_BUCKET_MAP[landmarkId];
@@ -14384,7 +14406,7 @@
  const nextScroll = document.getElementById('fish-modal-scroll');
  if (nextScroll) nextScroll.scrollTop = savedScroll;
  }
- if (activeTab === 'living' && livingSub === 'dock') renderGame();
+ if (activeTab === 'play' && playSub === 'fish') renderGame();
  }
 
  function isSpeciesCaught(sp, book, eraBook) {
@@ -14831,21 +14853,24 @@
  const totEl = document.getElementById('fishopedia-total');
  if (totEl) totEl.textContent = totalUnlocked;
 
+ const eraFishCnt = ERA_FISH_SPECIES.filter(f => Boolean(eraBook[f[0]])).length;
  const masteredRegs = REGIONS.filter(r => FISH_SPECIES.filter(f => f[2] === r && book[f[0]]).length >= 30).length;
  const sumEl = document.getElementById('fishopedia-summary');
  if (sumEl) {
  const pct = Math.round((totalUnlocked / FISH_SPECIES.length) * 100);
+ const eraPct = Math.round((eraFishCnt / ERA_FISH_SPECIES.length) * 100);
  const shinyPct = Math.round((uniqueShinies / FISH_SPECIES.length) * 100);
  sumEl.innerHTML = `
  <div class="row small"><span>Global Collection${masteredRegs > 0 ? ` • 🏆 ${masteredRegs}/6 Master Angler` : ''}</span><strong>${totalUnlocked}/180 (${pct}%)</strong></div>
  <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--accent);"></div></div>
+ <div class="row small" style="margin-top:7px;"><span style="color:#fde68a;">⏳ Era-Exclusive Fish (Ancient / Medieval / Futuristic)</span><strong style="color:#fcd34d;">${eraFishCnt}/${ERA_FISH_SPECIES.length} (${eraPct}%)</strong></div>
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${eraPct}%;background:var(--gold);"></div></div>
  ${shinyUnlocked ? `
- <div class="row small" style="margin-top:8px;"><span style="color:#fde68a;">✨ Shiny Dex${totalShinies >= 5 ? ' • ✨ Shiny Sense Active' : ''}</span><strong style="color:#fcd34d;">${uniqueShinies}/180 (${shinyPct}%)${eraShinies > 0 ? ` + ${eraShinies} Era` : ''}</strong></div>
+ <div class="row small" style="margin-top:7px;"><span style="color:#fde68a;">✨ Shiny Dex${totalShinies >= 5 ? ' • ✨ Shiny Sense Active' : ''}</span><strong style="color:#fcd34d;">${uniqueShinies}/180 (${shinyPct}%)${eraShinies > 0 ? ` + ${eraShinies} Era` : ''}</strong></div>
  <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${shinyPct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div>` : ''}`;
  }
 
- const eraFishCnt = ERA_FISH_SPECIES.filter(f => Boolean(eraBook[f[0]])).length;
- const tabRegs = ['All'].concat(REGIONS).concat(['EraFish']);
+ const tabRegs = ['All', 'EraFish'].concat(REGIONS);
  const tabsEl = document.getElementById('fishopedia-tabs');
  if (tabsEl) {
  tabsEl.innerHTML = tabRegs.map(r => {
@@ -14863,7 +14888,15 @@
  }).join('');
  }
 
- const filterDefs = [
+ const filterDefs = fishopediaRegion === 'EraFish'
+ ? [
+ { id:'all', label:'All (18)' },
+ { id:'ancient', label:'🏛️ Ancient' },
+ { id:'medieval', label:'⚔️ Medieval' },
+ { id:'futuristic', label:'🚀 Futuristic' },
+ { id:'uncaught', label:'🔒 Uncaught' }
+ ]
+ : [
  { id:'all', label:'All' },
  { id:'season', label:'🌸 Season Only' },
  { id:'weather', label:'🌦️ Weather' },
@@ -14871,6 +14904,7 @@
  { id:'uncaught', label:'🔒 Uncaught' }
  ];
  if (shinyUnlocked) filterDefs.push({ id:'shiny', label:`✨ Shiny (${totalShinies})` });
+ if (!filterDefs.some(fd => fd.id === fishopediaFilter)) fishopediaFilter = 'all';
  const fltEl = document.getElementById('fishopedia-filters');
  if (fltEl) {
  fltEl.innerHTML = filterDefs.map(fd => `<button type="button" class="sub-tab ${fishopediaFilter === fd.id ? 'active' : ''}" onclick="setFishopediaFilter('${fd.id}')">${fd.label}</button>`).join('');
@@ -14879,7 +14913,12 @@
  const listEl = document.getElementById('fishopedia-list');
  if (!listEl) return;
  const items = fishopediaRegion === 'EraFish'
- ? ERA_FISH_SPECIES.map(f => ERA_FISH_MAP[f[0]]).filter(sp => fishopediaFilter !== 'uncaught' || !eraBook[sp.id])
+ ? ERA_FISH_SPECIES.map(f => ERA_FISH_MAP[f[0]]).filter(sp => {
+ if (fishopediaFilter === 'ancient' || fishopediaFilter === 'medieval' || fishopediaFilter === 'futuristic') return sp.eraId === fishopediaFilter;
+ if (fishopediaFilter === 'uncaught') return !eraBook[sp.id];
+ if (fishopediaFilter === 'shiny') return Boolean(eraBook[sp.id] && safeNum(eraBook[sp.id].shinyCount, 0) > 0);
+ return true;
+ })
  : FISH_SPECIES
  .filter(f => fishopediaRegion === 'All' || f[2] === fishopediaRegion)
  .map(f => FISH_MAP[f[0]])
@@ -18789,7 +18828,7 @@
  toast(`🎛️ Custom Birth in ${c.name}!`, 'good');
  }
 
- activeTab = 'life'; careerSub = 'jobs'; peopleSub = 'family'; livingSub = 'housing'; travelSub = 'tourism'; journalSub = 'events'; ledgerView = 'forecast'; ledgerFilter = 'all'; emigQuery = '';
+ activeTab = 'life'; lifeSub = 'health'; careerSub = 'jobs'; peopleSub = 'family'; playSub = 'fish'; livingSub = 'housing'; travelSub = 'map'; journalSub = 'events'; ledgerView = 'forecast'; ledgerFilter = 'all'; emigQuery = '';
  setBlockingModal(false);
  saveActive();
  evaluateAchievements(false);
@@ -18896,6 +18935,46 @@
  activeTab = tab;
  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
  renderGame();
+ }
+
+ function setLifeSub(sub) {
+ lifeSub = sub === 'persona' ? 'persona' : 'health';
+ renderGame();
+ }
+
+ function setPlaySub(sub) {
+ playSub = ['fish', 'hunt', 'arcade', 'track'].includes(sub) ? sub : 'fish';
+ renderGame();
+ }
+
+ function getTabNotifs(s) {
+ const st = s || state;
+ if (!st || st.prisonYears > 0) {
+ return { healthAlert: false, hobbyNew: false, lifeAlert: false, sportsOffers: false, fishFree: false, huntFree: false, arcadeFree: false, playFree: false };
+ }
+ const yc = st.yearCaps || {};
+ const adv = st.adversity || {};
+ const healthAlert = Boolean(
+ (st.conditions || []).some(c => c.type === 'acute' || c.type === 'addiction' || (c.type === 'chronic' && !c.managed))
+ || (adv.cancer && !adv.cancer.treatedThisYear)
+ || safeNum(adv.injuryRehabLeft, 0) > 0
+ || (st.wellness && getMaxSubstanceDep(st) >= 70)
+ );
+ const hobbyNew = Boolean(st.age >= 8 && !st.hobby);
+ const sportsOffers = Boolean(st.athlete && Array.isArray(st.athlete.pendingOffers) && st.athlete.pendingOffers.length > 0 && st.athlete.stage !== 'pro');
+ const fishFree = Boolean(st.age >= 6 && getActiveFishingWaters().castsLeft > 0);
+ const huntFree = Boolean(st.age >= 10 && getActiveHuntingGrounds(st).totalTrips > 0);
+ const arcadeFree = Boolean((st.age <= 6 && !yc.blockTower) || (st.age >= 7 && st.age <= 17 && !yc.precFlick));
+ return {
+ healthAlert,
+ hobbyNew,
+ lifeAlert: healthAlert,
+ sportsOffers,
+ fishFree,
+ huntFree,
+ arcadeFree,
+ playFree: fishFree || huntFree || arcadeFree
+ };
  }
 
  function renderGame() {
@@ -19043,14 +19122,25 @@
  const ageBtn = document.getElementById('btn-age-up');
  if (ageBtn) ageBtn.disabled = blockingModalOpen;
 
+ // Sync bottom nav active state & live notification dots
+ document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+ const _notifs = getTabNotifs(state);
+ const _dLife = document.getElementById('nav-dot-life');
+ if (_dLife) _dLife.style.display = _notifs.lifeAlert ? 'block' : 'none';
+ const _dCar = document.getElementById('nav-dot-career');
+ if (_dCar) _dCar.style.display = _notifs.sportsOffers ? 'block' : 'none';
+ const _dPlay = document.getElementById('nav-dot-play');
+ if (_dPlay) _dPlay.style.display = _notifs.playFree ? 'block' : 'none';
+
  const box = document.getElementById('game-content');
  if (state.prisonYears > 0) { box.innerHTML = renderPrison(); return; }
  if (activeTab === 'life') box.innerHTML = renderLife();
  else if (activeTab === 'career') box.innerHTML = renderCareer();
  else if (activeTab === 'family') box.innerHTML = renderPeople();
+ else if (activeTab === 'play') box.innerHTML = renderPlay();
  else if (activeTab === 'living') {
  box.innerHTML = renderLiving();
- if (livingSub === 'migration' && travelSub === 'migrate') {
+ if (livingSub === 'world' && travelSub === 'migrate') {
  const inp = document.getElementById('emig-search');
  if (inp) inp.value = emigQuery;
  filterEmigList();
@@ -19241,7 +19331,44 @@
  ${state.hobbySkill >= 80 && state.age >= 14 ? `<button type="button" class="btn btn-sm btn-gold" style="width:100%;margin-top:7px;" ${state.ap < 1 || (state.achStats && state.achStats.masterworkCrafted) || (state.heirlooms || []).length >= HEIRLOOM_VAULT_CAP ? 'disabled' : ''} onclick="craftMasterworkHeirloom()">${(state.achStats && state.achStats.masterworkCrafted) ? '✅ Signed Masterwork Crafted (In Vault)' : '✨ Craft Signed Masterwork Heirloom (1 AP)'}</button>` : ''} `;
  }
 
- return `
+ const _ln = getTabNotifs(state);
+ const lifeTabs = `
+ <div class="sub-tabs sub-wrap">
+ <button type="button" class="sub-tab ${lifeSub === 'health' ? 'active' : ''}" onclick="setLifeSub('health')">❤️ Health &amp; Mind${_ln.healthAlert ? '<span class="sub-dot bad"></span>' : ''}</button>
+ <button type="button" class="sub-tab ${lifeSub === 'persona' ? 'active' : ''}" onclick="setLifeSub('persona')">⭐ Hobby &amp; Fame${_ln.hobbyNew ? '<span class="sub-dot"></span>' : ''}</button>
+ </div>`;
+
+ if (lifeSub === 'persona') {
+ const _fbC = getFameAnnualBreakdown(state);
+ const _prCost = getPrPushCost(state);
+ const _canPr = state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office) || isActiveCelebrity(state) || isActiveProAthlete(state);
+ const _trendTxt = state.fame.score <= 0 && _fbC.net <= 0
+ ? ''
+ : (_fbC.net < 0
+ ? `<strong style="color:var(--bad);">📉 Fading ${_fbC.net}/yr</strong>`
+ : (_fbC.net > 0 ? `<strong style="color:var(--good);">📈 +${_fbC.net}/yr</strong>` : `<strong style="color:var(--muted);">➖ Holding 0/yr</strong>`));
+ return `${lifeTabs}
+ <div class="card"><h3>🎯 Lifelong Hobby</h3>${hobbyHtml}</div>
+ <div class="card" ${state.fame.score >= 65 ? 'style="border-color:var(--gold);"' : ''}>
+ <div class="row" style="margin-bottom:6px;">
+ <h3 style="margin:0;">⭐ Self-Made Fame</h3>
+ <button type="button" class="badge ${getFameTier(state.fame.score).badge} badge-tap" onclick="openDetailPopup('fame')">${getFameTier(state.fame.score).icon} ${getFameTier(state.fame.score).label} (${state.fame.score}/100) <span class="info-dot">ⓘ</span></button>
+ </div>
+ <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${state.fame.score}%;background:${state.fame.score >= 65 ? 'var(--gold)' : 'var(--accent2)'};"></div></div>
+ <p class="muted small" style="margin-bottom:8px;">
+ ${state.age < 14
+ ? 'Earn fame through Stardom, Pro Sports, Elected Office, Businesses, Master Hobbies, or major Trophies. High fame fades every year without active spotlight.'
+ : `${_trendTxt ? `${_trendTxt} • ` : ''}High fame fades faster each year and faces diminishing gains.${_fbC.stress > 0 ? ` <strong style="color:var(--warn);">Spotlight Stress +${_fbC.stress}/yr.</strong>` : ''}`}
+ </p>
+ ${state.age >= 14 ? `
+ <div class="grid-2">
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !_canPr || state.cash < _prCost ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ Used (1/yr)' : `${getEraVocab(state).prPushBtn.replace(' (1 AP)', '')} (${moneyShort(_prCost)}, 1 AP)`}</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Done (1/yr)' : (state.fame.score < 25 ? getEraVocab(state).brandDealLock : `${getEraVocab(state).brandDealBtn.replace(' (1 AP)', '')} (-3 Fame, 1 AP)`)}</button>
+ </div>` : ''}
+ </div>`;
+ }
+
+ return `${lifeTabs}
  ${renderEliteCard()}
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
@@ -19267,59 +19394,7 @@
 
  ${renderLifeAdversityCard()}
 
- ${renderLifeWellnessCard()}
-
- <div class="card"><h3>🎯 Lifelong Hobby</h3>${hobbyHtml}</div>
-
- ${(() => {
- const _fbC = getFameAnnualBreakdown(state);
- const _prCost = getPrPushCost(state);
- const _canPr = state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office) || isActiveCelebrity(state) || isActiveProAthlete(state);
- const _trendTxt = state.fame.score <= 0 && _fbC.net <= 0
- ? ''
- : (_fbC.net < 0
- ? `<strong style="color:var(--bad);">📉 Fading ${_fbC.net}/yr</strong>`
- : (_fbC.net > 0 ? `<strong style="color:var(--good);">📈 +${_fbC.net}/yr</strong>` : `<strong style="color:var(--muted);">➖ Holding 0/yr</strong>`));
- return `<div class="card" ${state.fame.score >= 65 ? 'style="border-color:var(--gold);"' : ''}>
- <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">⭐ Self-Made Fame</h3>
- <button type="button" class="badge ${getFameTier(state.fame.score).badge} badge-tap" onclick="openDetailPopup('fame')">${getFameTier(state.fame.score).icon} ${getFameTier(state.fame.score).label} (${state.fame.score}/100) <span class="info-dot">ⓘ</span></button>
- </div>
- <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${state.fame.score}%;background:${state.fame.score >= 65 ? 'var(--gold)' : 'var(--accent2)'};"></div></div>
- <p class="muted small" style="margin-bottom:8px;">
- ${state.age < 14
- ? 'Earn fame through Stardom, Pro Sports, Elected Office, Businesses, Master Hobbies, or major Trophies. High fame fades every year without active spotlight.'
- : `${_trendTxt ? `${_trendTxt} • ` : ''}High fame fades faster each year and faces diminishing gains.${_fbC.stress > 0 ? ` <strong style="color:var(--warn);">Spotlight Stress +${_fbC.stress}/yr.</strong>` : ''}`}
- </p>
- ${state.age >= 14 ? `
- <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !_canPr || state.cash < _prCost ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ Used (1/yr)' : `${getEraVocab(state).prPushBtn.replace(' (1 AP)', '')} (${moneyShort(_prCost)}, 1 AP)`}</button>
- <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Done (1/yr)' : (state.fame.score < 25 ? getEraVocab(state).brandDealLock : `${getEraVocab(state).brandDealBtn.replace(' (1 AP)', '')} (-3 Fame, 1 AP)`)}</button>
- </div>` : ''}
- </div>`;
- })()}
-
- <div class="card">
- <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">🎣 Global Fishing Dock</h3>
- <span class="badge ${getCurrentSeason(state).badgeCls}">${getCurrentSeason(state).label}</span>
- </div>
- ${state.age < 6
- ? '<p class="muted small">Unlocks at Age 6 (0 AP, 4 casts/yr, 180 real-life species across 6 regions).</p>'
- : `<p class="muted small" style="margin-bottom:8px;">${c.region} Waters • Casts Left: <strong>${state.fishing.castsLeft}/4</strong> (0 AP) • Tackle: <strong>${(getTackleTiers(state)[state.fishing.tackleTier] || getTackleTiers(state)[0]).name}</strong></p>
- <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${getActiveFishingWaters().castsLeft <= 0 && state.ap < 1 ? 'disabled' : ''} onclick="openFishingDock()">${getActiveFishingWaters().isCharter ? `🎯 ${getActiveFishingWaters().seasonObj.icon} Charter (${getActiveFishingWaters().castsLeft})` : (getActiveFishingWaters().castsLeft > 0 ? (getActiveFishingWaters().isExcursion ? `✈️ Excursion Cast (${getActiveFishingWaters().castsLeft})` : '🎣 Cast at Dock (0 AP)') : '🎯 Extra Casts (1 AP)')}</button>
- <button type="button" class="btn btn-sm" onclick="openFishopediaModal()">🐟 Fishopedia (${Object.keys(getFishopedia()).length}/180)</button>
- </div>`}
- </div>
-
- ${renderLifeHuntingCard()}
-
- ${renderLifeArcadeCard()}
-
- ${renderLifeRacetrackCard()}
-
- ${renderLifeUnderworldCard()}`;
+ ${renderLifeWellnessCard()}`;
  }
 
  function togglePrivateIns() {
@@ -19525,11 +19600,11 @@
  const starActive = isActiveCelebrity(state);
  const starLabel = starActive ? '🌟 Stardom ★' : '🌟 Stardom';
  return `
- <div class="sub-tabs">
+ <div class="sub-tabs sub-wrap">
  <button type="button" class="sub-tab ${careerSub === 'jobs' ? 'active' : ''}" onclick="setCareerSub('jobs')">💼 Jobs &amp; Mil</button>
  <button type="button" class="sub-tab ${careerSub === 'edu' ? 'active' : ''}" onclick="setCareerSub('edu')">${getEraVocab(state).eduTab}${state.studentLoan > 0 ? ' • Loan' : ''}</button>
  <button type="button" class="sub-tab ${careerSub === 'biz' ? 'active' : ''}" onclick="setCareerSub('biz')">${bizLabel}</button>
- <button type="button" class="sub-tab ${careerSub === 'sports' ? 'active' : ''}" onclick="setCareerSub('sports')">${sportLabel}</button>
+ <button type="button" class="sub-tab ${careerSub === 'sports' ? 'active' : ''}" onclick="setCareerSub('sports')">${sportLabel}${getTabNotifs(state).sportsOffers ? '<span class="sub-dot warn"></span>' : ''}</button>
  <button type="button" class="sub-tab ${careerSub === 'stardom' ? 'active' : ''}" onclick="setCareerSub('stardom')">${starLabel}</button>
  </div>
  ${careerSub === 'jobs' ? renderCareerJobsSub() : (careerSub === 'edu' ? renderEducationSub() : (careerSub === 'biz' ? renderBusinessSub() : (careerSub === 'sports' ? renderSportsSub() : renderStardomSub())))}`;
@@ -20783,7 +20858,7 @@
  // ==================== TAB 3: PEOPLE ====================
  function renderPeople() {
  return `
- <div class="sub-tabs">
+ <div class="sub-tabs sub-wrap">
  <button type="button" class="sub-tab ${peopleSub === 'family' ? 'active' : ''}" onclick="setPeopleSub('family')">👨‍👩‍👧‍👦 Family</button>
  <button type="button" class="sub-tab ${peopleSub === 'social' ? 'active' : ''}" onclick="setPeopleSub('social')">🤝 Social (${state.social.length}/6)</button>
  <button type="button" class="sub-tab ${peopleSub === 'pets' ? 'active' : ''}" onclick="setPeopleSub('pets')">🐾 Pets (${state.pets.length}/3)</button>
@@ -27332,15 +27407,16 @@
  // --- LIVING -> 🏕️ WILDS WRAPPER (FISHING DOCK | HUNTING GROUNDS) ---
  function setWildsSub(sub) {
  wildsSub = sub === 'hunt' ? 'hunt' : 'fish';
+ activeTab = 'play';
+ playSub = wildsSub;
  renderGame();
  }
 
  function jumpToHuntingGrounds() {
  if (!state) return;
  closeHuntingModal();
- activeTab = 'living';
- livingSub = 'dock';
- wildsSub = 'hunt';
+ activeTab = 'play';
+ playSub = 'hunt';
  renderGame();
  window.scrollTo(0, 0);
  }
@@ -28322,12 +28398,19 @@
  const sumEl = document.getElementById('huntcodex-summary');
  if (sumEl) {
  const masterRegs = REGIONS.filter(r => HUNT_SPECIES.filter(a => a[2] === r && book[a[0]]).length >= 15).length;
- sumEl.innerHTML = `Persistent across all lives &amp; backups • Regional Master Badges: <strong>${masterRegs}/6</strong> • ⏳ Era Game: <strong>${eraFound}/${ERA_HUNT_SPECIES.length}</strong>${shinyCnt > 0 ? ` • <span style="color:#fde68a;">✨ Rare Variants: ${shinyCnt}</span>` : ''}`;
+ const pct = Math.round((totalFound / 90) * 100);
+ const eraPct = Math.round((eraFound / ERA_HUNT_SPECIES.length) * 100);
+ sumEl.innerHTML = `
+ <div class="row small"><span>Global Collection${masterRegs > 0 ? ` • 🏆 ${masterRegs}/6 Master Hunter` : ''}</span><strong>${totalFound}/90 (${pct}%)</strong></div>
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${pct}%;background:var(--good);"></div></div>
+ <div class="row small" style="margin-top:7px;"><span style="color:#fde68a;">⏳ Era-Exclusive Wildlife (Ancient / Medieval / Futuristic)</span><strong style="color:#fcd34d;">${eraFound}/${ERA_HUNT_SPECIES.length} (${eraPct}%)</strong></div>
+ <div class="bar-bg" style="margin-top:4px;"><div class="bar-fill" style="width:${eraPct}%;background:var(--gold);"></div></div>
+ ${shinyCnt > 0 ? `<div class="small" style="margin-top:6px;color:#fde68a;">✨ Rare Variants Discovered: <strong>${shinyCnt}</strong></div>` : ''}`;
  }
 
  const tabEl = document.getElementById('huntcodex-tabs');
  if (tabEl) {
- const tabs = ['All', ...REGIONS, 'EraGame'];
+ const tabs = ['All', 'EraGame', ...REGIONS];
  tabEl.innerHTML = tabs.map(r => {
  if (r === 'EraGame') {
  return `<button type="button" class="sub-tab ${huntCodexRegion === 'EraGame' ? 'active' : ''}" onclick="setHuntCodexRegion('EraGame')">⏳ Era Game (${eraFound}/${ERA_HUNT_SPECIES.length}${eraFound >= ERA_HUNT_SPECIES.length ? '🏆' : ''})</button>`;
@@ -29484,27 +29567,73 @@
  <strong class="small">Most Recent Race (Age ${rt.lastResult.age})</strong>
  <div class="muted small" style="margin-top:3px;">Winner: <strong>${escapeHtml(rt.lastResult.winner)}</strong> (${rt.lastResult.oddsLabel})${rt.lastResult.photo ? ' 📸' : ''} • ${rt.lastResult.won ? `<span style="color:var(--good);">Won ${money(rt.lastResult.payout)}</span>` : `<span style="color:var(--bad);">Missed (-${money(rt.lastResult.wager)})</span>`}</div>
  </div>` : ''}
- </div>
- ${renderBlackjackParlorCard()}`;
+ </div>`;
  }
 
- // ==================== TAB 4: LIVING (HOUSING, DOCK, TRACK, MARKETS, MIGRATION, WORLD, CIVIC) ====================
+ // ==================== TAB 4: PLAY (FISH | HUNT | ARCADE | TRACK) ====================
+ function renderPlayArcadeSub() {
+ const th = getArcadeEraThemes(state);
+ const mg = state.minigames || normalizeMinigames({});
+ const mainCard = state.age >= 18 ? renderBlackjackParlorCard() : renderLifeArcadeCard();
+ return `${mainCard}
+ <div class="card">
+ <h3 style="margin-bottom:8px;">🕹️ Lifespan Arcade Career Records</h3>
+ <div class="grid-3" style="gap:7px;">
+ <div class="card-sub"><div class="muted small">${th.blockIcon} Blocks (0–6)</div><strong>${mg.blockBest} fl</strong></div>
+ <div class="card-sub"><div class="muted small">${th.flickIcon} Flick (7–17)</div><strong>${mg.flickBest}/300</strong></div>
+ <div class="card-sub"><div class="muted small">${th.bjIcon} 21 Wins (18+)</div><strong>${mg.bjHandsWon} (👑${mg.bjNaturals})</strong></div>
+ </div>
+ <div class="muted small" style="margin-top:7px;">
+ ${state.age <= 6 ? 'Ages 0–6: Block Tower (0 AP, 1/yr) • Unlocks Precision Flick at Age 7 &amp; Blackjack at Age 18.'
+ : (state.age <= 17 ? 'Ages 7–17: Precision Flick (0 AP, 1/yr) • Unlocks High-Stakes Blackjack Table at Age 18.'
+ : 'Ages 18+: High-Stakes Blackjack Parlor (0 AP to browse, 1 AP on Hand 1, up to 5 hands/yr).')}
+ </div>
+ </div>`;
+ }
+
+ function renderPlay() {
+ const nf = getTabNotifs(state);
+ return `
+ <div class="sub-tabs sub-wrap">
+ <button type="button" class="sub-tab ${playSub === 'fish' ? 'active' : ''}" onclick="setPlaySub('fish')">🎣 Fish${nf.fishFree ? '<span class="sub-dot"></span>' : ''}</button>
+ <button type="button" class="sub-tab ${playSub === 'hunt' ? 'active' : ''}" onclick="setPlaySub('hunt')">🦌 Hunt${nf.huntFree ? '<span class="sub-dot"></span>' : ''}</button>
+ <button type="button" class="sub-tab ${playSub === 'arcade' ? 'active' : ''}" onclick="setPlaySub('arcade')">🕹️ Arcade${nf.arcadeFree ? '<span class="sub-dot"></span>' : ''}</button>
+ <button type="button" class="sub-tab ${playSub === 'track' ? 'active' : ''}" onclick="setPlaySub('track')">🏇 Track</button>
+ </div>
+ ${playSub === 'fish' ? renderFishingDockSub() : (playSub === 'hunt' ? renderHuntingGroundsSub() : (playSub === 'arcade' ? renderPlayArcadeSub() : renderRacetrackSub()))}`;
+ }
+
+ // ==================== TAB 5: WORLD (HOME & AUTO, MARKETS, WORLD & TRAVEL, CIVIC, UNDERWORLD, ARCANE) ====================
+ function renderWorldAndTravelSub() {
+ const evM = getEraVocab(state);
+ const mode = ['map', 'tourism', 'migrate'].includes(travelSub) ? travelSub : 'map';
+ const modeBar = `
+ <div class="grid-3" style="margin-bottom:10px;">
+ <button type="button" class="btn btn-sm ${mode === 'map' ? 'btn-primary' : ''}" onclick="setTravelSub('map')">🗺️ Map</button>
+ <button type="button" class="btn btn-sm ${mode === 'tourism' ? 'btn-primary' : ''}" onclick="setTravelSub('tourism')">${evM.travelTab}</button>
+ <button type="button" class="btn btn-sm ${mode === 'migrate' ? 'btn-primary' : ''}" onclick="setTravelSub('migrate')">🛂 Emigrate</button>
+ </div>`;
+ if (mode === 'map') return modeBar + renderWorldSub();
+ if (mode === 'tourism') return modeBar + renderTourismSub();
+ return modeBar + renderMigrationSub();
+ }
+
  function renderLiving() {
  const showArcTab = isArcaneEnabled(state);
  if (livingSub === 'arcane' && !showArcTab) livingSub = 'housing';
+ if (livingSub === 'dock') { activeTab = 'play'; playSub = 'fish'; return renderPlay(); }
+ if (livingSub === 'track') { activeTab = 'play'; playSub = 'track'; return renderPlay(); }
+ if (livingSub === 'migration') livingSub = 'world';
  return `
- <div class="sub-tabs">
+ <div class="sub-tabs sub-wrap">
  <button type="button" class="sub-tab ${livingSub === 'housing' ? 'active' : ''}" onclick="setLivingSub('housing')">${getEraVocab(state).homeAutoTab}</button>
- <button type="button" class="sub-tab ${livingSub === 'dock' ? 'active' : ''}" onclick="setLivingSub('dock')">🏕️ Wilds</button>
- <button type="button" class="sub-tab ${livingSub === 'track' ? 'active' : ''}" onclick="setLivingSub('track')">🏇 Track &amp; 21</button>
  <button type="button" class="sub-tab ${livingSub === 'markets' ? 'active' : ''}" onclick="setLivingSub('markets')">📈 Markets</button>
- <button type="button" class="sub-tab ${livingSub === 'migration' ? 'active' : ''}" onclick="setLivingSub('migration')">${getEraVocab(state).travelTab}</button>
- <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World</button>
+ <button type="button" class="sub-tab ${livingSub === 'world' ? 'active' : ''}" onclick="setLivingSub('world')">🌍 World &amp; Travel</button>
  <button type="button" class="sub-tab ${livingSub === 'civic' ? 'active' : ''}" onclick="setLivingSub('civic')">🏛️ Civic</button>
  <button type="button" class="sub-tab ${livingSub === 'underworld' ? 'active' : ''}" onclick="setLivingSub('underworld')">🕶️ Underworld</button>
  ${showArcTab ? `<button type="button" class="sub-tab ${livingSub === 'arcane' ? 'active' : ''}" onclick="setLivingSub('arcane')">🔮 Arcane</button>` : ''}
  </div>
- ${livingSub === 'housing' ? renderHousingSub() : (livingSub === 'dock' ? renderWildsSub() : (livingSub === 'track' ? renderRacetrackSub() : (livingSub === 'markets' ? renderMarketsSub() : (livingSub === 'migration' ? renderMigrationSub() : (livingSub === 'world' ? renderWorldSub() : (livingSub === 'underworld' ? renderUnderworldSub() : (livingSub === 'arcane' ? renderArcaneSub() : renderCivicSub()))))))) }`;
+ ${livingSub === 'housing' ? renderHousingSub() : (livingSub === 'markets' ? renderMarketsSub() : (livingSub === 'world' ? renderWorldAndTravelSub() : (livingSub === 'underworld' ? renderUnderworldSub() : (livingSub === 'arcane' ? renderArcaneSub() : renderCivicSub())))) }`;
  }
 
 
@@ -31612,12 +31741,6 @@
 
  function renderMigrationSub() {
  const evM = getEraVocab(state);
- const modeBar = `
- <div class="grid-2" style="margin-bottom:10px;">
- <button type="button" class="btn btn-sm ${travelSub === 'tourism' ? 'btn-primary' : ''}" onclick="setTravelSub('tourism')">${evM.tourismBtn}</button>
- <button type="button" class="btn btn-sm ${travelSub === 'migrate' ? 'btn-primary' : ''}" onclick="setTravelSub('migrate')">${evM.migrateBtn}</button>
- </div>`;
- if (travelSub === 'tourism') return modeBar + renderTourismSub();
 
  const isAbroad = state.country !== state.birthCountry;
  const canNat = (state.status !== 'citizen' && !state.record) && ((state.status === 'undocumented' && state.yearsAbroad >= 10) || (state.status !== 'undocumented' && state.yearsAbroad >= 5));
@@ -31650,7 +31773,7 @@
  const asylumOddsPct = Math.round(getAsylumOdds(state.country) * 100);
  const asylumBanner = `<div id="asylum-info-banner" class="card-sub small" style="display:${emigMode === 'asylum' ? 'block' : 'none'};border-color:${originUnrest ? 'var(--good)' : 'var(--accent)'};margin-bottom:9px;">🕊️ Current Asylum Approval Odds from <strong>${originCountry.name}</strong> (Stability ${originCountry.stability}/100): <strong>${asylumOddsPct}%</strong>${originUnrest ? ' <span class="badge badge-good">Civil Unrest Boost (+35%)</span>' : ''}</div>`;
 
- return modeBar + `
+ return `
  ${abroadCard}
  <div class="card">
  <h3>${evM.bordersTitle}</h3>
@@ -33514,19 +33637,54 @@
  }
 
  // ==================== TAB 5: JOURNAL ====================
+ function renderCodexHubSub() {
+ const fCnt = Object.keys(getFishopedia()).length;
+ const efCnt = ERA_FISH_SPECIES.filter(f => Boolean(getEraFish()[f[0]])).length;
+ const hCnt = Object.keys(getHuntCodex()).length;
+ const ehCnt = ERA_HUNT_SPECIES.filter(a => Boolean(getEraHuntCodex()[a[0]])).length;
+ const bCnt = getBucketList().length;
+ const ebCnt = getEraBucket().length;
+ const aCnt = getAtlas().length;
+ const mCnt = Object.keys(getHeirloomCatalog()).length;
+ const hof = getHallOfFame();
+ const hofCnt = hof.lives.length + hof.chronicles.length;
+ const tiles = [
+ { icon:'🐟', title:'Fishopedia', stat:`${fCnt}/180 Core • ⏳ ${efCnt}/18 Era`, pct:Math.round((fCnt/180)*100), col:'var(--accent)', click:"openFishopediaModal()" },
+ { icon:'🦌', title:'Wildlife Codex', stat:`${hCnt}/90 Core • ⏳ ${ehCnt}/18 Era`, pct:Math.round((hCnt/90)*100), col:'var(--good)', click:"openHuntCodexModal()" },
+ { icon:'🧭', title:'Bucket List', stat:`${bCnt}/18 Core • ⏳ ${ebCnt}/18 Era`, pct:Math.round((bCnt/18)*100), col:'var(--gold)', click:"openBucketModal()" },
+ { icon:'🗺️', title:'World Atlas', stat:`${aCnt}/195 UN Nations`, pct:Math.round((aCnt/195)*100), col:'#60a5fa', click:"openModal('modal-atlas')" },
+ { icon:'🏺', title:'Heirloom Museum', stat:`${mCnt}/28 Historic Relics`, pct:Math.round((mCnt/28)*100), col:'#c084fc', click:"openHeirloomMuseumModal()" },
+ { icon:'🏆', title:'Hall of Fame', stat:`${hof.lives.length} Lives • ${hof.chronicles.length} Chronicles`, pct:Math.min(100, hofCnt * 10), col:'#fbbf24', click:"openHallOfFameModal()" }
+ ];
+ return `<div class="card">
+ <h3 style="margin-bottom:4px;">📚 Global Codex &amp; Collections (0 AP)</h3>
+ <p class="muted small" style="margin-bottom:10px;">Persistent collections tracked across every life, era, and JSON backup.</p>
+ <div class="grid-2" style="gap:8px;">
+ ${tiles.map(t => `<button type="button" class="card-sub" style="text-align:left;cursor:pointer;margin-bottom:0;font-family:inherit;color:var(--text);" onclick="${t.click}">
+ <div class="row" style="margin-bottom:4px;"><strong class="small">${t.icon} ${t.title}</strong><span class="muted small">→</span></div>
+ <div class="muted" style="font-size:0.73rem;margin-bottom:5px;">${t.stat}</div>
+ <div class="bar-bg" style="height:5px;"><div class="bar-fill" style="width:${t.pct}%;background:${t.col};"></div></div>
+ </button>`).join('')}
+ </div>
+ </div>`;
+ }
+
  function renderJournal() {
  const achTot = Object.keys(getAchievements()).length;
  return `
- <div class="sub-tabs">
- <button type="button" class="sub-tab ${journalSub === 'events' ? 'active' : ''}" onclick="setJournalSub('events')">📖 Life Log</button>
+ <div class="sub-tabs sub-wrap">
+ <button type="button" class="sub-tab ${journalSub === 'events' ? 'active' : ''}" onclick="setJournalSub('events')">📖 Journal</button>
  <button type="button" class="sub-tab ${journalSub === 'ledger' ? 'active' : ''}" onclick="setJournalSub('ledger')">📒 Ledger</button>
  <button type="button" class="sub-tab ${journalSub === 'trophies' ? 'active' : ''}" onclick="setJournalSub('trophies')">🏅 Trophies (${achTot}/${ACHIEVEMENTS.length})</button>
+ <button type="button" class="sub-tab ${journalSub === 'codex' ? 'active' : ''}" onclick="setJournalSub('codex')">📚 Codex</button>
  </div>
  ${journalSub === 'ledger'
  ? `<div class="card"><h3>📒 Account Ledger &amp; Cashflow</h3>${renderLedgerContent()}</div>`
  : (journalSub === 'trophies'
  ? `<div class="card"><h3>🏅 Achievements (${achTot}/${ACHIEVEMENTS.length})</h3>${renderAchievementsBody()}</div>`
- : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div></div>`).join('')}</div>`)}`;
+ : (journalSub === 'codex'
+ ? renderCodexHubSub()
+ : `<div class="card"><h3>📖 Life Journal</h3>${state.journal.map(j => `<div class="journal-entry"><div class="small"><strong>Age ${j.age}:</strong> ${j.text}</div></div>`).join('')}</div>`))}`;
  }
 
  // ==================== WAVE 6A: ANNUAL WORLD TICK ====================
@@ -39519,7 +39677,7 @@
  startNewLife, startChronicleMode, resumeActiveLife, returnToStart, cycleStartEra, cycleWorldPace, cycleEventCadence, toggleEliteOdds,
  openCustomBirthModal, filterCustomCountries, updateCustomBirthPreview, launchCustomBirth,
  openChallengesModal, startChallenge, openAchievementsModal, setAchFilter,
- switchTab, setCareerSub, setPeopleSub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp, confirmAgeUp,
+ switchTab, setLifeSub, setCareerSub, setPeopleSub, setPlaySub, setLivingSub, setTravelSub, setJournalSub, setLedgerView, setLedgerFilter, openLedgerModal, ageUp, confirmAgeUp,
  doFamilyBoardGala, doPrivateJetRetreat, doRoyalGala, doPalaceRetreat, openAbdicateModal, confirmAbdicate,
  togglePrivateIns, payMedicalDebt, doClinicVisit, doSpecialistCare, doClinicalRehab, doPeerSupport, doRestFitness,
  pickHobby, practiceHobby, toggleHobbyMonetize,
