@@ -2240,7 +2240,7 @@
  {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Interactive Dating Mini-Game (People → Family, 1 AP)', body:'Adults Age 18+ can browse 3 local matches with procedural SVG portraits, jobs, hobbies, and personality vibes (Deep Thinker, Thrill-Seeker, Homebody, Ambitious, Hopeless Romantic). Toggle Women / Men / Everyone anytime and use up to 2 Rerolls per year (resets on Age Up). Launch a 3-Round Interactive Date (1 AP) — pick a venue, read their vibe across Icebreaker, Deep Cut (with bonus synergies for matching Hobbies or University Majors!), and End-of-Night Move to build the Chemistry Meter (50%+ becomes Partners, 75%+ Electric Spark high Bond, <50% can still Add as Friend). Quick Match (1 AP) is also available for fast runs.'},
  {cat:'Wave 9A.5: Dating Sim & Shared Income', title:'Married Shared Household Income (Account Ledger)', body:'Every partner keeps their procedural portrait, job, salary, vibe, and hobby on the Family tab. Once you Marry, your spouse contributes 60% of their net salary (or a spouse retirement pension once they reach local retirement age) into household income every year—fully itemized in your 📒 Account Ledger, Cashflow Forecast, and Annual P&L Statements.'},
  {cat:'Wave 9A: Real Estate Empire', title:'Rental Properties (1–3 Investments in Living → Home & Auto)', body:'Legal residents Age 21+ can own up to 3 rental properties (Starter Studio/Condo, Suburban Duplex, Boutique Mixed-Use) via 25% Down Mortgage or 100% Cash (0 AP). Collect annual net rent (gross yield minus ~2% maintenance/tax, mortgage payments, and recession/unrest vacancy risk). Renovate & Upgrade (1 AP) boosts Condition (+20%) and Property Value (+8%). Engineering Major trims upkeep 20%; Business Major boosts occupancy. Rentals plug into the Account Ledger and auto-liquidate equity on emigration.'},
- {cat:'Wave 9A: Self-Made Fame', title:'Organic Fame (0–100), Brand Deals & Spotlight Risk', body:'Climb from Unknown → Local Name (20+) → National Figure (40+) → Global Celebrity (65+) → Living Legend (85+) via Master Hobbies (Skill 85+), high-valuation Businesses, Public Office, Civic Foundations, Trophy/Legendary Fish, or Media & PR Pushes (1 AP, 1/yr). Unlock Brand Deal / Speaking Tours (1 AP, 1/yr at Fame 25+), up to +15% Civic Election odds, and Business Brand buffs—balanced against spotlight stress and Viral Controversy events.'},
+ {cat:'Wave 9A: Self-Made Fame', title:'Organic Fame (0–100), Brand Deals & Spotlight Risk', body:'Climb from Unknown → Local Name (20+) → National Figure (40+) → Global Celebrity (65+) → Living Legend (85+) via Stardom, Pro Sports, Elected Office, Businesses, Master Hobbies, major Trophies, or paid Media & PR Pushes (1 AP, 1/yr). Fame faces diminishing gains above 35/60/80 and progressive annual Media Fade (-1 to -8/yr, plus -2/yr out of spotlight; passive lifestyle assets cap at +3/yr). Brand Deals (1 AP, Fame 25+) pay cash at a -3 Fame overexposure trade-off; perks scale up to +10% Election odds and +2 Business Brand/yr against heavier +3 to +7/yr Spotlight Stress.'},
  {cat:'Wave 9A: International Tourism', title:'Vacations, 0/18 Bucket List & Foreign Fishing Excursions', body:'Visit Living → ✈️ Travel (Tourism mode) from Age 14+ to take a 1-AP annual vacation to 18 iconic landmarks across all 6 global regions. Vacations slash Stress, boost Happiness & family bonds, stamp your World Atlas, unlock persistent 0/18 Bucket List entries (synced in JSON backups), and grant +2 Bonus 0-AP Fishing Casts in that foreign region’s waters so you can hunt exotic Fishopedia species without emigrating! Blocked during Global Pandemics.'},
  {cat:'Wave 8B: Account Ledger', title:'Account Ledger, Cashflow Forecast & Annual Statements (0 AP)', body:'Tap your Cash / Net Worth bar in the header anytime—or visit Journal → 📒 Ledger—to inspect every dollar entering and leaving your account at 0 AP. Includes a live Projected Cashflow Forecast (showing exact Salary, Monetized Hobby, Business, Dividends, Rent/Mortgage, Living, Vehicle, Pet, and Loan lines), collapsible Year-by-Year Annual Statements, and a filterable Transaction Log of every purchase, sale, trade, catch, and event.'},
  {cat:'Wave 8B: Education Overhaul', title:'University Majors (6 Tracks & Cross-Wave Bonuses)', body:'Choose 1 of 6 University Majors when enrolling in a University Degree (Career → 🎓 Education, 2 AP, 1/yr cap): Computer Science (+20% Tech pay, +15% AI resilience, +15% Tech Startup margin), Medicine (+20% Clinical pay, +4 Clinic Health, +8% Rehab cure), Business & Finance (+20% Director/Ops pay, -15% Business startup cost, +5% profit margin), Law & Policy (+12% Civic election odds, +15% Court acquittal, +10% Director pay), Engineering (+20% Trades/Tech pay, -20% vehicle upkeep/tune-ups), and Arts & Humanities (+30% Hobby skill gain, +20% monetized hobby pay, +10% Café/E-Com revenue).'},
@@ -9149,10 +9149,97 @@
  return { label: 'Unknown', badge: '', icon: '👤' };
  }
 
- function modFame(delta) {
- if (!state || !state.fame) return;
- state.fame.score = Math.max(0, Math.min(100, Math.round(safeNum(state.fame.score, 0) + delta)));
+ function getFameGainMultiplier(score) {
+ const sc = safeNum(score, 0);
+ if (sc >= 80) return 0.35;
+ if (sc >= 60) return 0.50;
+ if (sc >= 35) return 0.70;
+ return 1.0;
+ }
+
+ function modFame(delta, rawBypass) {
+ if (!state || !state.fame) return 0;
+ const before = Math.round(safeNum(state.fame.score, 0));
+ const raw = safeNum(delta, 0);
+ if (raw === 0) return 0;
+ let applied = Math.round(raw);
+ if (raw > 0 && !rawBypass) {
+ applied = Math.max(1, Math.round(raw * getFameGainMultiplier(before)));
+ }
+ state.fame.score = Math.max(0, Math.min(100, before + applied));
  if (state.fame.score > state.fame.peak) state.fame.peak = state.fame.score;
+ return state.fame.score - before;
+ }
+
+ function getPrPushCost(s) {
+ const st = s || state;
+ if (!st) return 500;
+ const m = tierMult(getCountry(st.country).tier);
+ const sc = safeNum(st.fame && st.fame.score, 0);
+ return Math.max(150, Math.round((750 + sc * 65) * (0.45 + m * 0.55)));
+ }
+
+ function getFameAnnualBreakdown(s) {
+ const st = s || state;
+ if (!st || !st.fame) return { lifestyle: 0, publicRole: 0, totalGain: 0, baseFade: 0, spotlightFade: 0, totalFade: 0, net: 0, stress: 0 };
+ const c = getCountry(st.country);
+ const m = tierMult(c.tier);
+ const sc = safeNum(st.fame.score, 0);
+ const inPrison = safeNum(st.prisonYears, 0) > 0;
+
+ // 1. Lifestyle / Passive Prestige (capped at +3/yr combined so luxury assets alone can never sustain Celebrity/Legend)
+ let lifeRaw = 0;
+ lifeRaw += Math.min(2, safeNum(getHeirloomPerks(st).fame, 0));
+ if (st.hobby && safeNum(st.hobbySkill, 0) >= 85) lifeRaw += (st.hobbyMonetized ? 2 : 1);
+ if (st.civic && st.civic.foundation) lifeRaw += 1;
+ const ph = getPrimaryHome(st);
+ if (ph && HOME_CLASS_MAP[ph.classId]) lifeRaw += Math.min(2, safeNum(HOME_CLASS_MAP[ph.classId].fame, 0));
+ let fleetRaw = 0;
+ const flItems = getGarageAllItems(st);
+ flItems.forEach(fv => {
+ const def = getFleetDef(fv.kind, fv.classId, fv.era);
+ if (fv.kind === 'land' && fv.isClassic && safeNum(fv.condition, 0) >= 60) fleetRaw += 1;
+ if (fv.kind === 'land' && fv.isActive) fleetRaw += safeNum(def.fame, 0);
+ else if (fv.kind === 'water' || fv.kind === 'air') fleetRaw += safeNum(def.fame, 0);
+ });
+ lifeRaw += Math.min(2, fleetRaw);
+ const lifestyle = inPrison ? 0 : Math.min(3, lifeRaw);
+
+ // 2. Active Public Roles (Business & Elected Office; Pro Sports & Stardom tick separately on active seasons)
+ let roleRaw = 0;
+ if (!inPrison) {
+ if (st.business && safeNum(st.business.valuation, 0) >= Math.round(150000 * m)) {
+ roleRaw += (st.business.valuation >= Math.round(600000 * m) ? 2 : 1);
+ }
+ if (st.civic && st.civic.office) {
+ roleRaw += (st.civic.office.id === 'mp' ? 5 : (st.civic.office.id === 'mayor' ? 3 : 1));
+ }
+ }
+ const publicRole = Math.min(5, roleRaw);
+ const totalGain = Math.min(6, lifestyle + publicRole);
+
+ // 3. Progressive Media Fade (always runs when Fame > 0)
+ let baseFade = 0;
+ if (inPrison) {
+ baseFade = sc >= 65 ? 5 : (sc >= 20 ? 3 : (sc > 0 ? 1 : 0));
+ } else if (sc >= 85) baseFade = 8;
+ else if (sc >= 65) baseFade = 6;
+ else if (sc >= 40) baseFade = 4;
+ else if (sc >= 20) baseFade = 3;
+ else if (sc > 0) baseFade = 1;
+
+ const inActiveSpotlight = !inPrison && (
+ isActiveCelebrity(st)
+ || isActiveProAthlete(st)
+ || Boolean(st.civic && st.civic.office && (st.civic.office.id === 'mp' || st.civic.office.id === 'mayor'))
+ );
+ const yearsQuiet = st.age - safeNum(st.fame.lastPrAge, -99);
+ const spotlightFade = (!inPrison && sc >= 15 && !inActiveSpotlight && yearsQuiet >= 2) ? 2 : 0;
+ const totalFade = baseFade + spotlightFade;
+ const net = totalGain - totalFade;
+ const stress = (!inPrison && sc >= 75) ? (st.extraRealism ? 7 : 5) : ((!inPrison && sc >= 50) ? (st.extraRealism ? 4 : 3) : 0);
+
+ return { lifestyle, publicRole, totalGain, baseFade, spotlightFade, totalFade, net, stress, inActiveSpotlight, yearsQuiet };
  }
 
  function getBucketList() {
@@ -9649,7 +9736,7 @@
  if (st.royalties.length > 8) st.royalties.pop();
 
  // Fame & Awards Roll
- const fameGain = (isViral ? 11 : 4) + (isAcclaimed ? 6 : 0);
+ const fameGain = (isViral ? 8 : 3) + (isAcclaimed ? 4 : 0);
  modFame(fameGain);
  state.stress = Math.min(100, state.stress + 6);
  state.happy = Math.min(100, state.happy + (isViral || isAcclaimed ? 13 : 6));
@@ -9659,7 +9746,7 @@
  if (Math.random() < awardOdds) {
  st.awards += 1;
  if (!st.awardLanes.includes(st.lane)) st.awardLanes.push(st.lane);
- modFame(9);
+ modFame(6);
  const vaultDropped = dropStardomAwardHeirloom(info.relic, info.icon, 26000, state);
  awardNote = ` 🏆 WON ${info.award}${vaultDropped ? ' (+Vault Relic!)' : ''}!`;
  }
@@ -9772,7 +9859,7 @@
  }
  sd.peakAudience = Math.max(sd.peakAudience, sd.audience);
  sd.scandalHeat = Math.max(0, sd.scandalHeat - 8);
- if (sd.audience >= 100000) modFame(sd.audience >= 1000000 ? 4 : 2);
+ if (sd.audience >= 100000) modFame(sd.audience >= 1000000 ? 3 : 1);
  }
 
  // ==================== WAVE 17B: 8 CELEBRITY/CREATOR EVENTS + 6 LIVING SIBLINGS/HEIRS EVENTS ====================
@@ -10053,7 +10140,7 @@
  const m = tierMult(getCountry(st.country).tier);
  const effR = Math.min(100, a.rating + (st.hobby === 'Athletics' ? Math.round(st.hobbySkill * 0.14) : 0) + (st.edu >= 2 ? 4 : 0));
  const bizMult = hasMajor(st, 'biz') ? 1.15 : 1.0;
- const fameMult = 1 + (safeNum(st.fame && st.fame.score, 0) / 140);
+ const fameMult = 1 + (safeNum(st.fame && st.fame.score, 0) / 180);
  const targetLeague = effR >= 84 ? 3 : (effR >= 64 ? 2 : 1);
  const leaguePayMult = [0, 0.32, 1.0, 2.35][targetLeague];
  const baseOffer = Math.max(12000, Math.round(sp.basePay * leaguePayMult * m * (0.75 + (effR / 100) * 0.85) * bizMult * fameMult));
@@ -10472,8 +10559,8 @@
  if (dropAthleteTrophyHeirloom(sp.trophy, '💍', a.league >= 3 ? 42000 : 18000, st)) notes.push('🏺 Vault Ring!');
  }
 
- modFame(a.league >= 3 ? 4 : (a.league === 2 ? 2 : 1));
- a.endorsement = Math.max(a.endorsement, Math.round(a.salary * (0.14 + (safeNum(st.fame && st.fame.score, 0) / 260) + (a.rings * 0.04))));
+ modFame(a.league >= 3 ? 3 : 1);
+ a.endorsement = Math.max(a.endorsement, Math.round(a.salary * (0.14 + (safeNum(st.fame && st.fame.score, 0) / 360) + (a.rings * 0.04))));
 
  const peakEnd = isImmortalVampire(st) ? 999 : sp.peakEnd;
  const injOdds = Math.max(0.04, (st.health < 55 ? 0.22 : 0.10) + (st.age > peakEnd ? 0.08 : 0) - (hasMajor(st, 'med') ? 0.04 : 0));
@@ -14222,12 +14309,11 @@
  fishSession.saleVal = fishSession.isShiny ? (baseSale * 3) : baseSale;
  state.fishing.totalCaught += 1;
  let fameGain = 0;
- if (fishSession.isApex) fameGain += 12;
- else if (fishSession.species.rarity === 'Legendary') fameGain += 8;
- else if (fishSession.species.rarity === 'Trophy') fameGain += 4;
- if (fishSession.isShiny) fameGain += 6;
- if (fameGain > 0) modFame(fameGain);
- fishSession.fameGain = fameGain;
+ if (fishSession.isApex) fameGain += 9;
+ else if (fishSession.species.rarity === 'Legendary') fameGain += 6;
+ else if (fishSession.species.rarity === 'Trophy') fameGain += 3;
+ if (fishSession.isShiny) fameGain += 4;
+ fishSession.fameGain = fameGain > 0 ? modFame(fameGain) : 0;
  saveActive();
  evaluateAchievements(false);
  renderFishingModal();
@@ -16103,7 +16189,7 @@
  if (state.traits.includes('Empathic')) odds += 0.06;
  if (state.military.veteran) odds += 0.15;
  if (hasMajor(state, 'law')) odds += 0.12;
- if (state.fame && state.fame.score >= 20) odds += Math.min(0.15, (state.fame.score / 100) * 0.15);
+ if (state.fame && state.fame.score >= 20) odds += Math.min(0.10, (state.fame.score / 100) * 0.10);
  const closeNet = state.social.filter(n => n.role !== 'Rival' && n.bond >= 65).length;
  odds += Math.min(0.14, closeNet * 0.06);
  if (state.civic.foundation) odds += 0.08;
@@ -19175,7 +19261,16 @@
 
  <div class="card"><h3>🎯 Lifelong Hobby</h3>${hobbyHtml}</div>
 
- <div class="card" ${state.fame.score >= 65 ? 'style="border-color:var(--gold);"' : ''}>
+ ${(() => {
+ const _fbC = getFameAnnualBreakdown(state);
+ const _prCost = getPrPushCost(state);
+ const _canPr = state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office) || isActiveCelebrity(state) || isActiveProAthlete(state);
+ const _trendTxt = state.fame.score <= 0 && _fbC.net <= 0
+ ? ''
+ : (_fbC.net < 0
+ ? `<strong style="color:var(--bad);">📉 Fading ${_fbC.net}/yr</strong>`
+ : (_fbC.net > 0 ? `<strong style="color:var(--good);">📈 +${_fbC.net}/yr</strong>` : `<strong style="color:var(--muted);">➖ Holding 0/yr</strong>`));
+ return `<div class="card" ${state.fame.score >= 65 ? 'style="border-color:var(--gold);"' : ''}>
  <div class="row" style="margin-bottom:6px;">
  <h3 style="margin:0;">⭐ Self-Made Fame</h3>
  <button type="button" class="badge ${getFameTier(state.fame.score).badge} badge-tap" onclick="openDetailPopup('fame')">${getFameTier(state.fame.score).icon} ${getFameTier(state.fame.score).label} (${state.fame.score}/100) <span class="info-dot">ⓘ</span></button>
@@ -19183,15 +19278,16 @@
  <div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${state.fame.score}%;background:${state.fame.score >= 65 ? 'var(--gold)' : 'var(--accent2)'};"></div></div>
  <p class="muted small" style="margin-bottom:8px;">
  ${state.age < 14
- ? 'Organic fame unlocks via Master Hobbies (85+), Businesses, Elected Office, Civic Foundations, or Trophy/Legendary Fish.'
- : `Grow fame via Master Hobbies, Businesses, Office, Foundations, or Trophy/Legendary catches.${state.fame.score >= 50 ? ' <strong style="color:var(--warn);">Spotlight Stress active (+2–3/yr).</strong>' : ''}`}
+ ? 'Earn fame through Stardom, Pro Sports, Elected Office, Businesses, Master Hobbies, or major Trophies. High fame fades every year without active spotlight.'
+ : `${_trendTxt ? `${_trendTxt} • ` : ''}High fame fades faster each year and faces diminishing gains.${_fbC.stress > 0 ? ` <strong style="color:var(--warn);">Spotlight Stress +${_fbC.stress}/yr.</strong>` : ''}`}
  </p>
  ${state.age >= 14 ? `
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office)) ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ Used (1/yr)' : getEraVocab(state).prPushBtn}</button>
- <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Done (1/yr)' : (state.fame.score < 25 ? getEraVocab(state).brandDealLock : getEraVocab(state).brandDealBtn)}</button>
+ <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 || state.yearCaps.prPush || !_canPr || state.cash < _prCost ? 'disabled' : ''} onclick="doFamePrPush()">${state.yearCaps.prPush ? '✅ Used (1/yr)' : `${getEraVocab(state).prPushBtn.replace(' (1 AP)', '')} (${moneyShort(_prCost)}, 1 AP)`}</button>
+ <button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 || state.yearCaps.brandDeal || state.fame.score < 25 ? 'disabled' : ''} onclick="doBrandDeal()">${state.yearCaps.brandDeal ? '✅ Done (1/yr)' : (state.fame.score < 25 ? getEraVocab(state).brandDealLock : `${getEraVocab(state).brandDealBtn.replace(' (1 AP)', '')} (-3 Fame, 1 AP)`)}</button>
  </div>` : ''}
- </div>
+ </div>`;
+ })()}
 
  <div class="card">
  <div class="row" style="margin-bottom:6px;">
@@ -19346,16 +19442,21 @@
 
  function doFamePrPush() {
  if (!state || state.ap < 1 || state.age < 14 || state.yearCaps.prPush) return;
- if (!(state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office))) return;
+ const canPr = state.fame.score >= 15 || state.hobbySkill >= 85 || state.business || (state.civic && state.civic.office) || isActiveCelebrity(state) || isActiveProAthlete(state);
+ if (!canPr) return;
+ const cost = getPrPushCost(state);
+ if (state.cash < cost) { toast(`Need ${money(cost)} for a PR campaign.`, 'bad'); return; }
  state.ap -= 1;
+ state.cash -= cost;
  state.yearCaps.prPush = true;
- const gain = randInt(10, 15) + (state.traits.includes('Charismatic') ? 4 : 0);
- modFame(gain);
+ addLedger(`📣 ${getEraVocab(state).prPushLog}`, -cost, 'expense');
+ const rawGain = randInt(6, 9) + (state.traits.includes('Charismatic') ? 2 : 0);
+ const actualGain = modFame(rawGain);
  state.fame.lastPrAge = state.age;
- state.stress = Math.min(100, state.stress + 5);
- state.civic.reputation = Math.min(100, state.civic.reputation + 3);
- addJournal(`📣 ${getEraVocab(state).prPushLog} — Fame rose to ${state.fame.score}/100 (${getFameTier(state.fame.score).label})!`, 'fame_media');
- toast(`Fame +${gain} (${getFameTier(state.fame.score).label})!`, 'gold');
+ state.stress = Math.min(100, state.stress + 7);
+ state.civic.reputation = Math.min(100, state.civic.reputation + 2);
+ addJournal(`📣 ${getEraVocab(state).prPushLog} (-${money(cost)}) — Fame +${actualGain} to ${state.fame.score}/100 (${getFameTier(state.fame.score).label})!`, 'fame_media');
+ toast(`Fame +${actualGain} (${getFameTier(state.fame.score).label})!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -19364,17 +19465,18 @@
  state.ap -= 1;
  state.yearCaps.brandDeal = true;
  const m = tierMult(getCountry(state.country).tier);
- let pay = Math.round((state.fame.score * state.fame.score * 4.5 + 1200) * (0.45 + m * 0.75));
- if (state.traits.includes('Charismatic')) pay = Math.round(pay * 1.25);
+ const scBefore = state.fame.score;
+ let pay = Math.round((scBefore * scBefore * 2.1 + 750) * (0.45 + m * 0.55));
+ if (state.traits.includes('Charismatic')) pay = Math.round(pay * 1.15);
  state.cash += pay;
  const _evB = getEraVocab(state);
- addLedger(`⭐ ${_evB.brandDealLog} (Fame ${state.fame.score})`, pay, 'income');
+ addLedger(`⭐ ${_evB.brandDealLog} (Fame ${scBefore})`, pay, 'income');
  state.fame.brandDeals += 1;
- state.fame.lastPrAge = state.age;
- state.stress = Math.min(100, state.stress + 6);
- state.happy = Math.min(100, state.happy + 5);
- addJournal(`⭐ Completed ${_evB.brandDealLog} (+${money(pay)}, Fame ${state.fame.score}/100)!`, 'fame_media');
- toast(`Earned ${money(pay)}!`, 'gold');
+ modFame(-3, true); // Overexposure / commercial sell-out trade-off
+ state.stress = Math.min(100, state.stress + 7);
+ state.happy = Math.min(100, state.happy + 3);
+ addJournal(`⭐ Completed ${_evB.brandDealLog} (+${money(pay)}, -3 Fame overexposure → ${state.fame.score}/100)!`, 'fame_media');
+ toast(`Earned ${money(pay)} (-3 Fame overexposure)!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -20313,7 +20415,7 @@
  if (state.traits.includes('Ambitious')) pay = Math.round(pay * 1.18);
  if (j.id === 'sexwork') {
  if (state.traits.includes('Charismatic')) pay = Math.round(pay * 1.22);
- if (state.fame && state.fame.score >= 30) pay = Math.round(pay * (1 + Math.min(0.40, state.fame.score / 250)));
+ if (state.fame && state.fame.score >= 30) pay = Math.round(pay * (1 + Math.min(0.20, state.fame.score / 500)));
  if (!isSexWorkRegulated(state)) pay = Math.round(pay * 1.20);
  }
  if (state.country !== state.birthCountry && !state.recertified && j.edu >= 2) pay = Math.round(pay * 0.55);
@@ -23954,7 +24056,7 @@
  const lockedFug = isFugitiveHere(state);
  let est = Math.round(j.base * tierMult(c.tier));
  if (state.traits.includes('Charismatic')) est = Math.round(est * 1.22);
- if (state.fame && state.fame.score >= 30) est = Math.round(est * (1 + Math.min(0.40, state.fame.score / 250)));
+ if (state.fame && state.fame.score >= 30) est = Math.round(est * (1 + Math.min(0.20, state.fame.score / 500)));
  if (!reg) est = Math.round(est * 1.20);
  const legBadge = reg
  ? '<span class="badge badge-good">⚖️ Licensed</span>'
@@ -27167,6 +27269,16 @@
  renderGame();
  }
 
+ function jumpToHuntingGrounds() {
+ if (!state) return;
+ closeHuntingModal();
+ activeTab = 'living';
+ livingSub = 'dock';
+ wildsSub = 'hunt';
+ renderGame();
+ window.scrollTo(0, 0);
+ }
+
  function renderWildsSub() {
  return `
  <div class="grid-2" style="margin-bottom:10px;">
@@ -27376,15 +27488,12 @@
  if (!state) return;
  if (!devTest && (state.age < 10 || state.prisonYears > 0)) return;
  const grounds = getActiveHuntingGrounds(state);
- if (!devTest && grounds.totalTrips <= 0) {
- toast('No free hunt trips left — book a 1-AP Seasonal Trip in Living → 🏕️ Wilds!', 'warn');
- return;
- }
+ const needBook = !devTest && grounds.totalTrips <= 0;
  stopHuntLoop();
  const dogs = getHealthyHuntDogs(state);
  huntSession = {
  devTest: Boolean(devTest),
- step: 'prep', // prep | track | preview | shoot | result
+ step: needBook ? 'book' : 'prep', // book | prep | track | preview | shoot | result
  grounds,
  tactic: 'flush', // flush | stalk | ambush
  dogId: dogs.length ? dogs[0].id : null,
@@ -27796,8 +27905,8 @@
  addJournal(`🦌 Harvested ${shinyTag}${sp.name} (${s.weightLb} lb, ${s.grounds.region}) for ${money(pay)}${isNew ? ' [NEW Codex!]' : ''}${dog ? ` with ${dog.name}` : ''}.`);
  toast(`${shinyTag}${sp.name} harvested (+${money(pay)})!`, (s.isShiny || isApex) ? 'gold' : 'good');
  } else if (actionMode === 'trophy') {
- const fameGain = (isApex ? 12 : (sp.cat === 'predator' ? 6 : (sp.cat === 'large' ? 4 : 2))) + (s.isShiny ? 6 : 0);
- modFame(fameGain);
+ const rawFame = (isApex ? 8 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1))) + (s.isShiny ? 4 : 0);
+ const fameGain = modFame(rawFame);
  state.happy = Math.min(100, state.happy + 10);
  state.stress = Math.max(0, state.stress - 5);
  let vaultMsg = '';
@@ -27860,6 +27969,57 @@
  const wList = getHuntWeapons(state);
  const wInfo = wList[ht.weaponTier] || wList[0];
  const dogs = getHealthyHuntDogs(state);
+
+ if (s.step === 'book') {
+ const codex = getHuntCodex();
+ const c = getCountry(state.country);
+ const exc = state.tourism && state.tourism.excursion ? state.tourism.excursion : null;
+ const reg = exc ? exc.region : c.region;
+ const cName = exc ? exc.countryName : c.name;
+ const regAnimals = HUNT_SPECIES.filter(a => a[2] === reg).map(a => HUNT_MAP[a[0]]);
+ const activeWx = getRegionWeather(reg);
+ const activeWxSet = new Set(activeWx.map(x => x.type));
+ const wxLabels = activeWx.length ? activeWx.map(x => `${WEATHER_MAP[x.type] ? WEATHER_MAP[x.type].icon : '⛈️'} ${WEATHER_MAP[x.type] ? WEATHER_MAP[x.type].name : x.type}`).join(', ') : 'Clear / Calm Skies';
+ const maxAp = getMaxAp(state);
+
+ const seasonCards = SEASONS.map(so => {
+ const seasonAnimals = regAnimals.filter(a => a.seasonReq === so.id && !a.weatherReq);
+ const apexAnimal = regAnimals.find(a => a.seasonReq === so.id && a.weatherReq);
+ const uncSeason = seasonAnimals.filter(a => !codex[a.id]).length;
+ const apexUnc = apexAnimal && !codex[apexAnimal.id];
+ const apexLive = apexAnimal && activeWxSet.has(apexAnimal.weatherReq);
+ const totalNew = uncSeason + (apexUnc ? 1 : 0);
+ const detailBits = [];
+ if (seasonAnimals.length) detailBits.push(`${seasonAnimals.map(a => `${codex[a.id] ? '✓ ' : '✨ '}${a.name}`).join(', ')}`);
+ if (apexAnimal) {
+ const wm = WEATHER_MAP[apexAnimal.weatherReq];
+ detailBits.push(`👑 Apex: ${codex[apexAnimal.id] ? '✓ ' : '✨ '}${apexAnimal.name} (${apexLive ? '⚡ Weather Active!' : `Needs ${wm ? wm.icon + ' ' + wm.name.split(' ')[0] : 'Weather'}`})`);
+ }
+ return `<button type="button" class="hunt-tactic-btn ${apexLive && apexUnc ? 'active' : ''}" style="${totalNew > 0 ? 'border-color:rgba(245,158,11,0.55);' : ''}" ${state.ap < 1 || state.prisonYears > 0 ? 'disabled' : ''} onclick="bookSeasonalHunt('${so.id}')">
+ <div class="row">
+ <strong>${so.icon} ${so.name} Expedition (1 AP)</strong>
+ <span class="badge ${totalNew > 0 ? 'badge-gold' : 'badge-good'}">${totalNew > 0 ? `${totalNew} Uncaught` : '✓ Season Done'}</span>
+ </div>
+ <div class="muted small" style="margin-top:3px;">${detailBits.join(' • ')}</div>
+ </button>`;
+ }).join('');
+
+ box.innerHTML = `
+ <div class="row" style="margin-bottom:8px;">
+ <h3 style="margin:0;">🧭 Book Seasonal Hunting Trip</h3>
+ <button type="button" class="btn btn-sm" onclick="closeHuntingModal()">Close</button>
+ </div>
+ <div class="row-wrap small" style="margin-bottom:8px;">
+ <span class="badge">${exc ? '✈️ ' : '📍 '}${reg} (${escapeHtml(cName)})</span>
+ <span class="badge">🌦️ ${wxLabels}</span>
+ <span class="badge ${state.ap >= 1 ? 'badge-good' : 'badge-bad'}">⚡ ${state.ap}/${maxAp} AP</span>
+ </div>
+ ${renderChoiceStatusBar(['vitals', 'cash'])}
+ <div class="muted small" style="margin-bottom:8px;">Your free annual hunt is used — choose a season below to spend <strong>1 AP</strong> (-3 Stress) and launch straight into Camp Prep:</div>
+ ${seasonCards}
+ <button type="button" class="btn" style="width:100%;margin-top:4px;" onclick="jumpToHuntingGrounds()">🏕️ Open Outfitter, Upgrades &amp; Hunting Grounds (0 AP)</button>`;
+ return;
+ }
 
  if (s.step === 'prep') {
  const canAmbush = s.devTest || state.age >= 14;
@@ -28003,7 +28163,8 @@
  const pay = calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult);
  const isApex = Boolean(sp.weatherReq && sp.seasonReq);
  const sellHappy = s.shotResult === 'vital' ? 7 : 4;
- const fameGain = (isApex ? 12 : (sp.cat === 'predator' ? 6 : (sp.cat === 'large' ? 4 : 2))) + (s.isShiny ? 6 : 0);
+ const rawFamePrev = (isApex ? 8 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1))) + (s.isShiny ? 4 : 0);
+ const fameGain = Math.max(1, Math.round(rawFamePrev * getFameGainMultiplier(state.fame ? state.fame.score : 0)));
  const repGain = isApex ? 10 : (sp.cat === 'predator' ? 6 : 4);
  const vaultCnt = Array.isArray(state.heirlooms) ? state.heirlooms.length : 0;
  const vaultNote = (isApex || s.isShiny) ? (vaultCnt < HEIRLOOM_VAULT_CAP ? ` + Vault Relic (${vaultCnt}/${HEIRLOOM_VAULT_CAP})` : ` · Vault Full (${vaultCnt}/${HEIRLOOM_VAULT_CAP})`) : '';
@@ -33728,8 +33889,8 @@
  toast(`${b.name} went bankrupt!`, 'bad');
  state.business = null;
  state.stress += 12; state.happy -= 10;
- } else if (state.fame && state.fame.score >= 40) {
- b.health = Math.min(100, b.health + (state.fame.score >= 70 ? 4 : 2));
+ } else if (state.fame && state.fame.score >= 45) {
+ b.health = Math.min(100, b.health + (state.fame.score >= 75 ? 2 : 1));
  }
  }
  // Wave 9A: Real Estate Empire Annual Rentals Tick
@@ -34134,26 +34295,15 @@
  }
  }
 
- // 8b. Wave 9A: Self-Made Fame Organic Progression & Spotlight Stress
- if (!inPrison && state.fame) {
- let fameGain = getHeirloomPerks(state).fame;
- if (state.hobby && state.hobbySkill >= 85) fameGain += (state.hobbyMonetized ? 5 : 3);
- if (state.business && state.business.valuation >= Math.round(150000 * m)) {
- fameGain += (state.business.valuation >= Math.round(600000 * m) ? 6 : 3);
+ // 8b. Wave 9A (Rebalanced): Self-Made Fame Maintenance, Media Fade & Spotlight Stress
+ if (state.fame) {
+ const _fb = getFameAnnualBreakdown(state);
+ if (_fb.net > 0) {
+ modFame(_fb.net);
+ } else if (_fb.net < 0 && state.fame.score > 0) {
+ modFame(_fb.net, true);
  }
- if (state.civic && state.civic.office) {
- fameGain += (state.civic.office.id === 'mp' ? 7 : (state.civic.office.id === 'mayor' ? 4 : 2));
- }
- if (state.civic && state.civic.foundation) fameGain += 2;
- const _phFame = getPrimaryHome(state);
- if (_phFame && HOME_CLASS_MAP[_phFame.classId]) fameGain += safeNum(HOME_CLASS_MAP[_phFame.classId].fame, 0);
- if (fameGain > 0) {
- modFame(fameGain);
- } else if (state.fame.score > 10 && state.age - state.fame.lastPrAge >= 2) {
- modFame(-2);
- }
- if (state.fame.score >= 75) state.stress += (state.extraRealism ? 5 : 3);
- else if (state.fame.score >= 50) state.stress += (state.extraRealism ? 3 : 2);
+ if (_fb.stress > 0) state.stress += _fb.stress;
  }
 
  // 9. Realistic Vital Decay
@@ -34277,7 +34427,7 @@
  syncActiveVehicleFields(state);
  state.happy += Math.min(12, fleetHappy);
  if (fleetStress < 0) _passiveStressRelief += Math.min(10, Math.abs(fleetStress));
- if (fleetFame > 0) modFame(Math.min(7, fleetFame));
+ // Fleet prestige feeds into unified annual Fame maintenance (getFameAnnualBreakdown)
  } else if (state.vehicle && state.vehicle.tier > 0) {
  const vListA2 = getVehicles(state); const vObj = vListA2[state.vehicle.tier] || vListA2[1];
  state.vehicle.age += 1;
@@ -38469,16 +38619,22 @@
  </ul></div>`;
  } else if (kind === 'fame' && state.fame) {
  const ft = getFameTier(state.fame.score);
- const elecPct = Math.round(Math.min(0.15, (state.fame.score / 100) * 0.15) * 100);
+ const fb = getFameAnnualBreakdown(state);
+ const gainPct = Math.round(getFameGainMultiplier(state.fame.score) * 100);
+ const elecPct = Math.round(Math.min(0.10, (state.fame.score / 100) * 0.10) * 100);
  badgeCls = `badge ${ft.badge}`;
  badgeTxt = `Self-Made Fame • 0 AP`;
  title = `${ft.icon} ${ft.label} (${state.fame.score}/100)`;
  body = `
  <div class="card-sub"><ul class="detail-list">
- <li>Peak Lifetime Fame: <strong>${state.fame.peak}/100</strong> • Brand Deals Completed: <strong>${state.fame.brandDeals}</strong></li>
- <li>Civic Election Bonus: <strong>+${elecPct}% win odds</strong> (scales up to +15%)</li>
- <li>Business Brand Synergy: <strong>${state.fame.score >= 70 ? '+4 Brand Health/yr' : (state.fame.score >= 40 ? '+2 Brand Health/yr' : 'Unlocks at Fame 40+')}</strong></li>
- <li>Spotlight Stress: <strong>${state.fame.score >= 75 ? '+3 Stress/yr' : (state.fame.score >= 50 ? '+2 Stress/yr' : 'None (< 50 Fame)')}</strong></li>
+ <li>Peak Lifetime Fame: <strong>${state.fame.peak}/100</strong> • Brand Deals: <strong>${state.fame.brandDeals}</strong></li>
+ <li>Annual Maintenance: <strong style="color:var(--good);">+${fb.totalGain}/yr</strong> (Lifestyle ${fb.lifestyle}/3 max + Public Role ${fb.publicRole})</li>
+ <li>Annual Media Fade: <strong style="color:var(--bad);">-${fb.totalFade}/yr</strong> (Tier Fade -${fb.baseFade}${fb.spotlightFade > 0 ? ` + Out of Spotlight -${fb.spotlightFade}` : ''})</li>
+ <li>Net Annual Trend: <strong style="color:${fb.net < 0 ? 'var(--bad)' : (fb.net > 0 ? 'var(--good)' : 'var(--text)')};">${fb.net > 0 ? '+' : ''}${fb.net}/yr</strong> (before active career hits/PR)</li>
+ <li>New Fame Gain Rate: <strong>${gainPct}%</strong> (diminishing returns at 35 / 60 / 80+ Fame)</li>
+ <li>Civic Election Bonus: <strong>+${elecPct}% win odds</strong> (max +10%)</li>
+ <li>Business Brand Synergy: <strong>${state.fame.score >= 75 ? '+2 Brand Health/yr' : (state.fame.score >= 45 ? '+1 Brand Health/yr' : 'Unlocks at Fame 45+')}</strong></li>
+ <li>Spotlight Stress: <strong>${fb.stress > 0 ? `+${fb.stress} Stress/yr` : 'None (< 50 Fame)'}</strong></li>
  </ul></div>`;
  } else if (kind === 'rentals') {
  const rs = state.rentals || [];
@@ -39254,7 +39410,7 @@
  closeArcadeModal, openBlockTowerModal, dropBlockTowerSlab, finishBlockTowerEarly,
  openPrecisionFlickModal, tapPrecisionFlickAction,
  openBlackjackModal, setBjWager, dealBjHand, bjHit, bjStand, bjDoubleDown, bjArcanePeek, finishBlackjackSession,
- setWildsSub, openHuntingModal, closeHuntingModal, setHuntTactic, setHuntDog, toggleHuntArcaneEdge,
+ setWildsSub, jumpToHuntingGrounds, openHuntingModal, closeHuntingModal, setHuntTactic, setHuntDog, toggleHuntArcaneEdge,
  beginHuntTracking, pickHuntClue, passAndReRollHunt, startHuntShotPhase, triggerHuntHoldBreath, fireHuntShot, resolveHuntHarvest,
  upgradeHuntWeapon, buyHuntGear, bookSeasonalHunt, openHuntCodexModal, setHuntCodexRegion, setHuntCodexFilter, confideArcanePartner, initiateArcanePartner, doArcaneSeek, doArcaneAction, doArcaneSeverance, openTorporModal, confirmVampireTorpor, resolveHunterAmbush, resolveArcaneAwakening,
  setMapLens, setMapRegion, zoomWorldMap, toggleMapTrail, jumpToWorldMap, setAtlasView, filterMapQuickJump, openCountryBriefing, mapShortcutEmigrate, mapShortcutVacation, mapShortcutFish,
