@@ -1108,7 +1108,7 @@
  </button>
 
  <div class="grid-2" style="margin-bottom:10px;">
- <button type="button" class="btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;" onclick="openAchievementsModal()">🏅 Achievements (<span id="ach-count">0</span>/163)</button>
+ <button type="button" class="btn" style="border-color:rgba(245,158,11,0.5);color:#fcd34d;" onclick="openAchievementsModal()">🏅 Achievements (<span id="ach-count">0</span>/165)</button>
  <button type="button" class="btn" style="border-color:rgba(245,158,11,0.48);color:#fde68a;" onclick="openHallOfFameModal()">🏆 Hall of Fame (<span id="hof-count">0</span>)</button>
  </div>
 
@@ -1313,7 +1313,7 @@
  <h3>💾 JSON Backup &amp; Restore</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-backup')">Close</button>
  </div>
- <p class="muted small">Export or restore your World Atlas, Achievements (0/163), Hall of Fame, Heirloom Museum (0/28), Fishopedia (0/180 + Era Fish), Wildlife Codex (0/90), Bucket List (0/18 + Era Wonders), Challenges (0/9), Arcane Meta, Saved Lives, and Active Run (0 AP).</p>
+ <p class="muted small">Export or restore your World Atlas, Achievements (0/165), Hall of Fame, Heirloom Museum (0/28), Fishopedia (0/180 + Era Fish), Wildlife Codex (0/90 + Era Game), Bucket List (0/18 + Era Wonders), Challenges (0/9), Arcane Meta, Saved Lives, and Active Run (0 AP).</p>
  <div class="grid-2" style="margin-bottom:10px;">
  <button type="button" class="btn btn-primary" onclick="downloadBackup()">⬇️ Download .JSON</button>
  <button type="button" class="btn" onclick="copyBackup()">📋 Copy JSON</button>
@@ -1545,7 +1545,7 @@
 <div id="modal-achievements" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-achievements')">
  <div class="modal-box">
  <div class="row" style="margin-bottom:10px;">
- <h3>🏅 Achievements (<span id="ach-modal-total">0</span>/163)</h3>
+ <h3>🏅 Achievements (<span id="ach-modal-total">0</span>/165)</h3>
  <button type="button" class="btn btn-sm" onclick="closeModal('modal-achievements')">Close</button>
  </div>
  <div id="ach-modal-content"></div>
@@ -2175,7 +2175,7 @@
 
 
  const HELP_TOPICS = [
- {cat:'Wave 24: Global Hunting Grounds', title:'🦌 90 Real-Life Wildlife Species, Age 10/14 Unlocks & Tourism Excursions (Living → 🏕️ Wilds)', body:'Hunt 90 real-life animals across all 6 global regions (15 per region: 4 Small Game, 4 Medium Game, 4 Large Game, and 3 Predators; split into 7 Year-Round, 4 Season-Exclusive, 3 Weather-Exclusive, and 1 Regional Apex Giant requiring both its exact season and active extreme weather)! Small & Medium Game unlock at Age 10, while Large Game, Predators, and full ambushes unlock at Age 14. Enjoy 1 Free Hunting Trip per year (0 AP), +1 Bonus Foreign Hunting Excursion whenever you take a Tourism Vacation, or book 1-AP Seasonal Trips locked to your choice of Spring, Summer, Fall, or Winter.'},
+ {cat:'Wave 24: Global Hunting Grounds', title:'🦌 90 Real-Life Wildlife Species, Age 10/14 Unlocks & Tourism Excursions (Living → 🏕️ Wilds)', body:'Hunt 90 real-life animals across all 6 global regions (15 per region: 4 Small Game, 4 Medium Game, 4 Large Game, and 3 Predators; split into 7 Year-Round, 4 Season-Exclusive, 3 Weather-Exclusive, and 1 Regional Apex Giant requiring both its exact season and active extreme weather) PLUS 18 Era-Exclusive Wildlife species (6 per alternate era — Ancient 100 BCE, High Medieval 1250 CE & Futuristic 2125 CE — tracked in a dedicated Era Game tab so the core 0/90 Codex stays pure)! Small & Medium Game unlock at Age 10, while Large Game, Predators, and full ambushes unlock at Age 14. Enjoy 1 Free Hunting Trip per year (0 AP), +1 Bonus Foreign Hunting Excursion whenever you take a Tourism Vacation, or book 1-AP Seasonal Trips locked to your choice of Spring, Summer, Fall, or Winter.'},
  {cat:'Wave 24: Global Hunting Grounds', title:'🎯 3-Step Interactive Hunt: Camp Prep, Wild Tracking & 2D Reticle Shot', body:'Every trip unfolds in 3 tactical steps: (1) Camp Prep — choose Flush & Cover (Small/Med safe), Stalk & Call (balanced), or Bait & Ambush (high Predator/Apex odds), and bring a healthy Companion Dog; (2) Wild Tracking — read 3 field signs to build Stalk Quality (75%+ reveals your quarry before the shot and allows 1 Pass & Keep Looking reroll); (3) The Shot — steady a figure-8 moving crosshair over the target using Hold Breath (1/shot) and fire for a clean Vital Hit! Missed Predator or Large Game shots risk a counter-charge unless your gear or Dog intervenes. Harvest & Sell (Ledger payout), Mount Trophy (+Fame & Apex Vault relic drops), or Tag & Release (+Civic Rep) — all tracked in your persistent 0/90 Wildlife Codex.'},
  {cat:'Wave 24: Global Hunting Grounds', title:'🏹 6 Era-Authentic Weapon Tiers, 4 Field Gear Upgrades & Companion Dog Synergy', body:'Upgrade across 6 era-authentic weapon tiers at 0 AP (Slings & Rimfires → Bows & Shotguns → Recurves & Bolt-Action → Boar-Spears/Arbalests/Magnums → Masterwork Match Weapons → Imperial/Safari/Apex Lances) to unlock heavier categories, reduce reticle sway, stop Predator charges, and boost uncaught species discovery! Layer 4 independent Field Gear upgrades (Optics, Camo/Scent-Mask, Calls & Lures, and Field Dressing Kit). Bringing a Companion Dog from People → Pets flags the best tracking clue (+15–25% Stalk), flushes/retrieves grazed Small & Medium game for a free 2nd shot, boosts payouts +20%, and cuts Predator charge injury risk by 70% at Bond 60+!'},
  {cat:'Wave 23: Lifespan Arcade', title:'🧱 Block Tower Stacker (Ages 0–6 • 0 AP • 1/yr on Life Tab)', body:'Playable exclusively during early childhood (Ages 0–6) across all 4 Eras (Clay & Cedar Blocks → Oak Toy Blocks → Alphabet Blocks → Mag-Lev Holo-Cubes)! Drop sliding blocks onto the tower — overhangs trim cleanly while dead-center drops trigger ✨ Perfect Snaps that widen your next slab. Reach 5, 10, and 15+ floors for Happiness, Parent & Sibling Bonds, early Hobby Sparks, and gentle childhood nurture.'},
@@ -2219,7 +2219,7 @@
  {cat:'Wave 13E: Interactive World Map', title:'🗺️ Interactive World Map, Era Themes & Indiana Jones Trail (0 AP)', body:'Tap your location in the top header anytime, visit Living → 🌍 World, or open 🗺️ World Atlas in Map View (0 AP) to explore all 195 UN countries! Use 2-level zoom (World ↔ Region + / − buttons) and toggle 5 live lenses: 📍 Live World (pulsing location, regional shocks, extreme weather, pandemic alert), 🗺️ Atlas (0/195 completion), 💰 Economy (live Tier 1–5 wealth & shifts), 🧭 Wonders & 🐟 Fishing (Bucket List / Era Wonders, regional Fishopedia progress & active Apex Giant alerts), and 🔮 Veil (when Arcane Mode is ON). Includes Era-styled cartography for Ancient, Medieval, Modern & Futuristic, an uncluttered current-life Travel Trail toggle, and tap-to-inspect Country Briefing cards with 1-tap Emigrate, Vacation, and Fishing shortcuts!'},
  {cat:'Wave 13D: Living Heirs & Advice', title:'🌱 Living Heirs: Background Careers, Degrees, Marriages, Kids & Freeloaders', body:'Children and Grandchildren now live real lives in the background! From Age 13+, each heir develops traits, a hobby, and 1 of 5 life-path archetypes (🚀 Go-Getter, 💼 Steady Builder, 🎨 Free Spirit, 🎲 Wildcard, or 🛋️ Freeloader). As adults (18+), they attend university or pick up trades, hold Era-authentic careers, save money or rack up debt, upgrade housing, date & marry real partners (Ages 19–21+), and welcome grandchildren or great-grandchildren (Ages 21–42). When you Continue as Child or Grandchild, you step straight into their established job, degree, major, savings/debt, housing, spouse, and children!'},
  {cat:'Wave 13D: Living Heirs & Advice', title:'🧭 Life Advice / Nudge (People → Family, 1 AP • 1/yr per Heir)', body:'Tap 🧭 Advice on any non-estranged Child or Grandchild Age 13+ to inspect their full life dossier (0 AP to view) and spend 1 AP once per year to mentor them: Career & Hustle Nudge (can snap a Freeloader out of slacking or coach raises/promotions), Education & Tuition Sponsorship (help them graduate debt-free), Love & Family Advice (encourage dating or marriage), or Debt Help & Budgeting.'},
- {cat:'Wave 13C: Arcane Trophies & Challenges', title:'🏆 163 Cosmetic Achievements (Supernatural, Racetrack, Outlaw, Heirlooms, Real Estate, Garage, Sports, Stardom, Hall of Fame, Era Chronicles, Family Law, Wellness, Lifestyle, Adversity, Crossings, Arcade & Hunting) & 9 Challenges', body:'Expands Achievements to 163 persistent trophies (47 Bronze, 58 Silver, 41 Gold, 17 Platinum across 7 categories including Supernatural, Racetrack, Outlaw, Heirlooms, Family Law, Wellness, Adversity, Crossings, Arcade, Hunting, and 23 masked Secret milestones) and adds 3 curated Arcane Challenge Scenarios (🧛 Centuries Behind the Veil in 1250 CE, 👁️ Keeper of the Silver Watch in 2026 CE, and 🏹 Shadow Warden of the Order in 2125 CE) for 9 Challenges total! Realistic-only players can still earn Worldborn Completionist and Grandmaster of Challenges without ever enabling Arcane Mode.'},
+ {cat:'Wave 13C: Arcane Trophies & Challenges', title:'🏆 165 Cosmetic Achievements (Supernatural, Racetrack, Outlaw, Heirlooms, Real Estate, Garage, Sports, Stardom, Hall of Fame, Era Chronicles, Family Law, Wellness, Lifestyle, Adversity, Crossings, Arcade & Hunting) & 9 Challenges', body:'Expands Achievements to 165 persistent trophies (48 Bronze, 58 Silver, 42 Gold, 17 Platinum across 7 categories including Supernatural, Racetrack, Outlaw, Heirlooms, Family Law, Wellness, Adversity, Crossings, Arcade, Hunting, and 23 masked Secret milestones) and adds 3 curated Arcane Challenge Scenarios (🧛 Centuries Behind the Veil in 1250 CE, 👁️ Keeper of the Silver Watch in 2026 CE, and 🏹 Shadow Warden of the Order in 2125 CE) for 9 Challenges total! Realistic-only players can still earn Worldborn Completionist and Grandmaster of Challenges without ever enabling Arcane Mode.'},
  {cat:'Wave 13B: Occult Events & Chains', title:'🐙 45 Cross-Path & Cthulhu Mythos Events + 3 Multi-Year Occult Story Chains', body:'When 🔮 Supernatural / Arcane Mode is ON (across Ancient, Medieval, Modern, Futuristic, or Chronicle Mode), 45 handcrafted Arcane & Cthulhu Mythos Annual Events weave into your life—covering childhood omens, non-Euclidean alleys, Dreamlands voyages, Vampire vs. Werewolf rivalries, Fae bargains, Hunter moral dilemmas, and signature events for all 6 paths! Also unlocks 3 multi-year Occult Story Chains (🏹 The Inquisitor’s Ledger, 🎭 The Velvet Masquerade Auction, and 🌕 The Blood Moon & The Deep Tide) that remember your earlier choices across 3 chapters and track inside Living → 🔮 Arcane.'},
  {cat:'Wave 13A: Arcane Mode', title:'🔮 Optional Supernatural / Arcane Mode (6 Playable Paths)', body:'Toggle 🔮 Supernatural / Arcane Mode ON from the Start Screen (or pick any lineage inside Custom Birth) to layer an occult world onto any of the 4 Eras or Chronicle Mode! Random Arcane lives roll a 50/50 split between being born into a supernatural bloodline (unlocking full powers at Ages 14–16) or starting Mortal with Awakening events and a 1-AP Seek the Hidden World option in Living → 🔮 Arcane. Choose from 🧙 Wizard (Mastery & Mana), 🧛 Vampire (Potency & Hunger), 🐺 Werewolf (Pack Rank & Fury), 🏹 Occult Hunter (Order Rank & Resolve), 👁️ Eldritch Seer (Insight & Sanity), and 🧚 Fae (Glamour & Oath Debt).'},
  {cat:'Wave 13A: Arcane Mode', title:'👁️ The Veil (Masquerade), Era Hunter Orders & Ambushes', body:'Every Arcane run tracks the shared Veil (0–100) and Hunter Heat in the top header. Reckless spells, messy hunts, wild Full Moons, or skipping Vampire Identity Resets lower the Veil and draw scrutiny from your Era’s Hunter Order (Temple Exorcists in 100 BCE, The Silver Inquisition in 1250 CE, Black-Ops Containment Agency in 2026 CE, Orbital Thaumaturgy Enforcement in 2125 CE). Drop below 35 Veil to risk blocking Hunter Ambush encounters! Occult Hunters flip the loop—earning stipends and bounties for raising the Veil and hunting rogue threats.'},
@@ -2230,7 +2230,7 @@
  {cat:'Wave 12B: Medieval & Chronicle', title:'⚔️ High Medieval Era (1250 CE) Pack, Wonders, Era Fish & 92+ Events', body:'Play standalone 1250 CE lives via the Starting Time Period selector or Custom Birth! Uses 🪙 Gold, ~100+ mapped medieval realms across all 195 unified World Atlas nations, gritty feudal mortality (~52–66), Monastery & Barber-Surgeon care, medieval SVG attire (plate surcoats, velvet mantles, monk habits, kirtles), 6 Medieval Careers, 6 Scholastic Disciplines, 5 Guild Ventures, 3 Rentals, Peasant Hut to Walled Castle housing, Destrier Warhorses, Knightly Ranks, Alderman-to-Privy Councilor offices, 8 Feudal Markets + Hidden Vault, 6 Medieval Era Fish, 6 Medieval Wonders, and 92+ handcrafted Medieval Annual Events plus 6 Multi-Year Medieval Story Chains.'},
  {cat:'Wave 12A: Ancient Era (100 BCE)', title:'Alternate Time Periods: 🏛️ Ancient World (100 BCE) & 🪙 Gold Currency', body:'Switch between 🌍 Modern (2026 CE) and 🏛️ Ancient World (100 BCE) on the Start Screen or inside Custom Birth. Ancient runs use 🪙 Gold, BCE → CE calendar rollover, era-remapped Economic Tiers & historical realm subtitles across all 195 unified World Atlas nations, gritty mortality (~50–65 natural old-age curve), Apothecary & Temple Healer care, and classical procedural SVG attire (tunics, togas, bronze cuirasses, and imperial laurels).'},
  {cat:'Wave 12A: Ancient Era (100 BCE)', title:'Ancient Careers, Disciplines, Markets, Wonders, Era Fish & 28 Events', body:'Ancient Era swaps in full period-authentic systems: 6 Careers (Farmhand to Provincial Magistrate), 6 Academy Disciplines, 5 Guild/Caravan Ventures, 3 Rentals, Mudbrick-to-Villa Housing, Pack Mule & War Chariot Transport, Legionary Military Ranks, Quaestor-to-Senator Civic Offices, 8 Commodity Markets + Hidden Underground Vault, 4 Ancient Fishing Tackle tiers, 6 Bonus Ancient Era Fish (separate Era Fish tab keeping core 0/180 Fishopedia pure), 6 Ancient World Wonders (separate Era Wonders tab keeping core 0/18 Bucket List pure), and 94+ handcrafted Ancient Annual Events plus 6 Multi-Year Ancient Story Chains.'},
- {cat:'Wave 11B: Achievements & Art', title:'163 Steam-Style Cosmetic Achievements (0 AP) & Secret Trophies', body:'Track 163 persistent cosmetic Achievements across 4 prestige tiers (47 Bronze, 58 Silver, 41 Gold, 17 Platinum) spanning Life & Dynasty, Wealth & Empire, World & Civic, Side Games (including 180/180 Fishopedia & 6/6 Apex Giants), Eras & Chronicle, Supernatural, and 23 Secret (???) milestones whose conditions stay hidden until unlocked. Browse your showcase from the Start Screen or Journal → 🏆 Trophies at 0 AP; all trophies sync automatically in JSON backups.'},
+ {cat:'Wave 11B: Achievements & Art', title:'165 Steam-Style Cosmetic Achievements (0 AP) & Secret Trophies', body:'Track 165 persistent cosmetic Achievements across 4 prestige tiers (48 Bronze, 58 Silver, 42 Gold, 17 Platinum) spanning Life & Dynasty, Wealth & Empire, World & Civic, Side Games (including 180/180 Fishopedia & 6/6 Apex Giants), Eras & Chronicle, Supernatural, and 23 Secret (???) milestones whose conditions stay hidden until unlocked. Browse your showcase from the Start Screen or Journal → 🏆 Trophies at 0 AP; all trophies sync automatically in JSON backups.'},
  {cat:'Wave 10: Grand Event Overhaul', title:'130 Handcrafted Events, Age 3 Start & Event Cadence (50/70/90%)', body:'Annual Life Events begin at Age 3 and span every system: Toddler/Childhood/Teens, Extended Dynasty & Will, Dating/Marriage/Social, Careers/Majors/AI, Businesses/Rentals/Markets, 180-Species Fishing, Pets, Vehicles, Tourism, Fame, Military, Civic, Crime, Climate, and Retirement. Toggle Event Cadence on the Start Screen anytime between Calm (50%/yr), Balanced (70%/yr default), and Eventful (90%/yr).'},
  {cat:'Wave 10: Grand Event Overhaul', title:'Gamble Choices, Trait/Major Bonuses, Anti-Repeat & 8 Story Chains', body:'Events feature a balanced mix of Good Windfalls, Life Crises, and Wildcard Gambles with explicit 🎲 dice-roll odds (big payoffs vs. messy backfires), plus highlighted Trait, University Major, and Tackle bonus choices. Anti-repeat memory prevents back-to-back repeats (one-shots fire once/life; repeatables carry a 12-year cooldown). Watch for 8 Multi-Year Story Chains (Mysterious Neighbor, Garage Side-Project, Haunted Rental, Local Fishing Legend, Corporate Whistleblower, Sibling Venture, Stray at the Door, and Dusty Attic Trunk) that remember your earlier choices years later!'},
  {cat:'Wave 9B: Extended Dynasty & Will', title:'Siblings, Grandchildren & Continue as Grandchild', body:'Characters can spawn with 0–3 Siblings (and welcome a younger sibling while under Age 10); when you Continue as Child, your previous character’s other non-estranged kids automatically carry over as your new character’s Siblings! Non-estranged adult children (Ages 22–42) can start families of their own, adding Grandchildren you can spoil/visit (1 AP) or bond via Family Outing. If no eligible children remain when you die, you can Continue as Grandchild to keep your dynasty alive.'},
@@ -2325,7 +2325,8 @@
  hof: ['wb_hof_v18'],
  grittyMode: ['wb_gritty_v20'],
  extraRealism: ['wb_realism_v21'],
- huntCodex: ['wb_huntcodex_v24']
+ huntCodex: ['wb_huntcodex_v24'],
+ eraHunt: ['wb_erahunt_v24']
  };
  let grittyModeEnabled = window.Store.getChain(STORE_KEYS.grittyMode, true);
  if (typeof grittyModeEnabled !== 'boolean') grittyModeEnabled = true;
@@ -16388,6 +16389,8 @@
  { id:'hunt_apex_slayer',      cat:'Side Games',      tier:'gold',     icon:'🦁', name:'Apex Tracker',             desc:'Track and harvest (or tag) a Regional Apex Giant (Exact Season + Extreme Weather).', check: (s, ctx) => Boolean((s && s.hunting && safeNum(s.hunting.apexHarvested, 0) >= 1) || ctx.huntApexCount >= 1) },
  { id:'hunt_regional_master',  cat:'Side Games',      tier:'gold',     icon:'🏆', name:'Regional Master Hunter',   desc:'Discover all 15/15 wildlife species in any one global region.', check: (s, ctx) => ctx.huntMasteredRegions >= 1 },
  { id:'hunt_codex_90',         cat:'Side Games',      tier:'platinum', icon:'👑', name:'Master of the Wilds',      desc:'Complete all 90/90 species in the persistent Global Wildlife Codex.', check: (s, ctx) => ctx.huntCodexCount >= 90 },
+ { id:'era_first_hunt',        cat:'Eras & Chronicle',tier:'bronze',   icon:'🏹', name:'Relic Hunter',             desc:'Harvest or tag your first Era-Exclusive Wildlife species in Ancient, Medieval, or Futuristic eras.', check: (s, ctx) => ctx.eraHuntCount >= 1 },
+ { id:'era_all_hunt',          cat:'Eras & Chronicle',tier:'gold',     icon:'🦣', name:'Master of Timeless Wilds', desc:'Discover all 18/18 Era-Exclusive Wildlife species across Ancient, Medieval & Futuristic eras.', check: (s, ctx) => ctx.eraHuntCount >= 18 },
  { id:'sec_completionist',     cat:'Secret', secret:true, tier:'platinum', icon:'🏅', name:'Worldborn Completionist',  desc:'Unlock 40+ other Achievements across your career.', check: (s, ctx) => ctx.otherUnlockedCount >= 40 }
  ];
 
@@ -16570,6 +16573,8 @@
  const masteredRegions = REGIONS.filter(r => FISH_SPECIES.filter(f => f[2] === r && book[f[0]]).length >= 30).length;
  const huntCodexObj = getHuntCodex();
  const huntCodexIds = Object.keys(huntCodexObj);
+ const eraHuntObj = getEraHuntCodex();
+ const eraHuntIds = Object.keys(eraHuntObj);
  const huntMasteredRegions = REGIONS.filter(r => HUNT_SPECIES.filter(a => a[2] === r && huntCodexObj[a[0]]).length >= 15).length;
  let huntApexCount = 0, huntShinies = 0;
  huntCodexIds.forEach(id => {
@@ -16577,6 +16582,10 @@
  if (!sp || !rec) return;
  if (sp.weatherReq && sp.seasonReq) huntApexCount += 1;
  if (safeNum(rec.shinyCount, 0) > 0) huntShinies += 1;
+ });
+ eraHuntIds.forEach(id => {
+ const rec = eraHuntObj[id];
+ if (rec && safeNum(rec.shinyCount, 0) > 0) huntShinies += 1;
  });
  const hlCatalog = getHeirloomCatalog();
  const hlCatalogIds = Object.keys(hlCatalog);
@@ -16602,6 +16611,7 @@
  apexCaught,
  masteredRegions,
  huntCodexCount: huntCodexIds.length,
+ eraHuntCount: eraHuntIds.length,
  huntMasteredRegions,
  huntApexCount,
  huntShinies,
@@ -26937,6 +26947,42 @@
  };
  }
 
+ // 18 Era-Exclusive Wildlife Species (6 per alternate era × 3 alternate eras, 1 per region — stored in wb_erahunt_v24 so core 0/90 stays pure!)
+ const ERA_HUNT_SPECIES = [
+ // 🏛️ Ancient World (100 BCE) — 6 Species
+ ['eh_anc_eu_aurochs', 'Primeval European Aurochs',    'Europe',     'large',    ['spring','fall'],   1400.0, 2200.0, 'bovid',  '#292524','#78716c','#f5e6c8','solid',  null,null,'ancient'],
+ ['eh_anc_af_atlas',   'Barbary Atlas Lion',           'Africa',     'predator', ['summer','fall'],   380.0,  620.0,  'felid',  '#b45309','#fef3c7','#292524','solid',  null,null,'ancient'],
+ ['eh_anc_as_caspian', 'Caspian Silk-Road Tiger',      'Asia',       'predator', ['fall','winter'],   340.0,  580.0,  'felid',  '#ea580c','#fff7ed','#1c1917','stripes',null,null,'ancient'],
+ ['eh_anc_na_bison',   'Steppe Giant-Horned Bison',    'N. America', 'large',    ['summer','fall'],   1650.0, 2600.0, 'bovid',  '#451a03','#78350f','#fde68a','solid',  null,null,'ancient'],
+ ['eh_anc_sa_bear',    'Andean Relic Spectacled Bear', 'S. America', 'large',    ['spring','fall'],   260.0,  440.0,  'bear',   '#1e1b4b','#fef08a','#d97706','solid',  null,null,'ancient'],
+ ['eh_anc_oc_moa',     'Giant South Island Moa',       'Oceania',    'large',    ['spring','summer'], 320.0,  560.0,  'bird',   '#57534e','#d6d3d1','#b45309','bars',   null,null,'ancient'],
+ // ⚔️ High Medieval (1250 CE) — 6 Species
+ ['eh_med_eu_hart',    'Royal White Forest Hart',      'Europe',     'large',    ['fall','winter'],   360.0,  620.0,  'deer',   '#e2e8f0','#ffffff','#f59e0b','solid',  null,null,'medieval'],
+ ['eh_med_af_oryx',    'Sahel Scimitar Oryx',          'Africa',     'medium',   ['winter','spring'], 280.0,  460.0,  'bovid',  '#f5f5f4','#ffffff','#92400e','solid',  null,null,'medieval'],
+ ['eh_med_as_milu',    'Imperial Père David’s Milu',   'Asia',       'large',    ['spring','fall'],   320.0,  540.0,  'deer',   '#9a6b4c','#e7e5e4','#d97706','solid',  null,null,'medieval'],
+ ['eh_med_na_panther', 'Eastern Timber Cougar',        'N. America', 'predator', ['fall','winter'],   115.0,  230.0,  'felid',  '#a16207','#fef3c7','#44403c','solid',  null,null,'medieval'],
+ ['eh_med_sa_condor',  'Inca Royal Crest Condor',      'S. America', 'medium',   ['summer','fall'],   24.0,   38.0,   'bird',   '#18181b','#f8fafc','#f59e0b','bars',   null,null,'medieval'],
+ ['eh_med_oc_eagle',   'Haast’s Giant Crown Eagle',    'Oceania',    'predator', ['spring','fall'],   26.0,   42.0,   'bird',   '#3f3f46','#e4e4e7','#dc2626','bars',   null,null,'medieval'],
+ // 🚀 Futuristic Age (2125 CE) — 6 Species
+ ['eh_fut_eu_mammoth', 'De-Extinct Woolly Mammoth',    'Europe',     'large',    ['fall','winter'],   6500.0, 11500.0,'mammoth','#7c2d12','#fed7aa','#38bdf8','solid',  null,null,'futuristic'],
+ ['eh_fut_af_lion',    'Bio-Armored Savanna Lion',     'Africa',     'predator', ['summer','fall'],   420.0,  680.0,  'felid',  '#0f766e','#ccfbf1','#22d3ee','stripes',null,null,'futuristic'],
+ ['eh_fut_as_tiger',   'Neo-Siberian Cryo-Tiger',      'Asia',       'predator', ['winter','spring'], 460.0,  740.0,  'felid',  '#0284c7','#e0f2fe','#38bdf8','stripes',null,null,'futuristic'],
+ ['eh_fut_na_wolf',    'Rewilded Boreal Dire Wolf',    'N. America', 'predator', ['fall','winter'],   145.0,  250.0,  'canid',  '#475569','#f1f5f9','#818cf8','solid',  null,null,'futuristic'],
+ ['eh_fut_sa_jaguar',  'Canopy Bio-Luminous Jaguar',   'S. America', 'predator', ['spring','summer'], 210.0,  350.0,  'felid',  '#4f46e5','#c7d2fe','#2dd4bf','rosettes',null,null,'futuristic'],
+ ['eh_fut_oc_thyla',   'Cloned Tasmanian Thylacine',   'Oceania',    'medium',   ['spring','fall'],   52.0,   88.0,   'canid',  '#b45309','#fef3c7','#0ea5e9','stripes',null,null,'futuristic']
+ ];
+ const ERA_HUNT_MAP = Object.create(null);
+ for (let i = 0; i < ERA_HUNT_SPECIES.length; i++) {
+ const a = ERA_HUNT_SPECIES[i];
+ ERA_HUNT_MAP[a[0]] = {
+ id: a[0], name: a[1], region: a[2], cat: a[3], peaks: a[4],
+ minLb: a[5], maxLb: a[6], shape: a[7],
+ colMain: a[8], colBelly: a[9], colAccent: a[10], pattern: a[11],
+ weatherReq: a[12] || null, seasonReq: a[13] || null, eraId: a[14] || 'ancient', isEraHunt: true
+ };
+ }
+
+
  const HUNT_CAT_INFO = {
  small:    { label:'Small Game', icon:'🐇', cls:'hunt-cat-small',    basePay:110,  vitR:14, bodyR:30, swayMult:1.05, danger:0.0,  minWeapon:0 },
  medium:   { label:'Medium Game',icon:'🦌', cls:'hunt-cat-medium',   basePay:320,  vitR:17, bodyR:36, swayMult:0.95, danger:0.05, minWeapon:1 },
@@ -27073,9 +27119,18 @@
  function saveHuntCodex(book) {
  window.Store.set('wb_huntcodex_v24', normalizeHuntCodex(book));
  }
+ function getEraHuntCodex() {
+ return normalizeHuntCodex(window.Store.getChain(STORE_KEYS.eraHunt, {}));
+ }
+ function saveEraHuntCodex(book) {
+ window.Store.set('wb_erahunt_v24', normalizeHuntCodex(book));
+ }
  function getUniqueHuntShinyCount() {
  const b = getHuntCodex();
- return Object.keys(b).filter(id => safeNum(b[id] && b[id].shinyCount, 0) > 0).length;
+ const eb = getEraHuntCodex();
+ const c1 = Object.keys(b).filter(id => safeNum(b[id] && b[id].shinyCount, 0) > 0).length;
+ const c2 = Object.keys(eb).filter(id => safeNum(eb[id] && eb[id].shinyCount, 0) > 0).length;
+ return c1 + c2;
  }
 
  function getHuntWeapons(s) {
@@ -27191,6 +27246,17 @@
  <ellipse cx="90" cy="34" rx="11" ry="9" fill="${main}"/>
  <path d="M86,27 Q78,12 92,15 M92,27 Q103,14 97,22" stroke="${acc}" stroke-width="3" fill="none" stroke-linecap="round"/>
  <circle cx="94" cy="33" r="2" fill="${eye}"/>`;
+ } else if (sp.shape === 'mammoth') {
+ bodySvg = `<ellipse cx="56" cy="39" rx="28" ry="19" fill="${main}"/>
+ <ellipse cx="58" cy="48" rx="20" ry="9" fill="${belly}" opacity="0.55"/>
+ <rect x="35" y="51" width="8" height="18" rx="3" fill="${main}"/>
+ <rect x="49" y="51" width="8" height="18" rx="3" fill="${main}"/>
+ <rect x="66" y="51" width="8" height="18" rx="3" fill="${main}"/>
+ <circle cx="85" cy="30" r="12" fill="${main}"/>
+ <path d="M93,34 Q102,42 98,55 Q95,60 91,56" stroke="${main}" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+ <path d="M88,39 Q106,46 112,30" stroke="${acc}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+ <path d="M85,41 Q101,49 107,35" stroke="${acc}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.8"/>
+ <circle cx="89" cy="27" r="2" fill="${eye}"/>`;
  } else if (sp.shape === 'boar') {
  bodySvg = `<ellipse cx="60" cy="44" rx="26" ry="15" fill="${main}"/>
  <ellipse cx="62" cy="52" rx="18" ry="6" fill="${belly}" opacity="0.75"/>
@@ -27369,6 +27435,23 @@
  ${shinyUnlocked ? ` • ✨ Rare Variants: <strong>${getUniqueHuntShinyCount()}</strong>` : ''}
  ${state.age < 14 ? '<br><span style="color:var(--warn);">Age 10–13 Youth Permit: Small &amp; Medium Game unlocked (Large Game &amp; Predators unlock at Age 14).</span>' : ''}
  </p>
+ ${(() => {
+ const _eId = getEraId(state);
+ if (_eId === 'modern') return '';
+ const _eSp = ERA_HUNT_SPECIES.filter(a => a[14] === _eId && a[2] === grounds.region).map(a => ERA_HUNT_MAP[a[0]])[0];
+ if (!_eSp) return '';
+ const _eBook = getEraHuntCodex();
+ const _ePack = getEraPack(state);
+ const _logged = Boolean(_eBook[_eSp.id]);
+ const _reqTier = _eSp.cat === 'predator' ? 3 : (_eSp.cat === 'large' ? 2 : 1);
+ const _reqAge = (_eSp.cat === 'predator' || _eSp.cat === 'large') ? 14 : 10;
+ const _peaks = (_eSp.peaks || []).map(pid => { const so = SEASONS.find(x => x.id === pid); return so ? `${so.icon} ${so.name}` : pid; }).join(', ');
+ return `<div class="card-sub small" style="margin-bottom:8px;border-color:var(--gold);color:#fde68a;">
+ <strong>${_ePack.icon} ${_ePack.shortName} Era Exclusive in ${grounds.region}:</strong> ${_eSp.name}
+ <span class="badge ${_logged ? 'badge-good' : 'badge-gold'}" style="margin-left:4px;">${_logged ? '✓ Logged' : '✨ Undiscovered'}</span>
+ <div class="muted small" style="margin-top:2px;">Category: ${HUNT_CAT_INFO[_eSp.cat].icon} ${HUNT_CAT_INFO[_eSp.cat].label} (Age ${_reqAge}+ • Weapon T${_reqTier}+) • Peak: ${_peaks}</div>
+ </div>`;
+ })()}
  <div class="grid-2" style="margin-bottom:8px;">
  <button type="button" class="btn btn-good" ${state.prisonYears > 0 || grounds.totalTrips <= 0 ? 'disabled' : ''} onclick="openHuntingModal(false)">${grounds.totalTrips > 0 ? (grounds.isSeasonal ? `🎯 Launch ${grounds.seasonObj.name} Trip` : (grounds.isExcursion ? `✈️ Excursion Hunt (${grounds.tripsLeft})` : `🦌 Free Annual Hunt (${grounds.tripsLeft})`)) : '✅ Free Trip Used (Book 1 AP Below)'}</button>
  <button type="button" class="btn" onclick="openHuntCodexModal()">🦌 Wildlife Codex (${Object.keys(codex).length}/90)</button>
@@ -27561,6 +27644,12 @@
  if (allowBig && maxTierAllowed >= 2) allowedCats.add('large');
  if (allowBig && maxTierAllowed >= 3) allowedCats.add('predator');
 
+ const eraCodex = getEraHuntCodex();
+ const eraIdCur = getEraId(state);
+ const eraCandidates = eraIdCur !== 'modern'
+ ? ERA_HUNT_SPECIES.filter(a => a[14] === eraIdCur && a[2] === reg && allowedCats.has(a[3])).map(a => ERA_HUNT_MAP[a[0]])
+ : [];
+
  const candidates = HUNT_SPECIES.filter(a => {
  const sp = HUNT_MAP[a[0]];
  if (sp.region !== reg) return false;
@@ -27568,12 +27657,13 @@
  if (sp.seasonReq && sp.seasonReq !== seasonId) return false;
  if (sp.weatherReq && !activeWxTypes.has(sp.weatherReq)) return false;
  return true;
- }).map(a => HUNT_MAP[a[0]]);
+ }).map(a => HUNT_MAP[a[0]]).concat(eraCandidates);
 
  const pool = candidates.length ? candidates : HUNT_SPECIES.filter(a => a[2] === reg && a[3] === 'small').map(a => HUNT_MAP[a[0]]);
  const weights = pool.map(sp => {
  let w = 10;
- if (sp.peaks && sp.peaks.includes(seasonId)) w *= 1.4;
+ if (sp.isEraHunt) w *= 1.9;
+ if (sp.peaks && sp.peaks.includes(seasonId)) w *= 1.45;
  if (sp.seasonReq && !sp.weatherReq) w *= (ht.gear.lures ? 2.4 : 1.7);
  if (sp.weatherReq && !sp.seasonReq) w *= (ht.gear.lures ? 2.8 : 2.0);
  if (sp.weatherReq && sp.seasonReq) w *= (ht.gear.lures ? 5.5 : 3.8); // Apex surge
@@ -27589,7 +27679,8 @@
  if (sp.cat === 'small') w *= 0.4;
  }
  // Uncaught discovery perk on T4/T5 weapons
- if (!codex[sp.id] && wInfo.uncaught > 0) w *= (1 + wInfo.uncaught);
+ const alreadyLogged = sp.isEraHunt ? Boolean(eraCodex[sp.id]) : Boolean(codex[sp.id]);
+ if (!alreadyLogged && wInfo.uncaught > 0) w *= (1 + wInfo.uncaught);
  return w;
  });
 
@@ -27849,6 +27940,7 @@
  let val = catInf.basePay * (0.75 + wtRatio * 0.7) * (0.45 + m * 0.65);
  if (shotResult === 'vital') val *= 1.25;
  if (sp.weatherReq && sp.seasonReq) val *= 2.5;
+ else if (sp.isEraHunt) val *= 1.65;
  else if (sp.weatherReq || sp.seasonReq) val *= 1.35;
  if (ht.gear && ht.gear.dressing) val *= 1.25;
  const dog = huntSession && getHealthyHuntDogs(state).find(d => d.id === huntSession.dogId);
@@ -27865,8 +27957,9 @@
  const dog = getHealthyHuntDogs(state).find(d => d.id === s.dogId);
 
  if (!s.devTest && state) {
- // Record in persistent 0/90 Wildlife Codex
- const book = getHuntCodex();
+ // Record in persistent 0/90 Wildlife Codex (or separate 0/18 Era Game Codex so core 0/90 stays pure!)
+ const isEraSp = Boolean(sp.isEraHunt || ERA_HUNT_MAP[sp.id]);
+ const book = isEraSp ? getEraHuntCodex() : getHuntCodex();
  const prev = book[sp.id];
  const isNew = !prev;
  const bestLb = prev ? Math.max(prev.bestLb, s.weightLb) : s.weightLb;
@@ -27880,7 +27973,8 @@
  shinyBestLb,
  shinyCountry: s.isShiny ? s.grounds.countryName : (prev ? prev.shinyCountry || '' : '')
  };
- saveHuntCodex(book);
+ if (isEraSp) saveEraHuntCodex(book);
+ else saveHuntCodex(book);
 
  if (!state.hunting) state.hunting = normalizeHunting({});
  state.hunting.huntsCompleted += 1;
@@ -27905,12 +27999,12 @@
  addJournal(`🦌 Harvested ${shinyTag}${sp.name} (${s.weightLb} lb, ${s.grounds.region}) for ${money(pay)}${isNew ? ' [NEW Codex!]' : ''}${dog ? ` with ${dog.name}` : ''}.`);
  toast(`${shinyTag}${sp.name} harvested (+${money(pay)})!`, (s.isShiny || isApex) ? 'gold' : 'good');
  } else if (actionMode === 'trophy') {
- const rawFame = (isApex ? 8 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1))) + (s.isShiny ? 4 : 0);
+ const rawFame = (isApex ? 8 : (sp.isEraHunt ? 6 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1)))) + (s.isShiny ? 4 : 0);
  const fameGain = modFame(rawFame);
  state.happy = Math.min(100, state.happy + 10);
  state.stress = Math.max(0, state.stress - 5);
  let vaultMsg = '';
- if ((isApex || s.isShiny) && Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP) {
+ if ((isApex || sp.isEraHunt || s.isShiny) && Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP) {
  const relVal = Math.max(1500, calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult) * 2);
  state.heirlooms.push({
  id: Date.now() + Math.random(),
@@ -27943,7 +28037,7 @@
  toast(`🏆 Mounted ${sp.name} (+${fameGain} Fame${vaultMsg})!`, 'gold');
  } else {
  // Tag & Release / Conservation Spare
- const repGain = isApex ? 10 : (sp.cat === 'predator' ? 6 : 4);
+ const repGain = isApex ? 10 : (sp.isEraHunt ? 7 : (sp.cat === 'predator' ? 6 : 4));
  if (state.civic) state.civic.reputation = Math.min(100, state.civic.reputation + repGain);
  state.happy = Math.min(100, state.happy + 8);
  state.stress = Math.max(0, state.stress - 6);
@@ -27982,15 +28076,23 @@
  const wxLabels = activeWx.length ? activeWx.map(x => `${WEATHER_MAP[x.type] ? WEATHER_MAP[x.type].icon : '⛈️'} ${WEATHER_MAP[x.type] ? WEATHER_MAP[x.type].name : x.type}`).join(', ') : 'Clear / Calm Skies';
  const maxAp = getMaxAp(state);
 
+ const eraBookB = getEraHuntCodex();
+ const eraIdB = getEraId(state);
+ const eraRegSp = eraIdB !== 'modern' ? ERA_HUNT_SPECIES.filter(a => a[14] === eraIdB && a[2] === reg).map(a => ERA_HUNT_MAP[a[0]])[0] : null;
+ const eraPackB = getEraPack(state);
+
  const seasonCards = SEASONS.map(so => {
  const seasonAnimals = regAnimals.filter(a => a.seasonReq === so.id && !a.weatherReq);
  const apexAnimal = regAnimals.find(a => a.seasonReq === so.id && a.weatherReq);
  const uncSeason = seasonAnimals.filter(a => !codex[a.id]).length;
  const apexUnc = apexAnimal && !codex[apexAnimal.id];
  const apexLive = apexAnimal && activeWxSet.has(apexAnimal.weatherReq);
- const totalNew = uncSeason + (apexUnc ? 1 : 0);
+ const eraPeaksHere = Boolean(eraRegSp && eraRegSp.peaks && eraRegSp.peaks.includes(so.id));
+ const eraUnc = Boolean(eraPeaksHere && !eraBookB[eraRegSp.id]);
+ const totalNew = uncSeason + (apexUnc ? 1 : 0) + (eraUnc ? 1 : 0);
  const detailBits = [];
  if (seasonAnimals.length) detailBits.push(`${seasonAnimals.map(a => `${codex[a.id] ? '✓ ' : '✨ '}${a.name}`).join(', ')}`);
+ if (eraPeaksHere) detailBits.push(`${eraPackB.icon} Era Peak: ${eraBookB[eraRegSp.id] ? '✓ ' : '✨ '}${eraRegSp.name}`);
  if (apexAnimal) {
  const wm = WEATHER_MAP[apexAnimal.weatherReq];
  detailBits.push(`👑 Apex: ${codex[apexAnimal.id] ? '✓ ' : '✨ '}${apexAnimal.name} (${apexLive ? '⚡ Weather Active!' : `Needs ${wm ? wm.icon + ' ' + wm.name.split(' ')[0] : 'Weather'}`})`);
@@ -28096,6 +28198,7 @@
  <div class="row-wrap" style="justify-content:center;margin-top:5px;">
  <span class="badge ${catInf.cls}">${catInf.icon} ${catInf.label}</span>
  <span class="badge">${s.weightLb} lb</span>
+ ${sp.isEraHunt ? `<span class="badge badge-gold">${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).icon} ${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).shortName} Era Exclusive</span>` : ''}
  ${isApex ? '<span class="badge badge-gold">👑 Regional Apex</span>' : ''}
  ${s.isShiny ? '<span class="badge badge-shiny">✨ Rare Variant (3×)</span>' : ''}
  </div>
@@ -28163,11 +28266,11 @@
  const pay = calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult);
  const isApex = Boolean(sp.weatherReq && sp.seasonReq);
  const sellHappy = s.shotResult === 'vital' ? 7 : 4;
- const rawFamePrev = (isApex ? 8 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1))) + (s.isShiny ? 4 : 0);
+ const rawFamePrev = (isApex ? 8 : (sp.isEraHunt ? 6 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1)))) + (s.isShiny ? 4 : 0);
  const fameGain = Math.max(1, Math.round(rawFamePrev * getFameGainMultiplier(state.fame ? state.fame.score : 0)));
- const repGain = isApex ? 10 : (sp.cat === 'predator' ? 6 : 4);
+ const repGain = isApex ? 10 : (sp.isEraHunt ? 7 : (sp.cat === 'predator' ? 6 : 4));
  const vaultCnt = Array.isArray(state.heirlooms) ? state.heirlooms.length : 0;
- const vaultNote = (isApex || s.isShiny) ? (vaultCnt < HEIRLOOM_VAULT_CAP ? ` + Vault Relic (${vaultCnt}/${HEIRLOOM_VAULT_CAP})` : ` · Vault Full (${vaultCnt}/${HEIRLOOM_VAULT_CAP})`) : '';
+ const vaultNote = (isApex || sp.isEraHunt || s.isShiny) ? (vaultCnt < HEIRLOOM_VAULT_CAP ? ` + Vault Relic (${vaultCnt}/${HEIRLOOM_VAULT_CAP})` : ` · Vault Full (${vaultCnt}/${HEIRLOOM_VAULT_CAP})`) : '';
  box.innerHTML = `
  <div class="row" style="margin-bottom:8px;">
  <h3 style="margin:0;">${s.shotResult === 'vital' ? '🎯 Clean Vital Harvest!' : '✅ Successful Harvest!'}</h3>
@@ -28179,6 +28282,7 @@
  <div class="row-wrap" style="justify-content:center;margin-top:5px;">
  <span class="badge badge-gold">${s.weightLb} lb</span>
  <span class="badge">${s.grounds.region}</span>
+ ${sp.isEraHunt ? `<span class="badge badge-gold">${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).icon} ${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).shortName} Era Exclusive</span>` : ''}
  ${isApex ? '<span class="badge badge-gold">👑 Regional Apex</span>' : ''}
  ${s.isShiny ? '<span class="badge badge-shiny">✨ Rare Variant (3×)</span>' : ''}
  </div>
@@ -28208,7 +28312,9 @@
 
  function renderHuntCodexModal() {
  const book = getHuntCodex();
+ const eraBook = getEraHuntCodex();
  const totalFound = Object.keys(book).length;
+ const eraFound = ERA_HUNT_SPECIES.filter(a => Boolean(eraBook[a[0]])).length;
  const totEl = document.getElementById('huntcodex-total');
  if (totEl) totEl.textContent = totalFound;
 
@@ -28216,13 +28322,16 @@
  const sumEl = document.getElementById('huntcodex-summary');
  if (sumEl) {
  const masterRegs = REGIONS.filter(r => HUNT_SPECIES.filter(a => a[2] === r && book[a[0]]).length >= 15).length;
- sumEl.innerHTML = `Persistent across all lives &amp; backups • Regional Master Badges: <strong>${masterRegs}/6</strong>${shinyCnt > 0 ? ` • <span style="color:#fde68a;">✨ Rare Variants: ${shinyCnt}</span>` : ''}`;
+ sumEl.innerHTML = `Persistent across all lives &amp; backups • Regional Master Badges: <strong>${masterRegs}/6</strong> • ⏳ Era Game: <strong>${eraFound}/${ERA_HUNT_SPECIES.length}</strong>${shinyCnt > 0 ? ` • <span style="color:#fde68a;">✨ Rare Variants: ${shinyCnt}</span>` : ''}`;
  }
 
  const tabEl = document.getElementById('huntcodex-tabs');
  if (tabEl) {
- const tabs = ['All', ...REGIONS];
+ const tabs = ['All', ...REGIONS, 'EraGame'];
  tabEl.innerHTML = tabs.map(r => {
+ if (r === 'EraGame') {
+ return `<button type="button" class="sub-tab ${huntCodexRegion === 'EraGame' ? 'active' : ''}" onclick="setHuntCodexRegion('EraGame')">⏳ Era Game (${eraFound}/${ERA_HUNT_SPECIES.length}${eraFound >= ERA_HUNT_SPECIES.length ? '🏆' : ''})</button>`;
+ }
  const cnt = r === 'All' ? totalFound : HUNT_SPECIES.filter(a => a[2] === r && book[a[0]]).length;
  const max = r === 'All' ? 90 : 15;
  return `<button type="button" class="sub-tab ${huntCodexRegion === r ? 'active' : ''}" onclick="setHuntCodexRegion('${r}')">${r} (${cnt}/${max}${r !== 'All' && cnt >= 15 ? '🏆' : ''})</button>`;
@@ -28231,16 +28340,23 @@
 
  const fltEl = document.getElementById('huntcodex-filters');
  if (fltEl) {
- const flts = [
- ['All', 'All'], ['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'],
- ['predator', 'Predator'], ['season', 'Season'], ['weather', 'Weather'], ['apex', 'Apex'], ['uncaught', 'Uncaught']
- ];
+ const flts = huntCodexRegion === 'EraGame'
+ ? [['All', 'All (18)'], ['ancient', '🏛️ Ancient'], ['medieval', '⚔️ Medieval'], ['futuristic', '🚀 Futuristic'], ['uncaught', 'Uncaught']]
+ : [['All', 'All'], ['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'],
+    ['predator', 'Predator'], ['season', 'Season'], ['weather', 'Weather'], ['apex', 'Apex'], ['uncaught', 'Uncaught']];
+ if (!flts.some(([k]) => k === huntCodexFilter)) huntCodexFilter = 'All';
  fltEl.innerHTML = flts.map(([k, lbl]) => `<button type="button" class="sub-tab ${huntCodexFilter === k ? 'active' : ''}" onclick="setHuntCodexFilter('${k}')">${lbl}</button>`).join('');
  }
 
  const listEl = document.getElementById('huntcodex-list');
  if (!listEl) return;
- const filtered = HUNT_SPECIES.map(a => HUNT_MAP[a[0]]).filter(sp => {
+ const filtered = huntCodexRegion === 'EraGame'
+ ? ERA_HUNT_SPECIES.map(a => ERA_HUNT_MAP[a[0]]).filter(sp => {
+ if (huntCodexFilter === 'ancient' || huntCodexFilter === 'medieval' || huntCodexFilter === 'futuristic') return sp.eraId === huntCodexFilter;
+ if (huntCodexFilter === 'uncaught') return !eraBook[sp.id];
+ return true;
+ })
+ : HUNT_SPECIES.map(a => HUNT_MAP[a[0]]).filter(sp => {
  if (huntCodexRegion !== 'All' && sp.region !== huntCodexRegion) return false;
  if (huntCodexFilter === 'small' || huntCodexFilter === 'medium' || huntCodexFilter === 'large' || huntCodexFilter === 'predator') return sp.cat === huntCodexFilter;
  if (huntCodexFilter === 'season') return Boolean(sp.seasonReq && !sp.weatherReq);
@@ -28251,12 +28367,16 @@
  });
 
  listEl.innerHTML = filtered.length ? filtered.map(sp => {
- const rec = book[sp.id];
+ const rec = sp.isEraHunt ? eraBook[sp.id] : book[sp.id];
  const catInf = HUNT_CAT_INFO[sp.cat] || HUNT_CAT_INFO.small;
  const hasSh = rec && safeNum(rec.shinyCount, 0) > 0;
- const condTag = (sp.weatherReq && sp.seasonReq)
+ const spEraPack = sp.isEraHunt ? (ERA_PACKS[sp.eraId] || ERA_PACKS.ancient) : null;
+ const condTag = sp.isEraHunt
+ ? `<span class="badge badge-gold">${spEraPack.icon} ${spEraPack.shortName} Era</span>`
+ : ((sp.weatherReq && sp.seasonReq)
  ? `<span class="badge badge-gold">👑 Apex (${sp.seasonReq} + ${sp.weatherReq})</span>`
- : (sp.seasonReq ? `<span class="badge">🗓️ ${sp.seasonReq}</span>` : (sp.weatherReq ? `<span class="badge badge-warn">⛈️ ${sp.weatherReq}</span>` : '<span class="badge">Year-Round</span>'));
+ : (sp.seasonReq ? `<span class="badge">🗓️ ${sp.seasonReq}</span>` : (sp.weatherReq ? `<span class="badge badge-warn">⛈️ ${sp.weatherReq}</span>` : '<span class="badge">Year-Round</span>')));
+ const peakLbl = sp.isEraHunt ? ` • Peak: ${(sp.peaks || []).join('/')}` : '';
  return `<div class="card-sub ${!rec ? 'fish-row-uncaught' : ''}" style="display:flex;align-items:center;gap:10px;">
  <div class="fish-card-art ${hasSh ? 'shiny-card' : ''}" style="width:76px;height:52px;flex-shrink:0;">${renderAnimalSVG(sp, 68, 44, hasSh, !rec)}</div>
  <div style="min-width:0;flex:1;">
@@ -28264,7 +28384,7 @@
  <strong class="small">${rec ? `${hasSh ? '✨ ' : ''}${sp.name}` : '??? (Undiscovered)'}</strong>
  <span class="badge ${catInf.cls}">${catInf.label}</span>
  </div>
- <div class="row-wrap" style="margin-bottom:3px;">${condTag}<span class="muted small">${sp.region}</span></div>
+ <div class="row-wrap" style="margin-bottom:3px;">${condTag}<span class="muted small">${sp.region}${peakLbl}</span></div>
  <div class="muted small">${rec ? `PB: <strong>${rec.bestLb} lb</strong> (${rec.country}) • Logged: ${rec.count}×` : `Est. ${sp.minLb}–${sp.maxLb} lb`}</div>
  </div>
  </div>`;
@@ -38700,6 +38820,7 @@
  fishopedia: getFishopedia(),
  eraFish: getEraFish(),
  huntCodex: getHuntCodex(),
+ eraHunt: getEraHuntCodex(),
  bucketList: getBucketList(),
  eraBucket: getEraBucket(),
  eraMeta: getEraMeta(),
@@ -38750,6 +38871,7 @@
  const curF = getFishopedia();
  const curEF = getEraFish();
  const curHC = getHuntCodex();
+ const curEHC = getEraHuntCodex();
  const curB = getBucketList();
  const curEB = getEraBucket();
  const curEM = getEraMeta();
@@ -38861,6 +38983,25 @@
  }
  });
  saveHuntCodex(mergedHC);
+ const inEHC = normalizeHuntCodex(data.eraHunt || {});
+ const mergedEHC = Object.assign({}, curEHC);
+ Object.keys(inEHC).forEach(id => {
+ const ex = mergedEHC[id], inc = inEHC[id];
+ if (!ex) mergedEHC[id] = inc;
+ else {
+ const pickNorm = inc.bestLb > ex.bestLb;
+ const pickSh = inc.shinyBestLb > safeNum(ex.shinyBestLb, 0);
+ mergedEHC[id] = {
+ bestLb: pickNorm ? inc.bestLb : ex.bestLb,
+ country: pickNorm ? inc.country : ex.country,
+ count: Math.max(ex.count, inc.count),
+ shinyCount: Math.max(safeNum(ex.shinyCount, 0), safeNum(inc.shinyCount, 0)),
+ shinyBestLb: pickSh ? inc.shinyBestLb : safeNum(ex.shinyBestLb, 0),
+ shinyCountry: pickSh ? inc.shinyCountry : (ex.shinyCountry || '')
+ };
+ }
+ });
+ saveEraHuntCodex(mergedEHC);
  } else {
  saveAtlas(data.atlas || []);
  saveSavedLives(data.saved || []);
@@ -38869,6 +39010,7 @@
  saveFishopedia(data.fishopedia || {});
  saveEraFish(data.eraFish || {});
  saveHuntCodex(data.huntCodex || {});
+ saveEraHuntCodex(data.eraHunt || {});
  window.Store.set('wb_bucket_v9', Array.isArray(data.bucketList) ? data.bucketList.filter(id => Boolean(BUCKET_MAP[id])) : []);
  saveEraBucket(Array.isArray(data.eraBucket) ? data.eraBucket : []);
  saveEraMeta(data.eraMeta || {});
