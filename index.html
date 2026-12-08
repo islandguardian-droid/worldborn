@@ -1003,6 +1003,16 @@
  </p>
  </div>
 
+ <div class="card">
+ <div class="row">
+ <strong class="small">⚖️ Extra Realism (Adversity &amp; Stress)</strong>
+ <button id="btn-toggle-realism" type="button" class="btn btn-sm" onclick="toggleExtraRealism()">🌿 OFF (Standard)</button>
+ </div>
+ <p id="realism-desc" class="muted small" style="margin:6px 0 0;">
+ OFF — Standard balanced Worldborn. Toggle ON to activate the Adversity Director (5%/yr setback roll → 20% major crisis escalation w/ 4–7 yr breathers: Cancer, Cardiac/Stroke, Critical Crashes, Depression/PTSD) &amp; realistic life-load stress.
+ </p>
+ </div>
+
   <div class="card">
  <div class="row">
  <strong class="small">🌐 World Pace (Wave 6A)</strong>
@@ -1266,7 +1276,14 @@
  <option value="on">🔥 ON — Full Drama (Affairs &amp; Household Crises)</option>
  <option value="off">🌿 OFF — Lighter Tone (Family Law &amp; Adoption Only)</option>
  </select>
- <div id="cb-gritty-desc" class="muted small" style="margin-bottom:12px;"></div>
+ <div id="cb-gritty-desc" class="muted small" style="margin-bottom:10px;"></div>
+
+ <div class="small muted" style="margin-bottom:4px;">⚖️ Extra Realism (Adversity Director &amp; Realistic Stress):</div>
+ <select id="cb-realism" style="margin-bottom:6px;" onchange="updateCustomBirthPreview()">
+ <option value="off">🌿 OFF — Standard Balanced Mode</option>
+ <option value="on">⚖️ ON — Extra Realism (+5% Life Score Grit Bonus)</option>
+ </select>
+ <div id="cb-realism-desc" class="muted small" style="margin-bottom:12px;"></div>
 
  <button type="button" class="btn btn-primary" style="padding:12px;font-size:0.95rem;" onclick="launchCustomBirth()">
  🌍 Start Custom Life
@@ -1983,8 +2000,8 @@
 
 
  const HELP_TOPICS = [
- {cat:'Wave 21: Adversity & Realism', title:'🎲 Adversity Director (5% Annual Roll, 20% Major Escalation & Breather Cooldowns)', body:'Realistic Adversity is woven directly into the base game across all 4 Eras! Starting at Age 18, a unified Adversity Director makes a 5% annual check (nudged up slightly by neglected vehicles, unmanaged chronic illness, severe addiction, or 80+ Stress). Regular setbacks (80% of triggers: Clinical Depression, surprise layoffs, business liability lawsuits, major home repairs, or moderate accidents) enforce a 4-year breather cooldown; Major Crises (20% of triggers: Cancer Stages 1–4, Sudden Cardiac/Stroke emergencies, Critical Crashes, Spouse/Child medical crises, or rare high-bond betrayals when Gritty Realism is ON) enforce a 7-year breather cooldown so life stays challenging without unfair back-to-back dogpiling.'},
- {cat:'Wave 21: Adversity & Realism', title:'🎗️ 1-AP Cancer Remission, Physical Rehab, Mental Health & Realistic Stress Tuning', body:'All Cancer treatments cost 1 AP (Aggressive Care for highest remission odds + temporary fatigue vs. Conservative Care) followed by a 5-Year Remission watch to ring the bell! Critical Injuries recover via 2 Physical Rehab sessions (1 AP, 1/yr), while Clinical Depression (caps Happiness at 65), Severe Grief, and PTSD heal steadily through Therapy & Clinical Care. Combined Adversity AP penalties cap at -1 Max AP so you are never locked out of fighting back. Everyday stress now reflects real life load (Jobs +9/yr, Businesses +7–10/yr, Young Kids +2/child, Unpaid Debt +3–6/yr, Pro Sports/Stardom/Office +6/yr), Rest & Fitness is capped at 1/yr (-14 Stress), and passive stress buffers cap at -7/yr.'},
+ {cat:'Wave 21: Adversity & Realism', title:'⚖️ Extra Realism Toggle & Adversity Director (Start Screen & Custom Birth)', body:'Toggle ⚖️ Extra Realism (Adversity & Stress) ON or OFF anytime from the Start Screen or Custom Birth across all 4 Eras (carries across generations and syncs in JSON backups, awarding a +5% Obituary Life Score Grit bonus when ON!). When ON, starting at Age 18 a unified Adversity Director makes a 5% annual check (nudged up slightly by neglected vehicles, unmanaged chronic illness, severe addiction, or 80+ Stress). Regular setbacks (80% of triggers: Clinical Depression, surprise layoffs, business liability lawsuits, major home repairs, or moderate accidents) enforce a 4-year breather cooldown; Major Crises (20% of triggers: Cancer Stages 1–4, Sudden Cardiac/Stroke emergencies, Critical Crashes, Spouse/Child medical crises, or rare high-bond betrayals when Gritty Realism is ON) enforce a 7-year breather cooldown.'},
+ {cat:'Wave 21: Adversity & Realism', title:'🎗️ 1-AP Cancer Remission, Physical Rehab, Mental Health & Stress Rebalance (Extra Realism ON)', body:'When Extra Realism is ON, all Cancer treatments cost 1 AP (Aggressive Care for highest remission odds + temporary fatigue vs. Conservative Care) followed by a 5-Year Remission watch to ring the bell! Critical Injuries recover via 2 Physical Rehab sessions (1 AP, 1/yr), while Clinical Depression (caps Happiness at 65), Severe Grief, and PTSD heal steadily through Therapy & Clinical Care. Combined Adversity AP penalties cap at -1 Max AP so you are never locked out of fighting back. Extra Realism also tunes everyday stress to real life load (Jobs +9/yr, Businesses +7–10/yr, Young Kids +2/child, Unpaid Debt +3–6/yr, Pro Sports/Stardom/Office +6/yr), caps Rest & Fitness at 1/yr (-14 Stress), and caps passive stress buffers at -7/yr.'},
  {cat:'Wave 20D: Cross-System Synergies', title:'🔗 12 Cross-Wave Synergies Across Sports, Stardom, Business, Racetrack, Arcane & Family', body:'Connects major systems across all 4 Eras: Pro Sports & Military drug-testing for high substance dependence; Digital Creator → Stardom audience head-starts & scandal heat hooks; Celebrity/Athlete-Owned Ventures (+15% revenue & +5 Brand/yr); Syndicate Rank 2+ Racetrack Inside Tips (0 AP, 1/yr, +10 Heat); Foster Children counting toward Household Space & appearing on the Visual Family Tree alongside Adopted/Legitimized badges; Contested Divorce secondary-home forfeiture risk without a prenup; Social Circle Friends/Rivals as secret affair targets; Arcane Vampire/Werewolf STI & overdose resistance + Veil/Hunter leaks on covert acts; Hobby/Rest & Fitness cooling substance cravings & dark urges; and Bonded Dog (70+) protective intervention in household crises & Cold Turkey comfort!'},
  {cat:'Wave 20C: Adult Lifestyle', title:'💋 Companion Career, Casual Hookups, Escorts & Health Screenings (Age 18+ • Gritty ON)', body:'When Gritty Realism is ON, adults Age 18+ unlock a 4-rank era-authentic Companion / Escort career track inside Career → Jobs (with regulated vs. restricted country legality, promotions up to Luxury Agency Owner / Imperial Favorite, and digital creator options in Modern & Futuristic eras), plus Casual Hookups (1 AP, 1/yr) and Hiring a Companion (0 AP, 1/yr, Budget vs. High-End Screened) inside People → Family → Romance. Choosing protection sharply cuts STI and unplanned pregnancy odds; treatable acute STIs clear in 1 Clinic Visit, while rare chronic STIs are managed via annual Specialist Care.'},
  {cat:'Wave 20B: Wellness & Mind', title:'🧠 Proactive Mental Health Care: Therapy, Mindfulness & Anger Management (Life Tab)', body:'Proactively manage stress, burnout, and household strain across all 4 Eras via Life → Mental Health & Wellness: Therapy / Era Counsel (1 AP, 1/yr — Stoic Mentor, Abbey Confessor, Clinical Therapist, or Neural Counselor), free Mindfulness & Meditation (1 AP, 1/yr), and Anger Management (1 AP, 1/yr when stressed or after conflicts). Parents can also sponsor Youth Therapy & Mentorship (1 AP) inside People → Family → Advice for teens Ages 13–17.'},
@@ -2122,10 +2139,13 @@
  arcaneMeta: ['wb_arcanemeta_v13'],
  heirlooms: ['wb_heirlooms_v15'],
  hof: ['wb_hof_v18'],
- grittyMode: ['wb_gritty_v20']
+ grittyMode: ['wb_gritty_v20'],
+ extraRealism: ['wb_realism_v21']
  };
  let grittyModeEnabled = window.Store.getChain(STORE_KEYS.grittyMode, true);
  if (typeof grittyModeEnabled !== 'boolean') grittyModeEnabled = true;
+ let extraRealismEnabled = window.Store.getChain(STORE_KEYS.extraRealism, false);
+ if (typeof extraRealismEnabled !== 'boolean') extraRealismEnabled = false;
 
  function getAtlas() {
  const arr = window.Store.getChain(STORE_KEYS.atlas, []);
@@ -2478,7 +2498,8 @@
  const tierMultGrit = [1.0, 1.25, 1.15, 1.05, 1.0, 1.0][birthTier] || 1.0;
  const paceKey = (st.world && st.world.pace) ? st.world.pace : 'realistic';
  const paceMultGrit = paceKey === 'turbulent' ? 1.15 : (paceKey === 'calm' ? 0.95 : 1.0);
- const gritMult = Number((tierMultGrit * paceMultGrit).toFixed(2));
+ const realMultGrit = st.extraRealism ? 1.05 : 1.0;
+ const gritMult = Number((tierMultGrit * paceMultGrit * realMultGrit).toFixed(2));
 
  const subtotal = longevity + wealth + career + family + world + legend;
  const total = Math.round(subtotal * gritMult);
@@ -2492,6 +2513,7 @@
  gritMult,
  birthTier,
  paceKey,
+ extraRealism: Boolean(st.extraRealism),
  grade: gInfo.grade,
  orbCls: gInfo.orbCls,
  rankLabel: gInfo.label,
@@ -2662,7 +2684,7 @@
  </div>
  <div class="small" style="color:#fde68a;font-weight:700;">“${escapeHtml(sc.epitaph)}”</div>
  <div class="muted" style="font-size:0.74rem;margin-top:2px;">
- Base ${sc.subtotal} × ${sc.gritMult.toFixed(2)} Grit (Tier ${sc.birthTier} Start • ${sc.paceKey[0].toUpperCase() + sc.paceKey.slice(1)} Pace)
+ Base ${sc.subtotal} × ${sc.gritMult.toFixed(2)} Grit (Tier ${sc.birthTier} Start • ${sc.paceKey[0].toUpperCase() + sc.paceKey.slice(1)} Pace${sc.extraRealism ? ' • ⚖️ Extra Realism' : ''})
  </div>
  </div>
  </div>
@@ -15793,6 +15815,7 @@
  s.eventMemory = normalizeEventMemory(s.eventMemory);
  s.legacyArcs = normalizeLegacyArcs(s.legacyArcs);
  s.grittyMode = typeof s.grittyMode === 'boolean' ? s.grittyMode : grittyModeEnabled;
+ s.extraRealism = typeof s.extraRealism === 'boolean' ? s.extraRealism : extraRealismEnabled;
  s.familyLaw = normalizeFamilyLaw(s.familyLaw, s.country);
  s.wellness = normalizeWellness(s.wellness, s.coping);
  s.darkness = normalizeDarkness(s.darkness, s.era);
@@ -16472,6 +16495,8 @@
  if (aEl) aEl.value = arcaneModeEnabled ? 'random' : 'off';
  const gModeEl = document.getElementById('cb-gritty');
  if (gModeEl) gModeEl.value = grittyModeEnabled ? 'on' : 'off';
+ const rModeEl = document.getElementById('cb-realism');
+ if (rModeEl) rModeEl.value = extraRealismEnabled ? 'on' : 'off';
 
  const tEl = document.getElementById('cb-trait');
  if (tEl) {
@@ -16559,6 +16584,13 @@
  ? 'Enables secret affairs, partner infidelity, affair heirs, and emergent household crises alongside Family Law.'
  : 'Keeps Prenups, Contested Divorces, Custody, and Adoption/Foster Care active while disabling infidelity & domestic crisis events.';
  }
+ const rmSel = document.getElementById('cb-realism');
+ const rmDesc = document.getElementById('cb-realism-desc');
+ if (rmSel && rmDesc) {
+ rmDesc.textContent = rmSel.value === 'on'
+ ? 'Activates the Adversity Director (5%/yr setback → 20% major crisis w/ 4–7 yr breathers), 1/yr Rest & Fitness cap, capped passive stress relief (-7/yr), and realistic life-load stress (+5% Life Score Grit).'
+ : 'Standard balanced Worldborn — keeps classic stress tuning and disables random Adversity Director crises.';
+ }
  }
 
  function launchCustomBirth() {
@@ -16575,6 +16607,8 @@
  const arcanePath = arcaneEnabled ? arcChoice : null;
  const grittyChoice = (document.getElementById('cb-gritty') || {}).value || (grittyModeEnabled ? 'on' : 'off');
  const grittyMode = grittyChoice === 'on';
+ const realismChoice = (document.getElementById('cb-realism') || {}).value || (extraRealismEnabled ? 'on' : 'off');
+ const extraRealism = realismChoice === 'on';
 
  closeModal('modal-custom-birth');
  startNewLife(null, {
@@ -16589,7 +16623,8 @@
  pace,
  arcaneEnabled,
  arcanePath,
- grittyMode
+ grittyMode,
+ extraRealism
  });
  }
 
@@ -17744,6 +17779,17 @@
  ? 'ON — Enables secret affairs, partner infidelity, affair heirs, and emergent household/domestic crises alongside Prenups, Contested Divorces, and Adoption/Foster Care.'
  : 'OFF — Keeps Prenups, Contested Divorces, Custody, and Adoption/Foster Care playable while hiding infidelity and domestic crisis mechanics.';
  }
+ const realBtn = document.getElementById('btn-toggle-realism');
+ const realDesc = document.getElementById('realism-desc');
+ if (realBtn) {
+ realBtn.textContent = extraRealismEnabled ? '⚖️ ON (Extra Realism)' : '🌿 OFF (Standard)';
+ realBtn.className = extraRealismEnabled ? 'btn btn-sm btn-warn' : 'btn btn-sm';
+ }
+ if (realDesc) {
+ realDesc.textContent = extraRealismEnabled
+ ? 'ON — Activates the Adversity Director (5%/yr setback → 20% major crisis w/ 4–7 yr breathers: Cancer, Cardiac/Stroke, Critical Crashes, Depression/PTSD), 1/yr Rest & Fitness cap, capped passive stress relief (-7/yr), and realistic life-load stress (+5% Life Score Grit bonus).'
+ : 'OFF — Standard balanced Worldborn. Toggle ON to activate the Adversity Director (5%/yr setback roll → 20% major crisis escalation w/ 4–7 yr breathers: Cancer, Cardiac/Stroke, Critical Crashes, Depression/PTSD) & realistic life-load stress.';
+ }
  const paceBtn = document.getElementById('btn-toggle-pace');
  const paceDesc = document.getElementById('pace-desc');
  const pCfg = PACE_CONFIG[worldPace] || PACE_CONFIG.realistic;
@@ -17786,6 +17832,13 @@
  window.Store.set('wb_gritty_v20', grittyModeEnabled);
  refreshStartScreen();
  toast(grittyModeEnabled ? '🔥 Gritty Realism ENABLED (Full Drama)' : '🌿 Gritty Realism OFF (Lighter Tone)', grittyModeEnabled ? 'warn' : 'good');
+ }
+
+ function toggleExtraRealism() {
+ extraRealismEnabled = !extraRealismEnabled;
+ window.Store.set('wb_realism_v21', extraRealismEnabled);
+ refreshStartScreen();
+ toast(extraRealismEnabled ? '⚖️ Extra Realism ENABLED (Adversity Director & Realistic Stress)' : '🌿 Extra Realism OFF (Standard Balanced Mode)', extraRealismEnabled ? 'warn' : 'good');
  }
 
 
@@ -18308,6 +18361,7 @@
  pets: normalizePets([]),
  customBirth: Boolean(cfg && cfg.isCustom),
  grittyMode: (legacy && typeof legacy.grittyMode === 'boolean') ? legacy.grittyMode : ((cfg && typeof cfg.grittyMode === 'boolean') ? cfg.grittyMode : grittyModeEnabled),
+ extraRealism: (legacy && typeof legacy.extraRealism === 'boolean') ? legacy.extraRealism : ((cfg && typeof cfg.extraRealism === 'boolean') ? cfg.extraRealism : extraRealismEnabled),
  familyLaw: normalizeFamilyLaw({}, c.code),
  wellness: normalizeWellness({}, false),
  darkness: rollInitialDarkness(legacy, cfg, runEra),
@@ -18851,7 +18905,7 @@
  <div class="row-wrap small" style="margin-bottom:9px;"><strong>Active Conditions:</strong> ${condHtml}</div>
  <div class="grid-2">
  <button type="button" class="btn btn-sm btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="doClinicVisit()">${getEraVocab(state).clinicBtn} (${clinicCost === 0 ? 'Free' : money(clinicCost)}, 1 AP)</button>
- <button type="button" class="btn btn-sm" ${state.ap < 1 || state.yearCaps.restFitness ? 'disabled' : ''} onclick="doRestFitness()">${state.yearCaps.restFitness ? '✅ Rested (1/yr)' : '🧘 Rest &amp; Fitness (1 AP)'}</button>
+ <button type="button" class="btn btn-sm" ${state.ap < 1 || (state.extraRealism && state.yearCaps.restFitness) ? 'disabled' : ''} onclick="doRestFitness()">${(state.extraRealism && state.yearCaps.restFitness) ? '✅ Rested (1/yr)' : '🧘 Rest &amp; Fitness (1 AP)'}</button>
  </div>
  ${specBtnHtml}
  ${insToggleHtml}
@@ -19015,10 +19069,10 @@
  }
 
  function doRestFitness() {
- if (state.ap < 1 || state.yearCaps.restFitness) return;
+ if (state.ap < 1 || (state.extraRealism && state.yearCaps.restFitness)) return;
  state.ap -= 1;
- state.yearCaps.restFitness = true;
- state.stress = Math.max(0, state.stress - 14); state.happy = Math.min(100, state.happy + 8); state.health = Math.min(100, state.health + 5);
+ if (state.extraRealism) state.yearCaps.restFitness = true;
+ state.stress = Math.max(0, state.stress - (state.extraRealism ? 14 : 18)); state.happy = Math.min(100, state.happy + 8); state.health = Math.min(100, state.health + 5);
  if (state.stress < 55) state.conditions = state.conditions.filter(x => x.name !== 'Burnout');
  if (state.wellness && state.wellness.substances) {
  Object.keys(state.wellness.substances).forEach(k => { if (state.wellness.substances[k] > 0) state.wellness.substances[k] = Math.max(0, state.wellness.substances[k] - 4); });
@@ -19072,7 +19126,7 @@
  const hlPerksHob = getHeirloomPerks(state);
  const hobMult = (hasMajor(state, 'arts') ? 1.30 : 1.0) * (1 + hlPerksHob.hobbyPct / 100);
  state.hobbySkill = Math.min(100, state.hobbySkill + Math.round(baseGain * hobMult));
- state.stress = Math.max(0, state.stress - 9); state.happy = Math.min(100, state.happy + 9);
+ state.stress = Math.max(0, state.stress - (state.extraRealism ? 9 : 12)); state.happy = Math.min(100, state.happy + 9);
  // Wave 20D: Healthy Hobby outlet cools substance cravings & dark compulsions
  if (state.hobbySkill >= 50 && state.wellness && state.wellness.substances) {
  Object.keys(state.wellness.substances).forEach(k => { if (state.wellness.substances[k] > 0) state.wellness.substances[k] = Math.max(0, state.wellness.substances[k] - 4); });
@@ -20034,7 +20088,7 @@
  function quitJob() { if (!state.job) return; addJournal(`Left position as ${state.job.title}.`); state.job = null; state.salary = 0; saveActive(); renderGame(); }
  function workHard() {
  if (state.ap < 1 || !state.job || state.yearCaps.promote) return;
- state.ap -= 1; state.yearCaps.promote = true; state.stress = Math.min(100, state.stress + 13);
+ state.ap -= 1; state.yearCaps.promote = true; state.stress = Math.min(100, state.stress + (state.extraRealism ? 13 : 10));
  const aiWave = getActiveAiWave(state);
  const curCls = state.job.aiClass || (getCareerById(state.job.id, state) || {}).aiClass || 'neutral';
  let promoOdds = state.traits.includes('Ambitious') ? 0.52 : 0.36;
@@ -23131,8 +23185,9 @@
  state.cash -= cost;
  addLedger(`🛋️ ${wv.therapyBtn}`, -cost, 'health');
  }
+ const _thDrop = state.extraRealism ? 16 : 18;
  state.wellness.therapySessions += 1;
- state.stress = Math.max(0, state.stress - 16);
+ state.stress = Math.max(0, state.stress - _thDrop);
  state.happy = Math.min(100, state.happy + 10);
  if (state.stress < 60) state.conditions = state.conditions.filter(c => c.name !== 'Burnout');
  advanceMentalRecoveryFromTherapy(state);
@@ -23143,9 +23198,9 @@
  state.darkness.suppressedCount += 1;
  }
  }
- addJournal(`🛋️ Attended ${wv.therapyNoun} (-16 Stress, +10 Happy${cost > 0 ? ', -' + money(cost) : ''}).`, 'who_uhc');
+ addJournal(`🛋️ Attended ${wv.therapyNoun} (-${_thDrop} Stress, +10 Happy${cost > 0 ? ', -' + money(cost) : ''}).`, 'who_uhc');
  evaluateAchievements(false);
- toast(`${wv.therapyBtn}: -16 Stress, +10 Happy!`, 'good');
+ toast(`${wv.therapyBtn}: -${_thDrop} Stress, +10 Happy!`, 'good');
  saveActive(); renderGame();
  }
 
@@ -23154,17 +23209,18 @@
  const wv = getWellnessVocab(state);
  state.ap -= 1;
  state.yearCaps.mindful = true;
+ const _mDrop = state.extraRealism ? 10 : 14;
  state.wellness.mindfulSessions += 1;
- state.stress = Math.max(0, state.stress - 10);
+ state.stress = Math.max(0, state.stress - _mDrop);
  state.happy = Math.min(100, state.happy + 7);
  if (state.stress < 60) state.conditions = state.conditions.filter(c => c.name !== 'Burnout');
  if (state.darkness) {
  if (state.age < 18 && state.darkness.predisposition) state.darkness.impulse = Math.max(0, state.darkness.impulse - 6);
  else if (state.darkness.stage === 'awakened') state.darkness.urge = Math.max(0, state.darkness.urge - 12);
  }
- addJournal(`🧘 Practiced ${wv.mindfulBtn.toLowerCase()} (-10 Stress, +7 Happy).`);
+ addJournal(`🧘 Practiced ${wv.mindfulBtn.toLowerCase()} (-${_mDrop} Stress, +7 Happy).`);
  evaluateAchievements(false);
- toast(`${wv.mindfulBtn}: -10 Stress!`, 'good');
+ toast(`${wv.mindfulBtn}: -${_mDrop} Stress!`, 'good');
  saveActive(); renderGame();
  }
 
@@ -24328,7 +24384,7 @@
  const c = getCountry(state.country);
  const vamp = isImmortalVampire(state);
 
- if (!forceFire && adv.breatherYears > 0) return false;
+ if (!forceFire && (!state.extraRealism || adv.breatherYears > 0)) return false;
 
  // Risk factors gently nudge the 5% base chance (up to 10% cap) and 20% escalation (up to 32% cap)
  const unmanagedChronic = state.conditions.some(x => x.type === 'chronic' && !x.managed);
@@ -24465,8 +24521,8 @@
  state.happy = Math.max(0, state.happy - 4);
  }
 
- // 3. Run Centralized Adversity Director (5% Setback -> 20% Major Crisis + Breather Cooldowns)
- if (!inPrison && state.age >= 18) {
+ // 3. Run Centralized Adversity Director (only when Extra Realism is ON)
+ if (!inPrison && state.age >= 18 && state.extraRealism) {
  runAdversityDirectorNow(false);
  }
 
@@ -30468,7 +30524,7 @@
  const inh = p.bond >= 30 ? Math.round((8000 + Math.random() * 20000) * m * (p.bond / 100)) : 0;
  state.cash += inh; if (inh > 0) yrInc.push({ label: `🌳 Inheritance (${p.name})`, amt: inh }); state.happy = Math.max(0, state.happy - 14); state.stress = Math.min(100, state.stress + 8);
  addJournal(`${p.name} passed away${inPrison ? ' while you were incarcerated' : ''}. ${inh > 0 ? 'Inherited ' + money(inh) + '.' : 'Left no personal estate.'}`, 'legacy');
- if (p.bond >= 65 && state.adversity) { state.adversity.griefYears = Math.max(state.adversity.griefYears, 2); }
+ if (state.extraRealism && p.bond >= 65 && state.adversity) { state.adversity.griefYears = Math.max(state.adversity.griefYears, 2); }
 
  if (p.reigning && state.elite === 'royal' && state.crownApproval >= 30) {
  state.reigning = true;
@@ -30501,7 +30557,7 @@
  state.kids.forEach(k => { if (k.coParent && k.coParent.name === deadName) k.coParent.alive = false; });
  state.partner = null; state.happy = Math.max(0, state.happy - 18); state.stress = Math.min(100, state.stress + 10);
  addJournal(`Your partner ${deadName} passed away.`, 'legacy');
- if (state.adversity) { state.adversity.griefYears = Math.max(state.adversity.griefYears, 2); }
+ if (state.extraRealism && state.adversity) { state.adversity.griefYears = Math.max(state.adversity.griefYears, 2); }
  }
  }
 
@@ -30754,8 +30810,8 @@
  } else if (state.fame.score > 10 && state.age - state.fame.lastPrAge >= 2) {
  modFame(-2);
  }
- if (state.fame.score >= 75) state.stress += 5;
- else if (state.fame.score >= 50) state.stress += 3;
+ if (state.fame.score >= 75) state.stress += (state.extraRealism ? 5 : 3);
+ else if (state.fame.score >= 50) state.stress += (state.extraRealism ? 3 : 2);
  }
 
  // 9. Realistic Vital Decay
@@ -30778,9 +30834,9 @@
  state.happy -= (state.age < 14 ? (3 + Math.floor(Math.random() * 2)) : (5 + Math.floor(Math.random() * 3)));
  if (state.age >= 18 && !inPrison) {
  if (!(state.retirement && state.retirement.retired)) state.stress += 2;
- if (state.business) state.stress += isServingMilitary(state) ? 2 : (state.job ? 10 : 7);
+ if (state.business) state.stress += state.extraRealism ? (isServingMilitary(state) ? 2 : (state.job ? 10 : 7)) : (isServingMilitary(state) ? 1 : 4);
+ if (state.extraRealism) {
  if (isActiveProAthlete(state) || isActiveCelebrity(state)) state.stress += 6;
- {
  const _youngKidsCnt = (state.kids || []).filter(k => !k.estranged && k.age < 13).length + ((state.familyLaw && Array.isArray(state.familyLaw.fosters)) ? state.familyLaw.fosters.filter(fk => fk.age < 13).length : 0);
  if (_youngKidsCnt > 0) {
  let _kidStress = Math.min(6, _youngKidsCnt * 2);
@@ -30794,7 +30850,7 @@
  }
  }
  if (state.job) {
- state.careerExp += 1; state.stress += 9;
+ state.careerExp += 1; state.stress += (state.extraRealism ? 9 : 6);
  const jobAiCls = state.job.aiClass || (getCareerById(state.job.id, state) || {}).aiClass || 'neutral';
  const shielded = isAiProtected(state);
  if (aiWave) {
@@ -30892,9 +30948,9 @@
  if (vObj.tier === 3 && state.civic) state.civic.reputation = Math.min(100, state.civic.reputation + 2);
  }
 
- // Wave 21: Apply Capped Passive Stress Relief (-7/yr max across Friends, Pets, Vehicles & Heirlooms)
+ // Wave 21: Apply Passive Stress Relief (capped at -7/yr when Extra Realism is ON; uncapped in Standard mode)
  if (!inPrison && _passiveStressRelief > 0) {
- state.stress = Math.max(0, state.stress - Math.min(7, _passiveStressRelief));
+ state.stress = Math.max(0, state.stress - (state.extraRealism ? Math.min(7, _passiveStressRelief) : _passiveStressRelief));
  }
 
  // Wave 6B: Active Military Service Tick
@@ -30977,7 +31033,7 @@
  }
  if (state.civic.office) {
  const off = state.civic.office;
- state.stress += 6;
+ state.stress += (state.extraRealism ? 6 : 4);
  off.termLeft -= 1;
  off.approval = Math.max(0, Math.min(100, off.approval + (hasUnrest ? -6 : (hasRecession ? -4 : randInt(-3, 2)))));
  if (off.approval < 20) {
@@ -34368,7 +34424,7 @@
  }
 
  startNewLife({
- gen: prev.gen + 1, dynasty: prev.dynasty.slice(), legacyArcs: _wbClone(prev.legacyArcs || {}), grittyMode: Boolean(prev.grittyMode), childDarkSeed: (child.life && child.life.darkSeed) ? _wbClone(child.life.darkSeed) : null, parentWasDarkCarrier: Boolean(prev.darkness && prev.darkness.predisposition), country: prev.country,
+ gen: prev.gen + 1, dynasty: prev.dynasty.slice(), legacyArcs: _wbClone(prev.legacyArcs || {}), grittyMode: Boolean(prev.grittyMode), extraRealism: Boolean(prev.extraRealism), childDarkSeed: (child.life && child.life.darkSeed) ? _wbClone(child.life.darkSeed) : null, parentWasDarkCarrier: Boolean(prev.darkness && prev.darkness.predisposition), country: prev.country,
  name: child.name, firstName: child.firstName, lastName: prev.lastName, gender: child.gender || inferGenderFromPerson(child), age: child.age,
  inheritCash: inheritShare, inheritHome: getsHome, inheritHomeValue: prev.homeValue,
  parents, siblings: carrySiblings, inheritedConditions,
@@ -34848,7 +34904,7 @@
  <strong class="small">Annual 1/yr Grind Caps &amp; Free Casts (Reset on Age Up)</strong>
  <ul class="detail-list">
  <li>Push Promotion: <strong>${yc.promote ? 'Used' : 'Available'}</strong></li>
- <li>Rest &amp; Fitness: <strong>${yc.restFitness ? 'Used' : 'Available'}</strong></li>
+ ${state.extraRealism ? `<li>Rest &amp; Fitness (Extra Realism): <strong>${yc.restFitness ? 'Used' : 'Available'}</strong></li>` : ''}
  <li>Pass Policy Reform: <strong>${yc.reform ? 'Used' : 'Available'}</strong></li>
  <li>Crime Action: <strong>${yc.crime ? 'Used' : 'Available'}</strong></li>
  <li>Degree Enrollment (2 AP): <strong>${yc.degree ? 'Used' : 'Available'}</strong></li>
@@ -35123,6 +35179,7 @@
  eventCadence,
  arcaneMode: arcaneModeEnabled,
  grittyMode: grittyModeEnabled,
+ extraRealism: extraRealismEnabled,
  atlas: getAtlas(),
  saved: getSavedLives(),
  challenges: getCompletedChallenges(),
@@ -35286,6 +35343,7 @@
  if (data.eventCadence && EVENT_CADENCE_CONFIG[data.eventCadence]) { eventCadence = data.eventCadence; window.Store.set('wb_evcad_v10', eventCadence); }
  if (typeof data.arcaneMode === 'boolean') { arcaneModeEnabled = data.arcaneMode; window.Store.set('wb_arcane_v13', arcaneModeEnabled); }
  if (typeof data.grittyMode === 'boolean') { grittyModeEnabled = data.grittyMode; window.Store.set('wb_gritty_v20', grittyModeEnabled); }
+ if (typeof data.extraRealism === 'boolean') { extraRealismEnabled = data.extraRealism; window.Store.set('wb_realism_v21', extraRealismEnabled); }
  if (data.active) window.Store.set('wb_active_v6', normalizeState(data.active));
  else window.Store.remove('wb_active_v6');
  }
@@ -35535,6 +35593,9 @@
  closeModal('modal-dev');
  runAdversityDirectorNow(true);
  return;
+ } else if (act === 'w21_toggle') {
+ state.extraRealism = !state.extraRealism;
+ toast(state.extraRealism ? '⚖️ Extra Realism ON for this run!' : '🌿 Extra Realism OFF for this run!', state.extraRealism ? 'warn' : 'good');
  } else if (act === 'dirty') {
  const delta = Math.round(safeNum(amt, 50000));
  state.underworld.dirtyCash = Math.max(0, safeNum(state.underworld.dirtyCash, 0) + delta);
@@ -35726,6 +35787,7 @@
  <button type="button" class="btn btn-sm" onclick="devQuickAction('w21_depress')">🌧️ Depress</button>
  <button type="button" class="btn btn-sm btn-primary" onclick="devQuickAction('w21_director')">🎲 Crisis</button>
  </div>
+ <button type="button" class="btn btn-sm ${state.extraRealism ? 'btn-warn' : ''}" style="width:100%;margin-bottom:8px;" onclick="devQuickAction('w21_toggle')">⚖️ Toggle Extra Realism (Currently: ${state.extraRealism ? 'ON' : 'OFF'})</button>
  ${state.darkness && state.darkness.stage === 'awakened' ? `
  <div class="dev-slider-row">
  <div class="row small"><span>🩸 Dark Urge</span><strong id="dev-val-darkUrge">${state.darkness.urge}</strong></div>
@@ -35767,7 +35829,7 @@
  openModal, closeModal, openDetailPopup, cyclePortraitStyle, openHelpModal, renderHelpList,
  downloadBackup, copyBackup, uploadBackupFile, restoreBackup,
  getArcanePathDef, getArcaneFactionName, getArcaneHunterOrderName, getArcaneMeta, getVeilBand,
- toggleArcaneMode, toggleGrittyMode, toggleArcaneDisguise,
+ toggleArcaneMode, toggleGrittyMode, toggleExtraRealism, toggleArcaneDisguise,
  openMarriageModal, confirmMarriageWithPrenup, openDivorceModal, resolveDivorceProceeding, doCouplesCounseling,
  openAdoptionModal, adoptWaitingChild, takeFosterChild, bondFosterChild, finalizeFosterAdoption, endFosterPlacement,
  startSecretAffair, meetAffairPartner, endSecretAffair, leavePartnerForAffair, legitimizeAffairChild,
