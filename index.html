@@ -27796,7 +27796,7 @@
  addJournal(`🦌 Harvested ${shinyTag}${sp.name} (${s.weightLb} lb, ${s.grounds.region}) for ${money(pay)}${isNew ? ' [NEW Codex!]' : ''}${dog ? ` with ${dog.name}` : ''}.`);
  toast(`${shinyTag}${sp.name} harvested (+${money(pay)})!`, (s.isShiny || isApex) ? 'gold' : 'good');
  } else if (actionMode === 'trophy') {
- const fameGain = isApex ? 12 : (sp.cat === 'predator' ? 6 : (sp.cat === 'large' ? 4 : 2)) + (s.isShiny ? 6 : 0);
+ const fameGain = (isApex ? 12 : (sp.cat === 'predator' ? 6 : (sp.cat === 'large' ? 4 : 2))) + (s.isShiny ? 6 : 0);
  modFame(fameGain);
  state.happy = Math.min(100, state.happy + 10);
  state.stress = Math.max(0, state.stress - 5);
@@ -27879,6 +27879,7 @@
  <span class="badge ${s.grounds.seasonObj.badgeCls}">${s.grounds.seasonObj.label}</span>
  <span class="badge badge-gold">${wInfo.icon} ${wInfo.name}</span>
  </div>
+ ${renderChoiceStatusBar(['vitals', ...(canArcSens ? ['veil'] : [])])}
  <div class="small" style="font-weight:700;margin-bottom:5px;">Choose Field Tactic:</div>
  <button type="button" class="hunt-tactic-btn ${s.tactic === 'flush' ? 'active' : ''}" onclick="setHuntTactic('flush')">
  <strong>🌾 Flush &amp; Cover (Safe)</strong>
@@ -27994,12 +27995,18 @@
  <strong>${sp.name}</strong>
  <div class="muted small" style="margin-top:4px;">${escapeHtml(s.maulMsg || s.lastMsg)}</div>
  </div>
+ ${renderChoiceStatusBar(['vitals'])}
  <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeHuntingModal()">Return to Camp</button>`;
  return;
  }
 
  const pay = calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult);
  const isApex = Boolean(sp.weatherReq && sp.seasonReq);
+ const sellHappy = s.shotResult === 'vital' ? 7 : 4;
+ const fameGain = (isApex ? 12 : (sp.cat === 'predator' ? 6 : (sp.cat === 'large' ? 4 : 2))) + (s.isShiny ? 6 : 0);
+ const repGain = isApex ? 10 : (sp.cat === 'predator' ? 6 : 4);
+ const vaultCnt = Array.isArray(state.heirlooms) ? state.heirlooms.length : 0;
+ const vaultNote = (isApex || s.isShiny) ? (vaultCnt < HEIRLOOM_VAULT_CAP ? ` + Vault Relic (${vaultCnt}/${HEIRLOOM_VAULT_CAP})` : ` · Vault Full (${vaultCnt}/${HEIRLOOM_VAULT_CAP})`) : '';
  box.innerHTML = `
  <div class="row" style="margin-bottom:8px;">
  <h3 style="margin:0;">${s.shotResult === 'vital' ? '🎯 Clean Vital Harvest!' : '✅ Successful Harvest!'}</h3>
@@ -28015,10 +28022,11 @@
  ${s.isShiny ? '<span class="badge badge-shiny">✨ Rare Variant (3×)</span>' : ''}
  </div>
  </div>
+ ${renderChoiceStatusBar(['vitals', 'cash', 'fame', 'rep'])}
  <div class="muted small" style="margin-bottom:10px;text-align:center;">Choose how to handle your harvest (all choices log your Wildlife Codex):</div>
- <button type="button" class="btn btn-good" style="width:100%;margin-bottom:7px;" onclick="resolveHuntHarvest('sell')">🥩 Harvest &amp; Sell (+${money(pay)} • +2 Health, -4 Stress)</button>
- <button type="button" class="btn btn-gold" style="width:100%;margin-bottom:7px;" onclick="resolveHuntHarvest('trophy')">🏆 Mount Trophy (+Fame &amp; Happy${isApex || s.isShiny ? ' + Family Vault Relic!' : ''})</button>
- <button type="button" class="btn" style="width:100%;" onclick="resolveHuntHarvest('tag')">📸 Tag &amp; Spare (+Civic Rep &amp; Conservation)</button>`;
+ <button type="button" class="btn btn-good" style="width:100%;margin-bottom:7px;" onclick="resolveHuntHarvest('sell')">🥩 Harvest &amp; Sell (+${money(pay)} • +2 Health, +${sellHappy} Happy, -4 Stress)</button>
+ <button type="button" class="btn btn-gold" style="width:100%;margin-bottom:7px;" onclick="resolveHuntHarvest('trophy')">🏆 Mount Trophy (+${fameGain} Fame, +10 Happy, -5 Stress${vaultNote})</button>
+ <button type="button" class="btn" style="width:100%;" onclick="resolveHuntHarvest('tag')">📸 Tag &amp; Spare (+${repGain} Civic Rep, +8 Happy, -6 Stress)</button>`;
  }
 
  // ---------- PERSISTENT 0/90 WILDLIFE CODEX MODAL ----------
