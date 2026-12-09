@@ -19783,7 +19783,7 @@ function getGarageAnnualLoanPay(v) {
  document.getElementById('hdr-cash').textContent = money(state.cash);
  document.getElementById('hdr-net').textContent = money(netWorth(state));
 
- const ageBtn = document.getElementById('btn-age-up');
+ if (!ageBtn) ageBtn = document.getElementById('btn-age-up');
  if (ageBtn) ageBtn.disabled = blockingModalOpen;
 
  // Sync bottom nav active state & live notification dots
