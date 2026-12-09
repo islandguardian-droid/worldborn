@@ -48572,28 +48572,60 @@ function renderUnderworldSub() {
  return Math.max(1, Math.round((pxDist / pxTotal) * h.totalYds));
  }
 
+ function normalizeGolfDeg(deg) {
+ let d = Math.round(deg) % 360;
+ if (d > 180) d -= 360;
+ if (d <= -180) d += 360;
+ return d;
+ }
+
+ function getGolfPinAngleDeg(s) {
+ if (!s) return 0;
+ const h = s.holes[s.holeIdx];
+ return normalizeGolfDeg(Math.atan2(h.pinX - s.ballX, s.ballY - h.pinY) * (180 / Math.PI));
+ }
+
  function autoPickGolfClub() {
  const s = golfSession;
  if (!s) return;
+ // Always auto-point full 360 deg directly toward the pin (even on the Green or after overshooting!)
+ s.aimDeg = getGolfPinAngleDeg(s);
+ if (s.lie === 'Green') { s.clubIdx = -1; return; }
  const yds = getGolfYdsToPin(s);
  const clubs = getGolfClubSpecs(state);
- if (s.lie === 'Green') { s.clubIdx = -1; return; }
  let best = clubs.length - 1;
  for (let i = clubs.length - 1; i >= 0; i--) {
  if (clubs[i].maxYds >= yds * 0.92) { best = i; break; }
  if (i === 0) best = 0;
  }
  s.clubIdx = best;
- // Point aim roughly toward pin
- const h = s.holes[s.holeIdx];
- const ang = Math.atan2(h.pinX - s.ballX, s.ballY - h.pinY) * (180 / Math.PI);
- s.aimDeg = Math.max(-35, Math.min(35, Math.round(ang)));
  }
 
  function adjustGolfAim(delta) {
  const s = golfSession;
  if (!s || s.phase !== 'aim') return;
- s.aimDeg = Math.max(-40, Math.min(40, s.aimDeg + delta));
+ s.aimDeg = normalizeGolfDeg(s.aimDeg + delta);
+ renderGolfModal();
+ }
+
+ function snapGolfAimToPin() {
+ const s = golfSession;
+ if (!s || s.phase !== 'aim') return;
+ s.aimDeg = getGolfPinAngleDeg(s);
+ renderGolfModal();
+ }
+
+ function aimGolfAtSvgTap(ev) {
+ const s = golfSession;
+ if (!s || s.phase !== 'aim' || !ev) return;
+ const svg = document.getElementById('golf-course-svg');
+ if (!svg) return;
+ const rect = svg.getBoundingClientRect();
+ if (!rect || !rect.width || !rect.height) return;
+ const tapX = ((ev.clientX - rect.left) / rect.width) * 320;
+ const tapY = ((ev.clientY - rect.top) / rect.height) * 226;
+ if (Math.hypot(tapX - s.ballX, tapY - s.ballY) < 4) return;
+ s.aimDeg = normalizeGolfDeg(Math.atan2(tapX - s.ballX, s.ballY - tapY) * (180 / Math.PI));
  renderGolfModal();
  }
 
@@ -48717,9 +48749,11 @@ function renderUnderworldSub() {
  const rad = s.aimDeg * Math.PI / 180;
  const windDrift = s.arcaneActiveThisShot ? 0 : (h.windDir * h.windMph * 1.15 * club.loft);
  const curveDrift = isPure ? 0 : (accOff * 0.88);
+ const perpX = Math.cos(rad);
+ const perpY = Math.sin(rad);
 
- targetX = s.ballX + Math.sin(rad) * distPx + windDrift + curveDrift;
- targetY = s.ballY - Math.cos(rad) * distPx;
+ targetX = s.ballX + Math.sin(rad) * distPx + windDrift + perpX * curveDrift;
+ targetY = s.ballY - Math.cos(rad) * distPx + perpY * curveDrift;
  shotMsg = isPure ? '✨ PURE STRIKE!' : (accOff < 0 ? '↩️ Hooked left!' : '↪️ Sliced right!');
  }
 
@@ -49115,9 +49149,9 @@ function renderUnderworldSub() {
  ${clubs.map((cl, i) => `<button type="button" class="dev-chip ${s.clubIdx === i ? 'active' : ''}" onclick="selectGolfClub(${i})">${cl.icon} ${cl.label} (${cl.maxYds}y)</button>`).join('')}
  </div>` : `<div class="badge badge-good" style="margin-bottom:7px;">⛳ On the Green • Putter Equipped (${s.hasCaddie ? `${th.caddieLbl}: ${slopeTxt}` : slopeTxt})</div>`}
  <div class="grid-3" style="gap:6px;margin-bottom:8px;">
- <button type="button" class="btn btn-sm" onclick="adjustGolfAim(-6)">◀ Aim Left</button>
- <div class="card-sub" style="margin:0;text-align:center;padding:5px;font-size:0.76rem;">Aim: <strong>${s.aimDeg > 0 ? `+${s.aimDeg}°` : `${s.aimDeg}°`}</strong></div>
- <button type="button" class="btn btn-sm" onclick="adjustGolfAim(6)">Aim Right ▶</button>
+ <button type="button" class="btn btn-sm" onclick="adjustGolfAim(-6)">↺ Turn L</button>
+ <button type="button" class="btn btn-sm" style="border-color:rgba(245,158,11,0.45);" onclick="snapGolfAimToPin()" title="Snap aim directly to the pin">🎯 Pin (${(() => { const off = normalizeGolfDeg(s.aimDeg - getGolfPinAngleDeg(s)); return off === 0 ? '0°' : (off > 0 ? `+${off}°` : `${off}°`); })()})</button>
+ <button type="button" class="btn btn-sm" onclick="adjustGolfAim(6)">Turn R ↻</button>
  </div>
  ${canArcGolf ? `<button type="button" class="btn btn-sm" style="width:100%;margin-bottom:7px;border-color:rgba(168,85,247,0.6);color:#e9d5ff;" onclick="useGolfArcaneWhisper()">🔮 Wind Whisper (-3 Veil • 0 MPH Wind &amp; Wide Sweet Spot)</button>` : ''}
  <button type="button" class="btn btn-gold fish-primary-btn" style="margin-bottom:6px;" onclick="beginGolfSwing()">${s.lie === 'Green' ? '⛳ START PUTT METER' : '🏌️ START SWING METER'}</button>
@@ -49162,7 +49196,7 @@ function renderUnderworldSub() {
  <span>📍 <strong>${s.lie === 'Green' ? `${Math.max(2, Math.round(ydsLeft * 3))} ft` : `${ydsLeft} yds`}</strong> (${s.lie})</span>
  <span style="color:#fde68a;font-weight:700;">${windTxt}</span>
  </div>
- <svg viewBox="0 0 320 226" style="width:100%;height:auto;display:block;">
+ <svg id="golf-course-svg" viewBox="0 0 320 226" style="width:100%;height:auto;display:block;${s.phase === 'aim' ? 'cursor:crosshair;' : ''}" onclick="aimGolfAtSvgTap(event)">
  <rect x="0" y="0" width="320" height="226" fill="#0d3b22"/>
  <path d="${fwPath}" fill="#196339"/>
  ${h.hasWater ? `<ellipse cx="254" cy="112" rx="38" ry="34" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>` : ''}
@@ -49177,7 +49211,7 @@ function renderUnderworldSub() {
  <circle id="golf-ball-dot" cx="${s.ballX.toFixed(1)}" cy="${s.ballY.toFixed(1)}" r="3.8" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>
  </svg>
  </div>
- <div class="small" style="text-align:center;color:#e2e8f0;font-weight:600;margin-bottom:8px;">${escapeHtml(s.lastMsg)}</div>
+ <div class="small" style="text-align:center;color:#e2e8f0;font-weight:600;margin-bottom:8px;">${escapeHtml(s.lastMsg)}${s.phase === 'aim' ? ' <span class="muted">(Tap course to aim)</span>' : ''}</div>
  ${actionHtml}`;
  }
 
@@ -49226,7 +49260,7 @@ function renderUnderworldSub() {
  setDietPlan, setWorkoutPlan, enrollMartialStyle, trainMartialArt, takeMartialExam, toggleMartialSchool, openMartialTourneyModal, startMartialBout, playMartialRound, toggleMartialArcaneFlow, closeMartialModal,
  upgradeScienceLab, startScienceProject, abandonScienceProject, toggleScienceArcaneInsight, doScienceExperiment, publishSciencePatent, setPetsViewMode, adoptExotic, buyExoticPermit, careExotic, vetExotic, releaseExoticToSanctuary,
  openShareCardModal, setShareCardTheme, downloadShareCardPNG, downloadShareCardSVG, nativeShareCardPNG, copyShareCardText,
- setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound
+ setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, snapGolfAimToPin, aimGolfAtSvgTap, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound
  });
 
  // ==================== BOOT ====================
