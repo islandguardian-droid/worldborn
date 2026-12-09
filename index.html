@@ -32204,6 +32204,27 @@ function spawnBaby(count, verb) {
  return out;
  }
 
+ function normalizeEraHuntCodex(raw) {
+ const out = {};
+ if (!raw || typeof raw !== 'object') return out;
+ Object.keys(raw).forEach(id => {
+ if (!ERA_HUNT_MAP[id]) return;
+ const e = raw[id];
+ if (!e || typeof e !== 'object') return;
+ const bestLb = Math.max(0.1, Number(safeNum(e.bestLb, 0).toFixed(1)));
+ const shinyCount = Math.max(0, Math.round(safeNum(e.shinyCount, 0)));
+ out[id] = {
+ bestLb,
+ country: String(e.country || 'Unknown').slice(0, 40),
+ count: Math.max(1, Math.round(safeNum(e.count, 1))),
+ shinyCount,
+ shinyBestLb: shinyCount > 0 ? Math.max(0.1, Number(safeNum(e.shinyBestLb, bestLb).toFixed(1))) : 0,
+ shinyCountry: shinyCount > 0 ? String(e.shinyCountry || e.country || 'Unknown').slice(0, 40) : ''
+ };
+ });
+ return out;
+ }
+
  function getHuntCodex() {
  return normalizeHuntCodex(window.Store.getChain(STORE_KEYS.huntCodex, {}));
  }
@@ -32211,10 +32232,10 @@ function spawnBaby(count, verb) {
  window.Store.set('wb_huntcodex_v24', normalizeHuntCodex(book));
  }
  function getEraHuntCodex() {
- return normalizeHuntCodex(window.Store.getChain(STORE_KEYS.eraHunt, {}));
+ return normalizeEraHuntCodex(window.Store.getChain(STORE_KEYS.eraHunt, {}));
  }
  function saveEraHuntCodex(book) {
- window.Store.set('wb_erahunt_v24', normalizeHuntCodex(book));
+ window.Store.set('wb_erahunt_v24', normalizeEraHuntCodex(book));
  }
  function getUniqueHuntShinyCount() {
  const b = getHuntCodex();
@@ -46620,7 +46641,7 @@ function renderUnderworldSub() {
  });
  saveHallOfFame({ lives: Object.values(mergedLivesMap), bestByEra: mergedBest, chronicles: Object.values(mergedChronMap) });
  saveHuntCodex(mergeCodexBooks(curHC, normalizeHuntCodex(data.huntCodex || {})));
- saveEraHuntCodex(mergeCodexBooks(curEHC, normalizeHuntCodex(data.eraHunt || {})));
+ saveEraHuntCodex(mergeCodexBooks(curEHC, normalizeEraHuntCodex(data.eraHunt || {})));
  saveGolfPassport(mergeGolfPassport(curGP, normalizeGolfPassport(data.golfPassport || {})));
  } else {
  saveAtlas(data.atlas || []);
