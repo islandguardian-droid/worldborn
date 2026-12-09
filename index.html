@@ -32293,6 +32293,13 @@ function renderHuntingGroundsSub() {
  closeHuntingModal();
  }
 
+ function isHuntSpeciesNew(sp) {
+ if (!sp) return false;
+ const isEraSp = Boolean(sp.isEraHunt || ERA_HUNT_MAP[sp.id]);
+ const book = isEraSp ? getEraHuntCodex() : getHuntCodex();
+ return !book[sp.id];
+ }
+
  function renderHuntingModal() {
  const s = huntSession;
  const box = document.getElementById('modal-hunting-body');
@@ -32433,6 +32440,7 @@ function renderHuntingGroundsSub() {
  const sp = s.target;
  const catInf = HUNT_CAT_INFO[sp.cat] || HUNT_CAT_INFO.small;
  const isApex = Boolean(sp.weatherReq && sp.seasonReq);
+ const isNewSp = isHuntSpeciesNew(sp);
  box.innerHTML = `
  <div class="row" style="margin-bottom:8px;">
  <h3 style="margin:0;">👁️ Quarry Spotted!</h3>
@@ -32442,6 +32450,7 @@ function renderHuntingGroundsSub() {
  <div style="display:flex;justify-content:center;">${renderAnimalSVG(sp, 180, 114, s.isShiny, false)}</div>
  <strong style="font-size:1.05rem;">${s.isShiny ? '✨ ' : ''}${sp.name}</strong>
  <div class="row-wrap" style="justify-content:center;margin-top:5px;">
+ ${isNewSp ? '<span class="badge badge-gold">🆕 NEW SPECIES!</span>' : '<span class="badge">✓ In Codex</span>'}
  <span class="badge ${catInf.cls}">${catInf.icon} ${catInf.label}</span>
  <span class="badge">${s.weightLb} lb</span>
  ${sp.isEraHunt ? `<span class="badge badge-gold">${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).icon} ${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).shortName} Era Exclusive</span>` : ''}
@@ -32461,10 +32470,14 @@ function renderHuntingGroundsSub() {
  const sp = s.target;
  const catInf = HUNT_CAT_INFO[sp.cat] || HUNT_CAT_INFO.small;
  const shinySense = getUniqueHuntShinyCount() >= 5 && s.isShiny;
+ const isNewSp = isHuntSpeciesNew(sp);
  box.innerHTML = `
- <div class="row" style="margin-bottom:6px;">
+ <div class="row" style="margin-bottom:6px;flex-wrap:wrap;gap:5px;">
  <h3 style="margin:0;">🎯 Step 3/3: Take the Shot</h3>
+ <div class="row-wrap" style="gap:4px;">
+ ${isNewSp ? '<span class="badge badge-gold">🆕 NEW SPECIES!</span>' : ''}
  <span class="badge ${catInf.cls}">${s.isShiny ? '✨ ' : ''}${sp.name}</span>
+ </div>
  </div>
  <div class="hunt-stage ${s.isShiny ? 'shiny-stage' : (sp.cat === 'predator' ? 'pred-stage' : '')}" style="cursor:pointer;" onclick="fireHuntShot()">
  <svg viewBox="0 0 320 200" style="width:100%;height:auto;display:block;">
@@ -32511,6 +32524,9 @@ function renderHuntingGroundsSub() {
 
  const pay = calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult);
  const isApex = Boolean(sp.weatherReq && sp.seasonReq);
+ const isNewSp = isHuntSpeciesNew(sp);
+ const _prevRec = (Boolean(sp.isEraHunt || ERA_HUNT_MAP[sp.id]) ? getEraHuntCodex() : getHuntCodex())[sp.id];
+ const isPBSp = Boolean(!isNewSp && _prevRec && s.weightLb > safeNum(_prevRec.bestLb, 0));
  const sellHappy = s.shotResult === 'vital' ? 7 : 4;
  const rawFamePrev = (isApex ? 8 : (sp.isEraHunt ? 6 : (sp.cat === 'predator' ? 4 : (sp.cat === 'large' ? 2 : 1)))) + (s.isShiny ? 4 : 0);
  const fameGain = Math.max(1, Math.round(rawFamePrev * getFameGainMultiplier(state.fame ? state.fame.score : 0)));
@@ -32526,6 +32542,7 @@ function renderHuntingGroundsSub() {
  <div style="display:flex;justify-content:center;">${renderAnimalSVG(sp, 180, 114, s.isShiny, false)}</div>
  <strong style="font-size:1.08rem;">${s.isShiny ? '✨ ' : ''}${sp.name}</strong>
  <div class="row-wrap" style="justify-content:center;margin-top:5px;">
+ ${isNewSp ? '<span class="badge badge-gold">🆕 NEW SPECIES!</span>' : (isPBSp ? '<span class="badge badge-good">🏆 NEW PERSONAL BEST!</span>' : '<span class="badge">✓ In Codex</span>')}
  <span class="badge badge-gold">${s.weightLb} lb</span>
  <span class="badge">${s.grounds.region}</span>
  ${sp.isEraHunt ? `<span class="badge badge-gold">${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).icon} ${(ERA_PACKS[sp.eraId] || ERA_PACKS.ancient).shortName} Era Exclusive</span>` : ''}
