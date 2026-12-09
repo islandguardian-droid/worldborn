@@ -32360,7 +32360,8 @@ function renderHuntingGroundsSub() {
  won: Boolean(src.lastResult.won),
  payout: Math.max(0, Math.round(safeNum(src.lastResult.payout, 0))),
  wager: Math.max(0, Math.round(safeNum(src.lastResult.wager, 0))),
- photo: Boolean(src.lastResult.photo)
+ photo: Boolean(src.lastResult.photo),
+ spectated: Boolean(src.lastResult.spectated)
  } : null;
  return {
  races: Math.max(0, Math.round(safeNum(src.races, 0))),
@@ -32877,32 +32878,26 @@ function renderHuntingGroundsSub() {
  }
 
  function watchRaceForFun() {
- if (!state) return;
+ if (!state || !raceSession || raceSession.running || raceSession.phase !== 'card') return;
  if (state.prisonYears > 0) { toast('Cannot watch races while incarcerated.', 'bad'); return; }
- if (raceSession && raceSession.running) return;
- stopRaceLoop();
- const eraId = getEraId(state);
- const card = buildRaceCard(eraId, 'exh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
- raceSession = {
- card,
- betType: 'win',
- spectator: true,
- pick1: null,
- pick2: null,
- pick3: null,
- wager: 0,
- phase: 'racing',
- running: true,
- speed2x: false,
- frame: 0,
- sim: simulateRaceOutcome(card),
- photoPauseLeft: 0,
- cheerTicks: 0,
- result: null
- };
+ if (state.yearCaps && state.yearCaps.racetrack) { toast('This year’s Derby Day race has already run (1/yr).', 'warn'); return; }
+ if (state.ap > 0) { toast('Spectating without a wager is only available when you have 0 AP left!', 'warn'); return; }
+
+ state.yearCaps.racetrack = true;
+ saveActive();
+
+ raceSession.spectator = true;
+ raceSession.wager = 0;
+ raceSession.sim = simulateRaceOutcome(raceSession.card);
+ raceSession.phase = 'racing';
+ raceSession.running = true;
+ raceSession.frame = 0;
+ raceSession.photoPauseLeft = 0;
+ raceSession.cheerTicks = 0;
  setBlockingModal(true);
  renderRacetrackModal();
- openModal('modal-racetrack', true);
+
+ stopRaceLoop();
  raceAnimTimer = setInterval(tickRaceAnimation, 65);
  }
 
@@ -33039,11 +33034,29 @@ function renderHuntingGroundsSub() {
  const w3 = card.horses[fo[2]];
 
  if (raceSession.spectator) {
- raceSession.result = { spectator: true, won: false, payout: 0, net: 0, oddsDisplay: w1.oddsLabel, w1, w2, w3, photoFinish: sim.photoFinish };
+ const isTri = raceSession.betType === 'trifecta';
+ const pickHit = isTri
+ ? (fo[0] === raceSession.pick1 && fo[1] === raceSession.pick2 && fo[2] === raceSession.pick3)
+ : (fo[0] === raceSession.pick1);
+ const rt = state.racetrack;
+ rt.lastResult = {
+ age: state.age,
+ winner: w1.name,
+ oddsLabel: w1.oddsLabel,
+ betType: raceSession.betType,
+ won: false,
+ payout: 0,
+ wager: 0,
+ photo: sim.photoFinish,
+ spectated: true
+ };
+ raceSession.result = { spectator: true, pickHit, won: false, payout: 0, net: 0, oddsDisplay: w1.oddsLabel, w1, w2, w3, photoFinish: sim.photoFinish };
  raceSession.phase = 'result';
  raceSession.running = false;
- toast(`🏁 Exhibition Winner: #${w1.lane} ${w1.name} (${w1.oddsLabel})!`, 'good');
+ saveActive();
+ toast(pickHit ? `👀 Your free pick #${w1.lane} ${w1.name} (${w1.oddsLabel}) WON!` : `🏁 Winner: #${w1.lane} ${w1.name} (${w1.oddsLabel})!`, 'good');
  renderRacetrackModal();
+ renderGame();
  return;
  }
 
@@ -33137,11 +33150,10 @@ function renderHuntingGroundsSub() {
  <p class="muted small" style="margin:0;">The gates have closed for this year’s Derby Day. Age Up to return for a fresh 8-${theme.racer.toLowerCase()} card next year!</p>
  </div>
  ${lr ? `<div class="card-sub">
- <strong class="small">Last Ticket (Age ${lr.age})</strong>
- <div class="muted small" style="margin-top:4px;">${lr.won ? `🏆 Won <strong style="color:var(--good);">${money(lr.payout)}</strong>` : `❌ Missed (${money(lr.wager)} wagered)`} • Winner: <strong>${escapeHtml(lr.winner)}</strong> (${lr.oddsLabel})${lr.photo ? ' 📸 Photo Finish' : ''}</div>
+ <strong class="small">Last Race (Age ${lr.age})</strong>
+ <div class="muted small" style="margin-top:4px;">${lr.spectated ? `<span style="color:var(--accent);">👀 Spectated (0 AP • No Wager)</span>` : (lr.won ? `🏆 Won <strong style="color:var(--good);">${money(lr.payout)}</strong>` : `❌ Missed (${money(lr.wager)} wagered)`)} • Winner: <strong>${escapeHtml(lr.winner)}</strong> (${lr.oddsLabel})${lr.photo ? ' 📸 Photo Finish' : ''}</div>
  </div>` : ''}
- <button type="button" class="btn btn-good" style="width:100%;margin-top:8px;" onclick="watchRaceForFun()">👀 Watch Exhibition Race (No Wager • 0 AP)</button>
- <button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" onclick="closeRacetrackModal()">Done</button>`;
+ <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="closeRacetrackModal()">Done</button>`;
  return;
  }
 
@@ -33225,14 +33237,12 @@ function renderHuntingGroundsSub() {
  <button type="button" id="btn-race-place" class="btn btn-gold" style="width:100%;padding:11px;font-size:0.95rem;" ${!canBet ? 'disabled' : ''} onclick="placeRaceBet()">
  ${state.ap < 1 ? 'Need 1 AP to Bet' : (state.cash < theme.minBet ? `Need at least ${money(theme.minBet)}` : `🏇 Place ${isTri ? 'Trifecta' : 'Win'} Bet — ${money(raceSession.wager)} (1 AP)`)}
  </button>
- <button type="button" class="btn" style="width:100%;margin-top:7px;" onclick="watchRaceForFun()">
- 👀 Watch Exhibition Race for Fun (No Wager • 0 AP)
- </button>`;
+ ${state.ap === 0 ? `<button type="button" class="btn btn-good" style="width:100%;margin-top:7px;padding:10px;" onclick="watchRaceForFun()">👀 Spectate This Race for Fun (0 AP • No Wager)</button>` : ''}`;
  return;
  }
 
  const isSpec = Boolean(raceSession.spectator);
- const isTri = !isSpec && raceSession.betType === 'trifecta';
+ const isTri = raceSession.betType === 'trifecta';
  const isRes = raceSession.phase === 'result';
  const res = raceSession.result;
  const sim = raceSession.sim;
@@ -33242,7 +33252,7 @@ function renderHuntingGroundsSub() {
  const is2 = isTri && raceSession.pick2 === h.idx;
  const is3 = isTri && raceSession.pick3 === h.idx;
  const laneCls = is1 ? 'lane-pick-1' : (is2 ? 'lane-pick-2' : (is3 ? 'lane-pick-3' : ''));
- const tag = is1 ? (isTri ? ' 🥇1ST' : ' ★ PICK') : (is2 ? ' 🥈2ND' : (is3 ? ' 🥉3RD' : ''));
+ const tag = is1 ? (isTri ? ' 🥇1ST' : (isSpec ? ' 👀 ROOTING' : ' ★ PICK')) : (is2 ? ' 🥈2ND' : (is3 ? ' 🥉3RD' : ''));
  const initPct = isRes && sim ? Math.max(4, Math.min(97, 4 + (sim.posHist[h.idx][sim.steps] * 0.93))) : 4;
  const finalRank = isRes && sim ? (sim.finishOrder.indexOf(h.idx) + 1) : 0;
  const posTxt = finalRank ? (finalRank === 1 ? '🥇 1st' : (finalRank === 2 ? '🥈 2nd' : (finalRank === 3 ? '🥉 3rd' : finalRank + 'th'))) : '';
@@ -33257,9 +33267,9 @@ function renderHuntingGroundsSub() {
  }).join('');
 
  const resultCardHtml = (isRes && res) ? `
- <div class="card-sub" style="margin-bottom:9px;border-color:${res.won ? 'var(--gold)' : (isSpec ? 'var(--accent)' : 'var(--border)')};background:${res.won ? 'rgba(245, 158, 11, 0.12)' : 'var(--card2)'};">
+ <div class="card-sub" style="margin-bottom:9px;border-color:${res.won || (isSpec && res.pickHit) ? 'var(--gold)' : (isSpec ? 'var(--accent)' : 'var(--border)')};background:${res.won ? 'rgba(245, 158, 11, 0.12)' : 'var(--card2)'};">
  <div class="row" style="margin-bottom:5px;">
- <strong style="font-size:0.96rem;color:${res.won ? '#fcd34d' : 'var(--text)'};">${isSpec ? '👀 EXHIBITION FINISH (Just for Fun)' : (res.won ? '🏆 OFFICIAL WINNER — TICKET CASHED!' : '🏁 OFFICIAL RESULTS')}</strong>
+ <strong style="font-size:0.96rem;color:${res.won || (isSpec && res.pickHit) ? '#fcd34d' : 'var(--text)'};">${isSpec ? (res.pickHit ? '👀 YOUR FREE PICK WON! (Just for Fun)' : '👀 OFFICIAL RESULTS (Spectated)') : (res.won ? '🏆 OFFICIAL WINNER — TICKET CASHED!' : '🏁 OFFICIAL RESULTS')}</strong>
  ${res.photoFinish ? '<span class="badge badge-gold">📸 Photo Finish</span>' : ''}
  </div>
  <div class="small" style="margin-bottom:6px;">
@@ -33267,7 +33277,7 @@ function renderHuntingGroundsSub() {
  🥈 #${res.w2.lane} ${escapeHtml(res.w2.name)} (${res.w2.oddsLabel}) &nbsp;•&nbsp; 🥉 #${res.w3.lane} ${escapeHtml(res.w3.name)} (${res.w3.oddsLabel})
  </div>
  ${isSpec
- ? `<div class="muted small">Exhibition race — 0 AP spent, no wager placed, and your annual Derby ticket is unaffected.</div>`
+ ? `<div class="muted small">Spectated for fun at 0 AP — no wager placed and no ledger or stat impact.</div>`
  : `<div class="row small">
  <span>Wager: <strong>${money(raceSession.wager)}</strong></span>
  ${res.won
@@ -33279,8 +33289,8 @@ function renderHuntingGroundsSub() {
  box.innerHTML = `
  <div class="row" style="margin-bottom:8px;">
  <div>
- <h3 style="margin:0;">${theme.icon} ${theme.name} — ${isRes ? (isSpec ? 'Exhibition Finish' : 'Finish') : (isSpec ? 'EXHIBITION' : 'LIVE RACE')}</h3>
- <div class="muted small">${cond.icon} ${cond.label} • ${isSpec ? '<strong>👀 Watching for Fun (0 AP • No Wager)</strong>' : `Wager: <strong>${money(raceSession.wager)}</strong> (${isTri ? 'Trifecta' : 'Win'})`}</div>
+ <h3 style="margin:0;">${theme.icon} ${theme.name} — ${isRes ? 'Finish' : (isSpec ? 'SPECTATING' : 'LIVE RACE')}</h3>
+ <div class="muted small">${cond.icon} ${cond.label} • ${isSpec ? '<strong>👀 Spectating for Fun (0 AP • No Wager)</strong>' : `Wager: <strong>${money(raceSession.wager)}</strong> (${isTri ? 'Trifecta' : 'Win'})`}</div>
  </div>
  ${isRes ? `<button type="button" class="btn btn-sm" onclick="closeRacetrackModal()">Close</button>` : '<span class="badge badge-gold">🔴 LIVE</span>'}
  </div>
@@ -33306,15 +33316,7 @@ function renderHuntingGroundsSub() {
  <button type="button" id="btn-race-speed" class="btn btn-sm" onclick="toggleRaceSpeed()">${raceSession.speed2x ? '⚡ 2× ON' : '⚡ 2× Speed'}</button>
  <button type="button" class="btn btn-sm" onclick="skipRaceToFinish()">⏭️ Finish</button>
  </div>`
- : (isSpec
- ? `<div class="grid-2" style="gap:6px;">
- <button type="button" class="btn btn-good" onclick="watchRaceForFun()">👀 Watch Another (0 AP)</button>
- <button type="button" class="btn btn-primary" onclick="closeRacetrackModal()">Done</button>
- </div>${state.age >= theme.minAge && !(state.yearCaps && state.yearCaps.racetrack) ? `<button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:6px;" onclick="openRacetrackModal()">🎟️ Open Annual Betting Card (0 AP to Browse)</button>` : ''}`
- : `<div class="grid-2" style="gap:6px;">
- <button type="button" class="btn" onclick="watchRaceForFun()">👀 Watch Exhibition (0 AP)</button>
- <button type="button" class="btn btn-primary" onclick="closeRacetrackModal()">Done</button>
- </div>`)}`;
+ : `<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeRacetrackModal()">Done</button>`}`;
  }
 
 function renderRacetrackSub() {
@@ -33326,14 +33328,8 @@ function renderRacetrackSub() {
 
  if (state.age < theme.minAge) {
  return `<div class="card">
- <div class="row" style="margin-bottom:6px;">
- <h3 style="margin:0;">${theme.icon} ${theme.name}</h3>
- <span class="badge ${cond.badgeCls}">${cond.icon} ${cond.label}</span>
- </div>
- <p class="muted small" style="margin-bottom:10px;">Racetrack wagering unlocks at Age ${theme.minAge} (1 AP • 1/yr), but you can watch exhibition races from the grandstands anytime for fun at <strong>0 AP</strong>!</p>
- <button type="button" class="btn btn-good" style="width:100%;padding:10px;" ${state.prisonYears > 0 ? 'disabled' : ''} onclick="watchRaceForFun()">
- ${state.prisonYears > 0 ? '🔒 Unavailable in Prison' : '👀 Watch Exhibition Race for Fun (No Wager • 0 AP)'}
- </button>
+ <h3>${theme.icon} ${theme.name}</h3>
+ <p class="muted small">Racetrack betting unlocks at Age ${theme.minAge} (1 AP • 1/yr). Pick a single winner or nail an exact 1-2-3 Straight Trifecta parlay!</p>
  </div>`;
  }
 
@@ -33343,7 +33339,7 @@ function renderRacetrackSub() {
  <span class="badge ${cond.badgeCls}">${cond.icon} ${cond.label}</span>
  </div>
  <p class="muted small" style="margin-bottom:10px;">
- ${theme.racer} • Browse the 8-horse Race Card &amp; Paddock Notes at <strong>0 AP</strong>. Locking in a Win or 1-2-3 Trifecta ticket costs <strong>1 AP</strong> (1/yr).
+ ${theme.racer} • Browse the 8-horse Race Card &amp; Paddock Notes at <strong>0 AP</strong>. Locking in a Win or 1-2-3 Trifecta ticket costs <strong>1 AP</strong> (1/yr) — or at <strong>0 AP</strong>, spectate the displayed race for fun with no wager.
  ${canArc ? ' <strong style="color:#d8b4fe;">🔮 Your arcane sight can Peer Past the Veil (-5 Veil, 0 AP).</strong>' : ''}
  </p>
 
@@ -33352,11 +33348,8 @@ function renderRacetrackSub() {
  <div class="muted small" style="margin-top:4px;">${cond.desc}</div>
  </div>
 
- <button type="button" class="btn ${used ? '' : 'btn-gold'}" style="width:100%;padding:11px;" ${state.prisonYears > 0 ? 'disabled' : ''} onclick="openRacetrackModal()">
- ${state.prisonYears > 0 ? '🔒 Unavailable in Prison' : (used ? '✅ Derby Day Complete (Returns Next Year)' : `${theme.icon} Open Race Card (0 AP to Browse)`)}
- </button>
- <button type="button" class="btn" style="width:100%;margin-top:7px;" ${state.prisonYears > 0 ? 'disabled' : ''} onclick="watchRaceForFun()">
- 👀 Watch Exhibition Race for Fun (No Wager • 0 AP)
+ <button type="button" class="btn ${used ? '' : (state.ap === 0 ? 'btn-good' : 'btn-gold')}" style="width:100%;padding:11px;" ${state.prisonYears > 0 ? 'disabled' : ''} onclick="openRacetrackModal()">
+ ${state.prisonYears > 0 ? '🔒 Unavailable in Prison' : (used ? '✅ Derby Day Complete (Returns Next Year)' : (state.ap === 0 ? `${theme.icon} Open Race Card (0 AP — Spectate Available!)` : `${theme.icon} Open Race Card (0 AP to Browse)`))}
  </button>
  </div>
 
@@ -33371,7 +33364,7 @@ function renderRacetrackSub() {
  <div class="muted small">Longest-Shot Win: <strong>${rt.bestOddsWin > 0 ? rt.bestOddsWin + ':1' : 'None yet'}</strong> • Photo-Finish Wins: <strong>${rt.photoWins}</strong></div>
  ${rt.lastResult ? `<div class="card-sub" style="margin-top:8px;">
  <strong class="small">Most Recent Race (Age ${rt.lastResult.age})</strong>
- <div class="muted small" style="margin-top:3px;">Winner: <strong>${escapeHtml(rt.lastResult.winner)}</strong> (${rt.lastResult.oddsLabel})${rt.lastResult.photo ? ' 📸' : ''} • ${rt.lastResult.won ? `<span style="color:var(--good);">Won ${money(rt.lastResult.payout)}</span>` : `<span style="color:var(--bad);">Missed (-${money(rt.lastResult.wager)})</span>`}</div>
+ <div class="muted small" style="margin-top:3px;">Winner: <strong>${escapeHtml(rt.lastResult.winner)}</strong> (${rt.lastResult.oddsLabel})${rt.lastResult.photo ? ' 📸' : ''} • ${rt.lastResult.spectated ? `<span style="color:var(--accent);">👀 Spectated (0 AP)</span>` : (rt.lastResult.won ? `<span style="color:var(--good);">Won ${money(rt.lastResult.payout)}</span>` : `<span style="color:var(--bad);">Missed (-${money(rt.lastResult.wager)})</span>`)}</div>
  </div>` : ''}
  </div>`;
  }
