@@ -20299,14 +20299,14 @@ function getGarageAnnualLoanPay(v) {
  }
 
  function setPlaySub(sub) {
- playSub = ['fish', 'hunt', 'arcade', 'track'].includes(sub) ? sub : 'fish';
+ playSub = ['fish', 'hunt', 'golf', 'arcade', 'track'].includes(sub) ? sub : 'fish';
  renderGame();
  }
 
  function getTabNotifs(s) {
  const st = s || state;
  if (!st || st.prisonYears > 0) {
- return { healthAlert: false, hobbyNew: false, lifeAlert: false, sportsOffers: false, fishFree: false, huntFree: false, arcadeFree: false, playFree: false };
+ return { healthAlert: false, hobbyNew: false, lifeAlert: false, sportsOffers: false, fishFree: false, huntFree: false, golfFree: false, arcadeFree: false, playFree: false };
  }
  const yc = st.yearCaps || {};
  const adv = st.adversity || {};
@@ -48517,7 +48517,7 @@ function renderUnderworldSub() {
 
  const activeWx = getRegionWeather(course.region);
  const hasStorm = activeWx.some(w => ['storm','cyclone','blizzard','flood'].includes(w.type));
- const hasHeat = activeWx.some(w => ['heatwave','drought'].includes(w.type));
+ const hasHeat = activeWx.some(w => ['heatwave','wildfire','drought'].includes(w.type));
  const wxMult = hasStorm ? 1.55 : (hasHeat ? 0.85 : 1.0);
  const holes = buildGolfHoles(course, wxMult);
 
