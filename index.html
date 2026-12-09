@@ -1311,15 +1311,29 @@
  }
  };
 
+ window.__WB_BOOT_ERR = null;
+ window.addEventListener('error', function(ev) {
+ if (!window.__WB_READY && !window.__WB_BOOT_ERR) {
+ window.__WB_BOOT_ERR = (ev && ev.message ? ev.message : 'Script error') + (ev && ev.lineno ? ' (Line ' + ev.lineno + ')' : '');
+ var banner = document.getElementById('boot-warning');
+ if (banner) {
+ banner.style.display = 'block';
+ banner.innerHTML = '<strong>⚠️ Boot Error:</strong> ' + window.__WB_BOOT_ERR + ' — Please share this message so we can fix it immediately.';
+ }
+ }
+ });
+
  window.__WB_BOOT_TIMER = setTimeout(function() {
  if (!window.__WB_READY) {
  var banner = document.getElementById('boot-warning');
  if (banner) {
  banner.style.display = 'block';
- banner.innerHTML = '<strong>⚠️ Boot Watchdog Warning:</strong> Main engine script did not finish initializing within 4.5s. Tap Reload if buttons do not respond.';
+ banner.innerHTML = window.__WB_BOOT_ERR
+ ? '<strong>⚠️ Boot Error:</strong> ' + window.__WB_BOOT_ERR
+ : '<strong>⚠️ Boot Watchdog Warning:</strong> Main engine script did not finish initializing within 12s. Tap Reload if buttons do not respond.';
  }
  }
- }, 4500);
+ }, 12000);
 </script>
 
 <!-- ==================== STATIC START SCREEN ==================== -->
