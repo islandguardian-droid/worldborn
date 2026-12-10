@@ -22106,7 +22106,6 @@ function getGarageAnnualLoanPay(v) {
  document.getElementById('hdr-cash').textContent = money(state.cash);
  document.getElementById('hdr-net').textContent = money(netWorth(state));
 
- if (!ageBtn) ageBtn = document.getElementById('btn-age-up');
  if (ageBtn) ageBtn.disabled = blockingModalOpen;
 
  // Sync bottom nav active state & live notification dots
@@ -39558,7 +39557,7 @@ function renderMarketsSub() {
  if (!state || state.prisonYears > 0) return;
  const pm = getPirateEraMeta(state);
  if (state.age < pm.minAge) { toast(`High-seas piracy unlocks at Age ${pm.minAge}.`, 'warn'); return; }
- if (isServingMilitary(state) || isLawEnfActive(state)) { toast('Active military & law enforcement cannot join a pirate crew!', 'bad'); return; }
+ if (isServingMilitary(state) || isServingLawEnf(state)) { toast('Active military & law enforcement cannot join a pirate crew!', 'bad'); return; }
  const uw = state.underworld || (state.underworld = normalizeUnderworld({}));
  if (uw.piracy) return;
  uw.piracy = normalizePiracy({ active: true, rankIdx: 0, infamy: 12, morale: 75 });
@@ -39716,7 +39715,7 @@ function renderMarketsSub() {
  addJournal(`💥 Naval escort repelled your raid on the ${targetName}! Took -${dmg} Health & -14 Crew Morale${hasLegalMarque ? '' : ' (+16 Heat)'}.`, 'crime');
  toast(`💥 Raid Repelled (-${dmg} Health, -14 Morale)!`, 'bad');
  if (!hasLegalMarque && state.heat >= 70 && Math.random() < 0.35) {
- openCriminalTrial({ name: `${pm.title} Piracy`, yrs: 4 + pir.rankIdx, violent: true, fine: Math.round(4500 * m) });
+ openTrialModal({ kind: 'viol', title: `${pm.title} Piracy`, baseYears: 4 + pir.rankIdx, violent: true, bailCost: Math.max(800, Math.round(12000 * m)), fineCost: Math.max(400, Math.round(4500 * m)) });
  return;
  }
  }
@@ -39797,7 +39796,7 @@ function renderMarketsSub() {
 
  if (!pir) {
  const lockedAge = state.age < pm.minAge;
- const blocked = isServingMilitary(state) || isLawEnfActive(state);
+ const blocked = isServingMilitary(state) || isServingLawEnf(state);
  return `
  <div class="card uw-pirate-card">
  <div class="row" style="margin-bottom:5px;">
@@ -39881,7 +39880,7 @@ function renderMarketsSub() {
  // 1. Ancient & Medieval Corsair Sea Ambush (For Honest Travelers & Coastal Citizens)
  if (preMod && !pir && st.age >= 15) {
  const trib = scaled(1400, 260);
- const fightOdds = Math.max(0.30, Math.min(0.90, 0.52 + dStr * 0.16 + maRank * 0.05 + (isLawEnfActive(st) || isServingMilitary(st) ? 0.14 : 0)));
+ const fightOdds = Math.max(0.30, Math.min(0.90, 0.52 + dStr * 0.16 + maRank * 0.05 + (isServingLawEnf(st) || isServingMilitary(st) ? 0.14 : 0)));
  const outrunOdds = Math.max(0.35, Math.min(0.92, 0.45 + ship.oddsBonus * 1.4 + dDex * 0.12));
  add({
  id: 'pir_premod_ambush', cd: 10, tone: 'bad', w: coastalOrTravel ? 3.2 : 2.3,
@@ -39909,7 +39908,7 @@ function renderMarketsSub() {
  }
 
  // 3. Governor's Privateer Commission (Ancient & Medieval — invites player into Piracy legally!)
- if (preMod && !pir && st.age >= 16 && !isServingMilitary(st) && !isLawEnfActive(st)) {
+ if (preMod && !pir && st.age >= 16 && !isServingMilitary(st) && !isServingLawEnf(st)) {
  add({
  id: 'pir_gov_commission', once: true, tone: 'good', w: coastalOrTravel ? 2.6 : 1.7,
  title: eid === 'ancient' ? '📜 Naval Magistrate Offers a Corsair Commission' : '📜 Governor Offers a Royal Letter of Marque',
@@ -43328,8 +43327,8 @@ function renderUnderworldSub() {
  }
  }
 
-  if (!_devSilent && state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.adversity && state.adversity.pendingEventId) {
- if (triggerPendingAdversityEvent()) milestoneFired = true;
+ if (!_devSilent && state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.adversity && state.adversity.pendingEventId) {
+ try { if (triggerPendingAdversityEvent()) milestoneFired = true; } catch (e) { console.error('triggerPendingAdversityEvent error:', e); }
  }
  queuedCastUrgent = null;
  if (!_devSilent && state.prisonYears === 0 && state.age >= 5) {
@@ -43337,10 +43336,10 @@ function renderUnderworldSub() {
  }
  const evCfg = EVENT_CADENCE_CONFIG[eventCadence] || EVENT_CADENCE_CONFIG.balanced;
  if (!_devSilent && state.prisonYears === 0 && !milestoneFired && !blockingModalOpen && state.age >= 3 && Math.random() < evCfg.odds) {
- triggerAnnualEvent();
+ try { triggerAnnualEvent(); } catch (e) { console.error('triggerAnnualEvent error:', e); }
  }
  if (!_devSilent && state.prisonYears === 0 && !blockingModalOpen && queuedCastUrgent) {
- openQueuedCastUrgent();
+ try { openQueuedCastUrgent(); } catch (e) { console.error('openQueuedCastUrgent error:', e); }
  }
 
  if (!_devSilent) {
@@ -43403,7 +43402,7 @@ function renderUnderworldSub() {
  metAge: age,
  lastContactAge: age,
  jobTitle: customTitle || eraPick({ ancient:'Wayfarer', medieval:'Guild Artisan', modern:'Specialist', futuristic:'Arcology Analyst' }),
- appearance: createAppearance(c.pool, g, c.region)
+ appearance: generateAppearance(c.code, g, null)
  };
  st.social.push(npc);
  return npc;
@@ -44877,114 +44876,35 @@ function renderUnderworldSub() {
  const scaledEv = (b, fl) => Math.max(fl || 150, Math.round(b * m));
  const injectArcaneInto = (targetPool) => {
  const extraCtx = { c, m, covered, elite, state, canFireEv, evMod, evGamble, scaled: scaledEv };
- if (isArcaneEnabled(state) && ARCANE_EVENT_BUILDERS.length) {
- ARCANE_EVENT_BUILDERS.forEach(fn => {
+ const runBuilderList = (list, cond) => {
+ if (!cond || !Array.isArray(list) || !list.length) return;
+ list.forEach(fn => {
+ try {
  const extra = fn(extraCtx);
  if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
+ } catch (err) {
+ console.error('Event builder error:', err);
  }
- if (UNDERWORLD_EVENT_BUILDERS.length && state.age >= 16) {
- UNDERWORLD_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
  });
- }
- if (PIRATE_EVENT_BUILDERS.length && state.age >= 14) {
- PIRATE_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (LAND_FARM_EVENT_BUILDERS.length && state.age >= 18) {
- LAND_FARM_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (HEIRLOOM_EVENT_BUILDERS.length && state.age >= 16) {
- HEIRLOOM_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (SPORT_EVENT_BUILDERS.length && state.age >= 12) {
- SPORT_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (STARDOM_EVENT_BUILDERS.length && state.age >= 14) {
- STARDOM_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (MISSING_SYS_EVENT_BUILDERS.length && state.age >= 16) {
- MISSING_SYS_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (LEGACY_ARC_EVENT_BUILDERS.length && state.age >= 16) {
- LEGACY_ARC_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (FAMILY_LAW_EVENT_BUILDERS.length && state.age >= 8) {
- FAMILY_LAW_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (WELLNESS_DARK_EVENT_BUILDERS.length && state.age >= 5) {
- WELLNESS_DARK_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (ADULT_LIFE_EVENT_BUILDERS.length && state.age >= 18) {
- ADULT_LIFE_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (ADVERSITY_EVENT_BUILDERS.length && state.age >= 18) {
- ADVERSITY_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (LAW_PARANORMAL_EVENT_BUILDERS.length && state.age >= 14) {
- LAW_PARANORMAL_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (MARTIAL_EVENT_BUILDERS.length && state.age >= 8) {
- MARTIAL_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (SCIENCE_EXOTIC_EVENT_BUILDERS.length && state.age >= 16) {
- SCIENCE_EXOTIC_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (MEGA_PACK_EVENT_BUILDERS.length && state.age >= 3) {
- MEGA_PACK_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
- if (MIDLIFE_FRICTION_EVENT_BUILDERS.length && state.age >= 22) {
- MIDLIFE_FRICTION_EVENT_BUILDERS.forEach(fn => {
- const extra = fn(extraCtx);
- if (Array.isArray(extra)) extra.forEach(e => { if (e && e.id && (e.isChainStep || canFireEv(e))) targetPool.push(e); });
- });
- }
+ };
+ runBuilderList(ARCANE_EVENT_BUILDERS, isArcaneEnabled(state));
+ runBuilderList(UNDERWORLD_EVENT_BUILDERS, state.age >= 16);
+ runBuilderList(PIRATE_EVENT_BUILDERS, state.age >= 14);
+ runBuilderList(LAND_FARM_EVENT_BUILDERS, state.age >= 18);
+ runBuilderList(HEIRLOOM_EVENT_BUILDERS, state.age >= 16);
+ runBuilderList(SPORT_EVENT_BUILDERS, state.age >= 12);
+ runBuilderList(STARDOM_EVENT_BUILDERS, state.age >= 14);
+ runBuilderList(MISSING_SYS_EVENT_BUILDERS, state.age >= 16);
+ runBuilderList(LEGACY_ARC_EVENT_BUILDERS, state.age >= 16);
+ runBuilderList(FAMILY_LAW_EVENT_BUILDERS, state.age >= 8);
+ runBuilderList(WELLNESS_DARK_EVENT_BUILDERS, state.age >= 5);
+ runBuilderList(ADULT_LIFE_EVENT_BUILDERS, state.age >= 18);
+ runBuilderList(ADVERSITY_EVENT_BUILDERS, state.age >= 18);
+ runBuilderList(LAW_PARANORMAL_EVENT_BUILDERS, state.age >= 14);
+ runBuilderList(MARTIAL_EVENT_BUILDERS, state.age >= 8);
+ runBuilderList(SCIENCE_EXOTIC_EVENT_BUILDERS, state.age >= 16);
+ runBuilderList(MEGA_PACK_EVENT_BUILDERS, state.age >= 3);
+ runBuilderList(MIDLIFE_FRICTION_EVENT_BUILDERS, state.age >= 22);
  return targetPool;
  };
  if (eraPackEv && typeof eraPackEv.buildEraEvents === 'function') {
@@ -54979,7 +54899,7 @@ function renderUnderworldSub() {
  state.partner.salary = Math.round(Math.max(15000, safeNum(state.partner.salary, 35000)) * (payBoostMult || 1.55));
  state.partner.bond = Math.min(100, state.partner.bond + 18);
  }
- markAtlasCountry(dest.code);
+ unlockAtlas(dest.code);
  recordTravelHop(dest.code, 'move');
  state.happy = Math.min(100, state.happy + 9);
  state.stress = Math.min(100, state.stress + 8);
