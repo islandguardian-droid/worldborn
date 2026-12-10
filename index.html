@@ -3499,9 +3499,9 @@
  bullets:[
  'Unlocks at Age 14 inside Play → ⚔️ Spire (1 Free Delve per year at 0 AP; zero out-of-dungeon stat bleed).',
  'Clear 4 branching chambers + a Floor Boss to unlock the next floor (1 → 150), with named Milestone Bosses every 10th floor culminating at Floor 150.',
- '8-Slot Paperdoll (Weapon, Head, Body, Legs, Boots, 2 Rings, Amulet) + 40-Slot Stash + 1-Tap Salvaging. Loot rolls 24 Prefixes & 24 Suffixes (e.g., "King’s Bastard Sword of Haste"), Legendary passive powers, and 24 handcrafted Green Uniques including 4 multi-piece Sets!',
+ '8-Slot Paperdoll (Weapon, Head, Body, Legs, Boots, 2 Rings, Amulet) + 40-Slot Stash + 1-Tap Salvaging. Loot scales progressively across the 150 floors — White & Blue carry early floors, Yellows unlock widely at F4+, Orange Legendaries at F10+, and Green Uniques & 4 Multi-Piece Sets at F15+ (with peak odds on every 10th-floor Milestone Boss & diminishing-return Magic Find)!',
  'Combat scales with your Core Attributes (STR/DEX/CON/INT/WIS), Martial Arts, Arcane powers, and equipped gear. Highest unlocked floor, gear, stash, materials, provisions, and Reliquary Tomes pass down to your heir!',
- '⚒️ 4 Outside-the-Dungeon Crafting Stations (Play → ⚔️ Spire → ⚒️ Craft & Cook, 0 AP): Combine Worldborn provisions (auto-collected from Fishing, Hunting, Farming & Craft Businesses, or bought at the Provisioner Stall) with Spire drops! Brew 3 Potion tiers & 3 Pre-Delve Battle Feasts in the Campfire Kitchen, Target-Forge / Temper (+1–+5) / Mystic-Reforge Prefixes & Suffixes at the Blacksmith, inscribe permanent Dynasty-inherited Dungeon Tomes in the Runic Reliquary, and 5→1 Transmute materials!'
+ '⚒️ 4 Outside-the-Dungeon Crafting Stations (Play → ⚔️ Spire → ⚒️ Craft & Cook, 0 AP): Every Blue+ magic drop scales its base tier, primary stats, and magic affixes (Crit/Dodge/Leech/Thorns/Skill/MF) to the floor you find it on, while Blacksmith-crafted & Floor-Infused gear always scales to your highest unlocked floor! Also brew 3 Potion tiers & 3 Battle Feasts, Temper (+1–+5), Mystic-Reforge, inscribe permanent Reliquary Tomes, and 5→1 Transmute materials.'
  ]
  },
  {
@@ -51213,81 +51213,130 @@ function renderUnderworldSub() {
  saveActive(); renderGame();
  }
 
+ // Unified Spire Floor Scaling Engine (Blue+ Magic Loot & Max-Floor Crafted Gear)
+ function getDungeonFloorScale(floor) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ return 6 + f * 2.15 + Math.pow(f, 1.28) * 0.42;
+ }
+
+ function getDungeonMagicRarityMult(rarity, floor) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const prog = (f - 1) / 149; // 0.0 at F1 -> 1.0 at F150
+ if (rarity === 'blue') return 1.08 + prog * 0.16;     // 1.08x -> 1.24x
+ if (rarity === 'yellow') return 1.20 + prog * 0.28;   // 1.20x -> 1.48x
+ if (rarity === 'orange') return 1.36 + prog * 0.40;   // 1.36x -> 1.76x
+ if (rarity === 'green') return 1.18 + prog * 0.72;    // 1.18x -> 1.90x so Green Uniques outscale Orange at every floor
+ return 1.00;                                          // White stays flat baseline
+ }
+
+ function getDungeonAffixFloorMult(floor) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ // Scales secondary magic stats (Crit/Dodge/Leech/Thorns/Skill/MF) from 0.65x (F1) -> 1.00x (F40) -> 2.00x (F150)
+ return 0.65 + ((f - 1) / 149) * 1.35;
+ }
+
+ function pickDungeonBaseForFloor(slot, floor, isMagic) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const list = DNG_BASES[slot] || DNG_BASES.weapon;
+ const elig = list.filter(b => b.minF <= f + 4);
+ const pool = elig.length ? elig : list.slice(0, 1);
+ // Blue+ magic items & crafted gear always draw from the top 3 floor-appropriate base tiers!
+ if (isMagic && pool.length > 3) return pick(pool.slice(-3));
+ if (!isMagic && pool.length > 5) return pick(pool.slice(-5));
+ return pick(pool);
+ }
+
+ function buildDungeonUniqueItem(uDef, floor, keepId, keepTemper) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const fScale = getDungeonFloorScale(f);
+ const gMult = getDungeonMagicRarityMult('green', f);
+ const affMult = getDungeonAffixFloorMult(f);
+ const it = normalizeDungeonItem({
+ id: keepId || undefined,
+ slot: uDef.slot, rarity: 'green', name: uDef.name, baseName: uDef.base, floor: f,
+ temper: keepTemper || 0,
+ power: uDef.power, uniqueId: uDef.id, setId: uDef.set || null
+ });
+ const stU = uDef.stats || {};
+ if (uDef.slot === 'weapon') it.atk = Math.max(8, Math.round(fScale * 2.4 * (stU.atkM || 1.35) * gMult));
+ else if (stU.atkM) it.atk = Math.max(3, Math.round(fScale * 2.0 * stU.atkM * gMult));
+ if (['head', 'body', 'legs', 'boots'].includes(uDef.slot)) {
+ const sMult = uDef.slot === 'body' ? 1.45 : 0.92;
+ it.def = Math.max(4, Math.round(fScale * 1.45 * sMult * (stU.defM || 1.3) * gMult));
+ it.hp = Math.max(16, Math.round(fScale * 6.5 * sMult * (stU.hpM || 1.25) * gMult));
+ } else {
+ if (stU.defM) it.def = Math.max(3, Math.round(fScale * 1.5 * stU.defM * gMult));
+ if (stU.hpM) it.hp = Math.max(12, Math.round(fScale * 7.2 * stU.hpM * gMult));
+ }
+ ['crit', 'dodge', 'leech', 'thorns', 'skill', 'mf'].forEach(k => {
+ if (stU[k]) it[k] = Math.max(1, Math.round(stU[k] * affMult));
+ });
+ return it;
+ }
+
+ function populateDungeonBaseStats(it, base, floor) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const fScale = getDungeonFloorScale(f);
+ const rarMult = getDungeonMagicRarityMult(it.rarity, f);
+ const affMult = it.rarity === 'white' ? 1.0 : getDungeonAffixFloorMult(f);
+ it.atk = 0; it.def = 0; it.hp = 0; it.crit = 0; it.dodge = 0; it.leech = 0; it.thorns = 0; it.skill = 0; it.mf = 0;
+ if (it.slot === 'weapon') {
+ it.atk = Math.max(6, Math.round(fScale * 2.15 * (base.atkM || 1) * rarMult));
+ if (base.critB) it.crit += Math.max(1, Math.round(base.critB * affMult));
+ } else if (['head', 'body', 'legs', 'boots'].includes(it.slot)) {
+ const sMult = it.slot === 'body' ? 1.42 : (it.slot === 'legs' ? 0.95 : 0.85);
+ it.def = Math.max(3, Math.round(fScale * 1.32 * sMult * (base.defM || 1) * rarMult));
+ it.hp = Math.max(12, Math.round(fScale * 5.6 * sMult * (base.hpM || 1) * rarMult));
+ if (base.dodgeB) it.dodge += Math.max(1, Math.round(base.dodgeB * affMult));
+ } else {
+ it.hp = Math.round(fScale * 2.8 * rarMult);
+ if (it.slot === 'ring') it.atk = Math.max(2, Math.round(fScale * 0.55 * rarMult));
+ else it.def = Math.max(2, Math.round(fScale * 0.55 * rarMult));
+ }
+ return fScale;
+ }
+
  function rollTargetedDungeonItem(slot, floor, tier) {
  const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
- const fScale = 6 + f * 2.15 + Math.pow(f, 1.28) * 0.42;
  let rarity = 'blue';
- if (tier === 'standard') rarity = Math.random() < 0.28 ? 'yellow' : 'blue';
- else if (tier === 'masterwork') rarity = Math.random() < 0.32 ? 'orange' : 'yellow';
- else if (tier === 'mythic') rarity = Math.random() < 0.30 ? 'green' : 'orange';
+ if (tier === 'standard') rarity = (f >= 4 && Math.random() < 0.24) ? 'yellow' : 'blue';
+ else if (tier === 'masterwork') rarity = (f >= 10 && Math.random() < 0.22) ? 'orange' : 'yellow';
+ else if (tier === 'mythic') rarity = (f >= 15 && Math.random() < 0.20) ? 'green' : 'orange';
 
  if (rarity === 'green') {
  const eligU = DNG_UNIQUES.filter(u => u.slot === slot && u.minF <= f + 12);
  const poolU = eligU.length ? eligU : DNG_UNIQUES.filter(u => u.slot === slot);
- if (poolU.length) {
- const uDef = pick(poolU);
- const it = normalizeDungeonItem({
- slot: uDef.slot, rarity: 'green', name: uDef.name, baseName: uDef.base, floor: f,
- power: uDef.power, uniqueId: uDef.id, setId: uDef.set || null
- });
- const stU = uDef.stats || {};
- if (uDef.slot === 'weapon') it.atk = Math.round(fScale * 2.4 * (stU.atkM || 1.35));
- else if (stU.atkM) it.atk = Math.round(fScale * 2.0 * stU.atkM);
- if (['head', 'body', 'legs', 'boots'].includes(uDef.slot)) {
- const sMult = uDef.slot === 'body' ? 1.45 : 0.92;
- it.def = Math.round(fScale * 1.45 * sMult * (stU.defM || 1.3));
- it.hp = Math.round(fScale * 6.5 * sMult * (stU.hpM || 1.25));
- } else {
- if (stU.defM) it.def = Math.round(fScale * 1.5 * stU.defM);
- if (stU.hpM) it.hp = Math.round(fScale * 7.2 * stU.hpM);
- }
- ['crit', 'dodge', 'leech', 'thorns', 'skill', 'mf'].forEach(k => { if (stU[k]) it[k] = stU[k]; });
- return it;
- }
+ if (poolU.length) return buildDungeonUniqueItem(pick(poolU), f);
  rarity = 'orange';
  }
 
- const bases = (DNG_BASES[slot] || DNG_BASES.weapon).filter(b => b.minF <= f + 4);
- const base = pick(bases.length ? bases : DNG_BASES[slot].slice(0, 1));
- const rarMult = { blue: 1.08, yellow: 1.20, orange: 1.36 }[rarity] || 1.08;
+ const base = pickDungeonBaseForFloor(slot, f, true);
  const it = normalizeDungeonItem({ slot, rarity, name: base.name, baseName: base.name, floor: f });
- if (slot === 'weapon') {
- it.atk = Math.max(6, Math.round(fScale * 2.15 * (base.atkM || 1) * rarMult));
- if (base.critB) it.crit += base.critB;
- } else if (['head', 'body', 'legs', 'boots'].includes(slot)) {
- const sMult = slot === 'body' ? 1.42 : (slot === 'legs' ? 0.95 : 0.85);
- it.def = Math.max(3, Math.round(fScale * 1.32 * sMult * (base.defM || 1) * rarMult));
- it.hp = Math.max(12, Math.round(fScale * 5.6 * sMult * (base.hpM || 1) * rarMult));
- if (base.dodgeB) it.dodge += base.dodgeB;
- } else {
- it.hp = Math.round(fScale * 2.8 * rarMult);
- if (slot === 'ring') it.atk = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- else it.def = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- }
+ const fScale = populateDungeonBaseStats(it, base, f);
 
  if (rarity === 'blue') {
  const pre = pick(DNG_PREFIXES), suf = pick(DNG_SUFFIXES);
  it.prefix = pre.name; it.suffix = suf.name;
- applyAffixToItem(it, pre, fScale, 1.0);
- applyAffixToItem(it, suf, fScale, 1.0);
+ applyAffixToItem(it, pre, fScale, 1.0, f);
+ applyAffixToItem(it, suf, fScale, 1.0, f);
  it.name = `${pre.name} ${base.name} ${suf.name}`;
  } else if (rarity === 'yellow') {
  const p1 = pick(DNG_PREFIXES), p2 = pick(DNG_PREFIXES);
  const s1 = pick(DNG_SUFFIXES), s2 = pick(DNG_SUFFIXES);
  it.prefix = p1.name; it.suffix = s1.name;
- applyAffixToItem(it, p1, fScale, 1.12);
- applyAffixToItem(it, p2, fScale, 0.86);
- applyAffixToItem(it, s1, fScale, 1.12);
- applyAffixToItem(it, s2, fScale, 0.86);
+ applyAffixToItem(it, p1, fScale, 1.12, f);
+ applyAffixToItem(it, p2, fScale, 0.86, f);
+ applyAffixToItem(it, s1, fScale, 1.12, f);
+ applyAffixToItem(it, s2, fScale, 0.86, f);
  it.name = `${pick(DNG_RARE_W1)} ${pick(DNG_RARE_W2)} (${base.name})`;
  } else if (rarity === 'orange') {
  const p1 = pick(DNG_PREFIXES), p2 = pick(DNG_PREFIXES);
  const s1 = pick(DNG_SUFFIXES), s2 = pick(DNG_SUFFIXES);
  it.prefix = p1.name; it.suffix = s1.name;
- applyAffixToItem(it, p1, fScale, 1.25);
- applyAffixToItem(it, p2, fScale, 1.00);
- applyAffixToItem(it, s1, fScale, 1.25);
- applyAffixToItem(it, s2, fScale, 1.00);
+ applyAffixToItem(it, p1, fScale, 1.25, f);
+ applyAffixToItem(it, p2, fScale, 1.00, f);
+ applyAffixToItem(it, s1, fScale, 1.25, f);
+ applyAffixToItem(it, s2, fScale, 1.00, f);
  it.power = pick(DNG_LEGENDARY_POWERS).id;
  it.name = `${p1.name} ${pick(DNG_RARE_W1)}${pick(DNG_RARE_W2).toLowerCase()} ${s1.name}`;
  }
@@ -51299,9 +51348,9 @@ function renderUnderworldSub() {
  const m = tierMult(getCountry(st.country).tier);
  const disc = getDungeonForgeCostMult(st);
  return [
- { tier:'standard',   icon:'🔨', name:'Standard Forge',   rarLbl:'🔵 Blue (28% 🟡 Rare)',     cash:Math.max(150, Math.round(450 * m * disc)),  ing:{ m_iron:2, m_cloth:1 } },
- { tier:'masterwork', icon:'⚒️', name:'Masterwork Forge', rarLbl:'🟡 Rare (32% 🟠 Legendary)', cash:Math.max(500, Math.round(1800 * m * disc)), ing:{ m_mithril:2, p_hide:1, m_shard:2 } },
- { tier:'mythic',     icon:'🔥', name:'Mythic Forge',     rarLbl:'🟠 Legendary (30% 🟢 Unique!)', cash:Math.max(1400, Math.round(5200 * m * disc)), ing:{ m_scale:2, m_core:1, m_essence:1 } }
+ { tier:'standard',   icon:'🔨', name:'Standard Forge',   rarLbl:'🔵 Blue (24% 🟡 Rare @ F4+)',     cash:Math.max(150, Math.round(450 * m * disc)),  ing:{ m_iron:2, m_cloth:1 } },
+ { tier:'masterwork', icon:'⚒️', name:'Masterwork Forge', rarLbl:'🟡 Rare (22% 🟠 Legendary @ F10+)', cash:Math.max(500, Math.round(1800 * m * disc)), ing:{ m_mithril:2, p_hide:1, m_shard:2 } },
+ { tier:'mythic',     icon:'🔥', name:'Mythic Forge',     rarLbl:'🟠 Legendary (20% 🟢 Unique @ F15+)', cash:Math.max(1400, Math.round(5200 * m * disc)), ing:{ m_scale:2, m_core:1, m_essence:1 } }
  ];
  }
 
@@ -51362,10 +51411,9 @@ function renderUnderworldSub() {
  if (!hasDungeonIngredients(dg, ing)) { toast('Need 2 💎 Arcane Shards' + (it.rarity === 'orange' ? ' + 1 🌑 Abyssal Core!' : '!'), 'warn'); return; }
  spendDungeonIngredients(dg, ing);
 
- const fScale = 6 + it.floor * 2.15 + Math.pow(it.floor, 1.28) * 0.42;
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(it.floor, 1))));
  const bases = DNG_BASES[it.slot] || DNG_BASES.weapon;
  const base = bases.find(b => b.name === it.baseName) || bases[0];
- const rarMult = { blue: 1.08, yellow: 1.20, orange: 1.36 }[it.rarity] || 1.08;
 
  // Keep one side, roll a fresh affix on the chosen side!
  const curPreObj = DNG_PREFIXES.find(p => p.name === it.prefix) || pick(DNG_PREFIXES);
@@ -51373,41 +51421,72 @@ function renderUnderworldSub() {
  const newPre = side === 'prefix' ? pick(DNG_PREFIXES.filter(p => p.name !== curPreObj.name)) : curPreObj;
  const newSuf = side === 'suffix' ? pick(DNG_SUFFIXES.filter(s => s.name !== curSufObj.name)) : curSufObj;
 
- // Recompute base + affixes cleanly
- it.atk = 0; it.def = 0; it.hp = 0; it.crit = 0; it.dodge = 0; it.leech = 0; it.thorns = 0; it.skill = 0; it.mf = 0;
- if (it.slot === 'weapon') {
- it.atk = Math.max(6, Math.round(fScale * 2.15 * (base.atkM || 1) * rarMult));
- if (base.critB) it.crit += base.critB;
- } else if (['head', 'body', 'legs', 'boots'].includes(it.slot)) {
- const sMult = it.slot === 'body' ? 1.42 : (it.slot === 'legs' ? 0.95 : 0.85);
- it.def = Math.max(3, Math.round(fScale * 1.32 * sMult * (base.defM || 1) * rarMult));
- it.hp = Math.max(12, Math.round(fScale * 5.6 * sMult * (base.hpM || 1) * rarMult));
- if (base.dodgeB) it.dodge += base.dodgeB;
- } else {
- it.hp = Math.round(fScale * 2.8 * rarMult);
- if (it.slot === 'ring') it.atk = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- else it.def = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- }
-
+ // Recompute floor-scaled base + floor-scaled affixes cleanly
+ const fScale = populateDungeonBaseStats(it, base, f);
  it.prefix = newPre.name;
  it.suffix = newSuf.name;
  if (it.rarity === 'blue') {
- applyAffixToItem(it, newPre, fScale, 1.0);
- applyAffixToItem(it, newSuf, fScale, 1.0);
+ applyAffixToItem(it, newPre, fScale, 1.0, f);
+ applyAffixToItem(it, newSuf, fScale, 1.0, f);
  it.name = `${newPre.name} ${base.name} ${newSuf.name}`;
  } else if (it.rarity === 'yellow') {
- applyAffixToItem(it, newPre, fScale, 1.15);
- applyAffixToItem(it, newSuf, fScale, 1.15);
- applyAffixToItem(it, pick(DNG_PREFIXES), fScale, 0.88);
- applyAffixToItem(it, pick(DNG_SUFFIXES), fScale, 0.88);
+ applyAffixToItem(it, newPre, fScale, 1.15, f);
+ applyAffixToItem(it, newSuf, fScale, 1.15, f);
+ applyAffixToItem(it, pick(DNG_PREFIXES), fScale, 0.88, f);
+ applyAffixToItem(it, pick(DNG_SUFFIXES), fScale, 0.88, f);
  } else if (it.rarity === 'orange') {
- applyAffixToItem(it, newPre, fScale, 1.28);
- applyAffixToItem(it, newSuf, fScale, 1.28);
- applyAffixToItem(it, pick(DNG_PREFIXES), fScale, 1.00);
- applyAffixToItem(it, pick(DNG_SUFFIXES), fScale, 1.00);
+ applyAffixToItem(it, newPre, fScale, 1.28, f);
+ applyAffixToItem(it, newSuf, fScale, 1.28, f);
+ applyAffixToItem(it, pick(DNG_PREFIXES), fScale, 1.00, f);
+ applyAffixToItem(it, pick(DNG_SUFFIXES), fScale, 1.00, f);
  it.name = `${newPre.name} ${pick(DNG_RARE_W1)}${pick(DNG_RARE_W2).toLowerCase()} ${newSuf.name}`;
  }
- toast(`✨ Reforged ${side === 'prefix' ? 'Prefix → ' + newPre.name : 'Suffix → ' + newSuf.name}!`, 'gold');
+ toast(`✨ Reforged ${side === 'prefix' ? 'Prefix → ' + newPre.name : 'Suffix → ' + newSuf.name} (Scaled to F${f})!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function getDungeonInfuseSpec(it, targetFloor, s) {
+ const st = s || state;
+ const m = tierMult(getCountry(st.country).tier);
+ const disc = getDungeonForgeCostMult(st);
+ if (it.rarity === 'green') return { targetFloor, ing: { m_scale: 2, m_shard: 2, m_essence: 1 }, cash: Math.max(900, Math.round(2800 * m * disc)) };
+ if (it.rarity === 'orange') return { targetFloor, ing: { m_mithril: 2, m_shard: 2, m_core: 1 }, cash: Math.max(550, Math.round(1650 * m * disc)) };
+ if (it.rarity === 'yellow') return { targetFloor, ing: { m_mithril: 1, m_shard: 2 }, cash: Math.max(300, Math.round(850 * m * disc)) };
+ return { targetFloor, ing: { m_iron: 2, m_shard: 2 }, cash: Math.max(180, Math.round(480 * m * disc)) };
+ }
+
+ function infuseDungeonItemToMaxFloor(slotKey) {
+ if (!state || !state.dungeon || !state.dungeon.equipped[slotKey]) return;
+ const dg = state.dungeon;
+ const it = dg.equipped[slotKey];
+ if (!['blue', 'yellow', 'orange', 'green'].includes(it.rarity)) { toast('Only Blue, Yellow, Orange & Green magic items can be scaled to Max Floor!', 'warn'); return; }
+ const maxF = Math.max(1, Math.min(150, Math.round(safeNum(dg.highestFloor, 1))));
+ const oldF = Math.max(1, Math.min(150, Math.round(safeNum(it.floor, 1))));
+ if (oldF >= maxF) { toast(`Already scaled to your Max Unlocked Floor (F${maxF})!`, 'warn'); return; }
+ const spec = getDungeonInfuseSpec(it, maxF, state);
+ if (state.cash < spec.cash) { toast(`Floor Infusion requires ${money(spec.cash)}.`, 'bad'); return; }
+ if (!hasDungeonIngredients(dg, spec.ing)) { toast('Missing required infusion materials!', 'warn'); return; }
+
+ state.cash -= spec.cash;
+ spendDungeonIngredients(dg, spec.ing);
+ addLedger(`⬆️ Spire Infusion (${it.name} → F${maxF})`, -spec.cash, 'hobby');
+
+ if (it.rarity === 'green' && it.uniqueId && DNG_UNIQUE_MAP[it.uniqueId]) {
+ dg.equipped[slotKey] = buildDungeonUniqueItem(DNG_UNIQUE_MAP[it.uniqueId], maxF, it.id, it.temper);
+ } else {
+ const oldPrim = getDungeonFloorScale(oldF) * getDungeonMagicRarityMult(it.rarity, oldF);
+ const newPrim = getDungeonFloorScale(maxF) * getDungeonMagicRarityMult(it.rarity, maxF);
+ const primRatio = newPrim / Math.max(1, oldPrim);
+ const affRatio = getDungeonAffixFloorMult(maxF) / Math.max(0.1, getDungeonAffixFloorMult(oldF));
+ if (it.atk) it.atk = Math.max(it.atk + 1, Math.round(it.atk * primRatio));
+ if (it.def) it.def = Math.max(it.def + 1, Math.round(it.def * primRatio));
+ if (it.hp) it.hp = Math.max(it.hp + 2, Math.round(it.hp * primRatio));
+ ['crit', 'dodge', 'leech', 'thorns', 'skill', 'mf'].forEach(k => {
+ if (it[k]) it[k] = Math.max(it[k], Math.round(it[k] * affRatio));
+ });
+ it.floor = maxF;
+ }
+ toast(`⬆️ Infused ${it.name} from F${oldF} → F${maxF} (Max Unlocked Floor)!`, 'gold');
  saveActive(); renderGame();
  }
 
@@ -51519,27 +51598,36 @@ function renderUnderworldSub() {
  const canRef = ['blue', 'yellow', 'orange'].includes(it.rarity);
  const refIng = it.rarity === 'orange' ? { m_shard: 2, m_core: 1 } : { m_shard: 2 };
  const refOk = canRef && hasDungeonIngredients(dg, refIng);
+ const canInfuse = ['blue', 'yellow', 'orange', 'green'].includes(it.rarity) && safeNum(it.floor, 1) < dg.highestFloor;
+ const infSpec = canInfuse ? getDungeonInfuseSpec(it, dg.highestFloor, state) : null;
+ const infOk = canInfuse && hasDungeonIngredients(dg, infSpec.ing) && state.cash >= infSpec.cash;
+ const infMatTxt = infSpec ? Object.keys(infSpec.ing).map(k => {
+ const mid = k.slice(2);
+ return `${infSpec.ing[k]}${DNG_MAT_MAP[mid] ? DNG_MAT_MAP[mid].icon : ''}`;
+ }).join(' ') : '';
  return `<div class="dng-item-card r-${it.rarity}">
- <div class="row"><strong class="small dng-rarity-${it.rarity}">${sl.icon} ${escapeHtml(it.name)}${it.temper ? ` +${it.temper}` : ''}</strong><span class="badge">F${it.floor}</span></div>
+ <div class="row"><strong class="small dng-rarity-${it.rarity}">${sl.icon} ${escapeHtml(it.name)}${it.temper ? ` +${it.temper}` : ''}</strong><span class="badge ${it.floor >= dg.highestFloor ? 'badge-gold' : ''}">F${it.floor}${it.floor >= dg.highestFloor ? ' Max' : ` / F${dg.highestFloor}`}</span></div>
  <div class="muted" style="font-size:0.70rem;margin-bottom:5px;">${getDungeonItemStatSummary(it)}</div>
  ${!maxed ? renderDungeonIngPills(dg, spec.ing) : ''}
  <div class="row-wrap" style="gap:5px;">
  <button type="button" class="btn btn-sm btn-good" ${!canTemp ? 'disabled' : ''} onclick="temperDungeonEquipped('${sl.id}')">${maxed ? '✅ Max +5' : `⬆️ Temper +${spec.nextLvl} (${moneyShort(spec.cash)})`}</button>
+ ${canInfuse ? `<button type="button" class="btn btn-sm btn-gold" ${!infOk ? 'disabled' : ''} onclick="infuseDungeonItemToMaxFloor('${sl.id}')">⚡ Scale → F${dg.highestFloor} (${moneyShort(infSpec.cash)} • ${infMatTxt})</button>` : ''}
  ${canRef ? `<button type="button" class="btn btn-sm btn-primary" ${!refOk ? 'disabled' : ''} onclick="reforgeDungeonAffix('${sl.id}', 'prefix')">✨ Reroll Prefix (${it.rarity === 'orange' ? '2💎 1🌑' : '2💎'})</button>
  <button type="button" class="btn btn-sm btn-primary" ${!refOk ? 'disabled' : ''} onclick="reforgeDungeonAffix('${sl.id}', 'suffix')">✨ Reroll Suffix (${it.rarity === 'orange' ? '2💎 1🌑' : '2💎'})</button>` : ''}
  </div>
  </div>`;
- }).join('') : '<p class="muted small">Equip gear in 🎒 Gear &amp; Stash to Temper (+1 to +5) or Mystic-Reforge Prefixes &amp; Suffixes!</p>';
+ }).join('') : '<p class="muted small">Equip gear in 🎒 Gear &amp; Stash to Temper (+1 to +5), Scale to Max Floor, or Mystic-Reforge Prefixes &amp; Suffixes!</p>';
 
  return subNav + craftNav + `
  <div class="card">
- <div class="row" style="margin-bottom:5px;"><h3 style="margin:0;">🔨 Target-Slot Blacksmith (F${dg.highestFloor})</h3>${discBadge}</div>
+ <div class="row" style="margin-bottom:4px;"><h3 style="margin:0;">🔨 Target-Slot Blacksmith (Max Floor F${dg.highestFloor})</h3>${discBadge}</div>
+ <div class="muted" style="font-size:0.72rem;margin-bottom:7px;">All crafted Blue+ gear automatically scales base stats, base tier &amp; magic affixes to your highest unlocked floor (<strong>F${dg.highestFloor}</strong>)!</div>
  <div class="sub-tabs sub-wrap" style="margin-bottom:8px;">${slotBtns}</div>
  ${forgeHtml}
  </div>
  <div class="card">
- <h3 style="margin-bottom:6px;">✨ Temper (+1–+5) &amp; Mystic Affix Reforge</h3>
- <p class="muted small" style="margin-bottom:8px;">Temper any equipped item for +10% base stats per level, or reroll the Prefix / Suffix on Blue, Yellow, and Orange gear!</p>
+ <h3 style="margin-bottom:6px;">✨ Temper (+1–+5), Floor Infusion &amp; Mystic Reforge</h3>
+ <p class="muted small" style="margin-bottom:8px;">Temper any equipped item (+10%/lvl), infuse older Blue–Green favorites up to your max unlocked floor (<strong>F${dg.highestFloor}</strong>), or reroll Prefixes &amp; Suffixes!</p>
  ${temperHtml}
  </div>`;
  }
@@ -51874,6 +51962,7 @@ function renderUnderworldSub() {
  bossesSlain: Math.max(0, Math.round(safeNum(src.bossesSlain, 0))),
  monstersSlain: Math.max(0, Math.round(safeNum(src.monstersSlain, 0))),
  chestsOpened: Math.max(0, Math.round(safeNum(src.chestsOpened, 0))),
+ bossDryStreak: Math.max(0, Math.round(safeNum(src.bossDryStreak, 0))),
  equipped,
  stash: Array.isArray(src.stash) ? src.stash.map(normalizeDungeonItem).filter(Boolean).slice(0, 40) : [],
  materials: mats,
@@ -51997,109 +52086,135 @@ function renderUnderworldSub() {
  };
  }
 
- function applyAffixToItem(it, aff, fScale, mult) {
+ function applyAffixToItem(it, aff, fScale, mult, floor) {
  if (!aff) return;
- if (aff.stat === 'atk') it.atk += Math.max(2, Math.round(fScale * 1.45 * aff.scale * mult));
- else if (aff.stat === 'def') it.def += Math.max(2, Math.round(fScale * 1.15 * aff.scale * mult));
- else if (aff.stat === 'hp') it.hp += Math.max(8, Math.round(fScale * 5.8 * aff.scale * mult));
- else if (aff.stat === 'crit') it.crit += Math.max(1, Math.round(aff.flat * mult));
- else if (aff.stat === 'dodge') it.dodge += Math.max(1, Math.round(aff.flat * mult));
- else if (aff.stat === 'leech') it.leech += Math.max(1, Math.round(aff.flat * mult));
- else if (aff.stat === 'thorns') it.thorns += Math.max(3, Math.round(aff.flat * mult));
- else if (aff.stat === 'skill') it.skill += Math.max(4, Math.round(aff.flat * mult));
- else if (aff.stat === 'mf') it.mf += Math.max(3, Math.round(aff.flat * mult));
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor !== undefined ? floor : (it && it.floor), 1))));
+ const affFloorM = getDungeonAffixFloorMult(f);
+ const rarFloorM = getDungeonMagicRarityMult(it ? it.rarity : 'blue', f);
+ if (aff.stat === 'atk') it.atk += Math.max(2, Math.round(fScale * 1.45 * aff.scale * mult * (0.6 + rarFloorM * 0.4)));
+ else if (aff.stat === 'def') it.def += Math.max(2, Math.round(fScale * 1.15 * aff.scale * mult * (0.6 + rarFloorM * 0.4)));
+ else if (aff.stat === 'hp') it.hp += Math.max(8, Math.round(fScale * 5.8 * aff.scale * mult * (0.6 + rarFloorM * 0.4)));
+ else if (aff.stat === 'crit') it.crit += Math.max(1, Math.round(aff.flat * mult * affFloorM));
+ else if (aff.stat === 'dodge') it.dodge += Math.max(1, Math.round(aff.flat * mult * affFloorM));
+ else if (aff.stat === 'leech') it.leech += Math.max(1, Math.round(aff.flat * mult * affFloorM));
+ else if (aff.stat === 'thorns') it.thorns += Math.max(2, Math.round(aff.flat * mult * affFloorM));
+ else if (aff.stat === 'skill') it.skill += Math.max(3, Math.round(aff.flat * mult * affFloorM));
+ else if (aff.stat === 'mf') it.mf += Math.max(2, Math.round(aff.flat * mult * affFloorM));
  }
 
- function rollDungeonItem(floor, source, mfBonus) {
+ function getDungeonRarityUnlocks(floor) {
  const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
- const fScale = 6 + f * 2.15 + Math.pow(f, 1.28) * 0.42;
- const mfMult = 1 + Math.max(0, safeNum(mfBonus, 0)) / 100;
+ return {
+ yellowMob: f >= 4,
+ yellowBoss: true,
+ orange: f >= 10,
+ green: f >= 15
+ };
+ }
 
- // Roll Rarity: white, blue, yellow, orange, green
+ function rollDungeonItem(floor, source, mfBonus, dryStreak) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const fScale = getDungeonFloorScale(f);
+ const mf = Math.max(0, safeNum(mfBonus, 0));
+ const isBossSrc = (source === 'boss' || source === 'milestone');
+
+ // Diablo-style diminishing-return Magic Find (100% eff Blue/Yellow, 60% eff Orange, 45% eff Green)
+ const mfDim = (eff) => 1 + (eff * mf) / (100 + mf * 0.35);
+ const mfBY = mfDim(1.0);
+ const mfO = mfDim(0.60);
+ const mfG = mfDim(0.45);
+
+ // Smooth depth scaling from 1.0x (F1) -> 1.8x (F150)
+ const depthMult = 1 + ((f - 1) / 149) * 0.80;
+
+ // Rebalanced Base Drop Table at 0% MF (once each tier unlocks)
+ const baseTbl = {
+ mob:       { g: 0.004, o: 0.016, y: 0.10, b: 0.30 },
+ iron:      { g: 0.010, o: 0.040, y: 0.21, b: 0.44 },
+ elite:     { g: 0.010, o: 0.040, y: 0.21, b: 0.44 },
+ gilded:    { g: 0.025, o: 0.095, y: 0.36, b: 0.42 },
+ boss:      { g: 0.030, o: 0.110, y: 0.40, b: 0.46 },
+ milestone: { g: 0.080, o: 0.220, y: 0.50, b: 0.20 }
+ }[source] || { g: 0.004, o: 0.016, y: 0.10, b: 0.30 };
+
+ // Progressive floor unlocks
+ const allowYellow = isBossSrc || f >= 4;
+ const allowOrange = f >= 10;
+ const allowGreen = f >= 15;
+
+ // Quiet Boss Bad-Luck Protection past Floor 20 after 8+ dry bosses
+ const dry = Math.max(0, Math.round(safeNum(dryStreak, 0)));
+ const pityO = (isBossSrc && f >= 20 && dry >= 8) ? Math.min(0.28, (dry - 7) * 0.045) : 0;
+ const pityG = (isBossSrc && f >= 20 && dry >= 8) ? Math.min(0.12, (dry - 7) * 0.018) : 0;
+
+ let gOdds = allowGreen ? Math.min(source === 'milestone' ? 0.22 : (isBossSrc ? 0.14 : 0.09), baseTbl.g * mfG * depthMult + pityG) : 0;
+ let oOdds = allowOrange ? Math.min(source === 'milestone' ? 0.38 : (isBossSrc ? 0.28 : 0.18), baseTbl.o * mfO * depthMult + pityO) : 0;
+ // Floors 1-3 Bosses roll a smaller early Yellow chance (18%) so early Blues stay king
+ const baseY = (source === 'boss' && f < 4) ? 0.18 : baseTbl.y;
+ let yOdds = allowYellow ? Math.min(isBossSrc ? 0.65 : 0.56, baseY * mfBY * (1 + ((f - 1) / 149) * 0.50)) : 0;
+
+ // Whites naturally fade out on deep floors (F50+)
+ const deepBlueBoost = f >= 50 ? Math.min(0.32, ((f - 50) / 100) * 0.32) : 0;
+ let bOdds = Math.min(0.95, baseTbl.b * (1 + (mfBY - 1) * 0.45) + deepBlueBoost);
+
+ // Guarantee at least Orange/Green after 14+ dry bosses on F20+
+ const forceHigh = (isBossSrc && f >= 20 && dry >= 14);
  const r = Math.random();
- let gOdds = (source === 'boss' ? 0.08 : (source === 'gilded' ? 0.06 : (source === 'elite' ? 0.025 : 0.008))) * mfMult * (1 + f / 180);
- let oOdds = (source === 'boss' ? 0.16 : (source === 'gilded' ? 0.12 : (source === 'elite' ? 0.06 : 0.022))) * mfMult * (1 + f / 220);
- let yOdds = (source === 'boss' ? 0.36 : (source === 'gilded' ? 0.30 : (source === 'iron' ? 0.22 : 0.12))) * mfMult;
- let bOdds = (source === 'boss' ? 0.40 : 0.38);
-
  let rarity = 'white';
- if (r < Math.min(0.28, gOdds)) rarity = 'green';
- else if (r < Math.min(0.56, gOdds + oOdds)) rarity = 'orange';
- else if (r < Math.min(0.84, gOdds + oOdds + yOdds)) rarity = 'yellow';
- else if (r < Math.min(0.96, gOdds + oOdds + yOdds + bOdds) || source === 'boss' || source === 'gilded') rarity = 'blue';
+ if (forceHigh) {
+ rarity = (Math.random() < (gOdds / Math.max(0.01, gOdds + oOdds))) ? 'green' : 'orange';
+ } else if (r < gOdds) {
+ rarity = 'green';
+ } else if (r < gOdds + oOdds) {
+ rarity = 'orange';
+ } else if (r < gOdds + oOdds + yOdds) {
+ rarity = 'yellow';
+ } else if (r < gOdds + oOdds + yOdds + bOdds || isBossSrc || (source === 'gilded' && f >= 25)) {
+ rarity = 'blue';
+ }
 
- // Handcrafted Green Unique!
+ // Handcrafted Green Unique (fully scaled to drop floor f!)
  if (rarity === 'green') {
  const eligU = DNG_UNIQUES.filter(u => u.minF <= f + 8);
  const uDef = pick(eligU.length ? eligU : DNG_UNIQUES.slice(0, 6));
- const it = normalizeDungeonItem({
- slot: uDef.slot, rarity: 'green', name: uDef.name, baseName: uDef.base, floor: f,
- power: uDef.power, uniqueId: uDef.id, setId: uDef.set || null
- });
- const stU = uDef.stats || {};
- if (uDef.slot === 'weapon') it.atk = Math.round(fScale * 2.4 * (stU.atkM || 1.35));
- else if (stU.atkM) it.atk = Math.round(fScale * 2.0 * stU.atkM);
- if (['head', 'body', 'legs', 'boots'].includes(uDef.slot)) {
- const sMult = uDef.slot === 'body' ? 1.45 : 0.92;
- it.def = Math.round(fScale * 1.45 * sMult * (stU.defM || 1.3));
- it.hp = Math.round(fScale * 6.5 * sMult * (stU.hpM || 1.25));
- } else {
- if (stU.defM) it.def = Math.round(fScale * 1.5 * stU.defM);
- if (stU.hpM) it.hp = Math.round(fScale * 7.2 * stU.hpM);
- }
- ['crit', 'dodge', 'leech', 'thorns', 'skill', 'mf'].forEach(k => { if (stU[k]) it[k] = stU[k]; });
- return it;
+ return buildDungeonUniqueItem(uDef, f);
  }
 
  const slotPool = ['weapon', 'head', 'body', 'legs', 'boots', 'ring', 'amulet'];
  const slot = pick(slotPool);
- const bases = (DNG_BASES[slot] || DNG_BASES.weapon).filter(b => b.minF <= f + 4);
- const base = pick(bases.length ? bases : DNG_BASES[slot].slice(0, 1));
- const rarMult = { white: 1.0, blue: 1.08, yellow: 1.20, orange: 1.36 }[rarity] || 1.0;
+ const isMagic = rarity !== 'white';
+ const base = pickDungeonBaseForFloor(slot, f, isMagic);
 
  const it = normalizeDungeonItem({
  slot, rarity, name: base.name, baseName: base.name, floor: f
  });
- if (slot === 'weapon') {
- it.atk = Math.max(6, Math.round(fScale * 2.15 * (base.atkM || 1) * rarMult));
- if (base.critB) it.crit += base.critB;
- } else if (['head', 'body', 'legs', 'boots'].includes(slot)) {
- const sMult = slot === 'body' ? 1.42 : (slot === 'legs' ? 0.95 : 0.85);
- it.def = Math.max(3, Math.round(fScale * 1.32 * sMult * (base.defM || 1) * rarMult));
- it.hp = Math.max(12, Math.round(fScale * 5.6 * sMult * (base.hpM || 1) * rarMult));
- if (base.dodgeB) it.dodge += base.dodgeB;
- } else {
- // Jewelry base bonus
- it.hp = Math.round(fScale * 2.8 * rarMult);
- if (slot === 'ring') it.atk = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- else it.def = Math.max(2, Math.round(fScale * 0.55 * rarMult));
- }
+ populateDungeonBaseStats(it, base, f);
 
- // Roll Diablo-Style Prefixes & Suffixes!
+ // Roll Floor-Scaled Diablo-Style Prefixes & Suffixes (Blue and up)!
  if (rarity === 'blue') {
  const rollType = Math.random();
  const pre = rollType < 0.72 ? pick(DNG_PREFIXES) : null;
  const suf = rollType >= 0.30 ? pick(DNG_SUFFIXES) : null;
- if (pre) { it.prefix = pre.name; applyAffixToItem(it, pre, fScale, 1.0); }
- if (suf) { it.suffix = suf.name; applyAffixToItem(it, suf, fScale, 1.0); }
+ if (pre) { it.prefix = pre.name; applyAffixToItem(it, pre, fScale, 1.0, f); }
+ if (suf) { it.suffix = suf.name; applyAffixToItem(it, suf, fScale, 1.0, f); }
  it.name = `${pre ? pre.name + ' ' : ''}${base.name}${suf ? ' ' + suf.name : ''}`;
  } else if (rarity === 'yellow') {
  const p1 = pick(DNG_PREFIXES), p2 = pick(DNG_PREFIXES);
  const s1 = pick(DNG_SUFFIXES), s2 = Math.random() < 0.60 ? pick(DNG_SUFFIXES) : null;
  it.prefix = p1.name; it.suffix = s1.name;
- applyAffixToItem(it, p1, fScale, 1.10);
- applyAffixToItem(it, p2, fScale, 0.85);
- applyAffixToItem(it, s1, fScale, 1.10);
- if (s2) applyAffixToItem(it, s2, fScale, 0.85);
+ applyAffixToItem(it, p1, fScale, 1.10, f);
+ applyAffixToItem(it, p2, fScale, 0.85, f);
+ applyAffixToItem(it, s1, fScale, 1.10, f);
+ if (s2) applyAffixToItem(it, s2, fScale, 0.85, f);
  it.name = `${pick(DNG_RARE_W1)} ${pick(DNG_RARE_W2)} (${base.name})`;
  } else if (rarity === 'orange') {
  const p1 = pick(DNG_PREFIXES), p2 = pick(DNG_PREFIXES);
  const s1 = pick(DNG_SUFFIXES), s2 = pick(DNG_SUFFIXES);
  it.prefix = p1.name; it.suffix = s1.name;
- applyAffixToItem(it, p1, fScale, 1.25);
- applyAffixToItem(it, p2, fScale, 1.00);
- applyAffixToItem(it, s1, fScale, 1.25);
- applyAffixToItem(it, s2, fScale, 1.00);
+ applyAffixToItem(it, p1, fScale, 1.25, f);
+ applyAffixToItem(it, p2, fScale, 1.00, f);
+ applyAffixToItem(it, s1, fScale, 1.25, f);
+ applyAffixToItem(it, s2, fScale, 1.00, f);
  it.power = pick(DNG_LEGENDARY_POWERS).id;
  it.name = `${p1.name} ${pick(DNG_RARE_W1)}${pick(DNG_RARE_W2).toLowerCase()} ${s1.name}`;
  }
@@ -52228,7 +52343,7 @@ function renderUnderworldSub() {
  const bm = getDungeonBiome(floor);
  const opts = [
  { kind:'mob',    icon:'⚔️', title:`${pick(bm.mobs)} Ambush`,    cls:'',         desc:'Battle a standard floor monster for gear & materials.' },
- { kind:'elite',  icon:'💀', title:`Elite ${pick(bm.mobs)} Pack`, cls:'d-elite',  desc:'Tougher fight — +60% Magic Find & bonus rare drops!' },
+ { kind:'elite',  icon:'💀', title:`Elite ${pick(bm.mobs)} Pack`, cls:'d-elite',  desc:'Tougher fight — higher gear drop rate & upgraded Elite loot table!' },
  { kind:'chest',  icon:'🧰', title: step >= 3 ? 'Gilded Treasure Vault' : 'Iron-Bound Chest Room', cls:'d-chest', desc:'Open a dungeon chest for gear, materials & potions (small mimic/trap risk!).' },
  { kind:'shrine', icon:'⛩️', title:'Ancient Sanctuary Shrine',    cls:'d-shrine', desc:'Restore 45% HP OR gain +18% ATK & DEF for the rest of this delve.' }
  ];
@@ -52441,38 +52556,47 @@ function renderUnderworldSub() {
  s.log.unshift(`🐉 Dragonfire Aura scorched ${en.name} for ${burn} dmg!`);
  }
 
- // Check Enemy Defeat!
- if (en.hp <= 0) {
+ const resolveEnemyKill = () => {
  s.mobsKilled += 1;
  dg.monstersSlain += 1;
- const dropSrc = en.kind === 'boss' ? 'boss' : (en.kind === 'elite' ? 'elite' : 'mob');
- const mats = rollDungeonMaterials(s.floor, dropSrc);
- if (en.kind === 'boss' && s.feast === 'sovereign') {
+ const isBoss = en.kind === 'boss';
+ const matSrc = isBoss ? 'boss' : (en.kind === 'elite' ? 'elite' : 'mob');
+ const lootSrc = isBoss ? (en.isMilestone ? 'milestone' : 'boss') : (en.kind === 'elite' ? 'elite' : 'mob');
+ const mats = rollDungeonMaterials(s.floor, matSrc);
+ if (isBoss && s.feast === 'sovereign') {
  const extraM = rollDungeonMaterials(s.floor, 'mob');
  Object.keys(extraM).forEach(k => { mats[k] = (mats[k] || 0) + extraM[k]; });
  if (Math.random() < 0.35) mats.essence = (mats.essence || 0) + 1;
  }
  Object.keys(mats).forEach(k => { s.lootMats[k] = (s.lootMats[k] || 0) + mats[k]; });
- const dropOdds = en.kind === 'boss' ? 1.0 : (en.kind === 'elite' ? 0.85 : 0.45);
+ const dropOdds = isBoss ? 1.0 : (en.kind === 'elite' ? 0.80 : 0.42);
+ let bossHitHigh = false;
  if (Math.random() < dropOdds) {
- const it1 = rollDungeonItem(s.floor, dropSrc, h.mf + (en.kind === 'elite' ? 60 : 0));
+ const it1 = rollDungeonItem(s.floor, lootSrc, h.mf, isBoss ? dg.bossDryStreak : 0);
  s.lootItems.push(it1);
+ if (isBoss && (it1.rarity === 'orange' || it1.rarity === 'green')) bossHitHigh = true;
  s.log.unshift(`✨ ${en.name} dropped ${it1.name}!`);
- if (en.kind === 'boss' && (en.isMilestone || Math.random() < 0.45)) {
- const it2 = rollDungeonItem(s.floor, 'boss', h.mf + 30);
+ if (isBoss && (en.isMilestone || Math.random() < 0.40)) {
+ const it2 = rollDungeonItem(s.floor, en.isMilestone ? 'milestone' : 'boss', h.mf, bossHitHigh ? 0 : dg.bossDryStreak);
  s.lootItems.push(it2);
+ if (it2.rarity === 'orange' || it2.rarity === 'green') bossHitHigh = true;
  s.log.unshift(`👑 Bonus Boss Drop: ${it2.name}!`);
  }
  }
- if (en.kind === 'boss') {
+ if (isBoss) {
+ if (s.floor >= 15) {
+ dg.bossDryStreak = bossHitHigh ? 0 : (safeNum(dg.bossDryStreak, 0) + 1);
+ }
  s.bossKilled = true;
  dg.bossesSlain += 1;
  finishDungeonVictory();
  return;
  }
  advanceDungeonStep();
- return;
- }
+ };
+
+ // Check Enemy Defeat!
+ if (en.hp <= 0) { resolveEnemyKill(); return; }
 
  // Enemy Counter-Attack!
  if (s.skillCd > 0 && act !== 'skill') s.skillCd -= 1;
@@ -52483,12 +52607,7 @@ function renderUnderworldSub() {
  const ctr = Math.max(4, Math.round(h.atk * 0.55));
  en.hp = Math.max(0, en.hp - ctr);
  s.log.unshift(`🕶️ Shadow Counter struck back for ${ctr} dmg!`);
- if (en.hp <= 0) {
- s.mobsKilled += 1;
- dg.monstersSlain += 1;
- if (en.kind === 'boss') { s.bossKilled = true; dg.bossesSlain += 1; finishDungeonVictory(); return; }
- advanceDungeonStep(); return;
- }
+ if (en.hp <= 0) { resolveEnemyKill(); return; }
  }
  } else {
  let eDmg = en.atk * (0.88 + Math.random() * 0.24) - h.def * s.defBuff * 0.48;
@@ -52501,10 +52620,11 @@ function renderUnderworldSub() {
  }
  s.hp = Math.max(0, s.hp - rem);
  s.log.unshift(`💢 ${en.name} hit you for ${dmgIn} dmg${guarded ? ' (Guarded)' : ''}!`);
- if (h.thorns > 0) {
+ if (h.thorns > 0 && s.hp > 0) {
  const thD = Math.max(2, Math.round(dmgIn * (h.thorns / 100)));
  en.hp = Math.max(0, en.hp - thD);
  s.log.unshift(`🌵 Thorns reflected ${thD} dmg!`);
+ if (en.hp <= 0) { resolveEnemyKill(); return; }
  }
  }
 
@@ -52814,6 +52934,7 @@ function renderUnderworldSub() {
  <div style="text-align:center;flex:1;">
  <strong style="color:#fcd34d;">Floor ${dg.selectedFloor}</strong>
  <div class="muted" style="font-size:0.70rem;">${bm.icon} ${bm.name}${dg.selectedFloor % 10 === 0 ? ' • 👑 Milestone Boss!' : ''}</div>
+ <div style="font-size:0.65rem;margin-top:2px;">Loot: ⚪ 🔵 ${dg.selectedFloor >= 4 ? '🟡' : '<span class="muted">(Boss 🟡)</span>'} ${dg.selectedFloor >= 10 ? '🟠' : '<span class="muted">🔒🟠F10</span>'} ${dg.selectedFloor >= 15 ? '🟢' : '<span class="muted">🔒🟢F15</span>'}</div>
  </div>
  <button type="button" class="btn btn-sm" ${dg.selectedFloor >= dg.highestFloor ? 'disabled' : ''} onclick="adjustDungeonFloor(1)">+1</button>
  <button type="button" class="btn btn-sm" ${dg.selectedFloor >= dg.highestFloor ? 'disabled' : ''} onclick="adjustDungeonFloor(10)">+10</button>
@@ -57177,7 +57298,7 @@ function renderUnderworldSub() {
  setDietPlan, setWorkoutPlan, enrollMartialStyle, trainMartialArt, takeMartialExam, toggleMartialSchool, openMartialTourneyModal, startMartialBout, playMartialRound, toggleMartialArcaneFlow, closeMartialModal,
  upgradeScienceLab, startScienceProject, abandonScienceProject, toggleScienceArcaneInsight, doScienceExperiment, publishSciencePatent, setPetsViewMode, adoptExotic, buyExoticPermit, careExotic, vetExotic, releaseExoticToSanctuary,
  openShareCardModal, setShareCardTheme, downloadShareCardPNG, downloadShareCardSVG, nativeShareCardPNG, copyShareCardText,
- setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, snapGolfAimToPin, aimGolfAtSvgTap, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound, rerollCustomAttrs, setCustomAttrSlider, pickMidlifeAmbition, abandonMidlifeAmbition, actOnNemesis, openSocialNpcInspector, jumpToPeopleInbox, resolveCastUrgentChoice, handleCastInboxChoice, setVaultFilterHome, moveHeirloomToHome, setActivePlayRegionHome, buyVacationHomeListing, toggleHomeLetting, visitVacationHomeRetreat, hireHomeMaintenance, toggleHomeAutoUpkeep, hireRentalMaintenance, toggleRentalAutoUpkeep, hireBizConsultant, joinPirateCrew, retireFromPiracy, secureLetterOfMarque, doPirateRallyCrew, promotePirateRank, doPirateRaid, buryPirateTreasure, digUpPirateTreasure, doBizCraftAction, sellCellarVintage, bottleCellarHeirloom, buyLandListing, sellLandPlot, openCustomBuildModal, confirmCustomHomeBuild, anchorBizToLand, developFarmOnLand, upgradeFarmIrrigation, setFarmCrop, harvestFarmPlot, setDungeonView, jumpToDungeonCodex, adjustDungeonFloor, equipDungeonItem, unequipDungeonSlot, salvageDungeonItem, salvageJunkDungeonGear, startDungeonDelve, pickDungeonDoor, useDungeonShrine, doDungeonCombatAct, closeDungeonModal, setDungeonCraftTab, setDungeonForgeSlot, cookDungeonPotion, cookDungeonFeast, forgeDungeonGear, temperDungeonEquipped, reforgeDungeonAffix, craftDungeonTome, transmuteDungeonMat, buyDungeonProvision
+ setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, snapGolfAimToPin, aimGolfAtSvgTap, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound, rerollCustomAttrs, setCustomAttrSlider, pickMidlifeAmbition, abandonMidlifeAmbition, actOnNemesis, openSocialNpcInspector, jumpToPeopleInbox, resolveCastUrgentChoice, handleCastInboxChoice, setVaultFilterHome, moveHeirloomToHome, setActivePlayRegionHome, buyVacationHomeListing, toggleHomeLetting, visitVacationHomeRetreat, hireHomeMaintenance, toggleHomeAutoUpkeep, hireRentalMaintenance, toggleRentalAutoUpkeep, hireBizConsultant, joinPirateCrew, retireFromPiracy, secureLetterOfMarque, doPirateRallyCrew, promotePirateRank, doPirateRaid, buryPirateTreasure, digUpPirateTreasure, doBizCraftAction, sellCellarVintage, bottleCellarHeirloom, buyLandListing, sellLandPlot, openCustomBuildModal, confirmCustomHomeBuild, anchorBizToLand, developFarmOnLand, upgradeFarmIrrigation, setFarmCrop, harvestFarmPlot, setDungeonView, jumpToDungeonCodex, adjustDungeonFloor, equipDungeonItem, unequipDungeonSlot, salvageDungeonItem, salvageJunkDungeonGear, startDungeonDelve, pickDungeonDoor, useDungeonShrine, doDungeonCombatAct, closeDungeonModal, setDungeonCraftTab, setDungeonForgeSlot, cookDungeonPotion, cookDungeonFeast, forgeDungeonGear, temperDungeonEquipped, reforgeDungeonAffix, infuseDungeonItemToMaxFloor, craftDungeonTome, transmuteDungeonMat, buyDungeonProvision
  });
 
  // ==================== BOOT ====================
