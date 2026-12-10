@@ -1560,6 +1560,22 @@
  border: 1.5px solid rgba(248, 113, 113, 0.58);
  }
 
+
+ /* Wave 35B v2: Compact NPC Attribute Grid inside Family/Partner Inspector Modals */
+ .attr-row-static {
+ display: flex; flex-direction: column; gap: 3px; width: 100%;
+ padding: 6px 8px; border-radius: 9px; text-align: left;
+ background: rgba(7, 12, 24, 0.72); border: 1px solid var(--border); color: var(--text);
+ }
+ .attr-row-static.attr-good { border-color: rgba(52, 211, 153, 0.48); }
+ .attr-row-static.attr-avg  { border-color: rgba(251, 191, 36, 0.42); }
+ .attr-row-static.attr-bad  { border-color: rgba(248, 113, 113, 0.48); }
+ .portrait-tap-hint {
+ position: relative;
+ border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+ }
+ .portrait-tap-hint:hover { border-color: var(--accent) !important; }
+
 </style>
 </head>
 <body>
@@ -13822,7 +13838,8 @@ function getGarageAnnualLoanPay(v) {
  age: Math.max(0, Math.round(safeNum(x.age, 10))),
  bond: Math.max(0, Math.min(100, Math.round(safeNum(x.bond, 72)))),
  alive: x.alive !== false,
- appearance: normalizeAppearance(x.appearance, cc, g, x.name)
+ appearance: normalizeAppearance(x.appearance, cc, g, x.name),
+ attrs: normalizeAttrs(x.attrs, x.name + ':sib:' + cc)
  };
  sb.life = normalizeHeirLife(x.life, sb, cc, Boolean(isEliteFlag));
  return sb;
@@ -14457,7 +14474,8 @@ function getGarageAnnualLoanPay(v) {
  name: gnm.full, firstName: gnm.first, gender: gg, age: 0, bond: 86,
  parentName: person.name,
  coParent: cpObj,
- appearance: generateAppearance(c.code, gg, person.appearance || state.appearance)
+ appearance: generateAppearance(c.code, gg, person.appearance || state.appearance),
+ attrs: rollRandomAttrs(person.attrs || state.attrs, null)
  };
  newGk.life = createInitialHeirLife(newGk, c.code, elite, false);
  state.grandkids.push(newGk);
@@ -14558,6 +14576,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="muted small">${arch.desc}</div>
  </div>
  </div>
+ ${renderNpcAttrsBlock(person, person.name + ':' + kind + ':' + c.code, kind === 'kid' ? 'Inherited attributes carry over if you pass the torch to this heir.' : '')}
  <div class="card-sub small" style="margin-bottom:10px;">
  <div>🎓 Education: <strong>${(getEraVocab(state).eduNames[lf.edu] || getEraVocab(state).eduNames[0])}${majObj ? ` (${majObj.icon} ${majObj.short})` : ''}</strong></div>
  <div>💼 Career: <strong>${jObj ? `${jObj.title} (${money(lf.salary)}/yr, ${lf.careerExp} yrs)` : (person.age < 18 ? 'Student' : 'Unemployed')}</strong></div>
@@ -14757,7 +14776,8 @@ function getGarageAnnualLoanPay(v) {
  bond: Math.max(0, Math.min(100, Math.round(safeNum(x.bond, 82)))),
  parentName: String(x.parentName || 'Adult Child').slice(0, 40),
  coParent: (x.coParent && x.coParent.name) ? Object.assign({}, x.coParent, { gender: inferGenderFromPerson(x.coParent) }) : null,
- appearance: normalizeAppearance(x.appearance, cc, g, x.name)
+ appearance: normalizeAppearance(x.appearance, cc, g, x.name),
+ attrs: normalizeAttrs(x.attrs, x.name + ':gk:' + cc)
  };
  gkObj.life = normalizeHeirLife(x.life, gkObj, cc, Boolean(isEliteFlag));
  return gkObj;
@@ -17521,11 +17541,13 @@ function getGarageAnnualLoanPay(v) {
  if (!p) return;
  if (!p.gender) p.gender = inferGenderFromPerson(p);
  p.appearance = normalizeAppearance(p.appearance, s.birthCountry || s.country, p.gender, p.name);
+ p.attrs = normalizeAttrs(p.attrs, p.name + ':parent:' + (s.birthCountry || s.country));
  });
  s.kids.forEach(k => {
  if (!k) return;
  if (!k.gender) k.gender = inferGenderFromPerson(k);
  k.appearance = normalizeAppearance(k.appearance, s.country, k.gender, k.name);
+ k.attrs = normalizeAttrs(k.attrs, k.name + ':kid:' + s.country);
  if (k.coParent && !k.coParent.gender) k.coParent.gender = inferGenderFromPerson(k.coParent);
  k.life = normalizeHeirLife(k.life, k, s.country, Boolean(s.elite));
  if (!k.origin) k.origin = 'bio';
@@ -25699,7 +25721,7 @@ function getGarageAnnualLoanPay(v) {
  ? state.parents.map((p, idx) => {
  const pg = p.gender || inferGenderFromPerson(p);
  const pSvg = renderPortraitSVG({ name: p.name, age: p.age, gender: pg, country: state.birthCountry, birthCountry: state.birthCountry, elite: state.elite, reigning: Boolean(p.reigning), appearance: p.appearance }, 44, !p.alive);
- return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${pSvg}</div><div style="min-width:0;flex:1;"><strong>${escapeHtml(p.name)}</strong> ${genderTag(pg)} <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`;
+ return `<div class="card-sub row" style="justify-content:flex-start;gap:10px;"><button type="button" class="portrait-btn portrait-tap-hint" style="width:44px;height:44px;border-radius:11px;" onclick="openFamilyTreeNode('parent', ${idx})" title="Tap to inspect parent attributes (0 AP)">${pSvg}</button><div style="min-width:0;flex:1;"><strong>${escapeHtml(p.name)}</strong> ${genderTag(pg)} <span class="muted small">(${p.role}${p.alive ? `, Age ${p.age}` : ', Deceased'})</span>${p.alive ? `<div class="small">Bond: <strong>${p.bond}/100</strong>${p.needsCare ? ' <span class="badge badge-warn">Needs Eldercare</span>' : ''}</div>` : ''}</div>${p.alive ? `<button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondParent(${idx})">${p.needsCare ? 'Care (1 AP)' : 'Visit (1 AP)'}</button>` : ''}</div>`;
  }).join('')
  : '<p class="muted small">No recorded parents.</p>';
 
@@ -25714,7 +25736,7 @@ function getGarageAnnualLoanPay(v) {
  : '';
  const canAdv = sb.alive && sb.age >= 13;
  const advBtn = canAdv ? `<button type="button" class="btn btn-sm ${(sb.life && sb.life.archetype === 'freeloader') ? 'btn-warn' : 'btn-primary'}" onclick="openHeirAdviceModal('sib',${idx})">${(sb.life && sb.life.archetype === 'freeloader') ? '🧭 Nudge' : '🧭 Advice'}</button>` : '';
- return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${sSvg}</div><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(sb.name)}</strong> ${genderTag(sg)} <span class="muted small">(${sRole}${sb.alive ? `, Age ${sb.age}` : ', Deceased'})</span></span>${sb.alive ? `<span class="badge">${sb.bond}/100</span>` : '<span class="badge badge-bad">✝</span>'}</div>${sLifeHtml}${nieces}</div></div>${sb.alive ? `<div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondSibling(${idx})">Catch Up (1 AP)</button>${advBtn}</div>` : ''}</div>`;
+ return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><button type="button" class="portrait-btn portrait-tap-hint" style="width:44px;height:44px;border-radius:11px;" onclick="openFamilyTreeNode('sib', ${idx})" title="Tap to inspect sibling attributes (0 AP)">${sSvg}</button><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(sb.name)}</strong> ${genderTag(sg)} <span class="muted small">(${sRole}${sb.alive ? `, Age ${sb.age}` : ', Deceased'})</span></span>${sb.alive ? `<span class="badge">${sb.bond}/100</span>` : '<span class="badge badge-bad">✝</span>'}</div>${sLifeHtml}${nieces}</div></div>${sb.alive ? `<div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondSibling(${idx})">Catch Up (1 AP)</button>${advBtn}</div>` : ''}</div>`;
  }).join('')
  : '<p class="muted small">Only child — no siblings.</p>';
 
@@ -25761,7 +25783,7 @@ function getGarageAnnualLoanPay(v) {
  ${courtBannerHtml}
  <div class="card-sub">
  <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:6px;">
- <div class="portrait-frame" style="width:54px;height:54px;border-radius:13px;">${pPort}</div>
+ <button type="button" class="portrait-btn portrait-tap-hint" style="width:54px;height:54px;border-radius:13px;" onclick="openFamilyTreeNode('partner', 0)" title="Tap to inspect partner attributes (0 AP)">${pPort}</button>
  <div style="min-width:0;flex:1;">
  <div class="row"><span><strong>${escapeHtml(p.name)}</strong> ${genderTag(p.gender)} <span class="muted small">(${p.married ? 'Spouse' : 'Partner'}, Age ${p.age})</span></span><span class="badge ${p.bond < 30 ? 'badge-bad' : ''}">${p.bond}/100 Bond</span></div>
  <div class="muted small">💼 ${escapeHtml(p.jobTitle || 'Professional')} • ${vibeObj.icon} ${vibeObj.name} • ${p.hobby || 'Music'}</div>
@@ -25818,7 +25840,7 @@ function getGarageAnnualLoanPay(v) {
  const finFee = Math.round(getDirectAdoptionFee(state) * 0.25);
  return `<div class="card-sub">
  <div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;">
- <div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${fSvg}</div>
+ <button type="button" class="portrait-btn portrait-tap-hint" style="width:44px;height:44px;border-radius:11px;" onclick="openFamilyTreeNode('foster', ${fi})" title="Tap to inspect attributes (0 AP)">${fSvg}</button>
  <div style="min-width:0;flex:1;">
  <div class="row"><span><strong>${escapeHtml(fk.name)}</strong> ${genderTag(fg)} <span class="muted small">(${flv.fosterLabel}, Age ${fk.age})</span></span><span class="badge badge-good">${fk.bond}/100</span></div>
  <div class="muted small">Placed ${fk.yearsFostered} yr${fk.yearsFostered === 1 ? '' : 's'} • Stipend: <strong style="color:var(--good);">+${money(fk.stipend)}/yr</strong>${fk.yearsFostered >= 1 && fk.bond >= 65 ? ' • ✨ Ready for Forever Home!' : ' • Bond 65+ &amp; 1+ yr to adopt (-75% fee)'}</div>
@@ -25850,7 +25872,7 @@ function getGarageAnnualLoanPay(v) {
  const legitBtn = (k.origin === 'affair' && !k.legitimized)
  ? `<button type="button" class="btn btn-sm btn-gold" ${state.ap < 1 ? 'disabled' : ''} onclick="legitimizeAffairChild(${i})">📜 Acknowledge &amp; Legitimize (1 AP)</button>`
  : '';
- return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${kSvg}</div><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(k.name)}</strong> ${genderTag(kg)} <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span>${originBadge}</span><span class="badge">${k.bond}/100</span></div>${lifeHtml}</div></div><div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button>${advBtn}${legitBtn}</div></div>`;
+ return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><button type="button" class="portrait-btn portrait-tap-hint" style="width:44px;height:44px;border-radius:11px;" onclick="openFamilyTreeNode('kid', ${i})" title="Tap to inspect child attributes (0 AP)">${kSvg}</button><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(k.name)}</strong> ${genderTag(kg)} <span class="muted small">(Age ${k.age}${k.estranged ? ' • Estranged' : ''})</span>${originBadge}</span><span class="badge">${k.bond}/100</span></div>${lifeHtml}</div></div><div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondKid(${i})">${k.estranged ? 'Reconcile (1 AP)' : 'Spend Time (1 AP)'}</button>${advBtn}${legitBtn}</div></div>`;
  }).join('')
  : '<p class="muted small">No children yet.</p>';
 
@@ -25862,7 +25884,7 @@ function getGarageAnnualLoanPay(v) {
  const gSvg = renderPortraitSVG({ name: gk.name, age: gk.age, gender: gg, country: state.country, birthCountry: state.country, elite: state.elite, appearance: gk.appearance }, 44, false);
  const gLifeHtml = formatHeirSummaryLine(gk, true);
  const gAdvBtn = gk.age >= 13 ? `<button type="button" class="btn btn-sm ${(gk.life && gk.life.archetype === 'freeloader') ? 'btn-warn' : 'btn-primary'}" onclick="openHeirAdviceModal('gk',${idx})">${(gk.life && gk.life.archetype === 'freeloader') ? '🧭 Nudge' : '🧭 Advice'}</button>` : '';
- return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><div class="portrait-frame" style="width:44px;height:44px;border-radius:11px;">${gSvg}</div><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(gk.name)}</strong> ${genderTag(gg)} <span class="muted small">(${gRole}, Age ${gk.age})</span></span><span class="badge">${gk.bond}/100</span></div><div class="muted small">Child of ${escapeHtml(gk.parentName)}</div>${gLifeHtml}</div></div><div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondGrandkid(${idx})">Spoil (1 AP)</button>${gAdvBtn}</div></div>`;
+ return `<div class="card-sub"><div class="row" style="justify-content:flex-start;gap:10px;align-items:flex-start;"><button type="button" class="portrait-btn portrait-tap-hint" style="width:44px;height:44px;border-radius:11px;" onclick="openFamilyTreeNode('gk', ${idx})" title="Tap to inspect grandchild attributes (0 AP)">${gSvg}</button><div style="min-width:0;flex:1;"><div class="row"><span><strong>${escapeHtml(gk.name)}</strong> ${genderTag(gg)} <span class="muted small">(${gRole}, Age ${gk.age})</span></span><span class="badge">${gk.bond}/100</span></div><div class="muted small">Child of ${escapeHtml(gk.parentName)}</div>${gLifeHtml}</div></div><div class="row-wrap" style="margin-top:8px;"><button type="button" class="btn btn-sm" ${state.ap < 1 ? 'disabled' : ''} onclick="bondGrandkid(${idx})">Spoil (1 AP)</button>${gAdvBtn}</div></div>`;
  }).join('')}</div>`
  : '';
 
@@ -26291,6 +26313,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="portrait-frame" style="width:60px;height:60px;border-radius:14px;">${port}</div>
  <div><h3 style="margin-bottom:2px;">${escapeHtml(person.name)} ${genderTag(pg)}</h3><div class="muted small">${isDead ? `Deceased at Age ${person.age}` : `Age ${person.age} • Bond ${person.bond}/100`}${person.estranged ? ' • Estranged' : ''}</div></div>
  </div>
+ ${renderNpcAttrsBlock(person, person.name + ':' + kind + ':' + c.code, kind === 'kid' ? 'Inherited genetic attributes (carry over if you continue your dynasty as this heir).' : '')}
  <div class="card-sub"><ul class="detail-list">
  ${kind === 'gk' && person.parentName ? `<li>Child of: <strong>${escapeHtml(person.parentName)}</strong></li>` : ''}
  ${person.life && person.life.hobby ? `<li>Hobby: <strong>${person.life.hobby} (Skill ${person.life.hobbySkill})</strong></li>` : ''}
@@ -26343,6 +26366,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="portrait-frame" style="width:60px;height:60px;border-radius:14px;">${port}</div>
  <div><h3 style="margin-bottom:2px;">${escapeHtml(fk.name)} ${genderTag(fg)}</h3><div class="muted small">Age ${fk.age} • Bond ${fk.bond}/100 • Placed ${fk.yearsFostered} yr(s)</div></div>
  </div>
+ ${renderNpcAttrsBlock(fk, fk.name + ':foster:' + c.code, '')}
  <div class="card-sub"><ul class="detail-list">
  <li>Annual Care Stipend: <strong style="color:var(--good);">+${money(fk.stipend)}/yr</strong></li>
  <li>${fk.yearsFostered >= 1 && fk.bond >= 65 ? '✨ Ready for Forever Home permanent adoption (-75% fee) in People → Family!' : 'Build Bond to 65+ and foster 1+ yr to unlock permanent adoption.'}</li>
@@ -26365,6 +26389,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="portrait-frame" style="width:60px;height:60px;border-radius:14px;">${port}</div>
  <div><h3 style="margin-bottom:2px;">${escapeHtml(p.name)} ${genderTag(pg)}</h3><div class="muted small">${p.alive ? `Age ${p.age} • Bond ${p.bond}/100` : `Deceased (Age ${p.age})`}</div></div>
  </div>
+ ${renderNpcAttrsBlock(p, p.name + ':parent:' + (state.birthCountry || state.country), '')}
  ${p.alive ? `<button type="button" class="btn btn-primary" ${state.ap < 1 ? 'disabled' : ''} onclick="closeModal('modal-detail');bondParent(${idx})">${p.needsCare ? 'Provide Eldercare (1 AP)' : 'Visit Parent (1 AP)'}</button>` : '<p class="muted small">Remembered in your family tree.</p>'}`;
  openModal('modal-detail', false);
  return;
@@ -26384,6 +26409,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="portrait-frame" style="width:60px;height:60px;border-radius:14px;">${port}</div>
  <div><h3 style="margin-bottom:2px;">${escapeHtml(p.name)} ${genderTag(p.gender)}</h3><div class="muted small">Age ${p.age} • Bond ${p.bond}/100 • ${vibeObj.icon} ${vibeObj.name}</div></div>
  </div>
+ ${renderNpcAttrsBlock(p, p.name + ':' + (p.countryCode || state.country), 'Children inherit a blended genetic baseline from both parents.' + (p.wealthDrawn ? ' • 💎 Originally drawn by Wealth/Clout.' : ''))}
  <div class="card-sub"><ul class="detail-list">
  <li>Career: <strong>${escapeHtml(p.jobTitle || 'Professional')}</strong> (${money(safeNum(p.salary, 0))}/yr)</li>
  ${p.married && sharedInc.amt > 0 ? `<li>Shared Household Income: <strong style="color:var(--good);">+${money(sharedInc.amt)}/yr</strong></li>` : ''}
@@ -27481,7 +27507,8 @@ function spawnBaby(count, verb) {
  const kidObj = {
  name: picked.name, firstName: picked.firstName, gender: picked.gender, age: picked.age,
  bond: 84, estranged: false, origin: 'adopted', legitimized: true,
- coParent, appearance: _wbClone(picked.appearance)
+ coParent, appearance: _wbClone(picked.appearance),
+ attrs: picked.attrs ? _wbClone(picked.attrs) : rollRandomAttrs()
  };
  kidObj.life = createInitialHeirLife(kidObj, c.code, isElite(state), false);
  state.kids.push(kidObj);
@@ -27508,7 +27535,8 @@ function spawnBaby(count, verb) {
  const stip = getFosterAnnualStipend(state);
  fl.fosters.push({
  id: picked.id, name: picked.name, firstName: picked.firstName, gender: picked.gender,
- age: picked.age, bond: 60, yearsFostered: 0, stipend: stip, appearance: _wbClone(picked.appearance)
+ age: picked.age, bond: 60, yearsFostered: 0, stipend: stip, appearance: _wbClone(picked.appearance),
+ attrs: picked.attrs ? _wbClone(picked.attrs) : rollRandomAttrs()
  });
  fl.adoptDeck.splice(idx, 1);
  state.happy = Math.min(100, state.happy + 8);
@@ -27545,7 +27573,8 @@ function spawnBaby(count, verb) {
  const kidObj = {
  name: fk.name, firstName: fk.firstName, gender: fk.gender, age: fk.age,
  bond: Math.min(100, fk.bond + 15), estranged: false, origin: 'foster', legitimized: true,
- coParent, appearance: _wbClone(fk.appearance)
+ coParent, appearance: _wbClone(fk.appearance),
+ attrs: fk.attrs ? _wbClone(fk.attrs) : rollRandomAttrs()
  };
  kidObj.life = createInitialHeirLife(kidObj, c.code, isElite(state), false);
  state.kids.push(kidObj);
@@ -27670,7 +27699,8 @@ function spawnBaby(count, verb) {
  name: nm.full, firstName: nm.first, gender: g, age: 0, bond: 68, estranged: false,
  origin: 'affair', legitimized: false,
  coParent: { name: af.name, gender: af.gender, role: af.gender === 'F' ? 'Mother' : 'Father', age: af.age, alive: true, bond: 72, appearance: _wbClone(af.appearance) },
- appearance: generateAppearance(c.code, g, state.appearance)
+ appearance: generateAppearance(c.code, g, state.appearance),
+ attrs: rollRandomAttrs(state.attrs, af.attrs || null)
  };
  kidObj.life = createInitialHeirLife(kidObj, c.code, false, false);
  state.kids.push(kidObj);
@@ -49810,6 +49840,47 @@ function renderUnderworldSub() {
  <div class="muted" style="font-size:0.72rem;margin-top:7px;">
  Tap any attribute for full effects • Faint bar shows your genetic trainable cap • Inherited by heirs in multi-gen dynasties.
  </div>
+ </div>`;
+ }
+
+
+ function renderNpcAttrsBlock(person, seedStr, subtitleTxt) {
+ if (!person) return '';
+ const seed = String(seedStr || (person.name || 'npc'));
+ if (!person.attrs || !person.attrs.vals) {
+ person.attrs = normalizeAttrs(person.attrs, seed);
+ }
+ const vals = ATTR_KEYS.map(k => Math.max(5, Math.min(100, Math.round(safeNum(person.attrs.vals[k], 50)))));
+ const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+ const avgB = getAttrBand(avg);
+ const rowsHtml = ATTR_DEFS.map(d => {
+ const val = Math.max(5, Math.min(100, Math.round(safeNum(person.attrs.vals[d.key], 50))));
+ const ceil = Math.max(val, Math.min(100, Math.round(safeNum(person.attrs.ceils && person.attrs.ceils[d.key], Math.min(100, val + 20)))));
+ const b = getAttrBand(val);
+ return `
+ <div class="attr-row-static ${b.rowCls}">
+ <div class="row" style="width:100%;font-size:0.74rem;">
+ <span>${d.icon} <strong>${d.short}</strong> <span class="muted" style="font-size:0.67rem;">${d.name}</span></span>
+ <span class="${b.valCls}">${val}${val >= 85 ? ' ★' : ''}</span>
+ </div>
+ <div class="attr-bar-bg">
+ <div class="attr-bar-ceil" style="width:${ceil}%;"></div>
+ <div class="attr-bar-fill" style="width:${val}%;background:${b.hex};"></div>
+ </div>
+ <div class="row" style="width:100%;font-size:0.64rem;">
+ <span style="color:${b.hex};font-weight:700;">${b.label}</span>
+ <span class="muted">Cap ${ceil}</span>
+ </div>
+ </div>`;
+ }).join('');
+ return `
+ <div class="card-sub" style="margin-bottom:10px;">
+ <div class="row" style="margin-bottom:6px;">
+ <strong class="small">📊 Core Attributes (0–100)</strong>
+ <span class="badge ${avgB.pillCls}">${avgB.dot} Avg ${avg}/100</span>
+ </div>
+ <div class="attr-grid">${rowsHtml}</div>
+ ${subtitleTxt ? `<div class="muted" style="font-size:0.7rem;margin-top:6px;">${subtitleTxt}</div>` : ''}
  </div>`;
  }
 
