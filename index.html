@@ -3539,7 +3539,7 @@
  title:'🔮 Arcane Mode: 6 Supernatural Paths, Veil & Immortality',
  summary:'Toggle Arcane Mode ON to layer an optional hidden supernatural world onto any Era or Chronicle run, with a 50/50 random bloodline or mortal start.',
  bullets:[
- '6 Playable Paths: 🧙 Wizard (Mastery & Mana), 🧛 Vampire (Potency, Hunger & True Immortality), 🐺 Werewolf (Pack Rank & Lunar Fury), 🏹 Occult Hunter (Order Rank, Warded Arsenal & Bounties), 👁️ Eldritch Seer (Cosmic Insight & Sanity), and 🧚 Fae (Glamour & Oath Debt). Mortals can seek Awakening from Age 14+.',
+ '6 Playable Paths scaled by Core Attributes (0–100): 🧙 Wizard (INT/WIS), 🧛 Vampire (CHA/APP/STR + Immortal aging freeze), 🐺 Werewolf (STR/CON/WIS), 🏹 Occult Hunter (DEX/STR/WIS), 👁️ Eldritch Seer (WIS/INT), and 🧚 Fae (CHA/APP/WIS). Awakening reshapes your path attributes & caps, and sanctum actions actively train them!',
  'The Veil (0–100): Reckless magic, wild Full Moons, or skipping Vampire Identity Resets (~every 40 yrs after Age 60) drop the Veil and draw Era Hunter Order Ambushes (<35 Veil).',
  'Awakened Vampires halt natural aging around Age 28 and are immune to old-age death — use 0-AP Enter Torpor / Pass the Torch inside World → 🔮 Arcane whenever you want to hand off to an heir. Tap your portrait to toggle Disguise vs. True Form!'
  ]
@@ -9154,6 +9154,7 @@
  bornBloodline: Boolean(path && o.bornBloodline),
  bloodlineInherited: Boolean(path && o.bloodlineInherited),
  awakenedAge: Math.max(0, Math.round(safeNum(o.awakenedAge, 0))),
+ attrBoostApplied: Boolean(o.attrBoostApplied),
  veil: clamp100(o.veil, enabled ? 85 : 100),
  hunterHeat: clamp100(o.hunterHeat, 0),
  ambushCooldown: Math.max(0, Math.round(safeNum(o.ambushCooldown, 0))),
@@ -24567,7 +24568,7 @@ function getGarageAnnualLoanPay(v) {
  const wPet = getParanormalWarningPet(state);
  const canArcBanish = isArcaneActivePower(state) && ['wizard', 'hunter', 'vampire', 'fae'].includes(state.arcane.path);
  const canXDiv = isXDivUnlocked(state);
- const commOdds = Math.min(92, Math.round((0.46 + (state.traits.includes('Empathic') ? 0.22 : 0) + (isArcaneActivePower(state) && state.arcane.path === 'seer' ? 0.24 : 0) + (wPet ? 0.14 : 0)) * 100));
+ const commOdds = Math.max(20, Math.min(95, Math.round((0.46 + (state.traits.includes('Empathic') ? 0.22 : 0) + (isArcaneActivePower(state) && state.arcane.path === 'seer' ? 0.24 : 0) + (wPet ? 0.14 : 0) + attrDelta(state, 'wis') * 0.14 + attrDelta(state, 'cha') * 0.06) * 100)));
  activeHauntTarget = { propKind, idx, exoCost, commOdds };
 
  document.getElementById('modal-detail-body').innerHTML = `
@@ -24642,7 +24643,8 @@ function getGarageAnnualLoanPay(v) {
  toast('Communion failed (+8 Stress).', 'warn');
  }
  } else if (mode === 'arcane') {
- if (Math.random() < 0.94) {
+ const arcBanOdds = Math.max(0.75, Math.min(0.98, 0.90 + attrDelta(state, 'wis') * 0.05 + attrDelta(state, 'int') * 0.04));
+ if (Math.random() < arcBanOdds) {
  prop.haunted = null;
  para.hauntingsCleared += 1;
  if (state.arcane) {
@@ -24679,8 +24681,8 @@ function getGarageAnnualLoanPay(v) {
  state.ap -= 1;
  const wPet = getParanormalWarningPet(state);
  const isSup = isArcaneActivePower(state);
- let odds = 0.62 + (wPet ? 0.20 : 0) + (isSup ? 0.16 : 0) + (isXDivUnlocked(state) ? 0.12 : 0);
- odds = Math.min(0.95, odds);
+ let odds = 0.62 + (wPet ? 0.20 : 0) + (isSup ? 0.16 : 0) + (isXDivUnlocked(state) ? 0.12 : 0) + attrDelta(state, 'wis') * 0.10 + Math.max(attrDelta(state, 'str'), attrDelta(state, 'int')) * 0.06;
+ odds = Math.max(0.30, Math.min(0.96, odds));
  if (Math.random() < odds) {
  const wasDemon = inc.kind === 'demon';
  para.activeIncursion = null;
@@ -24693,7 +24695,7 @@ function getGarageAnnualLoanPay(v) {
  addJournal(`${wasDemon ? '😈' : '👻'} EXORCISM SUCCESS: Banished "${inc.title}"${wPet ? ` with ${wPet.name}’s warning` : ''} (+8 Veil, -8 Stress)!`);
  toast(`✨ Banished ${inc.title} (+8 Veil)!`, 'gold');
  } else {
- const dmg = randInt(8, 16);
+ const dmg = Math.max(4, Math.round(randInt(8, 16) - attrDelta(state, 'con') * 3));
  state.health = Math.max(5, state.health - dmg);
  state.stress = Math.min(100, state.stress + 10);
  if (state.arcane) state.arcane.veil = Math.max(0, state.arcane.veil - 6);
@@ -35712,9 +35714,11 @@ function renderRacetrackSub() {
  const eId = getEraId(state);
  if (!meta.erasExperienced.includes(eId)) meta.erasExperienced.push(eId);
  saveArcaneMeta(meta);
+ const boostNotes = applyArcaneAwakeningAttrBoost(pathId, state, true);
+ const boostTxt = boostNotes.length ? ` [${boostNotes.join(', ')}]` : '';
  const fac = getArcaneFactionName(pathId, state.era);
- addJournal(reasonMsg || `🔮 AWAKENED: You joined the ${def.icon} ${def.name} path (${fac}) at Age ${state.age}!`);
- toast(`${def.icon} Awakened as ${def.name}!`, 'gold');
+ addJournal((reasonMsg || `🔮 AWAKENED: You joined the ${def.icon} ${def.name} path (${fac}) at Age ${state.age}!`) + boostTxt);
+ toast(`${def.icon} Awakened as ${def.name}!${boostTxt}`, 'gold');
  }
 
  function confideArcanePartner() {
@@ -35723,7 +35727,7 @@ function renderRacetrackSub() {
  if (p.bond < 65) { toast('Need 65+ Bond before confiding your secret.', 'warn'); return; }
  const def = getArcanePath(state);
  state.arcane.confidedPartner = true;
- const acceptOdds = 0.62 + (p.bond >= 85 ? 0.22 : 0) + (state.traits.includes('Charismatic') || state.traits.includes('Empathic') ? 0.10 : 0);
+ const acceptOdds = Math.max(0.25, Math.min(0.96, 0.62 + (p.bond >= 85 ? 0.22 : 0) + (state.traits.includes('Charismatic') || state.traits.includes('Empathic') ? 0.10 : 0) + attrDelta(state, 'cha') * 0.12));
  if (Math.random() < acceptOdds) {
  p.bond = Math.min(100, p.bond + 12);
  state.stress = Math.max(0, state.stress - 6);
@@ -35763,7 +35767,8 @@ function renderRacetrackSub() {
  state.yearCaps.arcaneRitual = true;
  const target = ARCANE_PATH_MAP[focusPath] ? focusPath : pick(ARCANE_PATHS).id;
  const def = ARCANE_PATH_MAP[target];
- const odds = 0.58 + (state.traits.includes('Impulsive') || state.traits.includes('Ambitious') ? 0.12 : 0);
+ const affDelta = (getArcaneAffinityScore(target, state) - 50) / 50;
+ const odds = Math.max(0.32, Math.min(0.90, 0.58 + (state.traits.includes('Impulsive') || state.traits.includes('Ambitious') ? 0.12 : 0) + affDelta * 0.16));
  if (Math.random() < odds) {
  awakenToArcanePath(target, `🕯️ Following whispered rumors through ${getCountry(state.country).name}, you crossed the threshold and became a ${def.icon} ${def.name} (${getArcaneFactionName(target, state.era)})!`);
  } else {
@@ -35783,34 +35788,42 @@ function renderRacetrackSub() {
  const scaled = (base, floor) => Math.max(floor || 120, Math.round(base * m));
  const clamp100 = (n) => Math.max(0, Math.min(100, Math.round(n)));
 
- // --- WIZARD ---
+ const dStr = attrDelta(state, 'str'), dDex = attrDelta(state, 'dex'), dCon = attrDelta(state, 'con');
+ const dInt = attrDelta(state, 'int'), dWis = attrDelta(state, 'wis'), dCha = attrDelta(state, 'cha'), dApp = attrDelta(state, 'app');
+
+ // --- WIZARD (INT + WIS) ---
  if (actId === 'wiz_study') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.mastery = clamp100(arc.mastery + 8);
- arc.mana = clamp100(arc.mana + 26);
+ const mGain = Math.max(5, Math.min(12, Math.round(8 + dInt * 3)));
+ const mnGain = Math.max(18, Math.min(35, Math.round(26 + dInt * 6)));
+ arc.mastery = clamp100(arc.mastery + mGain);
+ arc.mana = clamp100(arc.mana + mnGain);
  state.stress = Math.max(0, state.stress - 3);
- addJournal(`🧙 Studied arcane treatises by candlelight (+8 Mastery, +26 Mana).`);
- toast('🧙 Grimoire Study (+8 Mastery, +26 Mana)', 'good');
+ const trI = trainAttr('int', 1);
+ addJournal(`🧙 Studied arcane treatises by candlelight (+${mGain} Mastery, +${mnGain} Mana${trI ? ', +1 INT' : ''}).`);
+ toast(`🧙 Grimoire Study (+${mGain} Mastery, +${mnGain} Mana${trI ? ', +1 INT' : ''})`, 'good');
  } else if (actId === 'wiz_transmute') {
  if (state.ap < 1 || state.yearCaps.arcaneRitual) return;
  if (arc.mana < 25) { toast('Requires 25 Mana.', 'bad'); return; }
  state.ap -= 1; state.yearCaps.arcaneRitual = true;
  arc.mana = clamp100(arc.mana - 25);
- arc.veil = clamp100(arc.veil - 6);
- arc.hunterHeat = clamp100(arc.hunterHeat + 6);
- const backlashRisk = Math.max(0.06, 0.34 - (arc.mastery * 0.003));
+ const vLoss = Math.max(3, Math.min(9, Math.round(6 - dWis * 2)));
+ arc.veil = clamp100(arc.veil - vLoss);
+ arc.hunterHeat = clamp100(arc.hunterHeat + vLoss);
+ const backlashRisk = Math.max(0.03, Math.min(0.45, 0.34 - (arc.mastery * 0.003) - dInt * 0.08 - dWis * 0.06));
  if (Math.random() < backlashRisk) {
  state.stress = Math.min(100, state.stress + 14);
  state.health = Math.max(10, state.health - 6);
- addJournal('⚡ Arcane Backlash! Transmutation circle destabilized (+14 Stress, -6 Health, -6 Veil).');
+ addJournal(`⚡ Arcane Backlash! Transmutation circle destabilized (+14 Stress, -6 Health, -${vLoss} Veil).`);
  toast('⚡ Arcane Backlash! Spell fizzled.', 'bad');
  } else {
- const gain = scaled(2600 + arc.mastery * 55, 650);
+ const gain = Math.round(scaled(2600 + arc.mastery * 55, 650) * (1 + dInt * 0.22));
  state.cash += gain;
  addLedger('🧙 Arcane Transmutation', gain, 'income');
  arc.mastery = clamp100(arc.mastery + 4);
- addJournal(`🧙 Transmuted base alloy into ${money(gain)} cleanly (+4 Mastery, -6 Veil).`);
+ const trI = trainAttr('int', 1);
+ addJournal(`🧙 Transmuted base alloy into ${money(gain)} cleanly (+4 Mastery, -${vLoss} Veil${trI ? ', +1 INT' : ''}).`);
  toast(`🧙 Transmuted ${money(gain)}!`, 'gold');
  }
  } else if (actId === 'wiz_elixir') {
@@ -35818,7 +35831,8 @@ function renderRacetrackSub() {
  if (arc.mana < 20) { toast('Requires 20 Mana.', 'bad'); return; }
  state.ap -= 1;
  arc.mana = clamp100(arc.mana - 20);
- state.health = Math.min(100, state.health + 16);
+ const hpGain = Math.max(12, Math.min(22, Math.round(16 + dInt * 4)));
+ state.health = Math.min(100, state.health + hpGain);
  const acuteIdx = state.conditions.findIndex(x => x.type === 'acute');
  let cured = '';
  if (acuteIdx !== -1) {
@@ -35826,18 +35840,21 @@ function renderRacetrackSub() {
  state.conditions.splice(acuteIdx, 1);
  }
  arc.veil = clamp100(arc.veil - 2);
- addJournal(`🧪 Brewed an Elixir of Vitality (+16 Health${cured}).`);
- toast(`🧪 Vitality Elixir (+16 Health${cured})!`, 'good');
+ trainAttr('con', 1);
+ addJournal(`🧪 Brewed an Elixir of Vitality (+${hpGain} Health${cured}).`);
+ toast(`🧪 Vitality Elixir (+${hpGain} Health${cured})!`, 'good');
  } else if (actId === 'wiz_cloak') {
  if (state.ap < 1) return;
  if (arc.mana < 20) { toast('Requires 20 Mana.', 'bad'); return; }
  state.ap -= 1;
  arc.mana = clamp100(arc.mana - 20);
- arc.veil = clamp100(arc.veil + 16);
- arc.hunterHeat = clamp100(arc.hunterHeat - 16);
+ const vGain = Math.max(11, Math.min(23, Math.round(16 + dWis * 5)));
+ arc.veil = clamp100(arc.veil + vGain);
+ arc.hunterHeat = clamp100(arc.hunterHeat - vGain);
  state.heat = Math.max(0, state.heat - 12);
- addJournal('🌫️ Wove a Cloak of Illusion over your trail (+16 Veil, -16 Hunter Heat, -12 Police Heat).');
- toast('🌫️ Illusion Cloak (+16 Veil, -16 Heat)!', 'good');
+ const trW = trainAttr('wis', 1);
+ addJournal(`🌫️ Wove a Cloak of Illusion over your trail (+${vGain} Veil, -${vGain} Hunter Heat, -12 Police Heat${trW ? ', +1 WIS' : ''}).`);
+ toast(`🌫️ Illusion Cloak (+${vGain} Veil, -${vGain} Heat)!`, 'good');
  } else if (actId === 'wiz_foresight') {
  if (state.ap < 1) return;
  if (arc.mana < 15) { toast('Requires 15 Mana.', 'bad'); return; }
@@ -35845,51 +35862,65 @@ function renderRacetrackSub() {
  arc.mana = clamp100(arc.mana - 15);
  state.macroHint = true;
  arc.activeBuffs.foresight = true;
- arc.mastery = clamp100(arc.mastery + 3);
- addJournal('🔮 Cast Foresight Scry — unlocked next-year Market Signal & +10% Election/Career insight!');
+ const mAdd = 3 + (getAttr(state, 'int') >= 65 ? 1 : 0) + (getAttr(state, 'wis') >= 70 ? 1 : 0);
+ arc.mastery = clamp100(arc.mastery + mAdd);
+ trainAttr('wis', 1);
+ addJournal(`🔮 Cast Foresight Scry — unlocked next-year Market Signal & +10% Election/Career insight (+${mAdd} Mastery)!`);
  toast('🔮 Foresight Active (Market Signal + Election Buff)!', 'gold');
 
- // --- VAMPIRE ---
+ // --- VAMPIRE (CHA + APP + STR) ---
  } else if (actId === 'vamp_safe_feed') {
  const cost = scaled(340, 80);
  if (state.cash < cost) { toast(`Safe donor supply costs ${money(cost)}.`, 'bad'); return; }
  state.cash -= cost;
  addLedger('🩸 Discreet Blood Supply', -cost, 'living');
- arc.hunger = clamp100(arc.hunger - 35);
- arc.veil = clamp100(arc.veil + 2);
+ const hungCut = Math.max(28, Math.min(44, Math.round(35 + dCon * 5)));
+ const vPlus = 2 + (getAttr(state, 'cha') >= 65 ? 2 : 0);
+ arc.hunger = clamp100(arc.hunger - hungCut);
+ arc.veil = clamp100(arc.veil + vPlus);
  state.health = Math.min(100, state.health + 4);
- addJournal(`🩸 Fed discreetly via private blood donor (-${money(cost)}, -35 Hunger, +2 Veil).`);
- toast('🩸 Discreet Feed (-35 Hunger, Veil Safe)', 'good');
+ addJournal(`🩸 Fed discreetly via private blood donor (-${money(cost)}, -${hungCut} Hunger, +${vPlus} Veil).`);
+ toast(`🩸 Discreet Feed (-${hungCut} Hunger, +${vPlus} Veil)`, 'good');
  } else if (actId === 'vamp_hunt') {
  if (state.ap < 1 || state.yearCaps.arcaneHunt) return;
  state.ap -= 1; state.yearCaps.arcaneHunt = true;
+ const potGain = Math.max(4, Math.min(10, Math.round(6 + dStr * 2.5)));
+ const vLoss = Math.max(5, Math.min(14, Math.round(10 - (dDex + dCha) * 2)));
  arc.hunger = clamp100(arc.hunger - 55);
- arc.potency = clamp100(arc.potency + 6);
- arc.veil = clamp100(arc.veil - 10);
- arc.hunterHeat = clamp100(arc.hunterHeat + 10);
+ arc.potency = clamp100(arc.potency + potGain);
+ arc.veil = clamp100(arc.veil - vLoss);
+ arc.hunterHeat = clamp100(arc.hunterHeat + vLoss);
  state.happy = Math.min(100, state.happy + 6);
- addJournal('🦇 Hunted in the midnight shadows (-55 Hunger, +6 Blood Potency, -10 Veil).');
- toast('🦇 Midnight Hunt (-55 Hunger, +6 Potency, -10 Veil)', 'warn');
+ const trS = trainAttr('str', 1);
+ addJournal(`🦇 Hunted in the midnight shadows (-55 Hunger, +${potGain} Blood Potency, -${vLoss} Veil${trS ? ', +1 STR' : ''}).`);
+ toast(`🦇 Midnight Hunt (-55 Hunger, +${potGain} Potency, -${vLoss} Veil)`, 'warn');
  } else if (actId === 'vamp_mesmerize') {
  if (state.ap < 1 || state.yearCaps.arcaneRitual) return;
  state.ap -= 1; state.yearCaps.arcaneRitual = true;
- arc.veil = clamp100(arc.veil - 7);
- arc.hunterHeat = clamp100(arc.hunterHeat + 7);
+ const vLoss = Math.max(3, Math.min(10, Math.round(7 - dCha * 2.5)));
+ arc.veil = clamp100(arc.veil - vLoss);
+ arc.hunterHeat = clamp100(arc.hunterHeat + vLoss);
  arc.potency = clamp100(arc.potency + 4);
  arc.activeBuffs.glamourDate = true;
+ const trC = trainAttr('cha', 1);
  if (state.job) {
- state.salary = Math.round(state.salary * 1.08);
- addJournal('👁️ Mesmerized key stakeholders (+8% Career Pay, Dating Charm buff, -7 Veil).');
- toast('👁️ Mesmerize (+8% Pay & Date Charm)!', 'gold');
+ const pct = Math.max(0.05, Math.min(0.14, 0.08 + dCha * 0.03 + dApp * 0.02));
+ const pctLbl = Math.round(pct * 100);
+ state.salary = Math.round(state.salary * (1 + pct));
+ addJournal(`👁️ Mesmerized key stakeholders (+${pctLbl}% Career Pay, Dating Charm buff, -${vLoss} Veil${trC ? ', +1 CHA' : ''}).`);
+ toast(`👁️ Mesmerize (+${pctLbl}% Pay & Date Charm)!`, 'gold');
  } else {
- state.civic.reputation = Math.min(100, state.civic.reputation + 8);
- modFame(4);
- addJournal('👁️ Mesmerized local elites (+8 Civic Rep, +4 Fame, Dating Charm buff, -7 Veil).');
- toast('👁️ Mesmerize (+8 Civic Rep, +4 Fame)!', 'gold');
+ const repAdd = Math.max(5, Math.min(13, Math.round(8 + dCha * 3 + dApp * 1.5)));
+ const fameAdd = Math.max(2, Math.min(7, Math.round(4 + dCha * 1.5 + dApp * 1)));
+ state.civic.reputation = Math.min(100, state.civic.reputation + repAdd);
+ modFame(fameAdd);
+ addJournal(`👁️ Mesmerized local elites (+${repAdd} Civic Rep, +${fameAdd} Fame, Dating Charm buff, -${vLoss} Veil${trC ? ', +1 CHA' : ''}).`);
+ toast(`👁️ Mesmerize (+${repAdd} Civic Rep, +${fameAdd} Fame)!`, 'gold');
  }
  } else if (actId === 'vamp_reset_id') {
  if (state.ap < 1) return;
- const cost = scaled(3500, 750);
+ const costMult = Math.max(0.76, Math.min(1.18, 1 - dInt * 0.12 - dWis * 0.08));
+ const cost = Math.round(scaled(3500, 750) * costMult);
  if (state.cash < cost) { toast(`Forging new papers requires ${money(cost)}.`, 'bad'); return; }
  state.ap -= 1;
  state.cash -= cost;
@@ -35897,12 +35928,14 @@ function renderRacetrackSub() {
  arc.lastIdentityResetAge = state.age;
  arc.identityResetCount = safeNum(arc.identityResetCount, 0) + 1;
  if (state.achStats) state.achStats.arcaneIdentityResets = arc.identityResetCount;
- arc.veil = clamp100(arc.veil + 18);
+ const vGain = Math.max(14, Math.min(24, Math.round(18 + dWis * 4)));
+ arc.veil = clamp100(arc.veil + vGain);
  arc.hunterHeat = clamp100(arc.hunterHeat - 25);
- addJournal(`🪪 Completed an Immortal Identity Reset (-${money(cost)}, +18 Veil, -25 Hunter Heat). Mortal records refreshed!`);
- toast('🪪 Identity Reset Complete (+18 Veil)!', 'gold');
+ trainAttr('wis', 1);
+ addJournal(`🪪 Completed an Immortal Identity Reset (-${money(cost)}, +${vGain} Veil, -25 Hunter Heat). Mortal records refreshed!`);
+ toast(`🪪 Identity Reset Complete (+${vGain} Veil)!`, 'gold');
 
- // --- WEREWOLF ---
+ // --- WEREWOLF (STR + CON + WIS) ---
  } else if (actId === 'wolf_contain') {
  if (state.ap < 1) return;
  const cost = scaled(140, 35);
@@ -35912,58 +35945,69 @@ function renderRacetrackSub() {
  }
  state.ap -= 1;
  arc.lunarPrepared = true;
- arc.fury = clamp100(arc.fury - 25);
+ const furyCut = Math.max(18, Math.min(34, Math.round(25 + dWis * 6)));
+ arc.fury = clamp100(arc.fury - furyCut);
  state.stress = Math.max(0, state.stress - 5);
- addJournal('🌕 Prepared Moon-Herb wards & safe lunar containment for this year’s Full Moon (-25 Fury).');
- toast('🌕 Full Moon Prepared (-25 Fury)!', 'good');
+ const trW = trainAttr('wis', 1);
+ addJournal(`🌕 Prepared Moon-Herb wards & safe lunar containment for this year’s Full Moon (-${furyCut} Fury${trW ? ', +1 WIS' : ''}).`);
+ toast(`🌕 Full Moon Prepared (-${furyCut} Fury)!`, 'good');
  } else if (actId === 'wolf_rally') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.packRank = clamp100(arc.packRank + 8);
+ const rkGain = Math.max(6, Math.min(12, Math.round(8 + dCha * 2 + dStr * 1.5)));
+ arc.packRank = clamp100(arc.packRank + rkGain);
  arc.fury = clamp100(arc.fury - 10);
  state.stress = Math.max(0, state.stress - 12);
  state.happy = Math.min(100, state.happy + 10);
- addJournal('🐺 Ran with your Pack beneath the night sky (+8 Pack Rank, -12 Stress, +10 Happy).');
- toast('🐺 Pack Rally (+8 Pack Rank, -12 Stress)!', 'good');
+ trainAttr('con', 1);
+ addJournal(`🐺 Ran with your Pack beneath the night sky (+${rkGain} Pack Rank, -12 Stress, +10 Happy).`);
+ toast(`🐺 Pack Rally (+${rkGain} Pack Rank, -12 Stress)!`, 'good');
  } else if (actId === 'wolf_hunt') {
  if (state.ap < 1 || state.yearCaps.arcaneHunt) return;
  state.ap -= 1; state.yearCaps.arcaneHunt = true;
- const payout = scaled(1800 + arc.packRank * 35, 450);
+ const payMult = Math.max(0.75, Math.min(1.30, 1 + dStr * 0.18 + dDex * 0.10));
+ const payout = Math.round(scaled(1800 + arc.packRank * 35, 450) * payMult);
+ const rkAdd = Math.max(4, Math.min(9, Math.round(6 + dStr * 2)));
  state.cash += payout;
  addLedger('🐺 Lunar Wild Hunt Spoils', payout, 'income');
- arc.packRank = clamp100(arc.packRank + 6);
+ arc.packRank = clamp100(arc.packRank + rkAdd);
  arc.fury = clamp100(arc.fury + 14);
  arc.veil = clamp100(arc.veil - 6);
  modFame(3);
- addJournal(`🐺 Led a Wild Lunar Hunt (+${money(payout)}, +6 Pack Rank, +3 Fame, -6 Veil).`);
- toast(`🐺 Wild Hunt (+${money(payout)}, +6 Pack Rank)!`, 'gold');
+ const trS = trainAttr('str', 1);
+ addJournal(`🐺 Led a Wild Lunar Hunt (+${money(payout)}, +${rkAdd} Pack Rank, +3 Fame, -6 Veil${trS ? ', +1 STR' : ''}).`);
+ toast(`🐺 Wild Hunt (+${money(payout)}, +${rkAdd} Pack Rank)!`, 'gold');
  } else if (actId === 'wolf_alpha') {
  if (state.ap < 1 || state.yearCaps.arcaneRitual) return;
  state.ap -= 1; state.yearCaps.arcaneRitual = true;
- const odds = Math.min(0.85, 0.42 + (arc.packRank * 0.004) + (state.health >= 75 ? 0.10 : 0));
+ const odds = Math.max(0.18, Math.min(0.92, 0.42 + (arc.packRank * 0.004) + (state.health >= 75 ? 0.10 : 0) + dStr * 0.15 + dCon * 0.08));
  if (Math.random() < odds) {
  arc.packRank = clamp100(arc.packRank + 16);
  modFame(5);
  state.happy = Math.min(100, state.happy + 12);
- addJournal('👑 Defeated a rival pack challenger in ritual combat (+16 Pack Rank, +5 Fame)!');
+ const trS = trainAttr('str', 1);
+ const trCo = trainAttr('con', 1);
+ addJournal(`👑 Defeated a rival pack challenger in ritual combat (+16 Pack Rank, +5 Fame${trS ? ', +1 STR' : ''}${trCo ? ', +1 CON' : ''})!`);
  toast('👑 Pack Challenge Won (+16 Pack Rank)!', 'gold');
  } else {
- state.health = Math.max(15, state.health - 12);
+ const dmg = Math.max(7, Math.min(16, Math.round(12 - dCon * 3)));
+ state.health = Math.max(15, state.health - dmg);
  arc.fury = clamp100(arc.fury + 15);
  state.stress = Math.min(100, state.stress + 8);
- addJournal('🐺 Lost a fierce Alpha dominance bout (-12 Health, +15 Fury).');
- toast('🐺 Alpha Bout Lost (-12 Health, +15 Fury).', 'bad');
+ addJournal(`🐺 Lost a fierce Alpha dominance bout (-${dmg} Health, +15 Fury).`);
+ toast(`🐺 Alpha Bout Lost (-${dmg} Health, +15 Fury).`, 'bad');
  }
 
- // --- OCCULT HUNTER ---
+ // --- OCCULT HUNTER (DEX + STR + WIS) ---
  } else if (actId === 'hunt_bounty') {
  if (state.ap < 1 || state.yearCaps.arcaneHunt) return;
  state.ap -= 1; state.yearCaps.arcaneHunt = true;
  const threatMult = arc.veil < 35 ? 1.55 : (arc.veil < 70 ? 1.2 : 1.0);
- const winOdds = Math.min(0.92, 0.54 + (arc.orderRank * 0.003) + (arc.activeBuffs.wardedGear * 0.09) + (arc.resolve >= 50 ? 0.06 : -0.10));
+ const winOdds = Math.max(0.25, Math.min(0.95, 0.54 + (arc.orderRank * 0.003) + (arc.activeBuffs.wardedGear * 0.09) + (arc.resolve >= 50 ? 0.06 : -0.10) + dDex * 0.12 + dStr * 0.08));
  arc.resolve = clamp100(arc.resolve - 14);
  if (Math.random() < winOdds) {
- const bounty = Math.round(scaled(2400 + arc.orderRank * 48, 550) * threatMult);
+ const intBonus = getAttr(state, 'int') >= 65 ? 1.12 : 1.0;
+ const bounty = Math.round(scaled(2400 + arc.orderRank * 48, 550) * threatMult * intBonus);
  state.cash += bounty;
  addLedger('🏹 Occult Bounty Contract', bounty, 'income');
  arc.orderRank = clamp100(arc.orderRank + 8);
@@ -35971,13 +36015,16 @@ function renderRacetrackSub() {
  arc.bountiesCleared = safeNum(arc.bountiesCleared, 0) + 1;
  if (state.achStats) state.achStats.arcaneBountiesCleared = arc.bountiesCleared;
  state.civic.reputation = Math.min(100, state.civic.reputation + 6);
- addJournal(`🏹 Neutralized a rogue occult threat for ${getArcaneHunterOrderName(state.era)} (+${money(bounty)}, +8 Order Rank, +9 Veil)!`);
+ const trD = trainAttr('dex', 1);
+ const trS = trainAttr('str', 1);
+ addJournal(`🏹 Neutralized a rogue occult threat for ${getArcaneHunterOrderName(state.era)} (+${money(bounty)}, +8 Order Rank, +9 Veil${trD ? ', +1 DEX' : ''}${trS ? ', +1 STR' : ''})!`);
  toast(`🏹 Bounty Cleared (+${money(bounty)}, +9 Veil)!`, 'gold');
  } else {
- state.health = Math.max(12, state.health - Math.max(8, 18 - arc.activeBuffs.wardedGear * 3));
+ const dmg = Math.max(6, Math.round(18 - arc.activeBuffs.wardedGear * 3 - dCon * 4));
+ state.health = Math.max(12, state.health - dmg);
  state.stress = Math.min(100, state.stress + 10);
- addJournal('🩸 Rogue creature escaped your ambush — retreated wounded (-Health, +10 Stress).');
- toast('🩸 Bounty Target Escaped (Wounded)!', 'bad');
+ addJournal(`🩸 Rogue creature escaped your ambush — retreated wounded (-${dmg} Health, +10 Stress).`);
+ toast(`🩸 Bounty Target Escaped (-${dmg} Health)!`, 'bad');
  }
  } else if (actId === 'hunt_gear') {
  const nextTier = arc.activeBuffs.wardedGear + 1;
@@ -35993,76 +36040,96 @@ function renderRacetrackSub() {
  } else if (actId === 'hunt_patch') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.veil = clamp100(arc.veil + 18);
+ const vGain = Math.max(13, Math.min(25, Math.round(18 + dWis * 5)));
+ arc.veil = clamp100(arc.veil + vGain);
  arc.orderRank = clamp100(arc.orderRank + 5);
  arc.resolve = clamp100(arc.resolve + 8);
- addJournal(`👁️ Orchestrated a clean Masquerade cover-up for ${getArcaneHunterOrderName(state.era)} (+18 Veil, +5 Order Rank).`);
- toast('👁️ Veil Patched (+18 Veil, +5 Order Rank)!', 'good');
+ const trW = trainAttr('wis', 1);
+ addJournal(`👁️ Orchestrated a clean Masquerade cover-up for ${getArcaneHunterOrderName(state.era)} (+${vGain} Veil, +5 Order Rank${trW ? ', +1 WIS' : ''}).`);
+ toast(`👁️ Veil Patched (+${vGain} Veil, +5 Order Rank)!`, 'good');
  } else if (actId === 'hunt_rest') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.resolve = clamp100(arc.resolve + 24);
+ const resGain = Math.max(18, Math.min(32, Math.round(24 + dWis * 5)));
+ const hpGain = Math.max(5, Math.min(12, Math.round(8 + dCon * 3)));
+ arc.resolve = clamp100(arc.resolve + resGain);
  state.stress = Math.max(0, state.stress - 10);
- state.health = Math.min(100, state.health + 8);
- addJournal('🏹 Rested and sharpened silver wards at the Order safehouse (+24 Resolve, -10 Stress, +8 Health).');
- toast('🏹 Safehouse Recovery (+24 Resolve, -10 Stress)', 'good');
+ state.health = Math.min(100, state.health + hpGain);
+ trainAttr('con', 1);
+ addJournal(`🏹 Rested and sharpened silver wards at the Order safehouse (+${resGain} Resolve, -10 Stress, +${hpGain} Health).`);
+ toast(`🏹 Safehouse Recovery (+${resGain} Resolve, +${hpGain} Health)`, 'good');
 
- // --- ELDRITCH SEER (CTHULHU MYTHOS) ---
+ // --- ELDRITCH SEER (WIS + INT) ---
  } else if (actId === 'seer_commune') {
  if (state.ap < 1 || state.yearCaps.arcaneRitual) return;
  state.ap -= 1; state.yearCaps.arcaneRitual = true;
- arc.insight = clamp100(arc.insight + 12);
- arc.sanity = clamp100(arc.sanity - 14);
+ const insGain = Math.max(8, Math.min(18, Math.round(12 + dInt * 4)));
+ const sanLoss = Math.max(7, Math.min(20, Math.round(14 - dWis * 5)));
+ const strAdd = Math.max(4, Math.min(12, Math.round(8 - dWis * 3)));
+ arc.insight = clamp100(arc.insight + insGain);
+ arc.sanity = clamp100(arc.sanity - sanLoss);
  arc.mythosVisions = safeNum(arc.mythosVisions, 0) + 1;
  if (state.achStats) state.achStats.arcaneMythosVisions = arc.mythosVisions;
  state.macroHint = true;
  arc.activeBuffs.foresight = true;
- state.stress = Math.min(100, state.stress + 8);
+ state.stress = Math.min(100, state.stress + strAdd);
  arc.veil = clamp100(arc.veil - 4);
- addJournal('👁️ Communed with sunken cyclopean visions beyond the stars (+12 Insight, Market Signal & Foresight unlocked, -14 Sanity).');
- toast('👁️ Star-Sight Vision (+12 Insight, -14 Sanity)!', 'gold');
+ const trI = trainAttr('int', 1);
+ addJournal(`👁️ Communed with sunken cyclopean visions beyond the stars (+${insGain} Insight, Market Signal & Foresight unlocked, -${sanLoss} Sanity${trI ? ', +1 INT' : ''}).`);
+ toast(`👁️ Star-Sight Vision (+${insGain} Insight, -${sanLoss} Sanity)!`, 'gold');
  } else if (actId === 'seer_eldersign') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.sanity = clamp100(arc.sanity + 20);
- arc.veil = clamp100(arc.veil + 12);
+ const sanGain = Math.max(14, Math.min(28, Math.round(20 + dWis * 6)));
+ const vGain = Math.max(9, Math.min(16, Math.round(12 + dWis * 3)));
+ arc.sanity = clamp100(arc.sanity + sanGain);
+ arc.veil = clamp100(arc.veil + vGain);
  arc.hunterHeat = clamp100(arc.hunterHeat - 14);
  arc.elderSignWarded = true;
  state.stress = Math.max(0, state.stress - 8);
- addJournal('⭐ Inscribed a glowing Elder Sign ward across your threshold (+20 Sanity, +12 Veil, Ambush Ward active).');
- toast('⭐ Elder Sign Inscribed (+20 Sanity, +12 Veil)!', 'good');
+ const trW = trainAttr('wis', 1);
+ addJournal(`⭐ Inscribed a glowing Elder Sign ward across your threshold (+${sanGain} Sanity, +${vGain} Veil, Ambush Ward active${trW ? ', +1 WIS' : ''}).`);
+ toast(`⭐ Elder Sign Inscribed (+${sanGain} Sanity, +${vGain} Veil)!`, 'good');
  } else if (actId === 'seer_bargain') {
  if (state.ap < 1 || state.yearCaps.arcaneHunt) return;
  if (arc.sanity < 22) { toast('Sanity too fragile — scribe an Elder Sign first!', 'bad'); return; }
  state.ap -= 1; state.yearCaps.arcaneHunt = true;
- arc.sanity = clamp100(arc.sanity - 18);
+ const sanLoss = Math.max(10, Math.min(24, Math.round(18 - dWis * 5)));
+ arc.sanity = clamp100(arc.sanity - sanLoss);
  arc.veil = clamp100(arc.veil - 9);
  arc.hunterHeat = clamp100(arc.hunterHeat + 9);
- const gain = scaled(3600 + arc.insight * 65, 900);
+ const gain = Math.round(scaled(3600 + arc.insight * 65, 900) * (1 + dInt * 0.22));
  state.cash += gain;
  addLedger('👁️ Void Bargain Windfall', gain, 'income');
  if (state.hobby) state.hobbySkill = Math.min(100, state.hobbySkill + 8);
- addJournal(`🐙 Struck an uncanny Void Bargain (+${money(gain)}${state.hobby ? ', +8 Hobby' : ''}, -18 Sanity, -9 Veil)!`);
- toast(`🐙 Void Bargain (+${money(gain)}, -18 Sanity)!`, 'gold');
+ const trI = trainAttr('int', 1);
+ addJournal(`🐙 Struck an uncanny Void Bargain (+${money(gain)}${state.hobby ? ', +8 Hobby' : ''}, -${sanLoss} Sanity, -9 Veil${trI ? ', +1 INT' : ''})!`);
+ toast(`🐙 Void Bargain (+${money(gain)}, -${sanLoss} Sanity)!`, 'gold');
 
- // --- FAE ---
+ // --- FAE (CHA + APP + WIS) ---
  } else if (actId === 'fae_glamour') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.glamour = clamp100(arc.glamour + 10);
+ const glGain = Math.max(7, Math.min(15, Math.round(10 + dCha * 2.5 + dApp * 1.5)));
+ const fmGain = Math.max(3, Math.min(8, Math.round(5 + dCha * 1.5 + dApp * 1)));
+ const vLoss = Math.max(3, Math.min(8, Math.round(6 - dCha * 2)));
+ arc.glamour = clamp100(arc.glamour + glGain);
  arc.activeBuffs.glamourDate = true;
- modFame(5);
+ modFame(fmGain);
  state.civic.reputation = Math.min(100, state.civic.reputation + 6);
- arc.veil = clamp100(arc.veil - 6);
- addJournal('🧚 Wove shimmering Fae Glamour (+10 Glamour, +5 Fame, +6 Civic Rep, Dating Sim charm active, -6 Veil).');
- toast('🧚 Glamour Woven (+10 Glamour, +5 Fame)!', 'gold');
+ arc.veil = clamp100(arc.veil - vLoss);
+ const trC = trainAttr('cha', 1);
+ addJournal(`🧚 Wove shimmering Fae Glamour (+${glGain} Glamour, +${fmGain} Fame, +6 Civic Rep, Dating Sim charm active, -${vLoss} Veil${trC ? ', +1 CHA' : ''}).`);
+ toast(`🧚 Glamour Woven (+${glGain} Glamour, +${fmGain} Fame)!`, 'gold');
  } else if (actId === 'fae_bargain') {
  if (state.ap < 1 || state.yearCaps.arcaneRitual) return;
  state.ap -= 1; state.yearCaps.arcaneRitual = true;
- const gain = scaled(2800 + arc.glamour * 50, 700);
+ const payMult = Math.max(0.76, Math.min(1.30, 1 + dCha * 0.16 + dApp * 0.10));
+ const gain = Math.round(scaled(2800 + arc.glamour * 50, 700) * payMult);
+ const debtAdd = Math.max(11, Math.min(24, Math.round(18 - dWis * 5)));
  state.cash += gain;
  addLedger('🧚 Fae Binding Bargain', gain, 'income');
- arc.oathDebt = clamp100(arc.oathDebt + 18);
+ arc.oathDebt = clamp100(arc.oathDebt + debtAdd);
  if (state.business) {
  state.business.health = Math.min(100, state.business.health + 8);
  state.business.valuation = Math.round(state.business.valuation * 1.05);
@@ -36070,28 +36137,32 @@ function renderRacetrackSub() {
  if (state.rentals && state.rentals.length) {
  state.rentals[0].condition = Math.min(100, state.rentals[0].condition + 10);
  }
- addJournal(`🧚 Drafted a Binding Fae Bargain (+${money(gain)}${state.business ? ', +5% Business Value' : ''}, +18 Oath Debt).`);
- toast(`🧚 Binding Bargain (+${money(gain)}, +18 Oath Debt)!`, 'gold');
+ const trC = trainAttr('cha', 1);
+ addJournal(`🧚 Drafted a Binding Fae Bargain (+${money(gain)}${state.business ? ', +5% Business Value' : ''}, +${debtAdd} Oath Debt${trC ? ', +1 CHA' : ''}).`);
+ toast(`🧚 Binding Bargain (+${money(gain)}, +${debtAdd} Oath Debt)!`, 'gold');
  } else if (actId === 'fae_luck') {
  if (state.ap < 1) return;
  state.ap -= 1;
+ const debtAdd = Math.max(4, Math.min(11, Math.round(8 - dWis * 3)));
  arc.activeBuffs.luckWeave = true;
- arc.oathDebt = clamp100(arc.oathDebt + 8);
+ arc.oathDebt = clamp100(arc.oathDebt + debtAdd);
  arc.veil = clamp100(arc.veil - 4);
  if (state.fishing) state.fishing.castsLeft = Math.min(8, state.fishing.castsLeft + 2);
  state.happy = Math.min(100, state.happy + 7);
- addJournal('🍀 Wove Fae Luck Threads (+2 Bonus Fishing Casts, +7 Happy, +8 Oath Debt).');
+ addJournal(`🍀 Wove Fae Luck Threads (+2 Bonus Fishing Casts, +7 Happy, +${debtAdd} Oath Debt).`);
  toast('🍀 Luck Weave (+2 Bonus Fishing Casts)!', 'good');
  } else if (actId === 'fae_oath') {
  if (state.ap < 1) return;
  state.ap -= 1;
- arc.oathDebt = clamp100(arc.oathDebt - 30);
+ const debtCut = Math.max(22, Math.min(40, Math.round(30 + dWis * 6)));
+ arc.oathDebt = clamp100(arc.oathDebt - debtCut);
  arc.oathsHonored = safeNum(arc.oathsHonored, 0) + 1;
  if (state.achStats) state.achStats.arcaneOathsHonored = arc.oathsHonored;
  arc.veil = clamp100(arc.veil + 6);
  state.happy = Math.min(100, state.happy + 8);
- addJournal('⚖️ Honored an ancient Fae Oath to the letter (-30 Oath Debt, +6 Veil, +8 Happy).');
- toast('⚖️ Oath Honored (-30 Oath Debt, +6 Veil)!', 'good');
+ const trW = trainAttr('wis', 1);
+ addJournal(`⚖️ Honored an ancient Fae Oath to the letter (-${debtCut} Oath Debt, +6 Veil, +8 Happy${trW ? ', +1 WIS' : ''}).`);
+ toast(`⚖️ Oath Honored (-${debtCut} Oath Debt, +6 Veil)!`, 'good');
  }
 
  clampStats();
@@ -36331,30 +36402,37 @@ function renderRacetrackSub() {
  arc.activeBuffs.luckWeave = false;
 
  if (!isArcaneActivePower(state)) {
- // Dormant childhood or mortal awakening check
- if (arc.path && arc.awakened && state.age === ARCANE_PATH_MAP[arc.path].unlockAge) {
- const def = ARCANE_PATH_MAP[arc.path];
- addJournal(`✨ BLOODLINE AWAKENED! At Age ${state.age}, your ${def.icon} ${def.name} powers surged to life! Visit World → 🔮 Arcane.`);
- toast(`${def.icon} ${def.name} powers unlocked!`, 'gold');
- }
  return;
  }
 
  const pid = arc.path;
+ // Apply bloodline / awakening attribute reshape cleanly once upon reaching active power
+ if (!arc.attrBoostApplied && ARCANE_PATH_MAP[pid]) {
+ const defAw = ARCANE_PATH_MAP[pid];
+ const bNotes = applyArcaneAwakeningAttrBoost(pid, state, true);
+ if (arc.bornBloodline && state.age === defAw.unlockAge) {
+ addJournal(`✨ BLOODLINE AWAKENED! At Age ${state.age}, your ${defAw.icon} ${defAw.name} powers surged to life${bNotes.length ? ` (${bNotes.join(', ')})` : ''}! Visit World → 🔮 Arcane.`);
+ toast(`${defAw.icon} ${defAw.name} powers unlocked!`, 'gold');
+ }
+ }
+
+ const dCon = attrDelta(state, 'con'), dInt = attrDelta(state, 'int'), dWis = attrDelta(state, 'wis'), dCha = attrDelta(state, 'cha');
  // Gentle Veil & Heat drift
  if (arc.veil >= 70) arc.hunterHeat = clamp100(arc.hunterHeat - 8);
  else if (arc.veil < 35) arc.hunterHeat = clamp100(arc.hunterHeat + 10);
 
  if (pid === 'wizard') {
- arc.mana = clamp100(arc.mana + 18);
+ const manaRegen = Math.max(13, Math.min(25, Math.round(18 + dInt * 5)));
+ arc.mana = clamp100(arc.mana + manaRegen);
  } else if (pid === 'vampire') {
  arc.hunger = clamp100(arc.hunger + 22);
  if (arc.hunger >= 100) {
  arc.hunger = 55;
  arc.veil = clamp100(arc.veil - 22);
  arc.hunterHeat = clamp100(arc.hunterHeat + 20);
- state.stress = Math.min(100, state.stress + 15);
- addJournal('🩸 CRIMSON FRENZY! Starvation forced a reckless midnight feeding (-22 Veil, +20 Hunter Heat, +15 Stress)!');
+ const frStress = Math.max(8, Math.round(15 - dWis * 4));
+ state.stress = Math.min(100, state.stress + frStress);
+ addJournal(`🩸 CRIMSON FRENZY! Starvation forced a reckless midnight feeding (-22 Veil, +20 Hunter Heat, +${frStress} Stress)!`);
  }
  if (state.age >= 60 && (state.age - arc.lastIdentityResetAge) > 40) {
  arc.veil = clamp100(arc.veil - 8);
@@ -36362,7 +36440,7 @@ function renderRacetrackSub() {
  addJournal('🪪 Mortals are whispering that you have not aged in over 40 years (-8 Veil). Perform an Identity Reset in World → 🔮 Arcane!');
  }
  if (!inPrison && arc.potency >= 45) {
- const synPay = Math.max(250, Math.round((850 + arc.potency * 24) * m));
+ const synPay = Math.max(250, Math.round((850 + arc.potency * 24) * m * (1 + dCha * 0.16)));
  state.cash += synPay;
  yrInc.push({ label: '🦇 Night Syndicate Influence', amt: synPay });
  }
@@ -36373,8 +36451,9 @@ function renderRacetrackSub() {
  arc.packRank = clamp100(arc.packRank + 4);
  arc.fury = clamp100(arc.fury - 10);
  } else {
- arc.fury = clamp100(arc.fury + 16);
- const wildOdds = 0.35 + (arc.fury * 0.004);
+ const furyAdd = Math.max(10, Math.min(21, Math.round(16 - dCon * 4)));
+ arc.fury = clamp100(arc.fury + furyAdd);
+ const wildOdds = Math.max(0.12, Math.min(0.85, 0.35 + (arc.fury * 0.004) - dWis * 0.12));
  if (Math.random() < wildOdds) {
  arc.veil = clamp100(arc.veil - 14);
  arc.hunterHeat = clamp100(arc.hunterHeat + 12);
@@ -36384,14 +36463,16 @@ function renderRacetrackSub() {
  }
  }
  } else if (pid === 'hunter') {
- arc.resolve = clamp100(arc.resolve + 14);
+ const resRegen = Math.max(10, Math.min(21, Math.round(14 + dWis * 4 + dCon * 2)));
+ arc.resolve = clamp100(arc.resolve + resRegen);
  if (!inPrison && arc.orderRank >= 20 && arc.veil >= 50) {
  const stip = Math.max(300, Math.round((1200 + arc.orderRank * 32) * m));
  state.cash += stip;
  yrInc.push({ label: `🏹 ${getArcaneHunterOrderName(state.era)} Stipend`, amt: stip });
  }
  } else if (pid === 'seer') {
- arc.sanity = clamp100(arc.sanity + (arc.veil >= 50 ? 5 : -3));
+ const sanTick = arc.veil >= 50 ? Math.max(2, Math.min(9, Math.round(5 + dWis * 3))) : (getAttr(state, 'wis') >= 65 ? -1 : -3);
+ arc.sanity = clamp100(arc.sanity + sanTick);
  if (arc.sanity < 25) {
  state.stress = Math.min(100, state.stress + 10);
  arc.veil = clamp100(arc.veil - 8);
@@ -36399,13 +36480,14 @@ function renderRacetrackSub() {
  }
  } else if (pid === 'fae') {
  if (arc.oathDebt >= 80) {
- const toll = Math.max(200, Math.round(1400 * m));
+ const toll = Math.max(200, Math.round(1400 * m * (1 - dWis * 0.20)));
+ const hpHit = Math.max(3, Math.round(6 - dCon * 2));
  state.cash = Math.max(0, state.cash - toll);
  yrExp.push({ label: '🧚 Fae Oath Backlash Toll', amt: toll });
  state.happy = Math.max(0, state.happy - 10);
- state.health = Math.max(15, state.health - 6);
+ state.health = Math.max(15, state.health - hpHit);
  arc.oathDebt = clamp100(arc.oathDebt - 20);
- addJournal(`🧚 FAE OATH BACKLASH! Unpaid Oath Debt triggered cold-iron misfortune (-${money(toll)}, -10 Happy, -6 Health)!`);
+ addJournal(`🧚 FAE OATH BACKLASH! Unpaid Oath Debt triggered cold-iron misfortune (-${money(toll)}, -10 Happy, -${hpHit} Health)!`);
  }
  }
  }
@@ -36473,7 +36555,11 @@ function renderRacetrackSub() {
  const seekBtns = state.age < 14
  ? `<p class="muted small">Rumor investigation unlocks at Age 14. Watch for strange signs as you grow up!</p>`
  : `<div class="grid-2" style="margin-top:8px;">
- ${ARCANE_PATHS.map(p => `<button type="button" class="btn btn-sm" ${state.ap < 1 || state.yearCaps.arcaneRitual ? 'disabled' : ''} onclick="doArcaneSeek('${p.id}')">${p.icon} Seek ${p.name} (1 AP)</button>`).join('')}
+ ${ARCANE_PATHS.map(p => {
+ const scP = getArcaneAffinityScore(p.id, state);
+ const bP = getAttrBand(scP);
+ return `<button type="button" class="btn btn-sm" ${state.ap < 1 || state.yearCaps.arcaneRitual ? 'disabled' : ''} onclick="doArcaneSeek('${p.id}')">${p.icon} Seek ${p.name} (${bP.dot} ${scP})</button>`;
+ }).join('')}
  </div>
  <p class="muted small" style="margin-top:6px;">${state.yearCaps.arcaneRitual ? '✅ Already investigated rumors this year (resets on Age Up).' : 'Pick a supernatural lead to investigate (1 AP • 1/yr cap), or wait for a random Awakening encounter!'}</p>`;
  return `
@@ -36595,7 +36681,11 @@ function renderRacetrackSub() {
  <h3>${def.icon} ${def.name} Sanctum</h3>
  <button type="button" class="btn btn-sm" onclick="toggleArcaneDisguise()">${arc.disguiseActive ? '🎭 Disguised' : '✨ True Form'}</button>
  </div>
- <div class="muted small" style="margin-bottom:10px;"><strong>${escapeHtml(facName)}</strong> • ${def.title}</div>
+ <div class="muted small" style="margin-bottom:6px;"><strong>${escapeHtml(facName)}</strong> • ${def.title}</div>
+ <div class="row-wrap" style="margin-bottom:9px;">
+ ${getAttrEdgeBadge(getArcaneAffinityScore(def.id, state), `${ARCANE_ATTR_MAP[def.id] ? ARCANE_ATTR_MAP[def.id].label : 'Affinity'}`)}
+ <span class="muted" style="font-size:0.71rem;">${ARCANE_ATTR_MAP[def.id] ? ARCANE_ATTR_MAP[def.id].summary : ''}</span>
+ </div>
  <div class="grid-2" style="margin-bottom:10px;">
  <div>
  <div class="row small"><span>${def.primaryStat.label}</span><strong>${pVal}/100</strong></div>
@@ -46888,7 +46978,19 @@ function renderUnderworldSub() {
  <p class="small" style="margin:0 0 8px;">${def.desc}</p>
  <div class="card-sub small">
  <strong>Color Tiers:</strong> <span style="color:var(--good);font-weight:700;">65–100 Good</span> (85+ ★ Gifted) • <span style="color:var(--warn);font-weight:700;">40–64 Average</span> • <span style="color:var(--bad);font-weight:700;">0–39 Weak</span><br>
- <strong>Genetic Trainable Cap:</strong> ${ceil}/100 (training via work, school, hobbies, fitness &amp; martial arts improves stats up to your cap).
+ <strong>Genetic Trainable Cap:</strong> ${ceil}/100 (training via work, school, hobbies, fitness, martial arts${isArcaneEnabled(state) ? ' &amp; Arcane sanctum rituals' : ''} improves stats up to your cap).
+ ${isArcaneEnabled(state) ? (() => {
+ const arcMap = {
+ str: '🧛 Vampire Midnight Hunts, 🐺 Werewolf Hunts/Alpha Bouts &amp; 🏹 Hunter Bounties.',
+ dex: '🏹 Occult Hunter Bounties &amp; 🧛 Vampire stealth Veil control.',
+ con: '🐺 Werewolf Fury control, 🏹 Hunter wound resistance &amp; 🧚 Fae Backlash survival.',
+ int: '🧙 Wizard Mastery/Mana/Transmutation, 👁️ Seer Insight/Void Bargains, 🕵️ X-Files Clues (65+) &amp; 🕯️ Ritual Seals (75+).',
+ wis: '👁️ Seer Sanity/Elder Signs, 🧙 Wizard Veil Cloak, 🐺 Full Moon control, 🧚 Fae Oath Debt, 👻 Haunting Communion &amp; 🕯️ Ritual Seals (72+).',
+ cha: '🧛 Vampire Mesmerize/Syndicate, 🧚 Fae Glamour/Bargains &amp; 🔮 Partner Confiding.',
+ app: '🧛 Vampire Mesmerize (frozen forever by Immortality) &amp; 🧚 Fae Glamour/Bargains.'
+ };
+ return `<br><strong>🔮 Arcane Resonance:</strong> ${arcMap[def.key] || ''}`;
+ })() : ''}
  </div>`;
  } else if (kind === 'trait') {
  const tObj = TRAITS.find(t => t.name === key) || { name: key, cat: 'trait', desc: '' };
@@ -48847,7 +48949,7 @@ function renderUnderworldSub() {
  riteCost,
  targetMeta,
  theme: getRitualSealTheme(state),
- simplifiedBy: isSup ? getArcanePath(state).name : (wPet ? wPet.name : null),
+ simplifiedBy: isSup ? getArcanePath(state).name : (wPet ? wPet.name : (getAttr(state, 'wis') >= 72 ? `High WIS (${getAttr(state, 'wis')})` : (getAttr(state, 'int') >= 75 ? `High INT (${getAttr(state, 'int')})` : null))),
  pattern,
  input: [],
  mistakes: 0,
@@ -50574,6 +50676,84 @@ function renderUnderworldSub() {
  const st = s || state;
  return Math.round(getAttr(st, 'cha') * 0.55 + getAttr(st, 'wis') * 0.25 + getAttr(st, 'app') * 0.20);
  }
+ const ARCANE_ATTR_MAP = {
+ wizard:   {
+ label: 'INT + WIS',
+ weights: { int: 0.65, wis: 0.35 },
+ awakenBoost: { int: [3, 8], wis: [2, 5] },
+ summary: 'INT boosts Mastery gains, Mana regen & Transmutation yields; WIS cuts spell backlash & strengthens Veil Cloaking.'
+ },
+ vampire:  {
+ label: 'CHA + APP + STR',
+ weights: { cha: 0.45, app: 0.30, str: 0.25 },
+ awakenBoost: { str: [6, 8], app: [4, 6], cha: [3, 5] },
+ summary: 'CHA & APP drive Mesmerize, Night Syndicate income & discreet feeding; STR powers Midnight Hunts; Immortality freezes STR/DEX/APP aging.'
+ },
+ werewolf: {
+ label: 'STR + CON + WIS',
+ weights: { str: 0.45, con: 0.35, wis: 0.20 },
+ awakenBoost: { str: [8, 10], con: [6, 8] },
+ summary: 'STR powers Wild Hunts & Alpha Challenges; CON slows annual Fury buildup; WIS lowers Wild Full Moon shift risk & improves Containment.'
+ },
+ hunter:   {
+ label: 'DEX + STR + WIS',
+ weights: { dex: 0.40, str: 0.35, wis: 0.25 },
+ awakenBoost: { dex: [4, 8], con: [4, 8], wis: [3, 5] },
+ summary: 'DEX & STR drive Rogue Bounty win odds; CON cushions combat wounds; WIS boosts Veil Patching & annual Resolve recovery.'
+ },
+ seer:     {
+ label: 'WIS + INT',
+ weights: { wis: 0.55, int: 0.45 },
+ awakenBoost: { wis: [4, 8], int: [4, 8] },
+ summary: 'WIS shields Sanity during Communions & Void Bargains and boosts Elder Sign recovery; INT accelerates Cosmic Insight & Void payouts.'
+ },
+ fae:      {
+ label: 'CHA + APP + WIS',
+ weights: { cha: 0.45, app: 0.35, wis: 0.20 },
+ awakenBoost: { cha: [6, 8], app: [6, 8] },
+ summary: 'CHA & APP amplify Glamour weaving & Binding Bargain payouts; WIS slows Oath Debt growth, boosts Oath Honoring & softens Backlash.'
+ }
+ };
+
+ function getArcaneAffinityScore(pathId, s) {
+ const st = s || state;
+ const cfg = ARCANE_ATTR_MAP[pathId];
+ if (!st || !cfg) return 50;
+ let tot = 0;
+ Object.keys(cfg.weights).forEach(k => {
+ tot += getAttr(st, k) * cfg.weights[k];
+ });
+ return Math.max(5, Math.min(100, Math.round(tot)));
+ }
+
+ function applyArcaneAwakeningAttrBoost(pathId, s, silent) {
+ const st = s || state;
+ if (!st || !st.arcane || !ARCANE_ATTR_MAP[pathId]) return [];
+ if (st.arcane.attrBoostApplied) return [];
+ if (!st.attrs || !st.attrs.vals) st.attrs = normalizeAttrs(st.attrs, st.name || 'wb');
+ const cfg = ARCANE_ATTR_MAP[pathId];
+ const notes = [];
+ Object.keys(cfg.awakenBoost).forEach(k => {
+ const [valAdd, capAdd] = cfg.awakenBoost[k];
+ const oldC = safeNum(st.attrs.ceils[k], 75);
+ const newC = Math.min(100, oldC + capAdd);
+ st.attrs.ceils[k] = newC;
+ const oldV = safeNum(st.attrs.vals[k], 50);
+ const newV = Math.min(newC, oldV + valAdd);
+ st.attrs.vals[k] = newV;
+ if (newV > oldV || newC > oldC) {
+ const shortLbl = ATTR_MAP[k] ? ATTR_MAP[k].short : k.toUpperCase();
+ notes.push(`+${newV - oldV} ${shortLbl}${newC > oldC ? ` (Cap +${newC - oldC})` : ''}`);
+ }
+ });
+ st.arcane.attrBoostApplied = true;
+ if (!silent && notes.length) {
+ const pDef = ARCANE_PATH_MAP[pathId];
+ addJournal(`✨ ${pDef ? pDef.name : 'Arcane'} Awakening reshaped your body & mind: ${notes.join(', ')}!`);
+ }
+ return notes;
+ }
+
 
  function getDatingWealthPull(s) {
  const st = s || state;
