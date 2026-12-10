@@ -51623,8 +51623,8 @@ function renderUnderworldSub() {
 
  function getDungeonAffixFloorMult(floor) {
  const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
- // Scales secondary magic stats (Crit/Dodge/Leech/Thorns/Skill/MF) from 0.65x (F1) -> 1.00x (F40) -> 2.00x (F150)
- return 0.65 + ((f - 1) / 149) * 1.35;
+ // Scales secondary magic stats (Crit/Dodge/Leech/Thorns/Skill/MF) smoothly from 0.55x (F1) -> 1.18x (F150)
+ return 0.55 + ((f - 1) / 149) * 0.63;
  }
 
  function pickDungeonBaseForFloor(slot, floor, isMagic) {
@@ -52286,23 +52286,23 @@ function renderUnderworldSub() {
  ]
  };
 
- // 36 Diablo-style Prefixes & 36 Suffixes (+50% expanded pool)!
+ // 36 Diablo-style Prefixes & 36 Suffixes (Balanced roll spreads across all 9 stats)!
  const DNG_PREFIXES = [
  { name:'King’s',        stat:'atk',    scale:0.24 }, { name:'Cruel',         stat:'atk',    scale:0.32 },
- { name:'Savage',        stat:'atk',    scale:0.20 }, { name:'Vicious',       stat:'atk',    scale:0.17 },
- { name:'Executioner’s', stat:'crit',   flat:7     }, { name:'Deadly',        stat:'crit',   flat:5     },
+ { name:'Savage',        stat:'atk',    scale:0.22 }, { name:'Vicious',       stat:'atk',    scale:0.21 },
+ { name:'Executioner’s', stat:'crit',   flat:7     }, { name:'Deadly',        stat:'crit',   flat:6     },
  { name:'Vampiric',      stat:'leech',  flat:6     }, { name:'Stalwart',      stat:'def',    scale:0.24 },
  { name:'Titanic',       stat:'hp',     scale:0.30 }, { name:'Warden’s',      stat:'def',    scale:0.30 },
  { name:'Swift',         stat:'dodge',  flat:5     }, { name:'Shadow',        stat:'dodge',  flat:7     },
- { name:'Gilded',        stat:'mf',     flat:12    }, { name:'Lucky',         stat:'mf',     flat:16    },
- { name:'Arcane',        stat:'skill',  flat:16    }, { name:'Runed',         stat:'skill',  flat:22    },
- { name:'Blazing',       stat:'atk',    scale:0.26 }, { name:'Frost',         stat:'def',    scale:0.22 },
- { name:'Storm',         stat:'crit',   flat:6     }, { name:'Blessed',       stat:'hp',     scale:0.24 },
+ { name:'Gilded',        stat:'mf',     flat:14    }, { name:'Lucky',         stat:'mf',     flat:17    },
+ { name:'Arcane',        stat:'skill',  flat:18    }, { name:'Runed',         stat:'skill',  flat:22    },
+ { name:'Blazing',       stat:'atk',    scale:0.26 }, { name:'Frost',         stat:'def',    scale:0.23 },
+ { name:'Storm',         stat:'crit',   flat:6     }, { name:'Blessed',       stat:'hp',     scale:0.25 },
  { name:'Ancient',       stat:'hp',     scale:0.34 }, { name:'Dragon’s',      stat:'atk',    scale:0.36 },
  { name:'Abyssal',       stat:'crit',   flat:9     }, { name:'Eternal',       stat:'def',    scale:0.36 },
  // +12 New Prefixes (36 Total)
  { name:'Berserker’s',   stat:'atk',    scale:0.34 }, { name:'Merciless',     stat:'atk',    scale:0.29 },
- { name:'Sanguine',      stat:'leech',  flat:8     }, { name:'Bloodthirsty',  stat:'leech',  flat:10    },
+ { name:'Sanguine',      stat:'leech',  flat:8     }, { name:'Bloodthirsty',  stat:'leech',  flat:9     },
  { name:'Barbed',        stat:'thorns', flat:14    }, { name:'Spiked',        stat:'thorns', flat:18    },
  { name:'Fortified',     stat:'def',    scale:0.28 }, { name:'Bastion',       stat:'hp',     scale:0.38 },
  { name:'Phantom',       stat:'dodge',  flat:8     }, { name:'Cunning',       stat:'crit',   flat:8     },
@@ -52312,12 +52312,12 @@ function renderUnderworldSub() {
  { name:'of Haste',        stat:'dodge',  flat:5     }, { name:'of Slaughter',    stat:'atk',    scale:0.28 },
  { name:'of the Bear',     stat:'hp',     scale:0.26 }, { name:'of the Whale',    stat:'hp',     scale:0.36 },
  { name:'of Precision',    stat:'crit',   flat:6     }, { name:'of the Leech',    stat:'leech',  flat:7     },
- { name:'of Fortune',      stat:'mf',     flat:14    }, { name:'of Greed',        stat:'mf',     flat:20    },
- { name:'of the Titan',    stat:'atk',    scale:0.32 }, { name:'of Thorns',       stat:'thorns', flat:12    },
+ { name:'of Fortune',      stat:'mf',     flat:15    }, { name:'of Greed',        stat:'mf',     flat:20    },
+ { name:'of the Titan',    stat:'atk',    scale:0.32 }, { name:'of Thorns',       stat:'thorns', flat:14    },
  { name:'of Warding',      stat:'def',    scale:0.28 }, { name:'of the Colossus', stat:'def',    scale:0.34 },
- { name:'of Shadows',      stat:'dodge',  flat:7     }, { name:'of the Fox',      stat:'dodge',  flat:4     },
- { name:'of Vitality',     stat:'hp',     scale:0.22 }, { name:'of the Archmage', stat:'skill',  flat:24    },
- { name:'of Alacrity',     stat:'crit',   flat:5     }, { name:'of Fury',         stat:'atk',    scale:0.24 },
+ { name:'of Shadows',      stat:'dodge',  flat:7     }, { name:'of the Fox',      stat:'dodge',  flat:5     },
+ { name:'of Vitality',     stat:'hp',     scale:0.24 }, { name:'of the Archmage', stat:'skill',  flat:24    },
+ { name:'of Alacrity',     stat:'crit',   flat:6     }, { name:'of Fury',         stat:'atk',    scale:0.24 },
  { name:'of Defiance',     stat:'def',    scale:0.24 }, { name:'of the Viper',    stat:'crit',   flat:8     },
  { name:'of Ruin',         stat:'skill',  flat:20    }, { name:'of the Phoenix',  stat:'hp',     scale:0.32 },
  { name:'of Eternity',     stat:'leech',  flat:9     }, { name:'of the Eclipse',  stat:'mf',     flat:18    },
@@ -52548,45 +52548,45 @@ function renderUnderworldSub() {
  const DNG_ARCANE_KITS = {
  wizard: {
  id: 'wizard', icon: '🧙', name: 'Wizard',
- skillIcon: '⚡', skillName: 'Arcane Nova', skillCd: 1,
- passive: 'Arcane Reservoir: +32% Skill Power & 1-turn Skill Cooldown.',
- activeDesc: '⚡ Arcane Nova blasts through 75% of enemy DEF.',
- drawback: 'Glass Cannon: -10% Max HP & -10% DEF.'
+ skillIcon: '⚡', skillName: 'Arcane Nova', skillCd: 2,
+ passive: 'Arcane Reservoir: +34% Skill Power & high-impact Nova.',
+ activeDesc: '⚡ Arcane Nova blasts through 55% of enemy DEF.',
+ drawback: 'Glass Cannon: -8% Max HP & -8% DEF.'
  },
  vampire: {
  id: 'vampire', icon: '🧛', name: 'Vampire',
  skillIcon: '🩸', skillName: 'Sanguine Drain', skillCd: 2,
- passive: 'Crimson Thirst: +14% innate Lifesteal & +5% Max HP.',
- activeDesc: '🩸 Sanguine Drain heals 45% of damage dealt (overheal becomes Temp Shield).',
- drawback: 'Cursed Metabolism: -5% DEF; Potions & Healing Shrines restore 50% less HP.'
+ passive: 'Crimson Thirst: +13% innate Lifesteal & +6% Max HP.',
+ activeDesc: '🩸 Sanguine Drain heals 42% of damage dealt (overheal becomes Temp Shield).',
+ drawback: 'Cursed Metabolism: -4% DEF; Potions & Healing Shrines restore 35% less HP.'
  },
  werewolf: {
  id: 'werewolf', icon: '🐺', name: 'Werewolf',
  skillIcon: '🐾', skillName: 'Savage Rend', skillCd: 2,
- passive: 'Lunar Ferocity: +6% ATK & Blood Rage (up to +20% dmg as HP falls).',
+ passive: 'Lunar Ferocity: +8% ATK & Blood Rage (up to +24% dmg as HP falls).',
  activeDesc: '🐾 Savage Rend unleashes 2 ferocious hits with +12% bonus Crit.',
- drawback: 'Feral Recklessness: -16% DEF, +10% dmg taken & weakened Guard (no heal).'
+ drawback: 'Feral Recklessness: -10% DEF, +6% dmg taken & weakened Guard (no heal).'
  },
  hunter: {
  id: 'hunter', icon: '🏹', name: 'Occult Hunter',
- skillIcon: '🎯', skillName: 'Silver Ward Shot', skillCd: 3,
- passive: 'Silver-Tipped Slayer: +10% dmg vs Elites/Bosses & disarms Chest traps.',
- activeDesc: '🎯 Silver Ward Shot (3t CD) stuns the enemy, skipping their counterattack.',
- drawback: 'Specialized Kit: -8% Max HP, -12% dmg vs regular mobs & max 2 Potions/delve.'
+ skillIcon: '🎯', skillName: 'Silver Ward Shot', skillCd: 2,
+ passive: 'Silver-Tipped Slayer: +12% dmg vs Elites/Bosses & disarms Chest traps.',
+ activeDesc: '🎯 Silver Ward Shot (2t CD) stuns the enemy, skipping their counterattack.',
+ drawback: 'Specialized Kit: -6% Max HP & max 2 Potions/delve.'
  },
  seer: {
  id: 'seer', icon: '👁️', name: 'Eldritch Seer',
  skillIcon: '🌀', skillName: 'Eldritch Gaze', skillCd: 2,
  passive: 'Cosmic Foresight: +7% Crit, +7% Dodge & foresees/avoids Chest traps.',
  activeDesc: '🌀 Eldritch Gaze weakens enemy ATK by -25% for 2 turns.',
- drawback: 'Abyssal Recoil: -14% Max HP & Eldritch Gaze deals 10% Max HP self-recoil.'
+ drawback: 'Abyssal Recoil: -7% Max HP & Eldritch Gaze deals 3% Max HP self-recoil.'
  },
  fae: {
  id: 'fae', icon: '🧚', name: 'Fae',
- skillIcon: '✨', skillName: 'Fae Mirage', skillCd: 2,
- passive: 'Glamour & Fortune: +20% Magic Find, +12% Dodge & +25% stronger Shrines.',
- activeDesc: '✨ Fae Mirage strikes swiftly & grants 100% Dodge on the next enemy attack.',
- drawback: 'Cold Iron Vulnerability: -12% Max HP & landed enemy hits deal +18% dmg.'
+ skillIcon: '✨', skillName: 'Fae Mirage', skillCd: 3,
+ passive: 'Glamour & Fortune: +20% Magic Find, +10% Dodge & +25% stronger Shrines.',
+ activeDesc: '✨ Fae Mirage (3t CD) strikes swiftly & grants 100% Dodge on the next attack.',
+ drawback: 'Cold Iron Vulnerability: -5% Max HP & landed enemy hits deal +12% dmg.'
  }
  };
 
@@ -52686,34 +52686,37 @@ function renderUnderworldSub() {
  else if (dg.activeFeast === 'sovereign') { mf += 35; }
  else if (dg.activeFeast === 'phoenix') { powers.add('cheatdeath'); }
 
- // Apply Awakened Arcane Class Passive & Drawback (Balanced vs Mortals!)
+ // Apply Mortal Iron Grit or Awakened Arcane Class Passive & Drawback (Tightly Balanced!)
  let maxPotions = 3;
  let skillCdBase = 2;
  if (arcKit) {
  skillCdBase = arcKit.skillCd;
  if (arcKit.id === 'wizard') {
- skill += 32;
- hp = Math.round(hp * 0.90);
- def = Math.round(def * 0.90);
- } else if (arcKit.id === 'vampire') {
- leech += 14;
- hp = Math.round(hp * 1.05);
- def = Math.round(def * 0.95);
- } else if (arcKit.id === 'werewolf') {
- atk = Math.round(atk * 1.06);
- def = Math.round(def * 0.84);
- } else if (arcKit.id === 'hunter') {
+ skill += 34;
  hp = Math.round(hp * 0.92);
+ def = Math.round(def * 0.92);
+ } else if (arcKit.id === 'vampire') {
+ leech += 13;
+ hp = Math.round(hp * 1.06);
+ def = Math.round(def * 0.96);
+ } else if (arcKit.id === 'werewolf') {
+ atk = Math.round(atk * 1.08);
+ def = Math.round(def * 0.90);
+ } else if (arcKit.id === 'hunter') {
+ hp = Math.round(hp * 0.94);
  maxPotions = 2;
  } else if (arcKit.id === 'seer') {
  crit += 7;
  dodge += 7;
- hp = Math.round(hp * 0.86);
+ hp = Math.round(hp * 0.93);
  } else if (arcKit.id === 'fae') {
  mf += 20;
- dodge += 12;
- hp = Math.round(hp * 0.88);
+ dodge += 10;
+ hp = Math.round(hp * 0.95);
  }
+ } else {
+ // Mortal Iron Grit: resilient baseline (+6% Max HP & stronger 8% Guard recovery)
+ hp = Math.round(hp * 1.06);
  }
 
  // Apply Socket % Multipliers & Cooldown Reduction
@@ -52726,9 +52729,9 @@ function renderUnderworldSub() {
  hp: Math.max(50, hp),
  atk: Math.max(8, atk),
  def: Math.max(2, def),
- crit: Math.min(88, crit),
- dodge: Math.min(68, dodge),
- leech: Math.min(72, leech),
+ crit: Math.min(85, crit),
+ dodge: Math.min(60, dodge),
+ leech: Math.min(48, leech),
  thorns: Math.min(150, thorns),
  skill,
  mf: Math.min(300, mf),
@@ -53074,19 +53077,28 @@ function renderUnderworldSub() {
  renderDungeonModal();
  }
 
+ function getDungeonEnemyMult(floor) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ if (f <= 20) return 1.28 + 2.12 * Math.pow((f - 1) / 19, 0.52);
+ return 3.40 + 29.10 * Math.pow((f - 20) / 130, 1.22);
+ }
+
  function spawnDungeonEnemy(floor, kind) {
- const bm = getDungeonBiome(floor);
- const scale = 1 + (floor - 1) * 0.24 + Math.pow(floor, 1.32) * 0.045;
- const isMilestone = kind === 'boss' && (floor % 10 === 0);
- const multHp = kind === 'boss' ? (isMilestone ? 2.45 : 1.95) : (kind === 'elite' ? 1.40 : 1.0);
- const multAtk = kind === 'boss' ? (isMilestone ? 1.48 : 1.30) : (kind === 'elite' ? 1.18 : 1.0);
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const bm = getDungeonBiome(f);
+ const fs = getDungeonFloorScale(f);
+ const mult = getDungeonEnemyMult(f);
+ const isMilestone = kind === 'boss' && (f % 10 === 0);
+ const multHp = kind === 'boss' ? (isMilestone ? 2.25 : 1.85) : (kind === 'elite' ? 1.35 : 1.0);
+ const multAtk = kind === 'boss' ? (isMilestone ? 1.32 : 1.18) : (kind === 'elite' ? 1.12 : 1.0);
  const name = kind === 'boss'
  ? (isMilestone ? bm.boss : `${pick(['Dread','Risen','Iron','Cursed','Shadow'])} ${pick(bm.mobs)} Overlord`)
  : (kind === 'elite' ? `Elite ${pick(bm.mobs)}` : pick(bm.mobs));
- const maxHp = Math.max(38, Math.round(52 * scale * multHp));
- const atk = Math.max(7, Math.round(11 * scale * multAtk));
- const def = Math.max(2, Math.round(3.2 * scale * (kind === 'boss' ? 1.25 : 1.0)));
- return { name, kind, isMilestone, hp: maxHp, maxHp, atk, def, enraged: false };
+ const maxHp = Math.max(55, Math.round(fs * 9.0 * mult * multHp));
+ const atk = Math.max(14, Math.round(fs * 2.85 * mult * multAtk));
+ const def = Math.max(4, Math.round(fs * 1.45 * mult * (kind === 'boss' ? 1.25 : 1.0)));
+ const kEn = Math.max(30, fs * 3.4 * mult);
+ return { name, kind, isMilestone, hp: maxHp, maxHp, atk, def, kEn, enraged: false };
  }
 
  function pickDungeonDoor(doorIdx) {
@@ -53139,7 +53151,7 @@ function renderUnderworldSub() {
  if (!dngSession || dngSession.phase !== 'shrine') return;
  const ak = dngSession.hero.arcKit;
  if (choice === 'heal') {
- const pct = (ak && ak.id === 'vampire') ? 0.23 : ((ak && ak.id === 'fae') ? 0.56 : 0.45);
+ const pct = (ak && ak.id === 'vampire') ? 0.29 : ((ak && ak.id === 'fae') ? 0.56 : 0.45);
  const heal = Math.round(dngSession.maxHp * pct);
  dngSession.hp = Math.min(dngSession.maxHp, dngSession.hp + heal);
  if (ak && ak.id === 'vampire') dngSession.log.unshift(`🩸 Cursed Metabolism muted the sanctuary waters (+${heal} HP).`);
@@ -53214,7 +53226,7 @@ function renderUnderworldSub() {
  else if (dg.potions.hearth > 0) { dg.potions.hearth -= 1; used = '🧪 Hearth Potion'; healPct = 0.40; }
  else { toast('No potions left!', 'warn'); return; }
  if (safeNum(h.potBoost, 0) > 0) healPct *= (1 + h.potBoost / 100);
- if (ak && ak.id === 'vampire') healPct *= 0.50;
+ if (ak && ak.id === 'vampire') healPct *= 0.65;
  s.potionsUsed += 1;
  const heal = Math.round(s.maxHp * healPct);
  s.hp = Math.min(s.maxHp, s.hp + heal);
@@ -53224,14 +53236,15 @@ function renderUnderworldSub() {
  s.shield += pSh;
  shTxt = ` +${pSh} 🛡️`;
  }
- s.log.unshift(`${used} restored +${heal} HP${shTxt}${ak && ak.id === 'vampire' ? ' (🩸 -50%)' : ''} (${maxP - s.potionsUsed} left).`);
+ s.log.unshift(`${used} restored +${heal} HP${shTxt}${ak && ak.id === 'vampire' ? ' (🩸 -35%)' : ''} (${maxP - s.potionsUsed} left).`);
  } else if (act === 'guard') {
  guarded = true;
  s.guardCharge = true;
  if (ak && ak.id === 'werewolf') {
  s.log.unshift('🐺 Feral Recklessness: Guard weakened (-25% dmg taken, no heal), next Strike +35% dmg!');
  } else {
- const gHeal = Math.round(s.maxHp * ((h.powers.has('crimson3') ? 0.14 : 0.06) + safeNum(h.guardHeal, 0) / 100));
+ const baseGuardPct = h.powers.has('crimson3') ? 0.14 : (!ak ? 0.08 : 0.06);
+ const gHeal = Math.round(s.maxHp * (baseGuardPct + safeNum(h.guardHeal, 0) / 100));
  s.hp = Math.min(s.maxHp, s.hp + gHeal);
  s.log.unshift(`🛡️ Raised guard (+${gHeal} HP, next Strike +35% dmg, incoming dmg halved)!`);
  }
@@ -53248,18 +53261,18 @@ function renderUnderworldSub() {
  let raw = h.atk * s.atkBuff * (0.90 + Math.random() * 0.22);
  if (ak && ak.id === 'werewolf') {
  const missPct = Math.max(0, 1 - s.hp / Math.max(1, s.maxHp));
- raw *= (1 + missPct * 0.20); // Blood Rage passive
+ raw *= (1 + missPct * 0.24); // Blood Rage passive
  }
- if (ak && ak.id === 'hunter') {
- raw *= (en.kind === 'elite' || en.kind === 'boss') ? 1.10 : 0.88;
+ if (ak && ak.id === 'hunter' && (en.kind === 'elite' || en.kind === 'boss')) {
+ raw *= 1.12;
  }
  if (isSkill) {
- if (isWolfRend) raw *= (0.94 + h.skill / 290);
- else if (ak && ak.id === 'wizard') raw *= (1.85 + h.skill / 150);
- else if (ak && ak.id === 'vampire') raw *= (1.62 + h.skill / 170);
- else if (ak && ak.id === 'fae') raw *= (1.32 + h.skill / 195);
- else if (ak && ak.id === 'hunter') raw *= (1.18 + h.skill / 220);
- else if (ak && ak.id === 'seer') raw *= (1.45 + h.skill / 185);
+ if (isWolfRend) raw *= (0.90 + h.skill / 290);
+ else if (ak && ak.id === 'wizard') raw *= (1.92 + h.skill / 150);
+ else if (ak && ak.id === 'vampire') raw *= (1.70 + h.skill / 165);
+ else if (ak && ak.id === 'fae') raw *= (1.62 + h.skill / 165);
+ else if (ak && ak.id === 'hunter') raw *= (1.40 + h.skill / 200);
+ else if (ak && ak.id === 'seer') raw *= (1.56 + h.skill / 175);
  else raw *= (1.72 + h.skill / 160);
  }
  if (s.guardCharge) { raw *= 1.35; s.guardCharge = false; }
@@ -53270,13 +53283,14 @@ function renderUnderworldSub() {
  const effCrit = h.crit + (isWolfRend ? 12 : 0);
  const isCrit = (s.turn === 1 && h.powers.has('shadow3')) || (Math.random() * 100 < effCrit);
  if (isCrit) raw *= ((h.powers.has('fury') ? 2.10 : 1.75) + safeNum(h.critDmg, 0) / 100);
- let defMit = (isSkill && ak && ak.id === 'wizard') ? en.def * 0.42 * 0.25 : en.def * 0.42;
- if (safeNum(h.armorPen, 0) > 0) defMit *= Math.max(0.15, 1 - h.armorPen / 100);
- const dmg = Math.max(3, Math.round(raw - defMit));
+ let eDefEff = (isSkill && ak && ak.id === 'wizard') ? en.def * 0.45 : en.def;
+ if (safeNum(h.armorPen, 0) > 0) eDefEff *= Math.max(0.15, 1 - h.armorPen / 100);
+ const kEn = Math.max(30, safeNum(en.kEn, en.def * 2.4));
+ const dmg = Math.max(3, Math.round(raw * (kEn / (kEn + eDefEff))));
  totDmg += dmg;
  en.hp = Math.max(0, en.hp - dmg);
  if (isSkill && ak && ak.id === 'vampire') {
- const drain = Math.max(3, Math.round(dmg * 0.45));
+ const drain = Math.max(3, Math.round(dmg * 0.42));
  const over = Math.max(0, (s.hp + drain) - s.maxHp);
  s.hp = Math.min(s.maxHp, s.hp + drain);
  if (over > 0) s.shield += over;
@@ -53300,7 +53314,7 @@ function renderUnderworldSub() {
  s.enemyWeakTurns = 2;
  s.log.unshift(`🌀 Eldritch Gaze shattered ${en.name}’s ATK by -25% for 2 turns!`);
  }
- const rec = Math.max(3, Math.round(s.maxHp * 0.10));
+ const rec = Math.max(2, Math.round(s.maxHp * 0.03));
  s.hp = Math.max(1, s.hp - rec);
  s.log.unshift(`🧠 Abyssal Recoil cost you -${rec} HP!`);
  } else if (ak.id === 'fae' && en.hp > 0) {
@@ -53401,10 +53415,12 @@ function renderUnderworldSub() {
  eAtk *= 0.75;
  s.enemyWeakTurns -= 1;
  }
- let eDmg = eAtk * (0.88 + Math.random() * 0.24) - h.def * s.defBuff * 0.48;
+ const kHero = Math.max(28, en.atk * 0.95);
+ const heroDefEff = h.def * s.defBuff;
+ let eDmg = eAtk * (0.88 + Math.random() * 0.24) * (kHero / (kHero + heroDefEff));
  if (guarded) eDmg *= (ak && ak.id === 'werewolf') ? 0.75 : 0.48;
- if (ak && ak.id === 'fae') eDmg *= 1.18; // Cold Iron Vulnerability
- if (ak && ak.id === 'werewolf') eDmg *= 1.10; // Feral Recklessness
+ if (ak && ak.id === 'fae') eDmg *= 1.12; // Cold Iron Vulnerability
+ if (ak && ak.id === 'werewolf') eDmg *= 1.06; // Feral Recklessness
  if (en.kind === 'boss' && safeNum(h.bossDR, 0) > 0) eDmg *= Math.max(0.65, 1 - h.bossDR / 100);
  const dmgIn = Math.max(2, Math.round(eDmg));
  let rem = dmgIn;
@@ -53413,7 +53429,7 @@ function renderUnderworldSub() {
  s.shield -= abs; rem -= abs;
  }
  s.hp = Math.max(0, s.hp - rem);
- s.log.unshift(`💢 ${en.name} hit you for ${dmgIn} dmg${guarded ? ' (Guarded)' : ''}${ak && ak.id === 'fae' ? ' (Cold Iron +18%)' : ''}!`);
+ s.log.unshift(`💢 ${en.name} hit you for ${dmgIn} dmg${guarded ? ' (Guarded)' : ''}${ak && ak.id === 'fae' ? ' (Cold Iron +12%)' : ''}!`);
  if (h.thorns > 0 && s.hp > 0) {
  const thD = Math.max(2, Math.round(dmgIn * (h.thorns / 100)));
  en.hp = Math.max(0, en.hp - thD);
@@ -53755,7 +53771,11 @@ function renderUnderworldSub() {
  <div style="font-size:0.71rem;color:#a7f3d0;margin-bottom:2px;">✨ ${hero.arcKit.passive}</div>
  <div style="font-size:0.71rem;color:#fde68a;margin-bottom:2px;">⚔️ ${hero.arcKit.activeDesc}</div>
  <div style="font-size:0.71rem;color:#fca5a5;">⚠️ Drawback: ${hero.arcKit.drawback}</div>
- </div>` : ''}
+ </div>` : `
+ <div class="card-sub" style="border-color:rgba(56,189,248,0.45);margin-bottom:8px;padding:7px 9px;">
+ <div class="row" style="margin-bottom:3px;"><strong class="small" style="color:#bae6fd;">🛡️ Mortal Iron Grit Kit</strong><span class="badge">💥 Power Skill (${hero.skillCdBase}t CD)</span></div>
+ <div style="font-size:0.71rem;color:#a7f3d0;">✨ +6% Max HP, 3 Potions/delve &amp; reinforced Guard (+8% HP heal &amp; +35% counter Strike) — zero arcane drawbacks!</div>
+ </div>`}
  ${dg.activeFeast && DNG_FEAST_MAP[dg.activeFeast] ? `<div class="card-sub small" style="border-color:var(--gold);color:#fde68a;margin-bottom:8px;">${DNG_FEAST_MAP[dg.activeFeast].icon} <strong>Active Battle Feast: ${DNG_FEAST_MAP[dg.activeFeast].name}</strong> — ${DNG_FEAST_MAP[dg.activeFeast].desc}</div>` : ''}
  <div class="dng-floor-bar">
  <button type="button" class="btn btn-sm" ${dg.selectedFloor <= 1 ? 'disabled' : ''} onclick="adjustDungeonFloor(-10)">-10</button>
