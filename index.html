@@ -1712,6 +1712,15 @@
  }
  .dng-ing.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
  .dng-ing.miss { border-color: rgba(248, 113, 113, 0.52); color: #fca5a5; }
+ .dng-sock-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 5px; }
+ .dng-sock-pill {
+ display: inline-flex; align-items: center; gap: 3px;
+ padding: 2px 7px; border-radius: 999px; font-size: 0.69rem; font-weight: 700;
+ border: 1px dashed rgba(148, 163, 184, 0.55); background: rgba(7, 12, 24, 0.82); color: #cbd5e1;
+ }
+ .dng-sock-pill.filled-gem { border-style: solid; border-color: rgba(56, 189, 248, 0.65); background: rgba(56, 189, 248, 0.14); color: #bae6fd; }
+ .dng-sock-pill.filled-rune { border-style: solid; border-color: rgba(245, 158, 11, 0.72); background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+ .dng-sock-pill.filled-jewel { border-style: solid; border-color: rgba(192, 132, 252, 0.78); background: rgba(168, 85, 247, 0.18); color: #f3e8ff; }
 
 </style>
 </head>
@@ -3501,7 +3510,7 @@
  'Clear 4 branching chambers + a Floor Boss to unlock the next floor (1 → 150), with named Milestone Bosses every 10th floor culminating at Floor 150.',
  '8-Slot Paperdoll (Weapon, Head, Body, Legs, Boots, 2 Rings, Amulet) + 40-Slot Stash + 1-Tap Salvaging. Loot scales progressively across the 150 floors — White & Blue carry early floors, Yellows unlock widely at F4+, Orange Legendaries at F10+, and Green Uniques & 4 Multi-Piece Sets at F15+ (with peak odds on every 10th-floor Milestone Boss & diminishing-return Magic Find)!',
  'Combat scales with your Core Attributes (STR/DEX/CON/INT/WIS), Martial Arts, and equipped gear. Awakened Arcane classes unlock a signature Spire Kit (Passive + Unique Power Skill + Balanced Drawback — e.g. Wizard Glass Cannon, Vampire Cursed Metabolism, Werewolf Feral Recklessness, Hunter 2-Potion Limit, Seer Abyssal Recoil, Fae Cold Iron Vulnerability). Highest unlocked floor, gear, stash, materials, provisions, and Reliquary Tomes pass down to your heir!',
- '⚒️ 4 Outside-the-Dungeon Crafting Stations (Play → ⚔️ Spire → ⚒️ Craft & Cook, 0 AP): Every Blue+ magic drop scales its base tier, primary stats, and magic affixes (Crit/Dodge/Leech/Thorns/Skill/MF) to the floor you find it on, while Blacksmith-crafted & Floor-Infused gear always scales to your highest unlocked floor! Also brew 3 Potion tiers & 3 Battle Feasts, Temper (+1–+5), Mystic-Reforge, inscribe permanent Reliquary Tomes, and 5→1 Transmute materials.'
+ '⚒️ 5 Outside-the-Dungeon Crafting Stations (Play → ⚔️ Spire → ⚒️ Craft & Cook, 0 AP): Brew 3 Potion tiers & 3 Battle Feasts, Forge & Floor-Infuse gear scaled to your max unlocked floor, Temper (+1–+5), Mystic-Reforge, inscribe Reliquary Tomes, and use the 💎 Spire Jeweler! Yellow/Orange/Green items can roll Sockets (rare 2-Socket Orange/Green Weapons & Body at F50+); slot 5-tier Spire Gems (F20+, Chipped→Flawed→Regular→Flawless→Perfect, slot-aware, 3→1 fusion), Abyssal Runes (F40+), and 2-mod Prismatic Jewels (F65+), pry them out safely with Gold/Cash, or punch a Socket into unsocketed Yellow/Orange/Green gear at F35+!'
  ]
  },
  {
@@ -51081,6 +51090,389 @@ function renderUnderworldSub() {
 
  let dungeonCraftTab = 'kitchen';
  let dngForgeSlot = 'weapon';
+ let dngSocketTarget = null; // e.g. 'eq:weapon' or 'st:0'
+
+ // ==================== WAVE 40B v5: SOCKETED GEAR, GEMS (F20+), RUNES (F40+) & JEWELS (F65+) ====================
+ const DNG_GEM_GRADES = ['', 'Chipped', 'Flawed', 'Regular', 'Flawless', 'Perfect'];
+ const DNG_GEMS = [
+ {
+ id:'ruby', icon:'♦️', name:'Crimson Ruby',
+ weapon:  { k:'atkPct',    v:[6, 10, 15, 20, 26], lbl:(n)=>`+${n}% ATK` },
+ armor:   { k:'hpPct',     v:[8, 13, 19, 25, 32], lbl:(n)=>`+${n}% Max HP` },
+ jewelry: { k:'leech',     v:[4, 7, 11, 15, 20],  lbl:(n)=>`+${n}% Lifesteal` }
+ },
+ {
+ id:'sapphire', icon:'🔹', name:'Azure Sapphire',
+ weapon:  { k:'skill',     v:[10, 18, 28, 38, 50], lbl:(n)=>`+${n}% Skill Power` },
+ armor:   { k:'defPct',    v:[8, 13, 19, 25, 32],  lbl:(n)=>`+${n}% DEF` },
+ jewelry: { k:'shieldPct', v:[7, 12, 17, 23, 30],  lbl:(n)=>`+${n}% Fight Shield` }
+ },
+ {
+ id:'emerald', icon:'❇️', name:'Venom Emerald',
+ weapon:  { k:'crit',      v:[4, 7, 11, 15, 20],   lbl:(n)=>`+${n}% Crit` },
+ armor:   { k:'dodge',     v:[3, 6, 9, 13, 17],    lbl:(n)=>`+${n}% Dodge` },
+ jewelry: { k:'critDmg',   v:[10, 18, 26, 35, 45], lbl:(n)=>`+${n}% Crit Dmg` }
+ },
+ {
+ id:'topaz', icon:'🔶', name:'Solar Topaz',
+ weapon:  { k:'bossDmg',   v:[8, 14, 20, 27, 35],  lbl:(n)=>`+${n}% Boss/Elite Dmg` },
+ armor:   { k:'thorns',    v:[10, 18, 28, 38, 50], lbl:(n)=>`+${n}% Thorns` },
+ jewelry: { k:'mf',        v:[10, 17, 25, 34, 45], lbl:(n)=>`+${n}% Magic Find` }
+ },
+ {
+ id:'amethyst', icon:'🟣', name:'Void Amethyst',
+ weapon:  { k:'armorPen',  v:[10, 18, 26, 35, 45], lbl:(n)=>`Ignores ${n}% DEF` },
+ armor:   { k:'guardHeal', v:[3, 5, 7, 10, 13],    lbl:(n)=>`+${n}% Guard Heal` },
+ jewelry: { k:'matBonus',  v:[8, 14, 20, 27, 35],  lbl:(n)=>`+${n}% Mat Drops` }
+ }
+ ];
+ const DNG_GEM_MAP = Object.create(null);
+ DNG_GEMS.forEach(g => { DNG_GEM_MAP[g.id] = g; });
+
+ const DNG_RUNES = [
+ { id:'vex', icon:'🪨', name:'Vex Rune', title:'Alacrity', mods:[{ k:'cdRed', v:1 }], desc:'-1 turn Power Skill Cooldown (min 1t)' },
+ { id:'sol', icon:'🪨', name:'Sol Rune', title:'Vanguard', mods:[{ k:'firstStrike', v:35 }], desc:'+35% damage on Turn 1 strike' },
+ { id:'mal', icon:'🪨', name:'Mal Rune', title:'Venom',    mods:[{ k:'poisonPct', v:12 }], desc:'Inflicts Poison (12% ATK burn/turn)' },
+ { id:'ohm', icon:'🪨', name:'Ohm Rune', title:'Colossus', mods:[{ k:'hpPct', v:15 }, { k:'bossDR', v:10 }], desc:'+15% Max HP & -10% Boss dmg taken' },
+ { id:'ist', icon:'🪨', name:'Ist Rune', title:'Greed',    mods:[{ k:'mf', v:28 }, { k:'matBonus', v:15 }], desc:'+28% Magic Find & +15% Mat Drops' },
+ { id:'sur', icon:'🪨', name:'Sur Rune', title:'Siphon',   mods:[{ k:'killHeal', v:12 }], desc:'Slaying a foe restores +12% Max HP' },
+ { id:'jah', icon:'🪨', name:'Jah Rune', title:'Phantom',  mods:[{ k:'dodgeCounter', v:40 }], desc:'Dodging counters for 40% ATK' },
+ { id:'zod', icon:'🪨', name:'Zod Rune', title:'Bastion',  mods:[{ k:'potBoost', v:25 }, { k:'potShield', v:10 }], desc:'Potions heal +25% more & +10% Shield' }
+ ];
+ const DNG_RUNE_MAP = Object.create(null);
+ DNG_RUNES.forEach(r => { DNG_RUNE_MAP[r.id] = r; });
+
+ const DNG_JEWEL_MODS = [
+ { k:'atkPct',   min:10, max:18, lbl:(v)=>`+${v}% ATK` },
+ { k:'hpPct',    min:12, max:22, lbl:(v)=>`+${v}% Max HP` },
+ { k:'defPct',   min:12, max:20, lbl:(v)=>`+${v}% DEF` },
+ { k:'crit',     min:7,  max:13, lbl:(v)=>`+${v}% Crit` },
+ { k:'dodge',    min:6,  max:11, lbl:(v)=>`+${v}% Dodge` },
+ { k:'leech',    min:7,  max:13, lbl:(v)=>`+${v}% Lifesteal` },
+ { k:'bossDmg',  min:14, max:24, lbl:(v)=>`+${v}% Boss/Elite Dmg` },
+ { k:'critDmg',  min:16, max:28, lbl:(v)=>`+${v}% Crit Dmg` },
+ { k:'armorPen', min:14, max:24, lbl:(v)=>`${v}% Armor Pen` },
+ { k:'mf',       min:16, max:30, lbl:(v)=>`+${v}% Magic Find` }
+ ];
+ const DNG_JEWEL_MOD_MAP = Object.create(null);
+ DNG_JEWEL_MODS.forEach(m => { DNG_JEWEL_MOD_MAP[m.k] = m; });
+ const DNG_JEWEL_W1 = ['Astral', 'Abyssal', 'Radiant', 'Cinder', 'Runic', 'Sovereign', 'Wraith', 'Starforged'];
+ const DNG_JEWEL_W2 = ['Facet', 'Prism', 'Heart', 'Shard', 'Eye', 'Tears', 'Spark', 'Sign'];
+
+ function getDungeonSlotGroup(slot) {
+ if (slot === 'weapon') return 'weapon';
+ if (slot === 'head' || slot === 'body' || slot === 'legs' || slot === 'boots') return 'armor';
+ return 'jewelry';
+ }
+
+ function normalizeDungeonSocketable(sk) {
+ if (!sk || typeof sk !== 'object') return null;
+ const id = String(sk.id || ('sk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 32);
+ if (sk.kind === 'gem') {
+ const gemId = DNG_GEM_MAP[sk.gemId] ? sk.gemId : 'ruby';
+ const grade = Math.max(1, Math.min(5, Math.round(safeNum(sk.grade, 1))));
+ return { id, kind: 'gem', gemId, grade };
+ }
+ if (sk.kind === 'rune') {
+ const runeId = DNG_RUNE_MAP[sk.runeId] ? sk.runeId : 'vex';
+ return { id, kind: 'rune', runeId };
+ }
+ if (sk.kind === 'jewel') {
+ const rawMods = Array.isArray(sk.mods) ? sk.mods : [];
+ const mods = rawMods
+ .filter(m => m && typeof m === 'object' && DNG_JEWEL_MOD_MAP[m.k])
+ .slice(0, 2)
+ .map(m => ({ k: m.k, v: Math.max(1, Math.min(50, Math.round(safeNum(m.v, 10)))) }));
+ if (!mods.length) mods.push({ k: 'atkPct', v: 12 }, { k: 'crit', v: 8 });
+ return { id, kind: 'jewel', name: String(sk.name || 'Prismatic Jewel').slice(0, 44), mods };
+ }
+ return null;
+ }
+
+ function getSocketableDisplayName(sk) {
+ if (!sk) return 'Empty Socket';
+ if (sk.kind === 'gem') {
+ const g = DNG_GEM_MAP[sk.gemId];
+ return `${g ? g.icon : '💎'} ${DNG_GEM_GRADES[sk.grade] || 'Chipped'} ${g ? g.name : 'Gem'}`;
+ }
+ if (sk.kind === 'rune') {
+ const r = DNG_RUNE_MAP[sk.runeId];
+ return `${r ? r.icon : '🪨'} ${r ? `${r.name} (${r.title})` : 'Abyssal Rune'}`;
+ }
+ return `✨ ${sk.name || 'Prismatic Jewel'}`;
+ }
+
+ function getSocketableEffectsForSlot(sk, slot) {
+ if (!sk) return [];
+ if (sk.kind === 'gem') {
+ const g = DNG_GEM_MAP[sk.gemId];
+ if (!g) return [];
+ const grp = getDungeonSlotGroup(slot);
+ const spec = g[grp] || g.weapon;
+ const v = spec.v[Math.max(0, Math.min(4, safeNum(sk.grade, 1) - 1))];
+ return [{ k: spec.k, v, lbl: spec.lbl(v) }];
+ }
+ if (sk.kind === 'rune') {
+ const r = DNG_RUNE_MAP[sk.runeId];
+ return r ? r.mods.map(m => ({ k: m.k, v: m.v, lbl: r.desc })) : [];
+ }
+ if (sk.kind === 'jewel') {
+ return (sk.mods || []).map(m => {
+ const def = DNG_JEWEL_MOD_MAP[m.k];
+ return { k: m.k, v: m.v, lbl: def ? def.lbl(m.v) : `+${m.v}` };
+ });
+ }
+ return [];
+ }
+
+ function getSocketableSlotDesc(sk, slot) {
+ if (!sk) return 'Empty';
+ if (sk.kind === 'rune') {
+ const r = DNG_RUNE_MAP[sk.runeId];
+ return r ? r.desc : '';
+ }
+ const effs = getSocketableEffectsForSlot(sk, slot);
+ return effs.map(e => e.lbl).join(' & ');
+ }
+
+ function getSocketableFullDesc(sk) {
+ if (!sk) return '';
+ if (sk.kind === 'gem') {
+ const g = DNG_GEM_MAP[sk.gemId];
+ if (!g) return '';
+ const gi = Math.max(0, Math.min(4, safeNum(sk.grade, 1) - 1));
+ return `⚔️ ${g.weapon.lbl(g.weapon.v[gi])} • 🛡️ ${g.armor.lbl(g.armor.v[gi])} • 💍 ${g.jewelry.lbl(g.jewelry.v[gi])}`;
+ }
+ if (sk.kind === 'rune') {
+ const r = DNG_RUNE_MAP[sk.runeId];
+ return r ? `Any Slot: ${r.desc}` : '';
+ }
+ return `Any Slot: ${(sk.mods || []).map(m => DNG_JEWEL_MOD_MAP[m.k] ? DNG_JEWEL_MOD_MAP[m.k].lbl(m.v) : '').filter(Boolean).join(' & ')}`;
+ }
+
+ function rollDungeonSockets(rarity, slot, floor) {
+ if (!['yellow', 'orange', 'green'].includes(rarity)) return 0;
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ const depthFrac = (f - 1) / 149;
+ const chance1 = rarity === 'green'
+ ? (0.40 + depthFrac * 0.15)
+ : (rarity === 'orange' ? (0.30 + depthFrac * 0.15) : (0.18 + depthFrac * 0.12));
+ if (Math.random() >= chance1) return 0;
+ // Rare 2-socket roll on deep Orange & Green Weapon/Body pieces (Floor 50+)
+ if ((rarity === 'orange' || rarity === 'green') && (slot === 'weapon' || slot === 'body') && f >= 50) {
+ const deep2 = (f - 50) / 100;
+ const chance2 = (rarity === 'green' ? 0.24 : 0.18) + deep2 * (rarity === 'green' ? 0.16 : 0.14);
+ if (Math.random() < chance2) return 2;
+ }
+ return 1;
+ }
+
+ function applyRolledSocketsToItem(it) {
+ if (!it) return it;
+ const cnt = rollDungeonSockets(it.rarity, it.slot, it.floor);
+ it.sockets = cnt;
+ it.socketed = cnt > 0 ? new Array(cnt).fill(null) : [];
+ return it;
+ }
+
+ function rollDungeonSocketable(floor, source) {
+ const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
+ if (f < 20) return null;
+ const makeGem = () => {
+ let grade = 1;
+ const r = Math.random();
+ if (f >= 130) {
+ grade = r < 0.16 ? 5 : (r < 0.50 ? 4 : (r < 0.85 ? 3 : 2));
+ } else if (f >= 105) {
+ grade = r < 0.25 ? 4 : (r < 0.68 ? 3 : 2);
+ } else if (f >= 75) {
+ grade = r < 0.35 ? 3 : (r < 0.78 ? 2 : 1);
+ } else if (f >= 45) {
+ grade = r < 0.42 ? 2 : 1;
+ }
+ return normalizeDungeonSocketable({ kind: 'gem', gemId: pick(DNG_GEMS).id, grade });
+ };
+ const makeRune = () => normalizeDungeonSocketable({ kind: 'rune', runeId: pick(DNG_RUNES).id });
+ const makeJewel = () => {
+ const pool = DNG_JEWEL_MODS.slice();
+ const m1 = pool.splice(randInt(0, pool.length - 1), 1)[0];
+ const m2 = pool.splice(randInt(0, pool.length - 1), 1)[0];
+ const fScaleJ = Math.max(0, Math.min(1, (f - 65) / 85));
+ const rollV = (def) => Math.min(def.max, Math.round(def.min + (def.max - def.min) * (0.20 + fScaleJ * 0.45 + Math.random() * 0.35)));
+ return normalizeDungeonSocketable({
+ kind: 'jewel',
+ name: `${pick(DNG_JEWEL_W1)} ${pick(DNG_JEWEL_W2)}`,
+ mods: [{ k: m1.k, v: rollV(m1) }, { k: m2.k, v: rollV(m2) }]
+ });
+ };
+
+ if (source === 'milestone') {
+ const deepJ = f >= 65 ? (0.18 + ((f - 65) / 85) * 0.14) : 0;
+ const deepR = f >= 40 ? (0.36 + ((f - 40) / 110) * 0.14) : 0;
+ const r = Math.random();
+ if (r < deepJ) return makeJewel();
+ if (r < deepJ + deepR) return makeRune();
+ return makeGem();
+ }
+
+ const odds = {
+ mob:    { jewel: 0,    rune: 0,    gem: 0.04 },
+ iron:   { jewel: 0,    rune: 0.04, gem: 0.14 },
+ elite:  { jewel: 0,    rune: 0.04, gem: 0.14 },
+ gilded: { jewel: 0.04, rune: 0.10, gem: 0.28 },
+ boss:   { jewel: 0.04, rune: 0.10, gem: 0.28 }
+ }[source] || { jewel: 0, rune: 0, gem: 0.04 };
+
+ const r = Math.random();
+ const jO = f >= 65 ? odds.jewel : 0;
+ const rO = f >= 40 ? odds.rune : 0;
+ if (r < jO) return makeJewel();
+ if (r < jO + rO) return makeRune();
+ if (r < jO + rO + odds.gem) return makeGem();
+ return null;
+ }
+
+ function renderDungeonSocketPills(it, compact) {
+ if (!it || !safeNum(it.sockets, 0)) return '';
+ const arr = Array.isArray(it.socketed) ? it.socketed : [];
+ const pills = [];
+ for (let i = 0; i < it.sockets; i++) {
+ const sk = arr[i];
+ if (!sk) {
+ pills.push(`<span class="dng-sock-pill">◯${compact ? '' : ' Empty'}</span>`);
+ } else {
+ const cls = sk.kind === 'jewel' ? 'filled-jewel' : (sk.kind === 'rune' ? 'filled-rune' : 'filled-gem');
+ const txt = compact ? getSocketableDisplayName(sk).split(' ').slice(0, 2).join(' ') : `${getSocketableDisplayName(sk)}: ${getSocketableSlotDesc(sk, it.slot)}`;
+ pills.push(`<span class="dng-sock-pill ${cls}">${escapeHtml(txt)}</span>`);
+ }
+ }
+ return `<div class="dng-sock-row">${pills.join('')}</div>`;
+ }
+
+ function getDungeonUnsocketCost(sk, s) {
+ const st = s || state;
+ const m = tierMult(getCountry(st.country).tier);
+ const base = sk.kind === 'jewel' ? 5500 : (sk.kind === 'rune' ? 3500 : [400, 950, 1900, 3400, 5200][Math.max(0, Math.min(4, safeNum(sk.grade, 1) - 1))]);
+ return Math.max(150, Math.round(base * (0.45 + m * 0.65) * getDungeonForgeCostMult(st)));
+ }
+
+ function getDungeonPunchSpec(it, s) {
+ const st = s || state;
+ const m = tierMult(getCountry(st.country).tier);
+ const mult = (0.45 + m * 0.65) * getDungeonForgeCostMult(st);
+ if (it.rarity === 'green') {
+ return { cash: Math.max(1200, Math.round(9500 * mult)), ing: { m_essence: 3, m_shard: 6, m_scale: 2 } };
+ }
+ if (it.rarity === 'orange') {
+ return { cash: Math.max(850, Math.round(6500 * mult)), ing: { m_essence: 2, m_shard: 5, m_core: 2 } };
+ }
+ return { cash: Math.max(450, Math.round(3200 * mult)), ing: { m_essence: 1, m_shard: 4 } };
+ }
+
+ function resolveDungeonSocketTarget(dg, targetId) {
+ if (!dg || !targetId) return null;
+ if (targetId.startsWith('eq:')) {
+ const k = targetId.slice(3);
+ const it = dg.equipped[k];
+ return it ? { type: 'eq', key: k, item: it } : null;
+ }
+ if (targetId.startsWith('st:')) {
+ const idx = parseInt(targetId.slice(3), 10);
+ const it = dg.stash[idx];
+ return it ? { type: 'st', key: idx, item: it } : null;
+ }
+ return null;
+ }
+
+ function setDungeonSocketTarget(targetId) {
+ dngSocketTarget = targetId || null;
+ renderGame();
+ }
+
+ function openDungeonSocketBench(targetId) {
+ dungeonView = 'craft';
+ dungeonCraftTab = 'sockets';
+ dngSocketTarget = targetId || null;
+ renderGame();
+ }
+
+ function insertDungeonSocketable(targetId, sockIdx, pouchIdx) {
+ if (!state || !state.dungeon) return;
+ const dg = state.dungeon;
+ const ref = resolveDungeonSocketTarget(dg, targetId);
+ if (!ref || !ref.item || !ref.item.sockets || sockIdx < 0 || sockIdx >= ref.item.sockets) return;
+ if (ref.item.socketed[sockIdx]) { toast('Socket is already filled — pry out the existing piece first!', 'warn'); return; }
+ const sk = dg.socketPouch[pouchIdx];
+ if (!sk) return;
+ dg.socketPouch.splice(pouchIdx, 1);
+ ref.item.socketed[sockIdx] = sk;
+ toast(`💎 Socketed ${getSocketableDisplayName(sk)} into ${ref.item.name}!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function unsocketDungeonItem(targetId, sockIdx) {
+ if (!state || !state.dungeon) return;
+ const dg = state.dungeon;
+ const ref = resolveDungeonSocketTarget(dg, targetId);
+ if (!ref || !ref.item || !Array.isArray(ref.item.socketed) || !ref.item.socketed[sockIdx]) return;
+ if (dg.socketPouch.length >= 100) { toast('Socket Pouch is full (100/100) — fuse or salvage gems first!', 'warn'); return; }
+ const sk = ref.item.socketed[sockIdx];
+ const cost = getDungeonUnsocketCost(sk, state);
+ if (state.cash < cost) { toast(`Prying out ${getSocketableDisplayName(sk)} costs ${money(cost)}.`, 'bad'); return; }
+ state.cash -= cost;
+ addLedger(`💎 Jeweler Unsocket (${getSocketableDisplayName(sk)})`, -cost, 'hobby');
+ ref.item.socketed[sockIdx] = null;
+ dg.socketPouch.unshift(sk);
+ toast(`🔧 Pried out ${getSocketableDisplayName(sk)} safely into your Socket Pouch (-${money(cost)})!`, 'good');
+ saveActive(); renderGame();
+ }
+
+ function fuseDungeonGems(gemId, fromGrade) {
+ if (!state || !state.dungeon || fromGrade < 1 || fromGrade > 4) return;
+ const dg = state.dungeon;
+ const idxs = [];
+ dg.socketPouch.forEach((sk, i) => {
+ if (sk && sk.kind === 'gem' && sk.gemId === gemId && sk.grade === fromGrade && idxs.length < 3) idxs.push(i);
+ });
+ if (idxs.length < 3) { toast('Need 3 identical gems to fuse!', 'warn'); return; }
+ for (let j = idxs.length - 1; j >= 0; j--) dg.socketPouch.splice(idxs[j], 1);
+ const upgraded = normalizeDungeonSocketable({ kind: 'gem', gemId, grade: fromGrade + 1 });
+ dg.socketPouch.unshift(upgraded);
+ toast(`✨ Fused 3 gems into ${getSocketableDisplayName(upgraded)}!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function punchDungeonSocket(targetId) {
+ if (!state || !state.dungeon) return;
+ const dg = state.dungeon;
+ if (dg.highestFloor < 35) { toast('Jeweler Socket Punch unlocks at Floor 35+!', 'warn'); return; }
+ const ref = resolveDungeonSocketTarget(dg, targetId);
+ if (!ref || !ref.item) return;
+ const it = ref.item;
+ if (!['yellow', 'orange', 'green'].includes(it.rarity)) { toast('Only Yellow, Orange & Green gear can be socket-punched!', 'warn'); return; }
+ if (safeNum(it.sockets, 0) > 0) { toast('This item already has a socket!', 'warn'); return; }
+ const spec = getDungeonPunchSpec(it, state);
+ if (state.cash < spec.cash) { toast(`Socket Punch requires ${money(spec.cash)}.`, 'bad'); return; }
+ if (!hasDungeonIngredients(dg, spec.ing)) { toast('Missing required Socket Punch materials!', 'warn'); return; }
+ state.cash -= spec.cash;
+ spendDungeonIngredients(dg, spec.ing);
+ addLedger(`🕳️ Spire Socket Punch (${it.name})`, -spec.cash, 'hobby');
+ it.sockets = 1;
+ it.socketed = [null];
+ dngSocketTarget = targetId;
+ toast(`🕳️ Punched a new ◯ Socket into ${it.name}!`, 'gold');
+ saveActive(); renderGame();
+ }
+
+ function salvageDungeonSocketable(pouchIdx) {
+ if (!state || !state.dungeon || !state.dungeon.socketPouch[pouchIdx]) return;
+ const dg = state.dungeon;
+ const sk = dg.socketPouch.splice(pouchIdx, 1)[0];
+ const shards = sk.kind === 'jewel' ? 5 : (sk.kind === 'rune' ? 4 : safeNum(sk.grade, 1));
+ dg.materials.shard = (dg.materials.shard || 0) + shards;
+ toast(`♻️ Crushed ${getSocketableDisplayName(sk)} into +${shards} 💎 Arcane Shards!`, 'good');
+ saveActive(); renderGame();
+ }
 
  const DNG_PROVISIONS = [
  { id:'herbs',      icon:'🌿', name:'Spiced Herbs',      source:'Homestead Farms / Stall', baseCost:120, startQty:2 },
@@ -51179,7 +51571,7 @@ function renderUnderworldSub() {
  }
 
  function setDungeonCraftTab(t) {
- dungeonCraftTab = ['kitchen', 'forge', 'reliquary', 'market'].includes(t) ? t : 'kitchen';
+ dungeonCraftTab = ['kitchen', 'forge', 'sockets', 'reliquary', 'market'].includes(t) ? t : 'kitchen';
  renderGame();
  }
 
@@ -51246,7 +51638,7 @@ function renderUnderworldSub() {
  return pick(pool);
  }
 
- function buildDungeonUniqueItem(uDef, floor, keepId, keepTemper) {
+ function buildDungeonUniqueItem(uDef, floor, keepId, keepTemper, keepSockets, keepSocketed) {
  const f = Math.max(1, Math.min(150, Math.round(safeNum(floor, 1))));
  const fScale = getDungeonFloorScale(f);
  const gMult = getDungeonMagicRarityMult('green', f);
@@ -51255,8 +51647,11 @@ function renderUnderworldSub() {
  id: keepId || undefined,
  slot: uDef.slot, rarity: 'green', name: uDef.name, baseName: uDef.base, floor: f,
  temper: keepTemper || 0,
- power: uDef.power, uniqueId: uDef.id, setId: uDef.set || null
+ power: uDef.power, uniqueId: uDef.id, setId: uDef.set || null,
+ sockets: keepSockets !== undefined ? keepSockets : 0,
+ socketed: keepSocketed !== undefined ? keepSocketed : []
  });
+ if (keepSockets === undefined) applyRolledSocketsToItem(it);
  const stU = uDef.stats || {};
  if (uDef.slot === 'weapon') it.atk = Math.max(8, Math.round(fScale * 2.4 * (stU.atkM || 1.35) * gMult));
  else if (stU.atkM) it.atk = Math.max(3, Math.round(fScale * 2.0 * stU.atkM * gMult));
@@ -51340,7 +51735,7 @@ function renderUnderworldSub() {
  it.power = pick(DNG_LEGENDARY_POWERS).id;
  it.name = `${p1.name} ${pick(DNG_RARE_W1)}${pick(DNG_RARE_W2).toLowerCase()} ${s1.name}`;
  }
- return it;
+ return applyRolledSocketsToItem(it);
  }
 
  function getDungeonForgeRecipes(s) {
@@ -51472,7 +51867,7 @@ function renderUnderworldSub() {
  addLedger(`⬆️ Spire Infusion (${it.name} → F${maxF})`, -spec.cash, 'hobby');
 
  if (it.rarity === 'green' && it.uniqueId && DNG_UNIQUE_MAP[it.uniqueId]) {
- dg.equipped[slotKey] = buildDungeonUniqueItem(DNG_UNIQUE_MAP[it.uniqueId], maxF, it.id, it.temper);
+ dg.equipped[slotKey] = buildDungeonUniqueItem(DNG_UNIQUE_MAP[it.uniqueId], maxF, it.id, it.temper, it.sockets, it.socketed);
  } else {
  const oldPrim = getDungeonFloorScale(oldF) * getDungeonMagicRarityMult(it.rarity, oldF);
  const newPrim = getDungeonFloorScale(maxF) * getDungeonMagicRarityMult(it.rarity, maxF);
@@ -51537,6 +51932,7 @@ function renderUnderworldSub() {
  <div class="sub-tabs sub-wrap" style="margin-bottom:9px;">
  <button type="button" class="sub-tab ${dungeonCraftTab === 'kitchen' ? 'active' : ''}" onclick="setDungeonCraftTab('kitchen')">🍲 Kitchen</button>
  <button type="button" class="sub-tab ${dungeonCraftTab === 'forge' ? 'active' : ''}" onclick="setDungeonCraftTab('forge')">⚒️ Forge &amp; Mystic</button>
+ <button type="button" class="sub-tab ${dungeonCraftTab === 'sockets' ? 'active' : ''}" onclick="setDungeonCraftTab('sockets')">💎 Sockets (${(dg.socketPouch || []).length})</button>
  <button type="button" class="sub-tab ${dungeonCraftTab === 'reliquary' ? 'active' : ''}" onclick="setDungeonCraftTab('reliquary')">📜 Reliquary</button>
  <button type="button" class="sub-tab ${dungeonCraftTab === 'market' ? 'active' : ''}" onclick="setDungeonCraftTab('market')">♻️ Transmute &amp; Stall</button>
  </div>`;
@@ -51629,6 +52025,123 @@ function renderUnderworldSub() {
  <h3 style="margin-bottom:6px;">✨ Temper (+1–+5), Floor Infusion &amp; Mystic Reforge</h3>
  <p class="muted small" style="margin-bottom:8px;">Temper any equipped item (+10%/lvl), infuse older Blue–Green favorites up to your max unlocked floor (<strong>F${dg.highestFloor}</strong>), or reroll Prefixes &amp; Suffixes!</p>
  ${temperHtml}
+ </div>`;
+ }
+
+ if (dungeonCraftTab === 'sockets') {
+ const pouch = dg.socketPouch || [];
+ const sockTargets = [];
+ DNG_SLOTS.forEach(sl => {
+ const it = dg.equipped[sl.id];
+ if (it && ['yellow', 'orange', 'green'].includes(it.rarity)) {
+ sockTargets.push({ id: `eq:${sl.id}`, label: `${sl.icon} ${sl.label} (Eq)`, it });
+ }
+ });
+ dg.stash.forEach((it, idx) => {
+ if (it && ['yellow', 'orange', 'green'].includes(it.rarity) && (it.sockets > 0 || dg.highestFloor >= 35)) {
+ sockTargets.push({ id: `st:${idx}`, label: `🎒 Stash #${idx + 1}`, it });
+ }
+ });
+ if (!dngSocketTarget || !resolveDungeonSocketTarget(dg, dngSocketTarget)) {
+ const firstSock = sockTargets.find(t => t.it.sockets > 0) || sockTargets[0];
+ dngSocketTarget = firstSock ? firstSock.id : null;
+ }
+ const selRef = resolveDungeonSocketTarget(dg, dngSocketTarget);
+ const selItem = selRef ? selRef.item : null;
+
+ const pickerHtml = sockTargets.length ? sockTargets.map(t => {
+ const active = t.id === dngSocketTarget;
+ const filled = (t.it.socketed || []).filter(Boolean).length;
+ const sBadge = t.it.sockets > 0 ? `${filled}/${t.it.sockets} 💎` : '0 ◯ (Punchable)';
+ return `<button type="button" class="sub-tab ${active ? 'active' : ''}" onclick="setDungeonSocketTarget('${t.id}')">${t.label}: <span class="dng-rarity-${t.it.rarity}">${escapeHtml(t.it.name.slice(0, 18))}</span> • ${sBadge}</button>`;
+ }).join('') : '<p class="muted small">Equip or stash Yellow, Orange, or Green gear to manage sockets!</p>';
+
+ let benchHtml = '';
+ if (selItem) {
+ if (selItem.sockets > 0) {
+ const slotsCards = [];
+ for (let si = 0; si < selItem.sockets; si++) {
+ const curSk = selItem.socketed[si];
+ if (curSk) {
+ const pryCost = getDungeonUnsocketCost(curSk, state);
+ slotsCards.push(`<div class="dng-craft-card c-gold">
+ <div class="row"><strong class="small">Socket #${si + 1}: ${escapeHtml(getSocketableDisplayName(curSk))}</strong><span class="badge badge-good">Active</span></div>
+ <div class="small" style="color:#a7f3d0;font-size:0.74rem;margin:3px 0 6px;">✨ ${escapeHtml(getSocketableSlotDesc(curSk, selItem.slot))}</div>
+ <button type="button" class="btn btn-sm btn-warn" style="width:100%;" ${state.cash < pryCost ? 'disabled' : ''} onclick="unsocketDungeonItem('${dngSocketTarget}', ${si})">🔧 Pry Out Safely (${moneyShort(pryCost)} • Returns to Pouch)</button>
+ </div>`);
+ } else {
+ const pouchOpts = pouch.length ? pouch.map((sk, pIdx) => `
+ <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(38,53,84,0.55);font-size:0.75rem;">
+ <div style="min-width:0;flex:1;">
+ <strong>${escapeHtml(getSocketableDisplayName(sk))}</strong>
+ <div style="font-size:0.69rem;color:#a7f3d0;">In ${selItem.slot.toUpperCase()}: ${escapeHtml(getSocketableSlotDesc(sk, selItem.slot))}</div>
+ </div>
+ <button type="button" class="btn btn-sm btn-good" onclick="insertDungeonSocketable('${dngSocketTarget}', ${si}, ${pIdx})">💎 Socket</button>
+ </div>`).join('') : '<div class="muted small">Your Socket Pouch is empty. Gems drop F20+, Runes F40+, and Prismatic Jewels F65+!</div>';
+ slotsCards.push(`<div class="dng-craft-card">
+ <div class="row" style="margin-bottom:4px;"><strong class="small">Socket #${si + 1}: ◯ Empty Socket</strong><span class="badge">Free (0 AP)</span></div>
+ ${pouchOpts}
+ </div>`);
+ }
+ }
+ benchHtml = `
+ <div class="dng-item-card r-${selItem.rarity}" style="margin-bottom:8px;">
+ <div class="row"><strong class="small dng-rarity-${selItem.rarity}">${escapeHtml(selItem.name)}${selItem.temper ? ` +${selItem.temper}` : ''}</strong><span class="badge">${selItem.slot.toUpperCase()} • F${selItem.floor}</span></div>
+ <div class="muted" style="font-size:0.71rem;">${getDungeonItemStatSummary(selItem)}</div>
+ ${renderDungeonSocketPills(selItem, false)}
+ </div>
+ ${slotsCards.join('')}`;
+ } else {
+ const spec = getDungeonPunchSpec(selItem, state);
+ const unlocked = dg.highestFloor >= 35;
+ const canPunch = unlocked && state.cash >= spec.cash && hasDungeonIngredients(dg, spec.ing);
+ benchHtml = `
+ <div class="dng-craft-card c-violet">
+ <div class="row"><strong class="small dng-rarity-${selItem.rarity}">🕳️ Jeweler Socket Punch — ${escapeHtml(selItem.name)}</strong><span class="badge badge-gold">${moneyShort(spec.cash)}</span></div>
+ <div class="muted" style="font-size:0.72rem;margin-top:2px;">Punches <strong>1 permanent ◯ Socket</strong> into this unsocketed ${selItem.rarity.toUpperCase()} item. ${unlocked ? '' : '<strong>🔒 Unlocks at Floor 35+!</strong>'}</div>
+ ${renderDungeonIngPills(dg, spec.ing)}
+ <button type="button" class="btn btn-sm btn-gold" style="width:100%;" ${!canPunch ? 'disabled' : ''} onclick="punchDungeonSocket('${dngSocketTarget}')">${unlocked ? `🕳️ Punch 1 Socket (${moneyShort(spec.cash)} • 0 AP)` : '🔒 Reach Floor 35 to Unlock Socket Punch'}</button>
+ </div>`;
+ }
+ }
+
+ // 3 -> 1 Gem Fusion Bench
+ const fusionRows = [];
+ DNG_GEMS.forEach(g => {
+ [1, 2, 3, 4].forEach(gr => {
+ const cnt = pouch.filter(sk => sk && sk.kind === 'gem' && sk.gemId === g.id && sk.grade === gr).length;
+ if (cnt > 0) {
+ fusionRows.push(`<div class="row" style="padding:5px 0;border-bottom:1px solid rgba(38,53,84,0.55);font-size:0.76rem;">
+ <span>3× ${g.icon} ${DNG_GEM_GRADES[gr]} ${g.name} → 1× ${DNG_GEM_GRADES[gr + 1]} <span class="muted">(${cnt}/3)</span></span>
+ <button type="button" class="btn btn-sm btn-gold" ${cnt < 3 ? 'disabled' : ''} onclick="fuseDungeonGems('${g.id}', ${gr})">✨ Fuse</button>
+ </div>`);
+ }
+ });
+ });
+
+ const pouchListHtml = pouch.length ? pouch.map((sk, idx) => `
+ <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(38,53,84,0.55);font-size:0.75rem;">
+ <div style="min-width:0;flex:1;">
+ <strong>${escapeHtml(getSocketableDisplayName(sk))}</strong>
+ <div class="muted" style="font-size:0.68rem;">${escapeHtml(getSocketableFullDesc(sk))}</div>
+ </div>
+ <button type="button" class="btn btn-sm btn-warn" onclick="salvageDungeonSocketable(${idx})">♻️ Dust</button>
+ </div>`).join('') : '<p class="muted small">No Gems, Runes, or Jewels in your pouch yet. Push past Floor 20 (Gems), Floor 40 (Runes), and Floor 65 (Prismatic Jewels) — Milestone Bosses guarantee a socketable drop!</p>';
+
+ return subNav + craftNav + `
+ <div class="card" style="border-color:rgba(192,132,252,0.55);">
+ <div class="row" style="margin-bottom:4px;"><h3 style="margin:0;">💎 Spire Jeweler &amp; Socket Bench (0 AP)</h3><span class="badge badge-violet">Pouch: ${pouch.length}/100</span></div>
+ <p class="muted small" style="margin-bottom:7px;">Yellow/Orange/Green gear can drop with <strong>◯ Sockets</strong> (rare <strong>2-Socket</strong> Orange/Green Weapons &amp; Body at F50+). Gems adapt to the slot they’re placed in; Runes &amp; Jewels work in any socket!</p>
+ <div class="sub-tabs sub-wrap" style="margin-bottom:8px;">${pickerHtml}</div>
+ ${benchHtml}
+ </div>
+ <div class="card">
+ <h3 style="margin-bottom:5px;">✨ Gem Fusion Bench (3 → 1 • Free 0 AP)</h3>
+ ${fusionRows.length ? fusionRows.join('') : '<p class="muted small">Collect 3 matching Chipped, Flawed, Regular, or Flawless Gems to fuse them up to Perfect (5 tiers).</p>'}
+ </div>
+ <div class="card">
+ <h3 style="margin-bottom:5px;">🎒 Socket Pouch (${pouch.length}/100 • Dynasty-Inherited)</h3>
+ ${pouchListHtml}
  </div>`;
  }
 
@@ -51773,38 +52286,52 @@ function renderUnderworldSub() {
  ]
  };
 
- // 24 Diablo-style Prefixes & 24 Suffixes!
+ // 36 Diablo-style Prefixes & 36 Suffixes (+50% expanded pool)!
  const DNG_PREFIXES = [
- { name:'King’s',        stat:'atk',   scale:0.24 }, { name:'Cruel',         stat:'atk',   scale:0.32 },
- { name:'Savage',        stat:'atk',   scale:0.20 }, { name:'Vicious',       stat:'atk',   scale:0.17 },
- { name:'Executioner’s', stat:'crit',  flat:7     }, { name:'Deadly',        stat:'crit',  flat:5     },
- { name:'Vampiric',      stat:'leech', flat:6     }, { name:'Stalwart',      stat:'def',   scale:0.24 },
- { name:'Titanic',       stat:'hp',    scale:0.30 }, { name:'Warden’s',      stat:'def',   scale:0.30 },
- { name:'Swift',         stat:'dodge', flat:5     }, { name:'Shadow',        stat:'dodge', flat:7     },
- { name:'Gilded',        stat:'mf',    flat:12    }, { name:'Lucky',         stat:'mf',    flat:16    },
- { name:'Arcane',        stat:'skill', flat:16    }, { name:'Runed',         stat:'skill', flat:22    },
- { name:'Blazing',       stat:'atk',   scale:0.26 }, { name:'Frost',         stat:'def',   scale:0.22 },
- { name:'Storm',         stat:'crit',  flat:6     }, { name:'Blessed',       stat:'hp',    scale:0.24 },
- { name:'Ancient',       stat:'hp',    scale:0.34 }, { name:'Dragon’s',      stat:'atk',   scale:0.36 },
- { name:'Abyssal',       stat:'crit',  flat:9     }, { name:'Eternal',       stat:'def',   scale:0.36 }
+ { name:'King’s',        stat:'atk',    scale:0.24 }, { name:'Cruel',         stat:'atk',    scale:0.32 },
+ { name:'Savage',        stat:'atk',    scale:0.20 }, { name:'Vicious',       stat:'atk',    scale:0.17 },
+ { name:'Executioner’s', stat:'crit',   flat:7     }, { name:'Deadly',        stat:'crit',   flat:5     },
+ { name:'Vampiric',      stat:'leech',  flat:6     }, { name:'Stalwart',      stat:'def',    scale:0.24 },
+ { name:'Titanic',       stat:'hp',     scale:0.30 }, { name:'Warden’s',      stat:'def',    scale:0.30 },
+ { name:'Swift',         stat:'dodge',  flat:5     }, { name:'Shadow',        stat:'dodge',  flat:7     },
+ { name:'Gilded',        stat:'mf',     flat:12    }, { name:'Lucky',         stat:'mf',     flat:16    },
+ { name:'Arcane',        stat:'skill',  flat:16    }, { name:'Runed',         stat:'skill',  flat:22    },
+ { name:'Blazing',       stat:'atk',    scale:0.26 }, { name:'Frost',         stat:'def',    scale:0.22 },
+ { name:'Storm',         stat:'crit',   flat:6     }, { name:'Blessed',       stat:'hp',     scale:0.24 },
+ { name:'Ancient',       stat:'hp',     scale:0.34 }, { name:'Dragon’s',      stat:'atk',    scale:0.36 },
+ { name:'Abyssal',       stat:'crit',   flat:9     }, { name:'Eternal',       stat:'def',    scale:0.36 },
+ // +12 New Prefixes (36 Total)
+ { name:'Berserker’s',   stat:'atk',    scale:0.34 }, { name:'Merciless',     stat:'atk',    scale:0.29 },
+ { name:'Sanguine',      stat:'leech',  flat:8     }, { name:'Bloodthirsty',  stat:'leech',  flat:10    },
+ { name:'Barbed',        stat:'thorns', flat:14    }, { name:'Spiked',        stat:'thorns', flat:18    },
+ { name:'Fortified',     stat:'def',    scale:0.28 }, { name:'Bastion',       stat:'hp',     scale:0.38 },
+ { name:'Phantom',       stat:'dodge',  flat:8     }, { name:'Cunning',       stat:'crit',   flat:8     },
+ { name:'Eldritch',      stat:'skill',  flat:26    }, { name:'Sovereign’s',   stat:'mf',     flat:22    }
  ];
  const DNG_SUFFIXES = [
- { name:'of Haste',        stat:'dodge', flat:5     }, { name:'of Slaughter',    stat:'atk',   scale:0.28 },
- { name:'of the Bear',     stat:'hp',    scale:0.26 }, { name:'of the Whale',    stat:'hp',    scale:0.36 },
- { name:'of Precision',    stat:'crit',  flat:6     }, { name:'of the Leech',    stat:'leech', flat:7     },
- { name:'of Fortune',      stat:'mf',    flat:14    }, { name:'of Greed',        stat:'mf',    flat:20    },
- { name:'of the Titan',    stat:'atk',   scale:0.32 }, { name:'of Thorns',       stat:'thorns',flat:12    },
- { name:'of Warding',      stat:'def',   scale:0.28 }, { name:'of the Colossus', stat:'def',   scale:0.34 },
- { name:'of Shadows',      stat:'dodge', flat:7     }, { name:'of the Fox',      stat:'dodge', flat:4     },
- { name:'of Vitality',     stat:'hp',    scale:0.22 }, { name:'of the Archmage', stat:'skill', flat:24    },
- { name:'of Alacrity',     stat:'crit',  flat:5     }, { name:'of Fury',         stat:'atk',   scale:0.24 },
- { name:'of Defiance',     stat:'def',   scale:0.24 }, { name:'of the Viper',    stat:'crit',  flat:8     },
- { name:'of Ruin',         stat:'skill', flat:20    }, { name:'of the Phoenix',  stat:'hp',    scale:0.32 },
- { name:'of Eternity',     stat:'leech', flat:9     }, { name:'of the Eclipse',  stat:'mf',    flat:18    }
+ { name:'of Haste',        stat:'dodge',  flat:5     }, { name:'of Slaughter',    stat:'atk',    scale:0.28 },
+ { name:'of the Bear',     stat:'hp',     scale:0.26 }, { name:'of the Whale',    stat:'hp',     scale:0.36 },
+ { name:'of Precision',    stat:'crit',   flat:6     }, { name:'of the Leech',    stat:'leech',  flat:7     },
+ { name:'of Fortune',      stat:'mf',     flat:14    }, { name:'of Greed',        stat:'mf',     flat:20    },
+ { name:'of the Titan',    stat:'atk',    scale:0.32 }, { name:'of Thorns',       stat:'thorns', flat:12    },
+ { name:'of Warding',      stat:'def',    scale:0.28 }, { name:'of the Colossus', stat:'def',    scale:0.34 },
+ { name:'of Shadows',      stat:'dodge',  flat:7     }, { name:'of the Fox',      stat:'dodge',  flat:4     },
+ { name:'of Vitality',     stat:'hp',     scale:0.22 }, { name:'of the Archmage', stat:'skill',  flat:24    },
+ { name:'of Alacrity',     stat:'crit',   flat:5     }, { name:'of Fury',         stat:'atk',    scale:0.24 },
+ { name:'of Defiance',     stat:'def',    scale:0.24 }, { name:'of the Viper',    stat:'crit',   flat:8     },
+ { name:'of Ruin',         stat:'skill',  flat:20    }, { name:'of the Phoenix',  stat:'hp',     scale:0.32 },
+ { name:'of Eternity',     stat:'leech',  flat:9     }, { name:'of the Eclipse',  stat:'mf',     flat:18    },
+ // +12 New Suffixes (36 Total)
+ { name:'of Carnage',      stat:'atk',    scale:0.35 }, { name:'of Devastation',  stat:'atk',    scale:0.30 },
+ { name:'of the Mammoth',  stat:'hp',     scale:0.38 }, { name:'of the Sentinel', stat:'def',    scale:0.36 },
+ { name:'of the Assassin', stat:'crit',   flat:9     }, { name:'of the Wraith',   stat:'dodge',  flat:8     },
+ { name:'of the Bat',      stat:'leech',  flat:8     }, { name:'of Retaliation',  stat:'thorns', flat:18    },
+ { name:'of Bramble',      stat:'thorns', flat:15    }, { name:'of the Warlock',  stat:'skill',  flat:26    },
+ { name:'of Plunder',      stat:'mf',     flat:22    }, { name:'of the Leviathan',stat:'hp',     scale:0.34 }
  ];
 
- const DNG_RARE_W1 = ['Doom','Soul','Blood','Storm','Grim','Iron','Shadow','Blight','Dread','Star','Ember','Frost','Viper','Wraith','Rune','Raven'];
- const DNG_RARE_W2 = ['Fang','Rend','Veil','Edge','Bane','Guard','Spire','Song','Heart','Claw','Crown','Oath','Strike','Ward','Tread','Aegis'];
+ const DNG_RARE_W1 = ['Doom','Soul','Blood','Storm','Grim','Iron','Shadow','Blight','Dread','Star','Ember','Frost','Viper','Wraith','Rune','Raven','Ash','Void','Gloom','Rift','Hex','Cinder','Onyx','Thorn'];
+ const DNG_RARE_W2 = ['Fang','Rend','Veil','Edge','Bane','Guard','Spire','Song','Heart','Claw','Crown','Oath','Strike','Ward','Tread','Aegis','Reaver','Crest','Shard','Vow','Scar','Pact','Talon','Grasp'];
 
  const DNG_LEGENDARY_POWERS = [
  { id:'lifesteal',  label:'🩸 Lifesteal: Heal 15% of attack damage' },
@@ -51934,7 +52461,15 @@ function renderUnderworldSub() {
  mf: Math.max(0, Math.round(safeNum(it.mf, 0))),
  power: (it.power && DNG_LEG_MAP[it.power]) ? it.power : null,
  uniqueId: (it.uniqueId && DNG_UNIQUE_MAP[it.uniqueId]) ? it.uniqueId : null,
- setId: (it.setId && DNG_SETS[it.setId]) ? it.setId : null
+ setId: (it.setId && DNG_SETS[it.setId]) ? it.setId : null,
+ sockets: ['yellow', 'orange', 'green'].includes(rarity) ? Math.max(0, Math.min(2, Math.round(safeNum(it.sockets, 0)))) : 0,
+ socketed: (() => {
+ const sc = ['yellow', 'orange', 'green'].includes(rarity) ? Math.max(0, Math.min(2, Math.round(safeNum(it.sockets, 0)))) : 0;
+ const rawS = Array.isArray(it.socketed) ? it.socketed : [];
+ const out = [];
+ for (let i = 0; i < sc; i++) out.push(rawS[i] ? normalizeDungeonSocketable(rawS[i]) : null);
+ return out;
+ })()
  };
  }
 
@@ -51965,6 +52500,7 @@ function renderUnderworldSub() {
  bossDryStreak: Math.max(0, Math.round(safeNum(src.bossDryStreak, 0))),
  equipped,
  stash: Array.isArray(src.stash) ? src.stash.map(normalizeDungeonItem).filter(Boolean).slice(0, 40) : [],
+ socketPouch: Array.isArray(src.socketPouch) ? src.socketPouch.map(normalizeDungeonSocketable).filter(Boolean).slice(0, 100) : [],
  materials: mats,
  provisions: provs,
  potions: {
@@ -51996,7 +52532,16 @@ function renderUnderworldSub() {
  const aff = safeNum(it.crit, 0) * 3 + safeNum(it.dodge, 0) * 2.5 + safeNum(it.leech, 0) * 3 + safeNum(it.thorns, 0) * 1.4 + safeNum(it.skill, 0) * 1.2 + safeNum(it.mf, 0) * 0.7;
  const pwr = it.power ? 24 : 0;
  const setB = it.setId ? 18 : 0;
- return Math.round(base + aff + pwr + setB);
+ let sBonus = safeNum(it.sockets, 0) * 18;
+ if (Array.isArray(it.socketed)) {
+ it.socketed.forEach(sk => {
+ if (!sk) return;
+ if (sk.kind === 'jewel') sBonus += 46;
+ else if (sk.kind === 'rune') sBonus += 36;
+ else sBonus += safeNum(sk.grade, 1) * 9;
+ });
+ }
+ return Math.round(base + aff + pwr + setB + sBonus);
  }
 
  // 6 Awakened Arcane Class Kits inside the Abyssal Spire (Self-Contained, Balanced w/ Drawbacks)
@@ -52067,6 +52612,11 @@ function renderUnderworldSub() {
  let leech = 0, thorns = 0, skill = Math.round(intel * 0.25 + wis * 0.15), mf = safeNum(dg.permBoosts.mf, 0);
  const powers = new Set();
  const setCounts = {};
+ const sockMod = {
+ atkPct: 0, hpPct: 0, defPct: 0, shieldPct: 0, critDmg: 0, bossDmg: 0,
+ armorPen: 0, guardHeal: 0, matBonus: 0, cdRed: 0, firstStrike: 0,
+ poisonPct: 0, bossDR: 0, killHeal: 0, dodgeCounter: 0, potBoost: 0, potShield: 0
+ };
 
  DNG_SLOTS.forEach(sl => {
  const it = dg.equipped[sl.id];
@@ -52083,6 +52633,20 @@ function renderUnderworldSub() {
  mf += safeNum(it.mf, 0);
  if (it.power) powers.add(it.power);
  if (it.setId) setCounts[it.setId] = (setCounts[it.setId] || 0) + 1;
+ if (Array.isArray(it.socketed)) {
+ it.socketed.forEach(sk => {
+ if (!sk) return;
+ getSocketableEffectsForSlot(sk, it.slot).forEach(ef => {
+ if (ef.k === 'crit') crit += ef.v;
+ else if (ef.k === 'dodge') dodge += ef.v;
+ else if (ef.k === 'leech') leech += ef.v;
+ else if (ef.k === 'thorns') thorns += ef.v;
+ else if (ef.k === 'skill') skill += ef.v;
+ else if (ef.k === 'mf') mf += ef.v;
+ else if (Object.prototype.hasOwnProperty.call(sockMod, ef.k)) sockMod[ef.k] += ef.v;
+ });
+ });
+ }
  });
 
  if (powers.has('hunter')) mf += 30;
@@ -52152,19 +52716,38 @@ function renderUnderworldSub() {
  }
  }
 
+ // Apply Socket % Multipliers & Cooldown Reduction
+ if (sockMod.hpPct > 0) hp = Math.round(hp * (1 + Math.min(1.50, sockMod.hpPct / 100)));
+ if (sockMod.atkPct > 0) atk = Math.round(atk * (1 + Math.min(1.50, sockMod.atkPct / 100)));
+ if (sockMod.defPct > 0) def = Math.round(def * (1 + Math.min(1.50, sockMod.defPct / 100)));
+ if (sockMod.cdRed > 0) skillCdBase = Math.max(1, skillCdBase - sockMod.cdRed);
+
  return {
  hp: Math.max(50, hp),
  atk: Math.max(8, atk),
  def: Math.max(2, def),
- crit: Math.min(82, crit),
- dodge: Math.min(62, dodge),
- leech: Math.min(65, leech),
- thorns: Math.min(120, thorns),
+ crit: Math.min(88, crit),
+ dodge: Math.min(68, dodge),
+ leech: Math.min(72, leech),
+ thorns: Math.min(150, thorns),
  skill,
- mf: Math.min(250, mf),
+ mf: Math.min(300, mf),
  maxPotions,
  skillCdBase,
  arcKit,
+ shieldPct: Math.min(60, sockMod.shieldPct),
+ critDmg: Math.min(120, sockMod.critDmg),
+ bossDmg: Math.min(100, sockMod.bossDmg),
+ armorPen: Math.min(75, sockMod.armorPen),
+ guardHeal: Math.min(24, sockMod.guardHeal),
+ matBonus: Math.min(90, sockMod.matBonus),
+ firstStrike: Math.min(100, sockMod.firstStrike),
+ poisonPct: Math.min(36, sockMod.poisonPct),
+ bossDR: Math.min(30, sockMod.bossDR),
+ killHeal: Math.min(24, sockMod.killHeal),
+ dodgeCounter: Math.min(100, sockMod.dodgeCounter),
+ potBoost: Math.min(75, sockMod.potBoost),
+ potShield: Math.min(30, sockMod.potShield),
  powers,
  setCounts,
  activeSets
@@ -52303,7 +52886,7 @@ function renderUnderworldSub() {
  it.power = pick(DNG_LEGENDARY_POWERS).id;
  it.name = `${p1.name} ${pick(DNG_RARE_W1)}${pick(DNG_RARE_W2).toLowerCase()} ${s1.name}`;
  }
- return it;
+ return applyRolledSocketsToItem(it);
  }
 
  function rollDungeonMaterials(floor, source) {
@@ -52391,6 +52974,12 @@ function renderUnderworldSub() {
  if (!state || !state.dungeon || !state.dungeon.stash[stashIdx]) return;
  const dg = state.dungeon;
  const it = dg.stash.splice(stashIdx, 1)[0];
+ let recov = 0;
+ if (Array.isArray(it.socketed)) {
+ it.socketed.forEach(sk => {
+ if (sk && dg.socketPouch.length < 100) { dg.socketPouch.unshift(sk); recov += 1; }
+ });
+ }
  const gains = {};
  if (it.rarity === 'white') gains.iron = 1;
  else if (it.rarity === 'blue') { gains.iron = 1; gains.shard = 1; }
@@ -52399,7 +52988,7 @@ function renderUnderworldSub() {
  else if (it.rarity === 'green') { gains.scale = 2; gains.essence = 2; }
  Object.keys(gains).forEach(k => { dg.materials[k] = (dg.materials[k] || 0) + gains[k]; });
  const lbl = Object.keys(gains).map(k => `+${gains[k]} ${DNG_MAT_MAP[k].icon}`).join(' ');
- toast(`♻️ Salvaged ${it.name} (${lbl})`, 'good');
+ toast(`♻️ Salvaged ${it.name} (${lbl})${recov ? ` • Recovered ${recov} 💎` : ''}`, 'good');
  saveActive(); renderGame();
  }
 
@@ -52470,6 +53059,7 @@ function renderUnderworldSub() {
  doors: buildRoomChoices(floor, 1),
  enemy: null,
  lootItems: [],
+ lootSocketables: [],
  lootMats: {},
  lootPotions: 0,
  mobsKilled: 0,
@@ -52519,7 +53109,12 @@ function renderUnderworldSub() {
  Object.keys(mats).forEach(k => { dngSession.lootMats[k] = (dngSession.lootMats[k] || 0) + mats[k]; });
  let potTxt = '';
  if (Math.random() < 0.40) { dngSession.lootPotions += 1; potTxt = ' + 🧪 Hearth Potion!'; }
- dngSession.log.unshift(`🧰 Opened ${isGilded ? 'Gilded Vault Chest' : 'Iron Chest'}: Found ${it.name}!${potTxt}`);
+ const skDrop = rollDungeonSocketable(dngSession.floor, src);
+ if (skDrop) {
+ dngSession.lootSocketables.push(skDrop);
+ potTxt += ` + ${getSocketableDisplayName(skDrop)}!`;
+ }
+ dngSession.log.unshift(`🧰 Opened ${isGilded ? 'Gilded Vault Chest' : 'Iron Chest'}: Found ${it.name}${it.sockets ? ` (${'◯'.repeat(it.sockets)})` : ''}!${potTxt}`);
  // 18% trap sting (Occult Hunter & Eldritch Seer disarm/avoid traps cleanly!)
  if (Math.random() < 0.18) {
  const ak = dngSession.hero.arcKit;
@@ -52571,7 +53166,8 @@ function renderUnderworldSub() {
  dngSession.enemyStunned = false;
  dngSession.enemyWeakTurns = 0;
  dngSession.faeMirage = false;
- dngSession.shield = dngSession.hero.powers.has('barrier') ? Math.round(dngSession.maxHp * 0.18) : 0;
+ const shPct = (dngSession.hero.powers.has('barrier') ? 18 : 0) + safeNum(dngSession.hero.shieldPct, 0);
+ dngSession.shield = shPct > 0 ? Math.round(dngSession.maxHp * (shPct / 100)) : 0;
  dngSession.log.unshift(`${kind === 'boss' ? '👑 FLOOR BOSS:' : '⚔️'} ${dngSession.enemy.name} blocks your path (${dngSession.enemy.maxHp} HP)!`);
  renderDungeonModal();
  }
@@ -52597,9 +53193,10 @@ function renderUnderworldSub() {
  let guarded = false;
 
  if (act === 'flee') {
- // Keep materials already found, forfeit unbanked gear & boss unlock
+ // Keep materials & socketables already found, forfeit unbanked gear & boss unlock
  Object.keys(s.lootMats).forEach(k => { dg.materials[k] = (dg.materials[k] || 0) + s.lootMats[k]; });
  dg.potions.hearth = (dg.potions.hearth || 0) + s.lootPotions;
+ (s.lootSocketables || []).forEach(sk => { if (dg.socketPouch.length < 100) dg.socketPouch.unshift(sk); });
  s.outcome = 'fled';
  s.phase = 'result';
  s.log.unshift('🏃 Retreated safely from the Spire with your pocketed materials.');
@@ -52616,18 +53213,25 @@ function renderUnderworldSub() {
  else if (dg.potions.stew > 0) { dg.potions.stew -= 1; used = '🍲 Hunter’s Venison Stew'; healPct = 0.65; s.skillCd = 0; }
  else if (dg.potions.hearth > 0) { dg.potions.hearth -= 1; used = '🧪 Hearth Potion'; healPct = 0.40; }
  else { toast('No potions left!', 'warn'); return; }
+ if (safeNum(h.potBoost, 0) > 0) healPct *= (1 + h.potBoost / 100);
  if (ak && ak.id === 'vampire') healPct *= 0.50;
  s.potionsUsed += 1;
  const heal = Math.round(s.maxHp * healPct);
  s.hp = Math.min(s.maxHp, s.hp + heal);
- s.log.unshift(`${used} restored +${heal} HP${ak && ak.id === 'vampire' ? ' (🩸 Cursed Metabolism -50%)' : ''} (${maxP - s.potionsUsed} left).`);
+ let shTxt = '';
+ if (safeNum(h.potShield, 0) > 0) {
+ const pSh = Math.round(s.maxHp * (h.potShield / 100));
+ s.shield += pSh;
+ shTxt = ` +${pSh} 🛡️`;
+ }
+ s.log.unshift(`${used} restored +${heal} HP${shTxt}${ak && ak.id === 'vampire' ? ' (🩸 -50%)' : ''} (${maxP - s.potionsUsed} left).`);
  } else if (act === 'guard') {
  guarded = true;
  s.guardCharge = true;
  if (ak && ak.id === 'werewolf') {
  s.log.unshift('🐺 Feral Recklessness: Guard weakened (-25% dmg taken, no heal), next Strike +35% dmg!');
  } else {
- const gHeal = Math.round(s.maxHp * (h.powers.has('crimson3') ? 0.14 : 0.06));
+ const gHeal = Math.round(s.maxHp * ((h.powers.has('crimson3') ? 0.14 : 0.06) + safeNum(h.guardHeal, 0) / 100));
  s.hp = Math.min(s.maxHp, s.hp + gHeal);
  s.log.unshift(`🛡️ Raised guard (+${gHeal} HP, next Strike +35% dmg, incoming dmg halved)!`);
  }
@@ -52659,12 +53263,15 @@ function renderUnderworldSub() {
  else raw *= (1.72 + h.skill / 160);
  }
  if (s.guardCharge) { raw *= 1.35; s.guardCharge = false; }
+ if ((en.kind === 'elite' || en.kind === 'boss') && safeNum(h.bossDmg, 0) > 0) raw *= (1 + h.bossDmg / 100);
  if (s.turn === 1 && h.powers.has('ambush')) raw *= 1.55;
+ if (s.turn === 1 && safeNum(h.firstStrike, 0) > 0) raw *= (1 + h.firstStrike / 100);
  if (h.powers.has('execute') && en.hp < en.maxHp * 0.35) raw *= 1.45;
  const effCrit = h.crit + (isWolfRend ? 12 : 0);
  const isCrit = (s.turn === 1 && h.powers.has('shadow3')) || (Math.random() * 100 < effCrit);
- if (isCrit) raw *= (h.powers.has('fury') ? 2.10 : 1.75);
- const defMit = (isSkill && ak && ak.id === 'wizard') ? en.def * 0.42 * 0.25 : en.def * 0.42;
+ if (isCrit) raw *= ((h.powers.has('fury') ? 2.10 : 1.75) + safeNum(h.critDmg, 0) / 100);
+ let defMit = (isSkill && ak && ak.id === 'wizard') ? en.def * 0.42 * 0.25 : en.def * 0.42;
+ if (safeNum(h.armorPen, 0) > 0) defMit *= Math.max(0.15, 1 - h.armorPen / 100);
  const dmg = Math.max(3, Math.round(raw - defMit));
  totDmg += dmg;
  en.hp = Math.max(0, en.hp - dmg);
@@ -52703,11 +53310,16 @@ function renderUnderworldSub() {
  }
  }
 
- // Dragonlord 4-piece burn aura
+ // Dragonlord 4-piece burn aura & Mal Rune Venom
  if (en.hp > 0 && h.powers.has('dragon4')) {
  const burn = Math.max(4, Math.round(h.atk * s.atkBuff * 0.22));
  en.hp = Math.max(0, en.hp - burn);
  s.log.unshift(`🐉 Dragonfire Aura scorched ${en.name} for ${burn} dmg!`);
+ }
+ if (en.hp > 0 && safeNum(h.poisonPct, 0) > 0 && (act === 'strike' || act === 'skill')) {
+ const pois = Math.max(3, Math.round(h.atk * s.atkBuff * (h.poisonPct / 100)));
+ en.hp = Math.max(0, en.hp - pois);
+ s.log.unshift(`🪨 Mal Venom seared ${en.name} for ${pois} poison dmg!`);
  }
 
  const resolveEnemyKill = () => {
@@ -52722,19 +53334,28 @@ function renderUnderworldSub() {
  Object.keys(extraM).forEach(k => { mats[k] = (mats[k] || 0) + extraM[k]; });
  if (Math.random() < 0.35) mats.essence = (mats.essence || 0) + 1;
  }
+ if (safeNum(h.matBonus, 0) > 0 && Math.random() * 100 < h.matBonus) {
+ const extraMat = rollDungeonMaterials(s.floor, isBoss ? 'gilded' : 'mob');
+ Object.keys(extraMat).forEach(k => { mats[k] = (mats[k] || 0) + extraMat[k]; });
+ }
  Object.keys(mats).forEach(k => { s.lootMats[k] = (s.lootMats[k] || 0) + mats[k]; });
+ const skLoot = rollDungeonSocketable(s.floor, lootSrc);
+ if (skLoot) {
+ s.lootSocketables.push(skLoot);
+ s.log.unshift(`💎 ${en.name} dropped ${getSocketableDisplayName(skLoot)}!`);
+ }
  const dropOdds = isBoss ? 1.0 : (en.kind === 'elite' ? 0.80 : 0.42);
  let bossHitHigh = false;
  if (Math.random() < dropOdds) {
  const it1 = rollDungeonItem(s.floor, lootSrc, h.mf, isBoss ? dg.bossDryStreak : 0);
  s.lootItems.push(it1);
  if (isBoss && (it1.rarity === 'orange' || it1.rarity === 'green')) bossHitHigh = true;
- s.log.unshift(`✨ ${en.name} dropped ${it1.name}!`);
+ s.log.unshift(`✨ ${en.name} dropped ${it1.name}${it1.sockets ? ` (${'◯'.repeat(it1.sockets)})` : ''}!`);
  if (isBoss && (en.isMilestone || Math.random() < 0.40)) {
  const it2 = rollDungeonItem(s.floor, en.isMilestone ? 'milestone' : 'boss', h.mf, bossHitHigh ? 0 : dg.bossDryStreak);
  s.lootItems.push(it2);
  if (it2.rarity === 'orange' || it2.rarity === 'green') bossHitHigh = true;
- s.log.unshift(`👑 Bonus Boss Drop: ${it2.name}!`);
+ s.log.unshift(`👑 Bonus Boss Drop: ${it2.name}${it2.sockets ? ` (${'◯'.repeat(it2.sockets)})` : ''}!`);
  }
  }
  if (isBoss) {
@@ -52745,6 +53366,11 @@ function renderUnderworldSub() {
  dg.bossesSlain += 1;
  finishDungeonVictory();
  return;
+ }
+ if (safeNum(h.killHeal, 0) > 0) {
+ const kh = Math.max(2, Math.round(s.maxHp * (h.killHeal / 100)));
+ s.hp = Math.min(s.maxHp, s.hp + kh);
+ s.log.unshift(`🪨 Sur Siphon restored +${kh} HP after the kill!`);
  }
  advanceDungeonStep();
  };
@@ -52762,10 +53388,11 @@ function renderUnderworldSub() {
  const usedMirage = Boolean(s.faeMirage);
  s.faeMirage = false;
  s.log.unshift(usedMirage ? `✨ Fae Mirage fooled ${en.name}’s strike completely!` : `💨 Dodged ${en.name}’s blow cleanly!`);
- if (h.powers.has('shadow3')) {
- const ctr = Math.max(4, Math.round(h.atk * 0.55));
+ const ctrPct = (h.powers.has('shadow3') ? 0.55 : 0) + (safeNum(h.dodgeCounter, 0) / 100);
+ if (ctrPct > 0) {
+ const ctr = Math.max(4, Math.round(h.atk * s.atkBuff * ctrPct));
  en.hp = Math.max(0, en.hp - ctr);
- s.log.unshift(`🕶️ Shadow Counter struck back for ${ctr} dmg!`);
+ s.log.unshift(`${h.powers.has('shadow3') ? '🕶️ Shadow' : '🪨 Jah Phantom'} Counter struck back for ${ctr} dmg!`);
  if (en.hp <= 0) { resolveEnemyKill(); return; }
  }
  } else {
@@ -52778,6 +53405,7 @@ function renderUnderworldSub() {
  if (guarded) eDmg *= (ak && ak.id === 'werewolf') ? 0.75 : 0.48;
  if (ak && ak.id === 'fae') eDmg *= 1.18; // Cold Iron Vulnerability
  if (ak && ak.id === 'werewolf') eDmg *= 1.10; // Feral Recklessness
+ if (en.kind === 'boss' && safeNum(h.bossDR, 0) > 0) eDmg *= Math.max(0.65, 1 - h.bossDR / 100);
  const dmgIn = Math.max(2, Math.round(eDmg));
  let rem = dmgIn;
  if (s.shield > 0) {
@@ -52816,9 +53444,15 @@ function renderUnderworldSub() {
  const s = dngSession;
  const dg = state.dungeon;
  const dc = getDungeonCodex();
- // Bank materials & potions
+ // Bank materials, potions & socketables
  Object.keys(s.lootMats).forEach(k => { dg.materials[k] = (dg.materials[k] || 0) + s.lootMats[k]; });
  dg.potions.hearth = (dg.potions.hearth || 0) + s.lootPotions;
+ let autoSockSalv = 0;
+ (s.lootSocketables || []).forEach(sk => {
+ if (dg.socketPouch.length < 100) dg.socketPouch.unshift(sk);
+ else { autoSockSalv += 1; dg.materials.shard = (dg.materials.shard || 0) + 2; }
+ });
+ s.autoSockSalv = autoSockSalv;
  // Bank gear items (auto-salvage overflow past 40)
  let autoSalv = 0;
  s.lootItems.forEach(it => {
@@ -52865,10 +53499,16 @@ function renderUnderworldSub() {
  if (s.phase === 'result') {
  const isWin = s.outcome === 'victory';
  const matsLine = Object.keys(s.lootMats).map(k => `<span class="badge">${DNG_MAT_MAP[k].icon} ${s.lootMats[k]} ${DNG_MAT_MAP[k].name}</span>`).join('');
+ const sockHtml = (s.lootSocketables && s.lootSocketables.length) ? `
+ <div class="card-sub" style="border-color:rgba(192,132,252,0.55);margin-bottom:8px;">
+ <strong class="small" style="color:#e9d5ff;">💎 Socketable Drops (${s.lootSocketables.length})</strong>
+ ${s.lootSocketables.map(sk => `<div class="small" style="margin-top:3px;"><strong>${escapeHtml(getSocketableDisplayName(sk))}</strong> <span class="muted" style="font-size:0.70rem;">— ${escapeHtml(getSocketableFullDesc(sk))}</span></div>`).join('')}
+ </div>` : '';
  const gearHtml = isWin && s.lootItems.length ? s.lootItems.map(it => `
  <div class="dng-item-card r-${it.rarity}">
- <div class="row"><strong class="small dng-rarity-${it.rarity}">${escapeHtml(it.name)}</strong><span class="badge">${it.slot.toUpperCase()} • F${it.floor}</span></div>
+ <div class="row"><strong class="small dng-rarity-${it.rarity}">${escapeHtml(it.name)}</strong><span class="badge">${it.slot.toUpperCase()} • F${it.floor}${it.sockets ? ` • ${'◯'.repeat(it.sockets)}` : ''}</span></div>
  <div class="muted" style="font-size:0.72rem;">${getDungeonItemStatSummary(it)}</div>
+ ${renderDungeonSocketPills(it, false)}
  ${it.power ? `<div class="small" style="color:#fdba74;font-size:0.72rem;margin-top:2px;">${DNG_LEG_MAP[it.power].label}</div>` : ''}
  ${it.setId ? `<div class="small" style="color:#86efac;font-size:0.72rem;">Set: ${DNG_SETS[it.setId].name}</div>` : ''}
  </div>`).join('') : '';
@@ -52879,7 +53519,7 @@ function renderUnderworldSub() {
  </div>
  <h3 style="margin-bottom:6px;">${isWin ? `👑 Floor ${s.floor} Conquered!` : (s.outcome === 'fled' ? '🏃 Escaped to Camp' : '💀 Pulled Back to Camp')}</h3>
  ${s.unlockedNext ? `<div class="card-sub small" style="border-color:var(--gold);color:#fde68a;margin-bottom:8px;">🔓 <strong>Floor ${dg.highestFloor} Unlocked!</strong> Next year you can push deeper into the Spire!</div>` : ''}
- ${isWin ? `<div class="row-wrap" style="margin-bottom:8px;">${matsLine || '<span class="muted small">No materials dropped.</span>'}</div>${gearHtml}` : `<p class="muted small">${s.outcome === 'fled' ? 'Your pocketed materials were banked safely.' : 'Your main character is unharmed — equip upgrades or farm an earlier floor next year!'}</p>`}
+ ${isWin ? `<div class="row-wrap" style="margin-bottom:8px;">${matsLine || '<span class="muted small">No materials dropped.</span>'}</div>${sockHtml}${gearHtml}` : `${s.outcome === 'fled' ? sockHtml : ''}<p class="muted small">${s.outcome === 'fled' ? 'Your pocketed materials & socketables were banked safely.' : 'Your main character is unharmed — equip upgrades or farm an earlier floor next year!'}</p>`}
  ${s.autoSalv > 0 ? `<div class="muted small" style="margin-bottom:6px;">♻️ Stash full (40/40): ${s.autoSalv} extra item(s) auto-salvaged into 💎 Arcane Shards.</div>` : ''}
  <button type="button" class="btn btn-gold" onclick="closeDungeonModal()">⚔️ Return to Spire Camp</button>`;
  return;
@@ -52977,6 +53617,7 @@ function renderUnderworldSub() {
  <span class="muted" style="font-size:0.66rem;">${sl.icon} ${sl.label} • F${it.floor}${it.temper ? ` +${it.temper}` : ''}</span>
  <strong class="dng-rarity-${it.rarity}" style="font-size:0.75rem;line-height:1.2;">${escapeHtml(it.name)}</strong>
  <span class="muted" style="font-size:0.65rem;line-height:1.2;">${getDungeonItemStatSummary(it)}</span>
+ ${renderDungeonSocketPills(it, true)}
  </button>`;
  }).join('');
 
@@ -52995,10 +53636,12 @@ function renderUnderworldSub() {
  ${cmpBadge}
  </div>
  <div class="small" style="font-size:0.74rem;margin-bottom:4px;">${getDungeonItemStatSummary(it)}</div>
+ ${renderDungeonSocketPills(it, false)}
  ${it.power ? `<div class="small" style="color:#fdba74;font-size:0.72rem;margin-bottom:3px;">${DNG_LEG_MAP[it.power].label}</div>` : ''}
  ${it.setId ? `<div class="small" style="color:#86efac;font-size:0.72rem;margin-bottom:4px;">Set: ${DNG_SETS[it.setId].name} (${safeNum(hero.setCounts[it.setId], 0)}/${DNG_SETS[it.setId].max} eq.)</div>` : ''}
  <div class="row-wrap">
  ${it.slot === 'ring' ? `<button type="button" class="btn btn-sm btn-good" onclick="equipDungeonItem(${idx}, 'ring1')">💍 Ring 1</button><button type="button" class="btn btn-sm btn-good" onclick="equipDungeonItem(${idx}, 'ring2')">💍 Ring 2</button>` : `<button type="button" class="btn btn-sm btn-good" onclick="equipDungeonItem(${idx})">⚔️ Equip</button>`}
+ ${it.sockets > 0 ? `<button type="button" class="btn btn-sm btn-primary" onclick="openDungeonSocketBench('st:${idx}')">💎 Sockets</button>` : ''}
  <button type="button" class="btn btn-sm btn-warn" onclick="salvageDungeonItem(${idx})">♻️ Salvage</button>
  </div>
  </div>`;
@@ -53090,7 +53733,21 @@ function renderUnderworldSub() {
  <span class="badge badge-violet">🍀 ${hero.mf}% MF</span>
  <span class="badge">🧪 ${totPots} Potions</span>
  </div>
- ${hero.activeSets.length || activePowers ? `<div class="row-wrap" style="margin-top:6px;gap:4px;">${hero.activeSets.map(s => `<span class="badge badge-good">${s}</span>`).join('')}${activePowers}</div>` : ''}
+ ${(() => {
+ const sExtras = [];
+ if (hero.bossDmg > 0) sExtras.push(`🔶 +${hero.bossDmg}% Boss Dmg`);
+ if (hero.armorPen > 0) sExtras.push(`🟣 ${hero.armorPen}% Armor Pen`);
+ if (hero.critDmg > 0) sExtras.push(`❇️ +${hero.critDmg}% Crit Dmg`);
+ if (hero.shieldPct > 0) sExtras.push(`🔹 +${hero.shieldPct}% Shield`);
+ if (hero.poisonPct > 0) sExtras.push(`🪨 ${hero.poisonPct}% Venom`);
+ if (hero.firstStrike > 0) sExtras.push(`🪨 +${hero.firstStrike}% Turn-1`);
+ if (hero.bossDR > 0) sExtras.push(`🪨 -${hero.bossDR}% Boss Hit`);
+ if (hero.killHeal > 0) sExtras.push(`🪨 +${hero.killHeal}% Kill Heal`);
+ if (hero.dodgeCounter > 0) sExtras.push(`🪨 ${hero.dodgeCounter}% Dodge Ctr`);
+ if (hero.potBoost > 0) sExtras.push(`🪨 +${hero.potBoost}% Potions`);
+ const sHtml = sExtras.map(x => `<span class="badge badge-violet">${x}</span>`).join('');
+ return (hero.activeSets.length || activePowers || sHtml) ? `<div class="row-wrap" style="margin-top:6px;gap:4px;">${hero.activeSets.map(s => `<span class="badge badge-good">${s}</span>`).join('')}${activePowers}${sHtml}</div>` : '';
+ })()}
  </div>
 
  ${hero.arcKit ? `<div class="card-sub" style="border-color:rgba(168,85,247,0.58);background:linear-gradient(135deg,rgba(139,92,246,0.14),rgba(11,17,32,0.94));margin-bottom:8px;">
@@ -57470,7 +58127,7 @@ function renderUnderworldSub() {
  setDietPlan, setWorkoutPlan, enrollMartialStyle, trainMartialArt, takeMartialExam, toggleMartialSchool, openMartialTourneyModal, startMartialBout, playMartialRound, toggleMartialArcaneFlow, closeMartialModal,
  upgradeScienceLab, startScienceProject, abandonScienceProject, toggleScienceArcaneInsight, doScienceExperiment, publishSciencePatent, setPetsViewMode, adoptExotic, buyExoticPermit, careExotic, vetExotic, releaseExoticToSanctuary,
  openShareCardModal, setShareCardTheme, downloadShareCardPNG, downloadShareCardSVG, nativeShareCardPNG, copyShareCardText,
- setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, snapGolfAimToPin, aimGolfAtSvgTap, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound, rerollCustomAttrs, setCustomAttrSlider, pickMidlifeAmbition, abandonMidlifeAmbition, actOnNemesis, openSocialNpcInspector, jumpToPeopleInbox, resolveCastUrgentChoice, handleCastInboxChoice, setVaultFilterHome, moveHeirloomToHome, setActivePlayRegionHome, buyVacationHomeListing, toggleHomeLetting, visitVacationHomeRetreat, hireHomeMaintenance, toggleHomeAutoUpkeep, hireRentalMaintenance, toggleRentalAutoUpkeep, hireBizConsultant, joinPirateCrew, retireFromPiracy, secureLetterOfMarque, doPirateRallyCrew, promotePirateRank, doPirateRaid, buryPirateTreasure, digUpPirateTreasure, doBizCraftAction, sellCellarVintage, bottleCellarHeirloom, buyLandListing, sellLandPlot, openCustomBuildModal, confirmCustomHomeBuild, anchorBizToLand, developFarmOnLand, upgradeFarmIrrigation, setFarmCrop, harvestFarmPlot, setDungeonView, jumpToDungeonCodex, adjustDungeonFloor, equipDungeonItem, unequipDungeonSlot, salvageDungeonItem, salvageJunkDungeonGear, startDungeonDelve, pickDungeonDoor, useDungeonShrine, doDungeonCombatAct, closeDungeonModal, setDungeonCraftTab, setDungeonForgeSlot, cookDungeonPotion, cookDungeonFeast, forgeDungeonGear, temperDungeonEquipped, reforgeDungeonAffix, infuseDungeonItemToMaxFloor, craftDungeonTome, transmuteDungeonMat, buyDungeonProvision
+ setJournalFilter, onJournalSearch, watchRaceForFun, setHelpCat, openTutorialPrompt, openTutorialModal, setTutorialStep, closeTutorialModal, tutJumpLedger, tutJumpPlay, tutJumpWorld, startHeistLockpick, tapHeistLockpick, skipHeistLockpick, closeSysMiniModal, openEvidenceBoard, selectEvidenceSuspect, submitEvidenceDeduction, resolveXFileFromBoard, openFinalsClutchModal, quickSimFinalsClutch, pickClutchPlay, tapClutchTiming, openRitualSealModal, replayRitualPattern, tapRitualNode, quickResolveRitual, finalizeRitualSeal, openSlotsModal, setSlotsRollBuyIn, toggleSlotsPaytable, buySlotsRoll, pullSlotLever, snapSlotReelsNow, fastFinishSlotsRoll, finishSlotsSession, upgradeGolfClubs, toggleGolfClubMember, startGolfRound, closeGolfModal, adjustGolfAim, snapGolfAimToPin, aimGolfAtSvgTap, selectGolfClub, useGolfArcaneWhisper, beginGolfSwing, tapGolfSwingAction, nextGolfHole, autoFinishGolfRound, rerollCustomAttrs, setCustomAttrSlider, pickMidlifeAmbition, abandonMidlifeAmbition, actOnNemesis, openSocialNpcInspector, jumpToPeopleInbox, resolveCastUrgentChoice, handleCastInboxChoice, setVaultFilterHome, moveHeirloomToHome, setActivePlayRegionHome, buyVacationHomeListing, toggleHomeLetting, visitVacationHomeRetreat, hireHomeMaintenance, toggleHomeAutoUpkeep, hireRentalMaintenance, toggleRentalAutoUpkeep, hireBizConsultant, joinPirateCrew, retireFromPiracy, secureLetterOfMarque, doPirateRallyCrew, promotePirateRank, doPirateRaid, buryPirateTreasure, digUpPirateTreasure, doBizCraftAction, sellCellarVintage, bottleCellarHeirloom, buyLandListing, sellLandPlot, openCustomBuildModal, confirmCustomHomeBuild, anchorBizToLand, developFarmOnLand, upgradeFarmIrrigation, setFarmCrop, harvestFarmPlot, setDungeonView, jumpToDungeonCodex, adjustDungeonFloor, equipDungeonItem, unequipDungeonSlot, salvageDungeonItem, salvageJunkDungeonGear, startDungeonDelve, pickDungeonDoor, useDungeonShrine, doDungeonCombatAct, closeDungeonModal, setDungeonCraftTab, setDungeonForgeSlot, cookDungeonPotion, cookDungeonFeast, forgeDungeonGear, temperDungeonEquipped, reforgeDungeonAffix, infuseDungeonItemToMaxFloor, craftDungeonTome, transmuteDungeonMat, buyDungeonProvision, setDungeonSocketTarget, openDungeonSocketBench, insertDungeonSocketable, unsocketDungeonItem, fuseDungeonGems, punchDungeonSocket, salvageDungeonSocketable
  });
 
  // ==================== BOOT ====================
