@@ -3337,7 +3337,7 @@
  summary:'Explore your portrait-based genealogy tree, curate appreciating Family Heirlooms, and configure your inheritance before passing the torch.',
  bullets:[
  'Visual Family Tree (0 AP, available from Gen 1): Switch between 🌿 Family Tree (live SVG curves connecting Parents, Siblings, Partner, Kids, Nieces/Nephews & Grandkids) and 🏛️ Dynasty Lineage across generations. Tap any portrait to inspect or advise.',
- 'Family Vault (up to 8 Heirlooms): Buy rotating Curios, gamble on discounted Unappraised Estate pieces (Fake vs. 6× Grail!), craft Hobby Masterworks, or win Tournament/Sports/Laureate/Story trophies. Genuine relics appreciate 4–6%/yr, grant capped passive perks, jump 4.5× on Epoch Leaps, and unlock persistent entries in the 0/28 Heirloom Museum.',
+ 'Family Vault (12 Base Slots • 16 w/ Vault Security): Buy rotating Curios, gamble on discounted Unappraised Estate pieces (Fake vs. 6× Grail!), craft Hobby Masterworks, or win Tournament/Sports/Laureate/Story trophies. Genuine relics appreciate 4–6%/yr, grant capped passive perks, jump 4.5× on Epoch Leaps, and unlock persistent entries in the 0/28 Heirloom Museum.',
  'Will & Estate Planner (0 AP): Set Equal Split vs. Sole Beneficiary, Charitable Split (0–100%), and Pass Intact vs. Liquidate for Family Business, Primary Home, Garage/Fleet, and Heirlooms. Cutting kids out risks bond fallout if they find out!'
  ]
  },
@@ -3406,7 +3406,7 @@
  summary:'Browse 5 rotating property listings every year, renovate & flip homes, install 6 functional upgrades, and manage up to 3 income rentals.',
  bullets:[
  'Own up to 3 residences (1 Primary + 2 Secondary) across 6 era-authentic tiers. Watch for -28% Fixer-Uppers and -18% Buyer’s Dips; Renovate (1 AP) boosts Condition & value +10–13%. Household size vs. Bedrooms tracks Cramped (+Stress) vs. Spacious (+Happy) living.',
- '6 Home Upgrades (0 AP): Home Gym (+2 Health/yr, +20% Martial XP, free conditioning), Solar/Smart Grid (-30% upkeep), Vault Security (-50% heirloom storm wear), Pool/Great Hall (+3 Happy/yr), Private Dock (+1 Free Fishing Cast/yr), Expanded Garage (+2 Vehicle Slots).',
+ '6 Home Upgrades (0 AP): Home Gym (+2 Health/yr, +20% Martial XP, free conditioning), Solar/Smart Grid (-30% upkeep), Vault Security (+4 Vault Slots to 16 & -50% heirloom storm wear), Pool/Great Hall (+3 Happy/yr), Private Dock (+1 Free Fishing Cast/yr), Expanded Garage (+2 Vehicle Slots).',
  'Rental Properties (Age 21+, up to 3): Collect annual net rent minus upkeep/mortgage/vacancy. Toggle 0-AP Disaster Insurance / Storm Covenant to cut Extreme Weather damage & heirloom wear by 75–80%.'
  ]
  },
@@ -4895,7 +4895,7 @@
  const activeWx = getRegionWeather(c.region);
  const vaultDrop = (catId, note) => {
  if (!Array.isArray(st.heirlooms)) st.heirlooms = [];
- if (st.heirlooms.length >= 8) return false;
+ if (st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const rel = createHeirloomFromCatalog(catId, { creator: note || 'Classical Antiquity Master' });
  if (!rel) return false;
  st.heirlooms.push(rel);
@@ -6279,7 +6279,7 @@
  const activeWx = getRegionWeather(c.region);
  const vaultDrop = (catId, note) => {
  if (!Array.isArray(st.heirlooms)) st.heirlooms = [];
- if (st.heirlooms.length >= 8) return false;
+ if (st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const rel = createHeirloomFromCatalog(catId, { creator: note || 'High Medieval Master' });
  if (!rel) return false;
  st.heirlooms.push(rel);
@@ -7636,7 +7636,7 @@
  const activeWx = getRegionWeather(c.region);
  const vaultDrop = (catId, note) => {
  if (!Array.isArray(st.heirlooms)) st.heirlooms = [];
- if (st.heirlooms.length >= 8) return false;
+ if (st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const rel = createHeirloomFromCatalog(catId, { creator: note || '22nd-Century Orbital Guild' });
  if (!rel) return false;
  st.heirlooms.push(rel);
@@ -10776,7 +10776,14 @@
  }
 
  // ==================== WAVE 15B: FAMILY HEIRLOOMS, CURIO MARKET & MUSEUM ====================
- const HEIRLOOM_VAULT_CAP = 8;
+ const HEIRLOOM_VAULT_CAP = 12;
+ const HEIRLOOM_VAULT_UPGRADE_BONUS = 4;
+ const HEIRLOOM_VAULT_MAX = HEIRLOOM_VAULT_CAP + HEIRLOOM_VAULT_UPGRADE_BONUS;
+ function getHeirloomVaultCap(s) {
+ const st = s || state;
+ if (!st) return HEIRLOOM_VAULT_CAP;
+ return HEIRLOOM_VAULT_CAP + (hasHomeUpgrade('security', st) ? HEIRLOOM_VAULT_UPGRADE_BONUS : 0);
+ }
  const HEIRLOOM_CATALOG = [
  // Ancient Era (100 BCE) — 6
  { id:'hl_anc_ring',    era:'ancient',    icon:'💍', name:'Gold Signet Ring',            rarity:'Keepsake', basePrice:1200,  appRate:0.042, perkType:'rep',    perkVal:2,  desc:'Carved intaglio ring bearing a noble family crest.' },
@@ -10961,7 +10968,7 @@
 
  function dropStardomAwardHeirloom(name, icon, baseVal, s) {
  const st = s || state;
- if (!st || !Array.isArray(st.heirlooms) || st.heirlooms.length >= HEIRLOOM_VAULT_CAP) return false;
+ if (!st || !Array.isArray(st.heirlooms) || st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const m = tierMult(getCountry(st.country).tier);
  const val = Math.max(1500, Math.round(baseVal * (0.55 + m * 0.65)));
  st.heirlooms.push({
@@ -11533,7 +11540,7 @@
 
  function dropAthleteTrophyHeirloom(titleName, sportIcon, baseVal, s) {
  const st = s || state;
- if (!st || !Array.isArray(st.heirlooms) || st.heirlooms.length >= HEIRLOOM_VAULT_CAP) return false;
+ if (!st || !Array.isArray(st.heirlooms) || st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const m = tierMult(getCountry(st.country).tier);
  const val = Math.max(1200, Math.round(baseVal * (0.55 + m * 0.65)));
  const item = {
@@ -12244,7 +12251,7 @@
  function normalizeHeirlooms(arr) {
  if (!Array.isArray(arr)) return [];
  const validPerks = new Set(['happy', 'stress', 'fame', 'rep', 'hobby', 'veil']);
- return arr.filter(x => x && typeof x === 'object' && x.name).slice(0, HEIRLOOM_VAULT_CAP).map(x => {
+ return arr.filter(x => x && typeof x === 'object' && x.name).slice(0, HEIRLOOM_VAULT_MAX).map(x => {
  const catDef = (x.catalogId && HEIRLOOM_MAP[x.catalogId]) ? HEIRLOOM_MAP[x.catalogId] : null;
  const baseV = Math.max(50, Math.round(safeNum(x.baseValue, catDef ? catDef.basePrice : 1500)));
  const val = Math.max(25, Math.round(safeNum(x.value, baseV)));
@@ -12411,8 +12418,9 @@
  if (!state || state.age < 14 || state.prisonYears > 0) return;
  if (!Array.isArray(state.heirlooms)) state.heirlooms = [];
  if (!Array.isArray(state.heirloomBought)) state.heirloomBought = [];
- if (state.heirlooms.length >= HEIRLOOM_VAULT_CAP) {
- toast(`Family Vault is full (${HEIRLOOM_VAULT_CAP}/${HEIRLOOM_VAULT_CAP})! Sell a piece to make room.`, 'warn');
+ const _vCapBuy = getHeirloomVaultCap(state);
+ if (state.heirlooms.length >= _vCapBuy) {
+ toast(`Family Vault is full (${state.heirlooms.length}/${_vCapBuy})! Sell a piece or install Vault Security to expand.`, 'warn');
  return;
  }
  if (state.heirloomBought.includes(slotKey)) {
@@ -12573,7 +12581,7 @@
  if (!state || state.ap < 1 || state.age < 14 || !state.hobby || state.hobbySkill < 80) return;
  if (!Array.isArray(state.heirlooms)) state.heirlooms = [];
  if (state.achStats && state.achStats.masterworkCrafted) { toast('You already crafted your lifetime Signed Masterwork!', 'warn'); return; }
- if (state.heirlooms.length >= HEIRLOOM_VAULT_CAP) { toast(`Family Vault is full (${HEIRLOOM_VAULT_CAP}/${HEIRLOOM_VAULT_CAP})! Sell an item first.`, 'warn'); return; }
+ const _vCapMw = getHeirloomVaultCap(state); if (state.heirlooms.length >= _vCapMw) { toast(`Family Vault is full (${state.heirlooms.length}/${_vCapMw})! Sell an item or install Vault Security first.`, 'warn'); return; }
  state.ap -= 1;
  const c = getCountry(state.country);
  const m = tierMult(c.tier);
@@ -12705,7 +12713,7 @@
  const pool = [];
  const add = (ev) => { if (ev && ev.id && canFireEv(ev)) pool.push(ev); };
  const vault = st.heirlooms || [];
- const hasSpace = vault.length < HEIRLOOM_VAULT_CAP;
+ const hasSpace = vault.length < getHeirloomVaultCap(st);
  const legitItems = vault.filter(h => !h.stolen && !h.isFake && !h.unappraised);
  const unappIdx = vault.findIndex(h => h.unappraised);
  const stolenIdx = vault.findIndex(h => h.stolen);
@@ -12903,7 +12911,7 @@
    eras:{ ancient:['🏋️','Courtyard Palaestra'], medieval:['⚔️','Master Training Yard'], modern:['🏋️','Private Home Gym'], futuristic:['🧬','Bio-Fitness Pod'] } },
  { id:'solar',    costPct:0.08, minCost:3500,  reqDock:false, perk:'-30% Home Upkeep & -15% Living',
    eras:{ ancient:['💧','Private Cistern & Mill'], medieval:['🌬️','Estate Windmill & Hearth'], modern:['☀️','Solar & Smart Grid'], futuristic:['⚡','Fusion Micro-Grid'] } },
- { id:'security', costPct:0.07, minCost:3000,  reqDock:false, perk:'-50% Heirloom Wear (Stacks!)',
+ { id:'security', costPct:0.07, minCost:3000,  reqDock:false, perk:'+4 Vault Slots & -50% Heirloom Wear',
    eras:{ ancient:['🗝️','Iron Vault & Watchmen'], medieval:['🛡️','Gatehouse & Strongroom'], modern:['🔒','Smart Security & Safe'], futuristic:['🛡️','Drone & Laser Vault'] } },
  { id:'pool',     costPct:0.10, minCost:4500,  reqDock:false, perk:'+3 Happy/yr & Boosted Outings',
    eras:{ ancient:['♨️','Peristyle Baths & Pool'], medieval:['🍺','Banquet Great Hall'], modern:['🏊','Pool & Guest Suite'], futuristic:['🫧','Zero-G Atrium & Pool'] } },
@@ -13057,6 +13065,7 @@
  }
 
  function hasHomeUpgrade(upgId, s) {
+ if (upgId && typeof upgId === 'object' && typeof s === 'string') { const tmp = upgId; upgId = s; s = tmp; }
  const st = s || state;
  if (!st || !Array.isArray(st.homes)) return false;
  if (upgId === 'dock') return st.homes.some(h => Array.isArray(h.upgrades) && h.upgrades.includes('dock'));
@@ -21405,7 +21414,7 @@ function getGarageAnnualLoanPay(v) {
  let relicNote = '';
  if (b.tier.id === 'grand') {
  ma.grandTitles += 1;
- if (Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP && !state.heirlooms.some(h => h.catId === 'hl_ma_trophy')) {
+ if (Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state) && !state.heirlooms.some(h => h.catId === 'hl_ma_trophy')) {
  state.heirlooms.push({
  id: Date.now() + Math.random(),
  catId: 'hl_ma_trophy',
@@ -21906,7 +21915,7 @@ function getGarageAnnualLoanPay(v) {
  ? `<button type="button" class="btn btn-sm btn-good" onclick="toggleHobbyMonetize()">${state.hobbyMonetized ? '✅ Monetized (0 AP)' : '💰 Monetize (0 AP)'}</button>`
  : `<button type="button" class="btn btn-sm" disabled>Monetize at Skill 65</button>`}
  </div>
- ${state.hobbySkill >= 80 && state.age >= 14 ? `<button type="button" class="btn btn-sm btn-gold" style="width:100%;margin-top:7px;" ${state.ap < 1 || (state.achStats && state.achStats.masterworkCrafted) || (state.heirlooms || []).length >= HEIRLOOM_VAULT_CAP ? 'disabled' : ''} onclick="craftMasterworkHeirloom()">${(state.achStats && state.achStats.masterworkCrafted) ? '✅ Signed Masterwork Crafted (In Vault)' : '✨ Craft Signed Masterwork Heirloom (1 AP)'}</button>` : ''} `;
+ ${state.hobbySkill >= 80 && state.age >= 14 ? `<button type="button" class="btn btn-sm btn-gold" style="width:100%;margin-top:7px;" ${state.ap < 1 || (state.achStats && state.achStats.masterworkCrafted) || (state.heirlooms || []).length >= getHeirloomVaultCap(state) ? 'disabled' : ''} onclick="craftMasterworkHeirloom()">${(state.achStats && state.achStats.masterworkCrafted) ? '✅ Signed Masterwork Crafted (In Vault)' : '✨ Craft Signed Masterwork Heirloom (1 AP)'}</button>` : ''} `;
  }
 
  const _ln = getTabNotifs(state);
@@ -22431,7 +22440,7 @@ function getGarageAnnualLoanPay(v) {
  const lTitle = getLaureateTitle(state);
  modFame(10);
  if (state.civic) state.civic.reputation = Math.min(100, state.civic.reputation + 10);
- if (Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP && !state.heirlooms.some(h => h.catId === 'hl_sci_laureate')) {
+ if (Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state) && !state.heirlooms.some(h => h.catId === 'hl_sci_laureate')) {
  state.heirlooms.push({
  id: Date.now() + Math.random(),
  catId: 'hl_sci_laureate',
@@ -23918,7 +23927,7 @@ function getGarageAnnualLoanPay(v) {
  }
 
  // Small chance to recover a classified anomaly relic into Vault
- if (Math.random() < 0.16 && Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP && !state.heirlooms.some(h => h.catId === 'hl_xfile_relic')) {
+ if (Math.random() < 0.16 && Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state) && !state.heirlooms.some(h => h.catId === 'hl_xfile_relic')) {
  state.heirlooms.push({
  id: Date.now() + Math.random(),
  catId: 'hl_xfile_relic',
@@ -24484,7 +24493,7 @@ function getGarageAnnualLoanPay(v) {
  if (st.achStats) st.achStats.arcaneChainCompleted = true;
  if (st.arcane) st.arcane.veil = Math.max(0, st.arcane.veil - 10);
  evMod({ fame: 14, rep: 14, happy: 15 });
- if (Array.isArray(st.heirlooms) && st.heirlooms.length < HEIRLOOM_VAULT_CAP) {
+ if (Array.isArray(st.heirlooms) && st.heirlooms.length < getHeirloomVaultCap(st)) {
  st.heirlooms.push({ id: Date.now() + Math.random(), catId: 'hl_xfile_zero', name: 'Case File Zero: Original Dossier', icon: '🛸', era: getEraId(st), tier: 'arcane', value: Math.max(12000, bonus), costBasis: 0, condition: 98, gensHeld: 1, epochLeaps: 0, isFake: false, isStolen: false, appraised: true, perk: { happy: 1, stress: 0, fame: 2, rep: 1, hobbyPct: 0, veil: 1 }, creator: xMeta.name });
  }
  finishChain('ch_xfiles_zero', true);
@@ -24498,7 +24507,7 @@ function getGarageAnnualLoanPay(v) {
  if (st.lawEnf) { st.lawEnf.caseScore = Math.min(100, st.lawEnf.caseScore + 15); st.lawEnf.xClearance = 5; }
  if (st.arcane) st.arcane.veil = Math.min(100, st.arcane.veil + 12);
  evMod({ cash: bonus, rep: 8, happy: 12 });
- if (Array.isArray(st.heirlooms) && st.heirlooms.length < HEIRLOOM_VAULT_CAP) {
+ if (Array.isArray(st.heirlooms) && st.heirlooms.length < getHeirloomVaultCap(st)) {
  st.heirlooms.push({ id: Date.now() + Math.random(), catId: 'hl_xfile_zero', name: 'Case File Zero: Sealed Ledger', icon: '🛸', era: getEraId(st), tier: 'arcane', value: Math.max(12000, bonus), costBasis: 0, condition: 98, gensHeld: 1, epochLeaps: 0, isFake: false, isStolen: false, appraised: true, perk: { happy: 0, stress: 0, fame: 1, rep: 1, hobbyPct: 0, veil: 3 }, creator: xMeta.name });
  }
  finishChain('ch_xfiles_zero', true);
@@ -26283,7 +26292,8 @@ function getGarageAnnualLoanPay(v) {
  ? `<p class="muted small">The Curio &amp; Auction Market unlocks at Age 14.</p>`
  : stock.map(it => {
  const isBought = boughtSet.has(it.slotKey);
- const isFull = vault.length >= HEIRLOOM_VAULT_CAP;
+ const vaultCap = getHeirloomVaultCap(state);
+ const isFull = vault.length >= vaultCap;
  const dis = isBought || isFull || state.cash < it.price || state.prisonYears > 0;
  const icon = it.kind === 'mystery' ? it.icon : it.def.icon;
  const name = it.kind === 'mystery' ? it.name : it.def.name;
@@ -26299,11 +26309,11 @@ function getGarageAnnualLoanPay(v) {
  </div>`;
  }).join('');
 
- const canCraftMw = state.age >= 14 && state.hobby && state.hobbySkill >= 80 && !(state.achStats && state.achStats.masterworkCrafted) && vault.length < HEIRLOOM_VAULT_CAP;
+ const canCraftMw = state.age >= 14 && state.hobby && state.hobbySkill >= 80 && !(state.achStats && state.achStats.masterworkCrafted) && vault.length < getHeirloomVaultCap(state);
 
  return `
  <div class="grid-3" style="margin-bottom:9px;text-align:center;">
- <div class="card-sub" style="padding:7px;margin:0;"><div class="muted small">Vault Slots</div><strong>${vault.length}/${HEIRLOOM_VAULT_CAP}</strong></div>
+ <div class="card-sub" style="padding:7px;margin:0;"><div class="muted small">Vault Slots</div><strong>${vault.length}/${getHeirloomVaultCap(state)}</strong></div>
  <div class="card-sub" style="padding:7px;margin:0;"><div class="muted small">Legit Value</div><strong style="color:var(--good);">${moneyShort(legitVal)}</strong></div>
  <div class="card-sub" style="padding:7px;margin:0;"><div class="muted small">Museum</div><strong>${Object.keys(getHeirloomCatalog()).length}/${HEIRLOOM_CATALOG.length}</strong></div>
  </div>
@@ -26320,7 +26330,7 @@ function getGarageAnnualLoanPay(v) {
  <span class="badge">${getEraPack(state).icon} Refreshes Yearly</span>
  </div>
  ${marketHtml}
- <p class="muted small" style="margin:6px 0 0;">🛡️ Tip: Active <strong>${getEraVocab(state).disasterLabel}</strong> in World → Home &amp; Auto cuts extreme-weather wear on Vault heirlooms by 80%. Surviving a Chronicle Epoch Leap multiplies heirloom value <strong>4.5×</strong>!</p>`;
+ <p class="muted small" style="margin:6px 0 0;">🛡️ Tip: Installing the <strong>Vault Security</strong> upgrade on your Primary Home expands capacity from <strong>12 → 16 slots</strong> and cuts heirloom wear by 50% (stacking with <strong>${getEraVocab(state).disasterLabel}</strong>). Surviving a Chronicle Epoch Leap multiplies heirloom value <strong>4.5×</strong>!</p>`;
  }
 
  function toggleFtNieces() {
@@ -26954,7 +26964,7 @@ function getGarageAnnualLoanPay(v) {
  <div class="grid-3" style="margin-bottom:9px;">
  <button type="button" class="btn btn-sm ${dynastyView === 'tree' ? 'btn-primary' : ''}" onclick="setDynastyView('tree')">🌿 Tree</button>
  <button type="button" class="btn btn-sm ${dynastyView === 'timeline' ? 'btn-primary' : ''}" onclick="setDynastyView('timeline')">🏛️ Lineage (${state.dynasty.length + 1})</button>
- <button type="button" class="btn btn-sm ${dynastyView === 'vault' ? 'btn-gold' : ''}" onclick="setDynastyView('vault')">🏺 Vault (${(state.heirlooms || []).length}/${HEIRLOOM_VAULT_CAP})</button>
+ <button type="button" class="btn btn-sm ${dynastyView === 'vault' ? 'btn-gold' : ''}" onclick="setDynastyView('vault')">🏺 Vault (${(state.heirlooms || []).length}/${getHeirloomVaultCap(state)})</button>
  </div>
  ${dynastyView === 'timeline' ? renderDynastyTimeline() : (dynastyView === 'vault' ? renderFamilyVault() : renderVisualFamilyTree())}
  </div>`;
@@ -30656,7 +30666,7 @@ function spawnBaby(count, verb) {
  const tgt = state.heirlooms[0];
  if (tgt && !tgt.isFake) tgt.value = Math.max(100, Math.round(safeNum(tgt.value, 500) * 0.85));
  }
- if (eff.vaultDropRelic && state.heirlooms.length < 8) {
+ if (eff.vaultDropRelic && state.heirlooms.length < getHeirloomVaultCap(state)) {
  const eid = getEraId(state);
  const eraRelics = HEIRLOOM_CATALOG.filter(x => x.era === eid);
  if (eraRelics.length) {
@@ -33403,7 +33413,7 @@ function renderHuntingGroundsSub() {
  state.happy = Math.min(100, state.happy + 10);
  state.stress = Math.max(0, state.stress - 5);
  let vaultMsg = '';
- if ((isApex || sp.isEraHunt || s.isShiny) && Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP) {
+ if ((isApex || sp.isEraHunt || s.isShiny) && Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state)) {
  const relVal = Math.max(1500, calcHuntPayout(sp, s.weightLb, s.isShiny, s.shotResult) * 2);
  state.heirlooms.push({
  id: Date.now() + Math.random(),
@@ -33693,7 +33703,8 @@ function renderHuntingGroundsSub() {
  const fameGain = Math.max(1, Math.round(rawFamePrev * getFameGainMultiplier(state.fame ? state.fame.score : 0)));
  const repGain = isApex ? 10 : (sp.isEraHunt ? 7 : (sp.cat === 'predator' ? 6 : 4));
  const vaultCnt = Array.isArray(state.heirlooms) ? state.heirlooms.length : 0;
- const vaultNote = (isApex || sp.isEraHunt || s.isShiny) ? (vaultCnt < HEIRLOOM_VAULT_CAP ? ` + Vault Relic (${vaultCnt}/${HEIRLOOM_VAULT_CAP})` : ` · Vault Full (${vaultCnt}/${HEIRLOOM_VAULT_CAP})`) : '';
+ const _hVCap = getHeirloomVaultCap(state);
+ const vaultNote = (isApex || sp.isEraHunt || s.isShiny) ? (vaultCnt < _hVCap ? ` + Vault Relic (${vaultCnt}/${_hVCap})` : ` · Vault Full (${vaultCnt}/${_hVCap})`) : '';
  box.innerHTML = `
  <div class="row" style="margin-bottom:8px;">
  <h3 style="margin:0;">${s.shotResult === 'vital' ? '🎯 Clean Vital Harvest!' : '✅ Successful Harvest!'}</h3>
@@ -36499,7 +36510,7 @@ function renderRacetrackSub() {
  <div class="row-wrap" style="margin-bottom:8px;">
  ${spaceBadge}
  ${hasHomeUpgrade('solar', state) ? '<span class="badge badge-good">☀️ Solar Grid Active</span>' : ''}
- ${hasHomeUpgrade('security', state) ? '<span class="badge badge-good">🔒 Vault Security</span>' : ''}
+ ${hasHomeUpgrade('security', state) ? '<span class="badge badge-good">🔒 Vault Security (+4 Vault Slots)</span>' : ''}
  ${hasHomeUpgrade('dock', state) ? '<span class="badge badge-gold">🚤 Private Dock (+1 Cast/yr)</span>' : ''}
  </div>
  ${curExtra}
@@ -36524,7 +36535,7 @@ function renderRacetrackSub() {
  </div>` : ''}
  <div class="card">
  <div class="row" style="margin-bottom:5px;">
- <h3 style="margin:0;">🏺 Family Heirlooms Vault (${(state.heirlooms || []).length}/${HEIRLOOM_VAULT_CAP})</h3>
+ <h3 style="margin:0;">🏺 Family Heirlooms Vault (${(state.heirlooms || []).length}/${getHeirloomVaultCap(state)})</h3>
  <span class="badge badge-gold">${moneyShort(getHeirloomVaultValue(state))}</span>
  </div>
  <p class="muted small" style="margin-bottom:8px;">
@@ -37039,7 +37050,7 @@ function renderMarketsSub() {
  };
 
  let vacDropMsg = '';
- if ((state.heirlooms || []).length < HEIRLOOM_VAULT_CAP && Math.random() < 0.16) {
+ if ((state.heirlooms || []).length < getHeirloomVaultCap(state) && Math.random() < 0.16) {
  const eraPool = HEIRLOOM_CATALOG.filter(x => x.era === getEraId(state) && x.rarity !== 'Grail');
  if (eraPool.length) {
  const found = createHeirloomFromCatalog(pick(eraPool).id, { creator: `${destC.name} Artisan` });
@@ -38223,7 +38234,7 @@ function renderMarketsSub() {
  hs.resultLoot = finalLoot;
  hs.resultRep = def.rep;
  hs.stolenRelic = null;
- if ((state.heirlooms || []).length < HEIRLOOM_VAULT_CAP && Math.random() < (def.tier === 2 ? 0.34 : 0.22)) {
+ if ((state.heirlooms || []).length < getHeirloomVaultCap(state) && Math.random() < (def.tier === 2 ? 0.34 : 0.22)) {
  const hPool = HEIRLOOM_CATALOG.filter(x => x.era === getEraId(state) && (x.rarity === 'Rare' || x.rarity === 'Grail'));
  if (hPool.length) {
  const relic = createHeirloomFromCatalog(pick(hPool).id, { stolen: true, creator: `${c.name} Museum Collection` });
@@ -40747,7 +40758,7 @@ function renderUnderworldSub() {
 
  const dropEraVaultRelic = (creatorNote, tierPref) => {
  if (!Array.isArray(st.heirlooms)) st.heirlooms = [];
- if (st.heirlooms.length >= 8) return null;
+ if (st.heirlooms.length >= getHeirloomVaultCap(st)) return null;
  const byEra = {
  ancient:    { keepsake:'hl_anc_amphora', rare:'hl_anc_astro',   grail:'hl_anc_jade' },
  medieval:   { keepsake:'hl_med_tapes',   rare:'hl_med_blade',   grail:'hl_med_toledo' },
@@ -44422,7 +44433,7 @@ function renderUnderworldSub() {
  const eraPack = getEraPack(st);
  const vaultDropAny = (catId, note) => {
  if (!Array.isArray(st.heirlooms)) st.heirlooms = [];
- if (st.heirlooms.length >= 8) return false;
+ if (st.heirlooms.length >= getHeirloomVaultCap(st)) return false;
  const rel = createHeirloomFromCatalog(catId, { creator: note || `${eraPack.shortName} Legacy Master` });
  if (!rel) return false;
  st.heirlooms.push(rel);
@@ -47817,7 +47828,7 @@ function renderUnderworldSub() {
  }
 
  const artOdds = bon ? 0.32 : 0.16;
- if (Math.random() < artOdds && Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP && !state.heirlooms.some(h => h.catId === 'hl_xfile_relic')) {
+ if (Math.random() < artOdds && Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state) && !state.heirlooms.some(h => h.catId === 'hl_xfile_relic')) {
  state.heirlooms.push({
  id: Date.now() + Math.random(),
  catId: 'hl_xfile_relic',
@@ -49395,7 +49406,7 @@ function renderUnderworldSub() {
  gf.majorsWon += 1;
  modFame(10);
  summaryLines.push(`👑 MAJOR CHAMPION! Beat target ${formatToPar(s.targetToPar)} for +${money(payout)} & +10 Fame!`);
- if (Array.isArray(state.heirlooms) && state.heirlooms.length < HEIRLOOM_VAULT_CAP) {
+ if (Array.isArray(state.heirlooms) && state.heirlooms.length < getHeirloomVaultCap(state)) {
  const relVal = Math.max(6000, Math.round(payout * 0.4));
  state.heirlooms.push({
  id: Date.now() + Math.random(),
