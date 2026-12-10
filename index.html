@@ -3500,7 +3500,7 @@
  'Unlocks at Age 14 inside Play → ⚔️ Spire (1 Free Delve per year at 0 AP; zero out-of-dungeon stat bleed).',
  'Clear 4 branching chambers + a Floor Boss to unlock the next floor (1 → 150), with named Milestone Bosses every 10th floor culminating at Floor 150.',
  '8-Slot Paperdoll (Weapon, Head, Body, Legs, Boots, 2 Rings, Amulet) + 40-Slot Stash + 1-Tap Salvaging. Loot scales progressively across the 150 floors — White & Blue carry early floors, Yellows unlock widely at F4+, Orange Legendaries at F10+, and Green Uniques & 4 Multi-Piece Sets at F15+ (with peak odds on every 10th-floor Milestone Boss & diminishing-return Magic Find)!',
- 'Combat scales with your Core Attributes (STR/DEX/CON/INT/WIS), Martial Arts, Arcane powers, and equipped gear. Highest unlocked floor, gear, stash, materials, provisions, and Reliquary Tomes pass down to your heir!',
+ 'Combat scales with your Core Attributes (STR/DEX/CON/INT/WIS), Martial Arts, and equipped gear. Awakened Arcane classes unlock a signature Spire Kit (Passive + Unique Power Skill + Balanced Drawback — e.g. Wizard Glass Cannon, Vampire Cursed Metabolism, Werewolf Feral Recklessness, Hunter 2-Potion Limit, Seer Abyssal Recoil, Fae Cold Iron Vulnerability). Highest unlocked floor, gear, stash, materials, provisions, and Reliquary Tomes pass down to your heir!',
  '⚒️ 4 Outside-the-Dungeon Crafting Stations (Play → ⚔️ Spire → ⚒️ Craft & Cook, 0 AP): Every Blue+ magic drop scales its base tier, primary stats, and magic affixes (Crit/Dodge/Leech/Thorns/Skill/MF) to the floor you find it on, while Blacksmith-crafted & Floor-Infused gear always scales to your highest unlocked floor! Also brew 3 Potion tiers & 3 Battle Feasts, Temper (+1–+5), Mystic-Reforge, inscribe permanent Reliquary Tomes, and 5→1 Transmute materials.'
  ]
  },
@@ -51999,20 +51999,72 @@ function renderUnderworldSub() {
  return Math.round(base + aff + pwr + setB);
  }
 
+ // 6 Awakened Arcane Class Kits inside the Abyssal Spire (Self-Contained, Balanced w/ Drawbacks)
+ const DNG_ARCANE_KITS = {
+ wizard: {
+ id: 'wizard', icon: '🧙', name: 'Wizard',
+ skillIcon: '⚡', skillName: 'Arcane Nova', skillCd: 1,
+ passive: 'Arcane Reservoir: +32% Skill Power & 1-turn Skill Cooldown.',
+ activeDesc: '⚡ Arcane Nova blasts through 75% of enemy DEF.',
+ drawback: 'Glass Cannon: -10% Max HP & -10% DEF.'
+ },
+ vampire: {
+ id: 'vampire', icon: '🧛', name: 'Vampire',
+ skillIcon: '🩸', skillName: 'Sanguine Drain', skillCd: 2,
+ passive: 'Crimson Thirst: +14% innate Lifesteal & +5% Max HP.',
+ activeDesc: '🩸 Sanguine Drain heals 45% of damage dealt (overheal becomes Temp Shield).',
+ drawback: 'Cursed Metabolism: -5% DEF; Potions & Healing Shrines restore 50% less HP.'
+ },
+ werewolf: {
+ id: 'werewolf', icon: '🐺', name: 'Werewolf',
+ skillIcon: '🐾', skillName: 'Savage Rend', skillCd: 2,
+ passive: 'Lunar Ferocity: +6% ATK & Blood Rage (up to +20% dmg as HP falls).',
+ activeDesc: '🐾 Savage Rend unleashes 2 ferocious hits with +12% bonus Crit.',
+ drawback: 'Feral Recklessness: -16% DEF, +10% dmg taken & weakened Guard (no heal).'
+ },
+ hunter: {
+ id: 'hunter', icon: '🏹', name: 'Occult Hunter',
+ skillIcon: '🎯', skillName: 'Silver Ward Shot', skillCd: 3,
+ passive: 'Silver-Tipped Slayer: +10% dmg vs Elites/Bosses & disarms Chest traps.',
+ activeDesc: '🎯 Silver Ward Shot (3t CD) stuns the enemy, skipping their counterattack.',
+ drawback: 'Specialized Kit: -8% Max HP, -12% dmg vs regular mobs & max 2 Potions/delve.'
+ },
+ seer: {
+ id: 'seer', icon: '👁️', name: 'Eldritch Seer',
+ skillIcon: '🌀', skillName: 'Eldritch Gaze', skillCd: 2,
+ passive: 'Cosmic Foresight: +7% Crit, +7% Dodge & foresees/avoids Chest traps.',
+ activeDesc: '🌀 Eldritch Gaze weakens enemy ATK by -25% for 2 turns.',
+ drawback: 'Abyssal Recoil: -14% Max HP & Eldritch Gaze deals 10% Max HP self-recoil.'
+ },
+ fae: {
+ id: 'fae', icon: '🧚', name: 'Fae',
+ skillIcon: '✨', skillName: 'Fae Mirage', skillCd: 2,
+ passive: 'Glamour & Fortune: +20% Magic Find, +12% Dodge & +25% stronger Shrines.',
+ activeDesc: '✨ Fae Mirage strikes swiftly & grants 100% Dodge on the next enemy attack.',
+ drawback: 'Cold Iron Vulnerability: -12% Max HP & landed enemy hits deal +18% dmg.'
+ }
+ };
+
+ function getDungeonArcaneKit(s) {
+ const st = s || state;
+ if (!isArcaneActivePower(st)) return null;
+ return DNG_ARCANE_KITS[st.arcane.path] || null;
+ }
+
  function getDungeonHeroStats(s) {
  const st = s || state;
  const dg = (st && st.dungeon) ? st.dungeon : normalizeDungeon({});
  const str = getAttr(st, 'str'), dex = getAttr(st, 'dex'), con = getAttr(st, 'con');
  const intel = getAttr(st, 'int'), wis = getAttr(st, 'wis');
  const maRank = Math.max(0, getHighestMartialRank(st) + 1);
- const arcPow = isArcaneActivePower(st);
+ const arcKit = getDungeonArcaneKit(st);
 
- let hp = Math.round(70 + con * 1.15 + str * 0.35 + maRank * 8 + (arcPow ? 18 : 0) + safeNum(dg.permBoosts.hp, 0));
- let atk = Math.round(10 + Math.max(str, dex, intel) * 0.28 + maRank * 2.5 + (arcPow ? 6 : 0) + safeNum(dg.permBoosts.atk, 0));
+ let hp = Math.round(70 + con * 1.15 + str * 0.35 + maRank * 8 + safeNum(dg.permBoosts.hp, 0));
+ let atk = Math.round(10 + Math.max(str, dex, intel) * 0.28 + maRank * 2.5 + safeNum(dg.permBoosts.atk, 0));
  let def = Math.round(4 + con * 0.14 + dex * 0.08 + maRank * 1.5 + safeNum(dg.permBoosts.def, 0));
  let crit = Math.round(6 + dex * 0.16 + wis * 0.06 + safeNum(dg.permBoosts.crit, 0));
  let dodge = Math.round(4 + dex * 0.15 + maRank * 1.2 + safeNum(dg.permBoosts.dodge, 0));
- let leech = 0, thorns = 0, skill = Math.round(intel * 0.25 + wis * 0.15 + (arcPow ? 18 : 0)), mf = safeNum(dg.permBoosts.mf, 0);
+ let leech = 0, thorns = 0, skill = Math.round(intel * 0.25 + wis * 0.15), mf = safeNum(dg.permBoosts.mf, 0);
  const powers = new Set();
  const setCounts = {};
 
@@ -52070,6 +52122,36 @@ function renderUnderworldSub() {
  else if (dg.activeFeast === 'sovereign') { mf += 35; }
  else if (dg.activeFeast === 'phoenix') { powers.add('cheatdeath'); }
 
+ // Apply Awakened Arcane Class Passive & Drawback (Balanced vs Mortals!)
+ let maxPotions = 3;
+ let skillCdBase = 2;
+ if (arcKit) {
+ skillCdBase = arcKit.skillCd;
+ if (arcKit.id === 'wizard') {
+ skill += 32;
+ hp = Math.round(hp * 0.90);
+ def = Math.round(def * 0.90);
+ } else if (arcKit.id === 'vampire') {
+ leech += 14;
+ hp = Math.round(hp * 1.05);
+ def = Math.round(def * 0.95);
+ } else if (arcKit.id === 'werewolf') {
+ atk = Math.round(atk * 1.06);
+ def = Math.round(def * 0.84);
+ } else if (arcKit.id === 'hunter') {
+ hp = Math.round(hp * 0.92);
+ maxPotions = 2;
+ } else if (arcKit.id === 'seer') {
+ crit += 7;
+ dodge += 7;
+ hp = Math.round(hp * 0.86);
+ } else if (arcKit.id === 'fae') {
+ mf += 20;
+ dodge += 12;
+ hp = Math.round(hp * 0.88);
+ }
+ }
+
  return {
  hp: Math.max(50, hp),
  atk: Math.max(8, atk),
@@ -52080,6 +52162,9 @@ function renderUnderworldSub() {
  thorns: Math.min(120, thorns),
  skill,
  mf: Math.min(250, mf),
+ maxPotions,
+ skillCdBase,
+ arcKit,
  powers,
  setCounts,
  activeSets
@@ -52435,11 +52520,18 @@ function renderUnderworldSub() {
  let potTxt = '';
  if (Math.random() < 0.40) { dngSession.lootPotions += 1; potTxt = ' + 🧪 Hearth Potion!'; }
  dngSession.log.unshift(`🧰 Opened ${isGilded ? 'Gilded Vault Chest' : 'Iron Chest'}: Found ${it.name}!${potTxt}`);
- // 18% trap sting
+ // 18% trap sting (Occult Hunter & Eldritch Seer disarm/avoid traps cleanly!)
  if (Math.random() < 0.18) {
+ const ak = dngSession.hero.arcKit;
+ if (ak && ak.id === 'hunter') {
+ dngSession.log.unshift('🏹 Silver-Tipped reflexes disarmed a poison needle trap effortlessly!');
+ } else if (ak && ak.id === 'seer') {
+ dngSession.log.unshift('👁️ Cosmic Foresight spotted and sidestepped a poison needle trap!');
+ } else {
  const trapD = Math.max(4, Math.round(dngSession.maxHp * 0.08));
  dngSession.hp = Math.max(1, dngSession.hp - trapD);
  dngSession.log.unshift(`⚠️ Poison needle trap grazed you for -${trapD} HP!`);
+ }
  }
  advanceDungeonStep();
  return;
@@ -52450,14 +52542,21 @@ function renderUnderworldSub() {
 
  function useDungeonShrine(choice) {
  if (!dngSession || dngSession.phase !== 'shrine') return;
+ const ak = dngSession.hero.arcKit;
  if (choice === 'heal') {
- const heal = Math.round(dngSession.maxHp * 0.45);
+ const pct = (ak && ak.id === 'vampire') ? 0.23 : ((ak && ak.id === 'fae') ? 0.56 : 0.45);
+ const heal = Math.round(dngSession.maxHp * pct);
  dngSession.hp = Math.min(dngSession.maxHp, dngSession.hp + heal);
- dngSession.log.unshift(`💚 Sanctuary waters restored +${heal} HP!`);
+ if (ak && ak.id === 'vampire') dngSession.log.unshift(`🩸 Cursed Metabolism muted the sanctuary waters (+${heal} HP).`);
+ else if (ak && ak.id === 'fae') dngSession.log.unshift(`✨ Fae Glamour amplified the sanctuary waters (+${heal} HP)!`);
+ else dngSession.log.unshift(`💚 Sanctuary waters restored +${heal} HP!`);
  } else {
- dngSession.atkBuff = Number((dngSession.atkBuff + 0.18).toFixed(2));
- dngSession.defBuff = Number((dngSession.defBuff + 0.18).toFixed(2));
- dngSession.log.unshift('🔥 War Shrine blessed your arms (+18% ATK & DEF for this delve)!');
+ const buff = (ak && ak.id === 'fae') ? 0.23 : 0.18;
+ dngSession.atkBuff = Number((dngSession.atkBuff + buff).toFixed(2));
+ dngSession.defBuff = Number((dngSession.defBuff + buff).toFixed(2));
+ dngSession.log.unshift(ak && ak.id === 'fae'
+ ? '✨ Fae Glamour amplified the War Shrine (+23% ATK & DEF for this delve)!'
+ : '🔥 War Shrine blessed your arms (+18% ATK & DEF for this delve)!');
  }
  advanceDungeonStep();
  }
@@ -52469,6 +52568,9 @@ function renderUnderworldSub() {
  dngSession.turn = 1;
  dngSession.skillCd = 0;
  dngSession.guardCharge = false;
+ dngSession.enemyStunned = false;
+ dngSession.enemyWeakTurns = 0;
+ dngSession.faeMirage = false;
  dngSession.shield = dngSession.hero.powers.has('barrier') ? Math.round(dngSession.maxHp * 0.18) : 0;
  dngSession.log.unshift(`${kind === 'boss' ? '👑 FLOOR BOSS:' : '⚔️'} ${dngSession.enemy.name} blocks your path (${dngSession.enemy.maxHp} HP)!`);
  renderDungeonModal();
@@ -52505,47 +52607,99 @@ function renderUnderworldSub() {
  return;
  }
 
+ const ak = h.arcKit;
  if (act === 'potion') {
- if (s.potionsUsed >= 3) { toast('Max 3 potions per delve!', 'warn'); return; }
+ const maxP = safeNum(h.maxPotions, 3);
+ if (s.potionsUsed >= maxP) { toast(`Max ${maxP} potions per delve!`, 'warn'); return; }
  let used = null, healPct = 0.40;
  if (dg.potions.elixir > 0) { dg.potions.elixir -= 1; used = '🐟 Golden Fillet Elixir'; healPct = 0.90; s.shield += Math.round(s.maxHp * 0.12); }
  else if (dg.potions.stew > 0) { dg.potions.stew -= 1; used = '🍲 Hunter’s Venison Stew'; healPct = 0.65; s.skillCd = 0; }
  else if (dg.potions.hearth > 0) { dg.potions.hearth -= 1; used = '🧪 Hearth Potion'; healPct = 0.40; }
  else { toast('No potions left!', 'warn'); return; }
+ if (ak && ak.id === 'vampire') healPct *= 0.50;
  s.potionsUsed += 1;
  const heal = Math.round(s.maxHp * healPct);
  s.hp = Math.min(s.maxHp, s.hp + heal);
- s.log.unshift(`${used} restored +${heal} HP (${3 - s.potionsUsed} left this delve).`);
+ s.log.unshift(`${used} restored +${heal} HP${ak && ak.id === 'vampire' ? ' (🩸 Cursed Metabolism -50%)' : ''} (${maxP - s.potionsUsed} left).`);
  } else if (act === 'guard') {
  guarded = true;
  s.guardCharge = true;
+ if (ak && ak.id === 'werewolf') {
+ s.log.unshift('🐺 Feral Recklessness: Guard weakened (-25% dmg taken, no heal), next Strike +35% dmg!');
+ } else {
  const gHeal = Math.round(s.maxHp * (h.powers.has('crimson3') ? 0.14 : 0.06));
  s.hp = Math.min(s.maxHp, s.hp + gHeal);
  s.log.unshift(`🛡️ Raised guard (+${gHeal} HP, next Strike +35% dmg, incoming dmg halved)!`);
+ }
  } else {
- // Strike or Power Skill
+ // Strike or Power Skill (w/ Awakened Arcane Signature Skills!)
  const isSkill = act === 'skill';
  if (isSkill && s.skillCd > 0) return;
- if (isSkill) s.skillCd = 2;
- const strikes = (!isSkill && h.powers.has('doublestrike') && Math.random() < 0.22) ? 2 : 1;
+ if (isSkill) s.skillCd = safeNum(h.skillCdBase, 2);
+ const isWolfRend = Boolean(isSkill && ak && ak.id === 'werewolf');
+ const strikes = isWolfRend ? 2 : ((!isSkill && h.powers.has('doublestrike') && Math.random() < 0.22) ? 2 : 1);
+ const skillTitle = (isSkill && ak) ? `${ak.skillIcon} ${ak.skillName}` : (isSkill ? '💥 Power Skill' : '⚔️ Strike');
  let totDmg = 0;
  for (let k = 0; k < strikes; k++) {
  let raw = h.atk * s.atkBuff * (0.90 + Math.random() * 0.22);
- if (isSkill) raw *= (1.72 + h.skill / 160);
+ if (ak && ak.id === 'werewolf') {
+ const missPct = Math.max(0, 1 - s.hp / Math.max(1, s.maxHp));
+ raw *= (1 + missPct * 0.20); // Blood Rage passive
+ }
+ if (ak && ak.id === 'hunter') {
+ raw *= (en.kind === 'elite' || en.kind === 'boss') ? 1.10 : 0.88;
+ }
+ if (isSkill) {
+ if (isWolfRend) raw *= (0.94 + h.skill / 290);
+ else if (ak && ak.id === 'wizard') raw *= (1.85 + h.skill / 150);
+ else if (ak && ak.id === 'vampire') raw *= (1.62 + h.skill / 170);
+ else if (ak && ak.id === 'fae') raw *= (1.32 + h.skill / 195);
+ else if (ak && ak.id === 'hunter') raw *= (1.18 + h.skill / 220);
+ else if (ak && ak.id === 'seer') raw *= (1.45 + h.skill / 185);
+ else raw *= (1.72 + h.skill / 160);
+ }
  if (s.guardCharge) { raw *= 1.35; s.guardCharge = false; }
  if (s.turn === 1 && h.powers.has('ambush')) raw *= 1.55;
  if (h.powers.has('execute') && en.hp < en.maxHp * 0.35) raw *= 1.45;
- const isCrit = (s.turn === 1 && h.powers.has('shadow3')) || (Math.random() * 100 < h.crit);
+ const effCrit = h.crit + (isWolfRend ? 12 : 0);
+ const isCrit = (s.turn === 1 && h.powers.has('shadow3')) || (Math.random() * 100 < effCrit);
  if (isCrit) raw *= (h.powers.has('fury') ? 2.10 : 1.75);
- const dmg = Math.max(3, Math.round(raw - en.def * 0.42));
+ const defMit = (isSkill && ak && ak.id === 'wizard') ? en.def * 0.42 * 0.25 : en.def * 0.42;
+ const dmg = Math.max(3, Math.round(raw - defMit));
  totDmg += dmg;
  en.hp = Math.max(0, en.hp - dmg);
+ if (isSkill && ak && ak.id === 'vampire') {
+ const drain = Math.max(3, Math.round(dmg * 0.45));
+ const over = Math.max(0, (s.hp + drain) - s.maxHp);
+ s.hp = Math.min(s.maxHp, s.hp + drain);
+ if (over > 0) s.shield += over;
+ s.log.unshift(`${skillTitle}${isCrit ? ' CRIT!' : ''} hit ${en.name} for ${dmg} dmg (+${drain} HP${over > 0 ? `, +${over} 🛡️` : ''})!`);
+ } else {
  if (h.leech > 0) {
  const lh = Math.max(1, Math.round(dmg * (h.leech / 100)));
  s.hp = Math.min(s.maxHp, s.hp + lh);
  }
- if (k === 0) s.log.unshift(`${isSkill ? '💥 Power Skill' : '⚔️ Strike'}${isCrit ? ' CRIT!' : ''} hit ${en.name} for ${dmg} dmg!`);
- else s.log.unshift(`⚡ Double Strike hit again for ${dmg} dmg!`);
+ if (k === 0) s.log.unshift(`${skillTitle}${isCrit ? ' CRIT!' : ''} hit ${en.name} for ${dmg} dmg!`);
+ else s.log.unshift(`${isWolfRend ? '🐾 Savage Rend (2nd Claw)' : '⚡ Double Strike'}${isCrit ? ' CRIT!' : ''} hit for ${dmg} dmg!`);
+ }
+ }
+ // Post-cast Arcane Signature Effects & Drawbacks
+ if (isSkill && ak) {
+ if (ak.id === 'hunter' && en.hp > 0) {
+ s.enemyStunned = true;
+ s.log.unshift(`🎯 Silver Ward stunned ${en.name} — enemy counterattack skipped!`);
+ } else if (ak.id === 'seer') {
+ if (en.hp > 0) {
+ s.enemyWeakTurns = 2;
+ s.log.unshift(`🌀 Eldritch Gaze shattered ${en.name}’s ATK by -25% for 2 turns!`);
+ }
+ const rec = Math.max(3, Math.round(s.maxHp * 0.10));
+ s.hp = Math.max(1, s.hp - rec);
+ s.log.unshift(`🧠 Abyssal Recoil cost you -${rec} HP!`);
+ } else if (ak.id === 'fae' && en.hp > 0) {
+ s.faeMirage = true;
+ s.log.unshift('✨ Fae Mirage active — guaranteed Dodge on the next attack!');
+ }
  }
  }
 
@@ -52601,8 +52755,13 @@ function renderUnderworldSub() {
  // Enemy Counter-Attack!
  if (s.skillCd > 0 && act !== 'skill') s.skillCd -= 1;
  s.turn += 1;
- if (Math.random() * 100 < h.dodge) {
- s.log.unshift(`💨 Dodged ${en.name}’s blow cleanly!`);
+ if (s.enemyStunned) {
+ s.enemyStunned = false;
+ s.log.unshift(`💫 ${en.name} recovered from stun and couldn’t attack!`);
+ } else if (s.faeMirage || Math.random() * 100 < h.dodge) {
+ const usedMirage = Boolean(s.faeMirage);
+ s.faeMirage = false;
+ s.log.unshift(usedMirage ? `✨ Fae Mirage fooled ${en.name}’s strike completely!` : `💨 Dodged ${en.name}’s blow cleanly!`);
  if (h.powers.has('shadow3')) {
  const ctr = Math.max(4, Math.round(h.atk * 0.55));
  en.hp = Math.max(0, en.hp - ctr);
@@ -52610,8 +52769,15 @@ function renderUnderworldSub() {
  if (en.hp <= 0) { resolveEnemyKill(); return; }
  }
  } else {
- let eDmg = en.atk * (0.88 + Math.random() * 0.24) - h.def * s.defBuff * 0.48;
- if (guarded) eDmg *= 0.48;
+ let eAtk = en.atk;
+ if (s.enemyWeakTurns > 0) {
+ eAtk *= 0.75;
+ s.enemyWeakTurns -= 1;
+ }
+ let eDmg = eAtk * (0.88 + Math.random() * 0.24) - h.def * s.defBuff * 0.48;
+ if (guarded) eDmg *= (ak && ak.id === 'werewolf') ? 0.75 : 0.48;
+ if (ak && ak.id === 'fae') eDmg *= 1.18; // Cold Iron Vulnerability
+ if (ak && ak.id === 'werewolf') eDmg *= 1.10; // Feral Recklessness
  const dmgIn = Math.max(2, Math.round(eDmg));
  let rem = dmgIn;
  if (s.shield > 0) {
@@ -52619,7 +52785,7 @@ function renderUnderworldSub() {
  s.shield -= abs; rem -= abs;
  }
  s.hp = Math.max(0, s.hp - rem);
- s.log.unshift(`💢 ${en.name} hit you for ${dmgIn} dmg${guarded ? ' (Guarded)' : ''}!`);
+ s.log.unshift(`💢 ${en.name} hit you for ${dmgIn} dmg${guarded ? ' (Guarded)' : ''}${ak && ak.id === 'fae' ? ' (Cold Iron +18%)' : ''}!`);
  if (h.thorns > 0 && s.hp > 0) {
  const thD = Math.max(2, Math.round(dmgIn * (h.thorns / 100)));
  en.hp = Math.max(0, en.hp - thD);
@@ -52735,8 +52901,8 @@ function renderUnderworldSub() {
  <strong>Ancient Sanctuary Shrine</strong>
  <p class="muted small" style="margin:4px 0 9px;">Choose one blessing before pushing deeper into Floor ${s.floor}:</p>
  <div class="grid-2">
- <button type="button" class="btn btn-sm btn-good" onclick="useDungeonShrine('heal')">💚 Heal +45% HP</button>
- <button type="button" class="btn btn-sm btn-gold" onclick="useDungeonShrine('buff')">🔥 +18% ATK &amp; DEF</button>
+ <button type="button" class="btn btn-sm btn-good" onclick="useDungeonShrine('heal')">💚 Heal +${s.hero.arcKit && s.hero.arcKit.id === 'vampire' ? '23' : (s.hero.arcKit && s.hero.arcKit.id === 'fae' ? '56' : '45')}% HP</button>
+ <button type="button" class="btn btn-sm btn-gold" onclick="useDungeonShrine('buff')">🔥 +${s.hero.arcKit && s.hero.arcKit.id === 'fae' ? '23' : '18'}% ATK &amp; DEF</button>
  </div>
  </div>`;
  } else if (s.phase === 'combat' && s.enemy) {
@@ -52746,16 +52912,16 @@ function renderUnderworldSub() {
  <div class="dng-stage">
  <div class="row" style="margin-bottom:4px;">
  <strong style="color:${en.kind === 'boss' ? '#fcd34d' : '#fca5a5'};">${en.kind === 'boss' ? '👑' : (en.kind === 'elite' ? '💀' : '⚔️')} ${escapeHtml(en.name)}</strong>
- <span class="badge badge-bad">ATK ${en.atk} • DEF ${en.def}</span>
+ <span class="badge badge-bad">ATK ${s.enemyWeakTurns > 0 ? `${Math.round(en.atk * 0.75)} (🌀)` : en.atk} • DEF ${en.def}</span>
  </div>
  <div class="row small"><span>Enemy HP</span><strong>${en.hp}/${en.maxHp}</strong></div>
  <div class="bar-bg" style="margin-bottom:4px;"><div class="bar-fill" style="width:${ePct}%;background:var(--bad);"></div></div>
  </div>
  <div class="grid-2" style="margin-bottom:7px;">
  <button type="button" class="btn btn-primary" onclick="doDungeonCombatAct('strike')">⚔️ Strike${s.guardCharge ? ' (+35%!)' : ''}</button>
- <button type="button" class="btn btn-gold" ${s.skillCd > 0 ? 'disabled' : ''} onclick="doDungeonCombatAct('skill')">${s.skillCd > 0 ? `💥 Skill (${s.skillCd}t CD)` : '💥 Power Skill'}</button>
- <button type="button" class="btn btn-good" onclick="doDungeonCombatAct('guard')">🛡️ Guard &amp; Parry</button>
- <button type="button" class="btn btn-warn" ${s.potionsUsed >= 3 || totPots <= 0 ? 'disabled' : ''} onclick="doDungeonCombatAct('potion')">🧪 Potion (${totPots} • ${3 - s.potionsUsed} left)</button>
+ <button type="button" class="btn btn-gold" ${s.skillCd > 0 ? 'disabled' : ''} onclick="doDungeonCombatAct('skill')">${s.skillCd > 0 ? `${s.hero.arcKit ? s.hero.arcKit.skillIcon : '💥'} Cooldown (${s.skillCd}t)` : (s.hero.arcKit ? `${s.hero.arcKit.skillIcon} ${s.hero.arcKit.skillName}` : '💥 Power Skill')}</button>
+ <button type="button" class="btn btn-good" onclick="doDungeonCombatAct('guard')">${s.hero.arcKit && s.hero.arcKit.id === 'werewolf' ? '🐺 Wild Guard' : '🛡️ Guard &amp; Parry'}</button>
+ <button type="button" class="btn btn-warn" ${s.potionsUsed >= safeNum(s.hero.maxPotions, 3) || totPots <= 0 ? 'disabled' : ''} onclick="doDungeonCombatAct('potion')">🧪 Potion (${totPots} • ${Math.max(0, safeNum(s.hero.maxPotions, 3) - s.potionsUsed)} left)</button>
  </div>
  <button type="button" class="btn btn-sm" style="width:100%;" onclick="doDungeonCombatAct('flee')">🏃 Retreat to Camp (Keep Materials)</button>`;
  }
@@ -52927,6 +53093,12 @@ function renderUnderworldSub() {
  ${hero.activeSets.length || activePowers ? `<div class="row-wrap" style="margin-top:6px;gap:4px;">${hero.activeSets.map(s => `<span class="badge badge-good">${s}</span>`).join('')}${activePowers}</div>` : ''}
  </div>
 
+ ${hero.arcKit ? `<div class="card-sub" style="border-color:rgba(168,85,247,0.58);background:linear-gradient(135deg,rgba(139,92,246,0.14),rgba(11,17,32,0.94));margin-bottom:8px;">
+ <div class="row" style="margin-bottom:3px;"><strong class="small" style="color:#e9d5ff;">${hero.arcKit.icon} ${hero.arcKit.name} Spire Kit</strong><span class="badge badge-violet">${hero.arcKit.skillIcon} ${hero.arcKit.skillName}</span></div>
+ <div style="font-size:0.71rem;color:#a7f3d0;margin-bottom:2px;">✨ ${hero.arcKit.passive}</div>
+ <div style="font-size:0.71rem;color:#fde68a;margin-bottom:2px;">⚔️ ${hero.arcKit.activeDesc}</div>
+ <div style="font-size:0.71rem;color:#fca5a5;">⚠️ Drawback: ${hero.arcKit.drawback}</div>
+ </div>` : ''}
  ${dg.activeFeast && DNG_FEAST_MAP[dg.activeFeast] ? `<div class="card-sub small" style="border-color:var(--gold);color:#fde68a;margin-bottom:8px;">${DNG_FEAST_MAP[dg.activeFeast].icon} <strong>Active Battle Feast: ${DNG_FEAST_MAP[dg.activeFeast].name}</strong> — ${DNG_FEAST_MAP[dg.activeFeast].desc}</div>` : ''}
  <div class="dng-floor-bar">
  <button type="button" class="btn btn-sm" ${dg.selectedFloor <= 1 ? 'disabled' : ''} onclick="adjustDungeonFloor(-10)">-10</button>
