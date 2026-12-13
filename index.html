@@ -43742,14 +43742,14 @@ function renderUnderworldSub() {
  items.push({
  icon:'🎨', tone:'good',
  text:`<strong>Pick a Lifelong Hobby</strong> (0 AP) in Life → Hobby &amp; Fame.`,
- jump:{ tab:'life', sub:'hobby', lbl:'Hobby' }
+ jump:{ tab:'life', sub:'persona', lbl:'Hobby' }
  });
  }
  if (n.maExamReady) {
  items.push({
  icon:'🥋', tone:'warn',
  text:`<strong>Martial Arts Belt / Rank Exam Ready</strong> in Life → Training.`,
- jump:{ tab:'life', sub:'martial', lbl:'Exam' }
+ jump:{ tab:'life', sub:'training', lbl:'Exam' }
  });
  }
  if (n.sportsOffers) {
@@ -43799,9 +43799,10 @@ function renderUnderworldSub() {
  });
  }
  if (n.dungeonFree) {
+ const dLeft = getDungeonDelvesLeft(state);
  items.push({
  icon:'⚔️', tone:'good',
- text:`<strong>1 Free Abyssal Spire Delve</strong> remaining (0 AP).`,
+ text:`<strong>${dLeft} Free Abyssal Spire Delve${dLeft === 1 ? '' : 's'}</strong> remaining (0 AP).`,
  jump:{ tab:'play', sub:'dungeon', lbl:'Spire' }
  });
  }
@@ -43865,6 +43866,10 @@ function renderUnderworldSub() {
  const hasInflation = localShocks.some(sh => sh.type === 'inflation');
  const hasRecession = localShocks.some(sh => sh.type === 'recession');
  const hasUnrest = localShocks.some(sh => sh.type === 'unrest');
+ const locWxHere = getRegionWeather(c.region);
+ const hasDroughtHere = locWxHere.some(ev => ev.type === 'drought');
+ const inflMult = (hasInflation ? 1.18 : 1.0) * (hasDroughtHere ? 1.08 : 1.0);
+ const _relSupA = getRelationshipSupportSummary(state);
  const pandActive = hasActivePandemic(state);
  const aiWave = getActiveAiWave(state);
  const paceCfg = PACE_CONFIG[state.world.pace] || PACE_CONFIG.realistic;
@@ -44204,9 +44209,6 @@ function renderUnderworldSub() {
  if (totRentMort > 0) yrExp.push({ label: '🏦 Rental Mortgages', amt: totRentMort });
  }
  const hList = getHousing(state); const h = hList[state.housing] || hList[0];
- const locWxHere = getRegionWeather(c.region);
- const hasDroughtHere = locWxHere.some(ev => ev.type === 'drought');
- const inflMult = (hasInflation ? 1.18 : 1.0) * (hasDroughtHere ? 1.08 : 1.0);
  const disInsCost = (!inPrison && state.disasterIns) ? getDisasterInsCost(state) : 0;
  const freeBarracks = isServingMilitary(state) && state.housing <= 3;
  const primHomeA = getPrimaryHome(state);
@@ -44232,7 +44234,6 @@ function renderUnderworldSub() {
  });
  }
  const solarLivMultA = (hasHomeUpgrade('solar', state) ? 0.85 : 1.0) * (state.pantryAge === state.age ? 0.75 : 1.0);
- const _relSupA = getRelationshipSupportSummary(state);
  const _elderKidDisc = (state.age >= 65 && _relSupA.hasAdultKid75) ? 0.88 : 1.0;
  const _spLivA = (state.partner && state.partner.married) ? 5500 : 0;
  const _hLivA = (hasHobbyPerk('cooking', state) ? 0.92 : 1.0) * (hasHobbyPerk('gardening', state) ? 0.95 : 1.0) * ((getTraitArchetype(state) && getTraitArchetype(state).id === 'steward') ? 0.92 : 1.0);
