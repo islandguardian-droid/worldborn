@@ -1818,8 +1818,10 @@
 
  html {
  -webkit-text-size-adjust: 100%;
- scroll-behavior: smooth;
  background: var(--bg);
+ overflow-x: clip;
+ overflow-y: visible;
+ height: auto;
  }
  body {
  font-family: var(--font-sans);
@@ -1828,7 +1830,12 @@
  text-rendering: optimizeLegibility;
  line-height: 1.5;
  padding-bottom: calc(92px + var(--safe-bottom));
- overscroll-behavior-y: none;
+ overflow-x: clip;
+ overflow-y: visible;
+ height: auto;
+ min-height: 100vh;
+ min-height: 100dvh;
+ overscroll-behavior-y: auto;
  }
 
  /* Tabular figures for crisp, jitter-free numbers */
@@ -2298,62 +2305,113 @@
  to { opacity: 1; }
  }
  @keyframes wbModalRise {
- from { opacity: 0; transform: translateY(14px) scale(0.98); }
+ from { opacity: 0; transform: translateY(12px) scale(0.98); }
  to { opacity: 1; transform: translateY(0) scale(1); }
  }
- @keyframes wbToastRise {
- from { opacity: 0; transform: translate(-50%, 10px) scale(0.97); }
- to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+ @keyframes wbBannerDrop {
+ from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
+ }
+ @keyframes wbToastPop {
+ from { opacity: 0; transform: translateY(10px) scale(0.98); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
  }
 
  .wb-tab-enter {
- animation: wbTabFadeIn 0.22s var(--ease-out) both;
+ animation: wbTabFadeIn 0.2s var(--ease-out) backwards;
  }
  .modal-backdrop {
- padding: calc(14px + var(--safe-top)) 14px calc(20px + var(--safe-bottom));
+ position: fixed;
+ inset: 0;
+ width: 100%;
+ height: 100vh;
+ height: 100dvh;
+ padding: calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+ overflow-y: auto;
+ overflow-x: hidden;
+ -webkit-overflow-scrolling: touch;
  overscroll-behavior: contain;
+ align-items: flex-start;
+ justify-content: center;
  }
  .modal-backdrop.open {
- animation: wbBackdropFade 0.18s ease-out both;
+ display: flex;
+ animation: wbBackdropFade 0.16s ease-out backwards;
  }
  .modal-box {
+ position: relative;
  border-radius: 20px;
- padding: 18px;
- max-width: 520px;
- border-color: rgba(148, 163, 184, 0.2);
+ padding: 16px;
+ width: 100%;
+ max-width: min(500px, calc(100vw - 28px));
+ margin: auto;
+ max-height: calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));
+ max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+ overflow-y: auto;
+ overflow-x: hidden;
+ -webkit-overflow-scrolling: touch;
+ border-color: rgba(148, 163, 184, 0.22);
+ }
+ #modal-fishing .modal-box {
+ overflow: hidden;
  }
  .modal-backdrop.open .modal-box {
- animation: wbModalRise 0.24s var(--ease-out) both;
+ animation: wbModalRise 0.2s var(--ease-out) backwards;
  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 56px rgba(2, 6, 23, 0.78);
  }
 
  #toast {
+ left: 0;
+ right: 0;
+ margin-left: auto;
+ margin-right: auto;
+ transform: none;
+ width: fit-content;
+ max-width: calc(100vw - 28px);
  bottom: calc(88px + var(--safe-bottom));
  padding: 10px 18px;
  font-size: 0.83rem;
  border-color: rgba(148, 163, 184, 0.26);
  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.65);
- animation: wbToastRise 0.2s var(--ease-out) both;
+ animation: wbToastPop 0.2s var(--ease-out) backwards;
  }
  #ach-toast {
+ left: 0;
+ right: 0;
+ margin-left: auto;
+ margin-right: auto;
+ transform: none;
  top: calc(14px + var(--safe-top));
+ width: calc(100% - 28px);
+ max-width: min(440px, calc(100vw - 28px));
  border-radius: 15px;
- animation: wbModalIn 0.22s var(--ease-out) both;
+ animation: wbBannerDrop 0.22s var(--ease-out) backwards;
  }
  #yr-banner {
+ left: 0;
+ right: 0;
+ margin-left: auto;
+ margin-right: auto;
+ transform: none;
  top: calc(12px + var(--safe-top));
+ width: calc(100% - 28px);
+ max-width: min(440px, calc(100vw - 28px));
  border-radius: 15px;
+ animation: wbBannerDrop 0.22s var(--ease-out) backwards;
  }
 
  /* Subtle SW Update Ready Banner */
  #pwa-update-toast {
  position: fixed;
  bottom: calc(92px + var(--safe-bottom));
- left: 50%;
- transform: translateX(-50%);
+ left: 0;
+ right: 0;
+ margin-left: auto;
+ margin-right: auto;
+ transform: none;
  z-index: 96;
  width: calc(100% - 28px);
- max-width: 440px;
+ max-width: min(440px, calc(100vw - 28px));
  background: var(--card);
  border: 1.5px solid var(--accent);
  border-radius: 15px;
@@ -2363,7 +2421,7 @@
  align-items: center;
  justify-content: space-between;
  gap: 10px;
- animation: wbToastRise 0.24s var(--ease-out) both;
+ animation: wbToastPop 0.22s var(--ease-out) backwards;
  }
  #pwa-update-toast.show { display: flex; }
 
