@@ -23447,26 +23447,26 @@ function getGarageAnnualLoanPay(v) {
  return Math.max(30, Math.round(base * tierMult(c.tier)));
  }
 
- // ==================== PROCEDURAL AGING SVG PORTRAITS (ZERO-CDN) ====================
+ // ==================== PROCEDURAL AGING SVG PORTRAITS (STUDIO REALISM, ZERO-CDN) ====================
  const SKIN_TONES = [
- { base:'#fde2c8', shade:'#ecc09d', blush:'#f4a29e' }, // 0: fair warm
- { base:'#f5cfa6', shade:'#dfb082', blush:'#e8968d' }, // 1: light peach
- { base:'#e2b285', shade:'#c89162', blush:'#d68478' }, // 2: olive / tan
- { base:'#c68e5e', shade:'#a76e42', blush:'#b86d5f' }, // 3: golden brown
- { base:'#99623b', shade:'#7a4826', blush:'#8f4d3f' }, // 4: rich brown
- { base:'#683e26', shade:'#4c2a17', blush:'#69352b' } // 5: deep mahogany
+ { hi:'#fff0e2', base:'#f7d4b8', shade:'#daa582', deep:'#b67b5a', blush:'#e88d86', lip:'#c97972', lipHi:'#e59d96' }, // 0: fair warm ivory
+ { hi:'#fce3c7', base:'#edc098', shade:'#cc966b', deep:'#a36d47', blush:'#df8477', lip:'#bd7066', lipHi:'#da9288' }, // 1: light peach
+ { hi:'#ecc69d', base:'#d9a476', shade:'#b47d51', deep:'#8a5834', blush:'#c97565', lip:'#a86054', lipHi:'#c57e72' }, // 2: warm olive / tan
+ { hi:'#d59f70', base:'#be8454', shade:'#965e36', deep:'#6f4120', blush:'#ae5e4e', lip:'#8f4d42', lipHi:'#ad6b5e' }, // 3: golden bronze
+ { hi:'#af754b', base:'#915935', shade:'#6d3e21', deep:'#4c2812', blush:'#874337', lip:'#703a32', lipHi:'#8f554c' }, // 4: rich umber brown
+ { hi:'#825236', base:'#633922', shade:'#462514', deep:'#2c150a', blush:'#662f26', lip:'#522923', lipHi:'#6e3e37' }  // 5: deep mahogany
  ];
 
  const HAIR_COLORS = [
- { name:'Jet Black', base:'#181a22', hi:'#2f3342' },
- { name:'Espresso', base:'#2f1f18', hi:'#4c3429' },
- { name:'Chestnut', base:'#5b3522', hi:'#7c4d34' },
- { name:'Auburn', base:'#7d3622', hi:'#a44f34' },
- { name:'Golden Blonde', base:'#c99b4a', hi:'#e3bb6e' },
- { name:'Sandy Brown', base:'#8b6844', hi:'#ad885e' }
+ { name:'Jet Black', dark:'#0c0e14', base:'#191c26', hi:'#353b4f', sheen:'#5c6682' },
+ { name:'Espresso', dark:'#1a100c', base:'#2f1d16', hi:'#4f3428', sheen:'#785443' },
+ { name:'Chestnut', dark:'#361d11', base:'#5a3320', hi:'#824f35', sheen:'#ab7354' },
+ { name:'Auburn', dark:'#4c1e11', base:'#7d3520', hi:'#ae5032', sheen:'#d47655' },
+ { name:'Golden Blonde', dark:'#876224', base:'#c49543', hi:'#e2ba6d', sheen:'#f6db9c' },
+ { name:'Sandy Brown', dark:'#553d25', base:'#85623e', hi:'#ab855c', sheen:'#cea980' }
  ];
 
- const EYE_COLORS = ['#2b1e16', '#4a3520', '#5a6b3c', '#3c6e8c', '#4d5d6e'];
+ const EYE_COLORS = ['#2b1a10', '#5e3d1e', '#4b6e3c', '#326c91', '#53687a'];
  const HAIR_STYLES_M = ['Short Crop', 'Side Part', 'Curly Top', 'Slick Back', 'Tousled', 'Buzz'];
  const HAIR_STYLES_F = ['Long Wave', 'Classic Bob', 'Curly Crown', 'High Bun', 'Shoulder Part', 'Pixie'];
 
@@ -23645,11 +23645,23 @@ function getGarageAnnualLoanPay(v) {
  if (!s) return '';
  const uid = ++_svgUid;
  const app = normalizeAppearance(s.appearance, s.birthCountry || s.country, s.gender, s.name);
- const age = safeNum(s.age, 0);
+ const age = getPortraitEffectiveAge(s);
  const gender = s.gender === 'F' ? 'F' : 'M';
  const skin = SKIN_TONES[app.skin] || SKIN_TONES[1];
  const baseHair = HAIR_COLORS[app.hairColor] || HAIR_COLORS[1];
  const eyeCol = EYE_COLORS[app.eyeColor] || EYE_COLORS[0];
+ const eyeBrightMap = ['#613c24', '#9c6e3b', '#87ad66', '#69b0dc', '#8ba5bd'];
+ const eyeHiCol = eyeBrightMap[app.eyeColor] || '#785237';
+
+ // Deterministic micro-traits per individual so every character looks distinct
+ const hSeed = hashStr((s.name || 'wb') + '|' + (s.birthCountry || s.country || 'US') + '|' + gender);
+ const vRng = (shift) => (((hSeed >>> shift) & 255) / 255); // 0..1
+ const jawVar = (vRng(0) - 0.5) * 1.8;
+ const eyeTilt = (vRng(4) - 0.5) * 0.9;
+ const noseWVar = (vRng(8) - 0.5) * 1.1;
+ const lipFullVar = (vRng(12) - 0.5) * 0.7;
+ const browArchVar = (vRng(16) - 0.5) * 1.1;
+ const hasBeautyMark = !memorial && age >= 12 && vRng(20) > 0.84;
 
  const isPrison = !memorial && safeNum(s.prisonYears, 0) > 0;
  const isRoyal = s.elite === 'royal';
@@ -23664,37 +23676,65 @@ function getGarageAnnualLoanPay(v) {
  const eraPackP = getEraPack(s);
  const isMasked = !memorial && !isPrison && age >= 5 && eraPackP.features.pandemicMasks && Boolean(s.world && s.world.pandemic && s.world.pandemic.active);
 
- // Aging hair color transition
- let hairFill = baseHair.base, hairHi = baseHair.hi;
- if (age >= 72) { hairFill = '#dce3ec'; hairHi = '#f8fafc'; }
- else if (age >= 58) { hairFill = '#8c97a8'; hairHi = '#cbd5e1'; }
- else if (age >= 46) { hairFill = baseHair.base; hairHi = '#9aa6b8'; }
+ // Natural aging hair palette with dimensional dark/base/highlight/sheen stops
+ let hairDark = baseHair.dark || '#11131a';
+ let hairFill = baseHair.base;
+ let hairHi = baseHair.hi;
+ let hairSheen = baseHair.sheen || baseHair.hi;
+ if (age >= 72) {
+ hairDark = '#8e99aa'; hairFill = '#cfd7e3'; hairHi = '#edf2f7'; hairSheen = '#ffffff';
+ } else if (age >= 58) {
+ hairDark = '#545e6e'; hairFill = '#8c96a8'; hairHi = '#c4cddb'; hairSheen = '#e2e8f0';
+ } else if (age >= 46) {
+ hairHi = '#9ba6b8'; hairSheen = '#cbd5e1';
+ }
 
  const arcOv = getArcanePortraitOverlay(s, memorial);
- // Background theme
- let bg1 = '#172542', bg2 = '#0c1428', ringCol = '#2b3d63';
- if (memorial) { bg1 = '#2a2217'; bg2 = '#120f0b'; ringCol = '#d97706'; }
- else if (isPrison) { bg1 = '#38191e'; bg2 = '#160b0d'; ringCol = '#f87171'; }
- else if (isRoyal || isRich) { bg1 = '#36270e'; bg2 = '#14110a'; ringCol = '#f59e0b'; }
- else if (isMil) { bg1 = '#162d24'; bg2 = '#0a1612'; ringCol = '#34d399'; }
- else if (isOffice) { bg1 = '#212247'; bg2 = '#101228'; ringCol = '#818cf8'; }
- else if (isSick) { bg1 = '#281d29'; bg2 = '#120d16'; ringCol = '#f87171'; }
- if (arcOv && !memorial && !isPrison) { ringCol = arcOv.eyeColor; }
+ // Studio photographic portrait backdrop palette
+ let bg1 = '#1f293d', bg2 = '#0b0f19', rimLight = '#93c5fd', ringCol = 'rgba(255,255,255,0.16)';
+ if (memorial) { bg1 = '#342a1d'; bg2 = '#120f0b'; rimLight = '#fcd34d'; ringCol = 'rgba(217,119,6,0.75)'; }
+ else if (isPrison) { bg1 = '#3a1d22'; bg2 = '#140a0c'; rimLight = '#fca5a5'; ringCol = 'rgba(248,113,113,0.65)'; }
+ else if (isRoyal || isRich) { bg1 = '#382a14'; bg2 = '#120f09'; rimLight = '#fde68a'; ringCol = 'rgba(245,158,11,0.75)'; }
+ else if (isMil) { bg1 = '#1b3127'; bg2 = '#0a1410'; rimLight = '#6ee7b7'; ringCol = 'rgba(52,211,153,0.65)'; }
+ else if (isOffice) { bg1 = '#222647'; bg2 = '#0e1022'; rimLight = '#a5b4fc'; ringCol = 'rgba(129,140,248,0.68)'; }
+ else if (isSick) { bg1 = '#2b202d'; bg2 = '#120d15'; rimLight = '#cbd5e1'; ringCol = 'rgba(248,113,113,0.58)'; }
+ if (arcOv && !memorial && !isPrison) { ringCol = arcOv.eyeColor; rimLight = arcOv.eyeColor; }
 
- // Head geometry scales by age
+ // Realistic human head & anatomical proportions by life stage, gender & faceShape (tight photographic headshot crop)
  const isBaby = age <= 4;
  const isChild = age >= 5 && age <= 11;
- const headRx = isBaby ? 27 : (isChild ? 25 : (app.faceShape === 1 ? 25 : (app.faceShape === 2 ? 22.5 : 23.5)));
- const headRy = isBaby ? 26 : (isChild ? 26.5 : 28.5);
- const headCy = isBaby ? 54 : (isChild ? 51 : 48);
- const neckW = isBaby ? 13 : (isChild ? 14 : (gender === 'M' ? 18 : 14));
- const shoulderRx = isBaby ? 26 : (isChild ? 30 : (gender === 'M' ? 37 : 32));
- const eyeY = headCy + (isBaby ? 2 : -1);
- const eyeR = isBaby ? 3.5 : (isChild ? 3.1 : 2.7);
- const eyeDx = isBaby ? 9.5 : 9.2;
+ const isTeen = age >= 12 && age <= 17;
+ const fShape = app.faceShape; // 0: oval, 1: soft/round, 2: sculpted/angular
+ const headRx = isBaby ? 24.4 : (isChild ? 22.8 : (fShape === 1 ? 23.0 : (fShape === 2 ? 21.0 : 21.9))) + (gender === 'M' && !isBaby && !isChild ? 0.5 : -0.3);
+ const headRy = isBaby ? 24.8 : (isChild ? 26.0 : (isTeen ? 27.6 : 28.6));
+ const headCy = isBaby ? 49.5 : (isChild ? 46.8 : 44.6);
+ const hTop = Number((headCy - headRy).toFixed(2));
+ const chinY = Number((headCy + headRy).toFixed(2));
+ const jawFactor = isBaby ? 0.87 : (isChild ? 0.81 : (fShape === 1 ? 0.83 : (fShape === 2 ? 0.72 : 0.77))) + (gender === 'M' && !isBaby && !isChild ? 0.035 : -0.025);
+ const jawRx = Number((headRx * jawFactor + jawVar * 0.45).toFixed(2));
+ const chinW = Number(((isBaby ? 8.2 : (gender === 'M' && !isChild ? 7.0 : 5.5)) + (fShape === 2 ? 0.6 : 0)).toFixed(2));
+ const cheekY = Number((headCy + headRy * 0.14).toFixed(2));
+ const jawY = Number((headCy + headRy * 0.64).toFixed(2));
 
- // Outfit SVG (supports optional eraPackP.getOutfitTheme hook)
- let shirt1 = '#273b63', shirt2 = '#1b2947', collarSvg = '';
+ const neckW = isBaby ? 12.0 : (isChild ? 13.0 : (gender === 'M' ? 17.2 : 13.6));
+ const shoulderW = isBaby ? 31 : (isChild ? 35 : (gender === 'M' ? 44 : 38));
+ const eyeY = Number((headCy + (isBaby ? 2.4 : (isChild ? 0.2 : -1.0))).toFixed(2));
+ const eyeDx = Number((isBaby ? 9.3 : (isChild ? 9.1 : 9.15)).toFixed(2));
+ const eyeW = Number((isBaby ? 4.65 : (isChild ? 4.45 : (gender === 'F' ? 4.45 : 4.2))).toFixed(2));
+ const eyeH = Number((isBaby ? 3.35 : (isChild ? 2.8 : (gender === 'F' ? 2.6 : 2.25))).toFixed(2));
+ const noseY = Number((eyeY + (isBaby ? 6.8 : (isChild ? 8.8 : 10.8))).toFixed(2));
+ const mouthY = Number((noseY + (isBaby ? 5.5 : (isChild ? 6.2 : 7.1))).toFixed(2));
+ const browY = Number((eyeY - (isBaby ? 5.6 : (isChild ? 5.8 : 6.1))).toFixed(2));
+
+ // Sculpted anatomical face contour path (forehead -> cheekbones -> jaw -> chin)
+ const lx = Number((50 - headRx).toFixed(2));
+ const rx = Number((50 + headRx).toFixed(2));
+ const jlx = Number((50 - jawRx).toFixed(2));
+ const jrx = Number((50 + jawRx).toFixed(2));
+ const facePath = `M50 ${hTop} C${(50 + headRx * 0.68).toFixed(2)} ${hTop} ${rx} ${(hTop + headRy * 0.34).toFixed(2)} ${rx} ${(headCy - 1.5).toFixed(2)} C${rx} ${(cheekY + 4.5).toFixed(2)} ${(jrx + 1.2).toFixed(2)} ${(jawY - 1.2).toFixed(2)} ${jrx} ${jawY} C${(jrx - 1.6).toFixed(2)} ${(chinY - 2.2).toFixed(2)} ${(50 + chinW).toFixed(2)} ${chinY} 50 ${chinY} C${(50 - chinW).toFixed(2)} ${chinY} ${(jlx + 1.6).toFixed(2)} ${(chinY - 2.2).toFixed(2)} ${jlx} ${jawY} C${(jlx - 1.2).toFixed(2)} ${(jawY - 1.2).toFixed(2)} ${lx} ${(cheekY + 4.5).toFixed(2)} ${lx} ${(headCy - 1.5).toFixed(2)} C${lx} ${(hTop + headRy * 0.34).toFixed(2)} ${(50 - headRx * 0.68).toFixed(2)} ${hTop} 50 ${hTop} Z`;
+
+ // Outfit SVG (supports all 4 Era getOutfitTheme hooks at y: 76..100)
+ let shirt1 = '#2a3a58', shirt2 = '#151f33', collarSvg = '';
  const eraOutfit = (eraPackP && typeof eraPackP.getOutfitTheme === 'function')
  ? eraPackP.getOutfitTheme(s, { isPrison, isRoyal, isRich, isMil, isOffice, isBaby, isChild, age, gender, memorial })
  : null;
@@ -23703,195 +23743,365 @@ function getGarageAnnualLoanPay(v) {
  shirt2 = eraOutfit.shirt2 || shirt2;
  collarSvg = eraOutfit.collarSvg || '';
  } else if (isPrison) {
- shirt1 = '#ea580c'; shirt2 = '#c2410c';
- collarSvg = `<path d="M40 76 L50 86 L60 76" fill="none" stroke="#fed7aa" stroke-width="2.5"/>`;
+ shirt1 = '#ea580c'; shirt2 = '#9a3412';
+ collarSvg = `<path d="M40 76 L50 86 L60 76" fill="none" stroke="#fed7aa" stroke-width="2.2" stroke-linejoin="round"/>`;
  } else if (isRoyal) {
- shirt1 = '#7f1d1d'; shirt2 = '#450a0a';
- collarSvg = `<path d="M36 78 L50 96 L64 78" fill="none" stroke="#f59e0b" stroke-width="3"/><path d="M28 84 L72 98" stroke="#fbbf24" stroke-width="4" opacity="0.85"/><circle cx="50" cy="87" r="2.6" fill="#fcd34d"/>`;
+ shirt1 = '#7f1d1d'; shirt2 = '#3f0a0a';
+ collarSvg = `<path d="M36 78 L50 95 L64 78" fill="none" stroke="#f59e0b" stroke-width="2.6"/><path d="M27 84 L73 98" stroke="#fbbf24" stroke-width="3.6" opacity="0.88"/><circle cx="50" cy="87" r="2.7" fill="#fcd34d" stroke="#fffbeb" stroke-width="0.7"/>`;
  } else if (isMil) {
  shirt1 = '#365314'; shirt2 = '#1a2e05';
- collarSvg = `<path d="M39 76 L50 89 L61 76" fill="#1e293b"/><rect x="27" y="81" width="9" height="4" rx="1" fill="#fbbf24"/><rect x="64" y="81" width="9" height="4" rx="1" fill="#fbbf24"/><rect x="57" y="90" width="8" height="3" fill="#38bdf8"/>`;
+ collarSvg = `<path d="M39 76 L50 89 L61 76" fill="#1e293b"/><rect x="26" y="81" width="9" height="4" rx="1.2" fill="#fbbf24"/><rect x="65" y="81" width="9" height="4" rx="1.2" fill="#fbbf24"/><rect x="57" y="90" width="8" height="3" rx="0.8" fill="#38bdf8"/>`;
  } else if (isOffice) {
- shirt1 = '#1e293b'; shirt2 = '#0f172a';
- collarSvg = `<polygon points="41,76 50,94 59,76" fill="#f8fafc"/><polygon points="48,79 52,79 51,94 49,94" fill="#dc2626"/><circle cx="61" cy="88" r="2.2" fill="#f59e0b"/>`;
+ shirt1 = '#1e293b'; shirt2 = '#0c1322';
+ collarSvg = `<polygon points="41,76 50,94 59,76" fill="#f1f5f9"/><polygon points="48,79 52,79 51,94 49,94" fill="#dc2626"/><path d="M38 76 L45 93 L34 99 M62 76 L55 93 L66 99" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/><circle cx="61" cy="88" r="2.1" fill="#f59e0b"/>`;
  } else if (isRich) {
- shirt1 = '#18181b'; shirt2 = '#09090b';
- collarSvg = `<polygon points="41,76 50,92 59,76" fill="#f8fafc"/><polygon points="45,80 50,83 55,80 55,84 50,82 45,84" fill="#f59e0b"/>`;
+ shirt1 = '#1c1d24'; shirt2 = '#0a0b0f';
+ collarSvg = `<polygon points="41,76 50,92 59,76" fill="#f8fafc"/><polygon points="45,80 50,83 55,80 55,84 50,82 45,84" fill="#f59e0b"/><path d="M38 76 L46 93 M62 76 L54 93" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/>`;
  } else if (!memorial && s.athlete && s.athlete.stage === 'pro') {
  shirt1 = '#0369a1'; shirt2 = '#0c4a6e';
- collarSvg = `<path d="M37 77 Q50 88 63 77" fill="none" stroke="#f8fafc" stroke-width="3"/><line x1="33" y1="82" x2="33" y2="99" stroke="#38bdf8" stroke-width="2.6"/><line x1="67" y1="82" x2="67" y2="99" stroke="#38bdf8" stroke-width="2.6"/>${safeNum(s.athlete.rings, 0) > 0 ? '<circle cx="50" cy="91" r="3.4" fill="#f59e0b" stroke="#fef08a" stroke-width="1"/>' : ''}`;
+ collarSvg = `<path d="M37 77 Q50 87 63 77" fill="none" stroke="#f8fafc" stroke-width="2.6"/><line x1="33" y1="82" x2="33" y2="99" stroke="#38bdf8" stroke-width="2.4"/><line x1="67" y1="82" x2="67" y2="99" stroke="#38bdf8" stroke-width="2.4"/>${safeNum(s.athlete.rings, 0) > 0 ? '<circle cx="50" cy="91" r="3.2" fill="#f59e0b" stroke="#fef08a" stroke-width="0.9"/>' : ''}`;
  } else if (!memorial && s.stardom && s.stardom.stage === 'active' && (safeNum(s.stardom.audience, 0) >= 50000 || safeNum(s.stardom.awards, 0) >= 1)) {
- shirt1 = '#581c87'; shirt2 = '#3b0764';
- collarSvg = `<polygon points="40,76 50,93 60,76" fill="#f8fafc"/><path d="M36 78 L50 94 L64 78" fill="none" stroke="#f59e0b" stroke-width="2.4"/><circle cx="50" cy="87" r="2.8" fill="#f472b6" stroke="#fde68a" stroke-width="1"/>`;
+ shirt1 = '#581c87'; shirt2 = '#300652';
+ collarSvg = `<polygon points="40,76 50,93 60,76" fill="#f8fafc"/><path d="M36 78 L50 94 L64 78" fill="none" stroke="#f59e0b" stroke-width="2.2"/><circle cx="50" cy="87" r="2.7" fill="#f472b6" stroke="#fde68a" stroke-width="0.9"/>`;
  } else if (!memorial && s.business) {
- shirt1 = '#1e293b'; shirt2 = '#0f172a';
- collarSvg = `<polygon points="41,76 50,92 59,76" fill="#f8fafc"/><polygon points="48,79 52,79 51,92 49,92" fill="#38bdf8"/><circle cx="60" cy="87" r="2.2" fill="#f59e0b"/>`;
+ shirt1 = '#1f293b'; shirt2 = '#0d131f';
+ collarSvg = `<polygon points="41,76 50,92 59,76" fill="#f1f5f9"/><polygon points="48,79 52,79 51,92 49,92" fill="#3b82f6"/><circle cx="60" cy="87" r="2" fill="#f59e0b"/>`;
  } else if (!memorial && s.job && s.job.id === 'health') {
- shirt1 = '#e2e8f0'; shirt2 = '#cbd5e1';
- collarSvg = `<polygon points="42,76 50,90 58,76" fill="#0284c7"/><path d="M38 78 Q38 92 46 93 M62 78 Q62 92 54 93" fill="none" stroke="#334155" stroke-width="2"/>`;
+ shirt1 = '#e2e8f0'; shirt2 = '#94a3b8';
+ collarSvg = `<polygon points="42,76 50,90 58,76" fill="#0284c7"/><path d="M38 78 Q38 92 46 93 M62 78 Q62 92 54 93" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>`;
  } else if (!memorial && s.job && (s.job.id === 'exec' || s.job.id === 'tech')) {
- shirt1 = '#1e3a5f'; shirt2 = '#0f2340';
- collarSvg = `<polygon points="42,76 50,90 58,76" fill="#e2e8f0"/>`;
+ shirt1 = '#1e3557'; shirt2 = '#0e1d36';
+ collarSvg = `<polygon points="42,76 50,90 58,76" fill="#e2e8f0"/><path d="M38 77 L46 93 M62 77 L54 93" stroke="rgba(255,255,255,0.16)" stroke-width="1.3"/>`;
  } else if (!memorial && s.job && s.job.id === 'trades') {
- shirt1 = '#b45309'; shirt2 = '#78350f';
- collarSvg = `<rect x="33" y="82" width="5" height="18" fill="#fde047" opacity="0.85"/><rect x="62" y="82" width="5" height="18" fill="#fde047" opacity="0.85"/>`;
+ shirt1 = '#b45309'; shirt2 = '#6c2f0c';
+ collarSvg = `<rect x="33" y="82" width="4.6" height="18" rx="1" fill="#fde047" opacity="0.88"/><rect x="62.4" y="82" width="4.6" height="18" rx="1" fill="#fde047" opacity="0.88"/>`;
  } else if (isBaby) {
- shirt1 = gender === 'F' ? '#be185d' : '#0369a1'; shirt2 = gender === 'F' ? '#831843' : '#0c4a6e';
- collarSvg = `<path d="M38 79 Q50 93 62 79 Z" fill="#f8fafc" opacity="0.92"/>`;
- } else if (isChild || age <= 17) {
- shirt1 = '#3730a3'; shirt2 = '#1e1b4b';
- collarSvg = `<path d="M39 78 Q50 85 61 78" fill="none" stroke="#a5b4fc" stroke-width="2.5"/>`;
+ shirt1 = gender === 'F' ? '#be185d' : '#0284c7'; shirt2 = gender === 'F' ? '#70103a' : '#0c4a6e';
+ collarSvg = `<path d="M39 78 Q50 90 61 78 Q50 83 39 78 Z" fill="#f8fafc" opacity="0.9"/>`;
+ } else if (isChild || isTeen) {
+ shirt1 = '#334155'; shirt2 = '#1e293b';
+ collarSvg = `<path d="M39 77 Q50 85 61 77" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/><line x1="45" y1="82" x2="44.5" y2="95" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/><line x1="55" y1="82" x2="55.5" y2="95" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>`;
  } else {
- shirt1 = '#243454'; shirt2 = '#16223b';
- collarSvg = `<path d="M40 77 Q50 86 60 77" fill="none" stroke="#64748b" stroke-width="2"/>`;
+ // Subtle tailored casual shirt/sweater variation per individual
+ const casPal = gender === 'F'
+ ? [['#313d5c', '#1a2236'], ['#4c2c42', '#261421'], ['#264647', '#132627'], ['#3c3456', '#1e1a2e']]
+ : [['#283754', '#141d2e'], ['#2b3d38', '#14201d'], ['#3a3347', '#1d1926'], ['#3f322c', '#201916']];
+ const cPick = casPal[hSeed % casPal.length];
+ shirt1 = cPick[0]; shirt2 = cPick[1];
+ collarSvg = `<path d="M40 76.5 Q50 85 60 76.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.8" stroke-linecap="round"/>`;
  }
 
- // Hair Back & Front layers (Elliptical crown arcs matched cleanly to headRx/headRy with zero forehead gap)
- let hairBack = '', hairFront = '';
- const hTop = headCy - headRy;
- const yBase = headCy - 3;
- const crownH = yBase - hTop; // exact distance from temple anchor to skull apex
+ // Sculpted anatomical torso/shoulders path
+ const shL = Number((50 - shoulderW).toFixed(2));
+ const shR = Number((50 + shoulderW).toFixed(2));
+ const nkL = Number((50 - neckW * 0.54).toFixed(2));
+ const nkR = Number((50 + neckW * 0.54).toFixed(2));
+ const torsoPath = `M${shL} 102 C${shL} 87 ${(50 - shoulderW * 0.72).toFixed(2)} 80 ${(nkL - 3.5).toFixed(2)} 77.2 L${nkL} 76 Q50 82 ${nkR} 76 L${(nkR + 3.5).toFixed(2)} 77.2 C${(50 + shoulderW * 0.72).toFixed(2)} 80 ${shR} 87 ${shR} 102 Z`;
+
+ // Sculpted tapered neck with sternocleidomastoid shading & chin cast shadow
+ const neckTopY = Number((chinY - 9).toFixed(2));
+ const neckPath = `M${(50 - neckW * 0.48).toFixed(2)} ${neckTopY} Q${(50 - neckW * 0.44).toFixed(2)} ${(chinY + 4).toFixed(2)} ${(nkL - 1.2).toFixed(2)} 79 Q50 86.5 ${(nkR + 1.2).toFixed(2)} 79 Q${(50 + neckW * 0.44).toFixed(2)} ${(chinY + 4).toFixed(2)} ${(50 + neckW * 0.48).toFixed(2)} ${neckTopY} Z`;
+ const chinShadowPath = `M${(50 - neckW * 0.50).toFixed(2)} ${(chinY - 4.5).toFixed(2)} Q50 ${(chinY + 5.2).toFixed(2)} ${(50 + neckW * 0.50).toFixed(2)} ${(chinY - 4.5).toFixed(2)} L${(50 + neckW * 0.47).toFixed(2)} ${(chinY + 1.4).toFixed(2)} Q50 ${(chinY + 6.6).toFixed(2)} ${(50 - neckW * 0.47).toFixed(2)} ${(chinY + 1.4).toFixed(2)} Z`;
+
+ // Anatomically contoured ears aligned from eye line to nose base
+ const earTopY = Number((eyeY - 2.2).toFixed(2));
+ const earBotY = Number((noseY + 1.8).toFixed(2));
+ const earMidY = Number(((earTopY + earBotY) / 2).toFixed(2));
+ const earOut = isBaby ? 3.8 : 4.2;
+ const earsSvg = `
+ <path d="M${(lx + 1.2).toFixed(2)} ${earTopY} C${(lx - earOut).toFixed(2)} ${(earTopY - 0.8).toFixed(2)} ${(lx - earOut - 0.6).toFixed(2)} ${earMidY} ${(lx - earOut + 0.9).toFixed(2)} ${(earBotY - 1.2).toFixed(2)} C${(lx - earOut + 1.7).toFixed(2)} ${(earBotY + 1.2).toFixed(2)} ${(lx + 1.0).toFixed(2)} ${(earBotY + 0.6).toFixed(2)} ${(lx + 2.2).toFixed(2)} ${(earBotY - 1.5).toFixed(2)} Z" fill="${skin.shade}"/>
+ <path d="M${(lx - 0.2).toFixed(2)} ${(earTopY + 2.0).toFixed(2)} Q${(lx - earOut + 1.6).toFixed(2)} ${earMidY} ${(lx + 0.2).toFixed(2)} ${(earBotY - 2.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.05" opacity="0.46" stroke-linecap="round"/>
+ <path d="M${(rx - 1.2).toFixed(2)} ${earTopY} C${(rx + earOut).toFixed(2)} ${(earTopY - 0.8).toFixed(2)} ${(rx + earOut + 0.6).toFixed(2)} ${earMidY} ${(rx + earOut - 0.9).toFixed(2)} ${(earBotY - 1.2).toFixed(2)} C${(rx + earOut - 1.7).toFixed(2)} ${(earBotY + 1.2).toFixed(2)} ${(rx - 1.0).toFixed(2)} ${(earBotY + 0.6).toFixed(2)} ${(rx - 2.2).toFixed(2)} ${(earBotY - 1.5).toFixed(2)} Z" fill="${skin.shade}"/>
+ <path d="M${(rx + 0.2).toFixed(2)} ${(earTopY + 2.0).toFixed(2)} Q${(rx + earOut - 1.6).toFixed(2)} ${earMidY} ${(rx - 0.2).toFixed(2)} ${(earBotY - 2.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.05" opacity="0.46" stroke-linecap="round"/>`;
+
+ // Layered Dimensional Hair (organic crown contour, face-framing strands, directional locks & forehead shadow)
+ let hairBack = '', hairFront = '', hairForeheadShadow = '';
+ const yBase = Number((eyeY - 2.2).toFixed(2));
+ const crownH = Number((yBase - hTop).toFixed(2));
  const capArc = (padX, padTop, yB) => {
  const yb = yB !== undefined ? yB : yBase;
- const rx = Number((headRx + padX).toFixed(2));
- const ry = Number(((yb - hTop) + padTop).toFixed(2));
- const lx = Number((50 - rx).toFixed(2));
- const rxEnd = Number((50 + rx).toFixed(2));
- return { lx, rxEnd, yb, rx, ry, topArc: `M${lx} ${yb} A${rx} ${ry} 0 0 1 ${rxEnd} ${yb}` };
+ const arx = Number((headRx + padX).toFixed(2));
+ const ary = Number(((yb - hTop) + padTop).toFixed(2));
+ const alx = Number((50 - arx).toFixed(2));
+ const arxEnd = Number((50 + arx).toFixed(2));
+ return { lx: alx, rxEnd: arxEnd, yb, rx: arx, ry: ary, topArc: `M${alx} ${yb} A${arx} ${ary} 0 0 1 ${arxEnd} ${yb}` };
  };
+ const hGradUrl = `url(#wbp-hr-${uid})`;
+ const hBackGradUrl = `url(#wbp-hb-${uid})`;
+ const sheenArc = `<path d="M${(50 - headRx * 0.56).toFixed(2)} ${(hTop + 3.8).toFixed(2)} Q50 ${(hTop + 0.4).toFixed(2)} ${(50 + headRx * 0.52).toFixed(2)} ${(hTop + 4.2).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.7" stroke-linecap="round" opacity="0.34"/>`;
+
  if (isBaby) {
- hairFront = `<path d="M43 ${hTop + 2.5} Q47 ${hTop - 6.5} 51 ${hTop - 1} Q54 ${hTop - 5} 57 ${hTop + 2} Q51 ${hTop + 5.5} 43 ${hTop + 2.5} Z" fill="${hairFill}"/>`;
+ // Soft fine infant/toddler hair gently framing the upper crown with natural wisps
+ const ba = capArc(0.8, 1.6, hTop + 12.5);
+ hairFront = `
+ <path d="${ba.topArc} Q${(50 + headRx * 0.52).toFixed(2)} ${(hTop + 6.5).toFixed(2)} 52 ${(hTop + 5.6).toFixed(2)} Q47 ${(hTop + 8.6).toFixed(2)} 42.5 ${(hTop + 5.8).toFixed(2)} Q${(50 - headRx * 0.65).toFixed(2)} ${(hTop + 8.8).toFixed(2)} ${ba.lx} ${ba.yb} Z" fill="${hGradUrl}" opacity="${age <= 1 ? 0.68 : 0.90}"/>
+ <path d="M46.5 ${(hTop + 2.4).toFixed(2)} Q51 ${(hTop - 0.6).toFixed(2)} 55.5 ${(hTop + 3.2).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.0" opacity="0.34" stroke-linecap="round"/>`;
  } else if (gender === 'F') {
  const hs = app.hairStyle % HAIR_STYLES_F.length;
- if (hs === 0) { // Long Wave
- const a = capArc(2.5, 4.5, headCy - 1);
- hairBack = `<path d="M${50 - headRx - 5} ${headCy - 8} A${headRx + 5} ${crownH + 6} 0 0 1 ${50 + headRx + 5} ${headCy - 8} Q${50 + headRx + 9} 82 ${50 + headRx - 1} 96 L${50 - headRx + 1} 96 Q${50 - headRx - 9} 82 ${50 - headRx - 5} ${headCy - 8} Z" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 6} ${hTop + 9} 50 ${hTop + 10.5} Q${50 - headRx + 6} ${hTop + 9} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ if (hs === 0) { // Long Wave (natural parted crown + soft face-framing cascading waves)
+ const a = capArc(2.0, 2.8, eyeY + 2.2);
+ hairBack = `
+ <path d="M${(50 - headRx - 4.6).toFixed(2)} ${(headCy - 8).toFixed(2)} A${(headRx + 4.6).toFixed(2)} ${(crownH + 4.2).toFixed(2)} 0 0 1 ${(50 + headRx + 4.6).toFixed(2)} ${(headCy - 8).toFixed(2)} C${(50 + headRx + 8.5).toFixed(2)} 64 ${(50 + headRx + 5.5).toFixed(2)} 82 ${(50 + headRx + 2.2).toFixed(2)} 101 L${(50 - headRx - 2.2).toFixed(2)} 101 C${(50 - headRx - 5.5).toFixed(2)} 82 ${(50 - headRx - 8.5).toFixed(2)} 64 ${(50 - headRx - 4.6).toFixed(2)} ${(headCy - 8).toFixed(2)} Z" fill="${hBackGradUrl}"/>
+ <path d="M${(50 - headRx - 4.2).toFixed(2)} 58 Q${(50 - headRx - 0.8).toFixed(2)} 74 ${(50 - headRx - 2.8).toFixed(2)} 93 M${(50 + headRx + 4.2).toFixed(2)} 58 Q${(50 + headRx + 0.8).toFixed(2)} 74 ${(50 + headRx + 2.8).toFixed(2)} 93" fill="none" stroke="${hairHi}" stroke-width="1.25" opacity="0.34" stroke-linecap="round"/>`;
+ hairFront = `
+ <path d="${a.topArc} C${(rx + 0.4).toFixed(2)} ${(eyeY + 8).toFixed(2)} ${(rx - 0.8).toFixed(2)} ${(cheekY + 12).toFixed(2)} ${(rx - 2.6).toFixed(2)} ${(jawY + 4).toFixed(2)} C${(rx - 0.2).toFixed(2)} ${(cheekY + 2).toFixed(2)} ${(rx - 1.5).toFixed(2)} ${(hTop + 14).toFixed(2)} 46.2 ${(hTop + 9.2).toFixed(2)} C${(lx + 4).toFixed(2)} ${(hTop + 12.5).toFixed(2)} ${(lx + 0.4).toFixed(2)} ${(cheekY + 2).toFixed(2)} ${(lx + 2.6).toFixed(2)} ${(jawY + 4).toFixed(2)} C${(lx + 0.8).toFixed(2)} ${(cheekY + 12).toFixed(2)} ${(lx - 0.4).toFixed(2)} ${(eyeY + 8).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M46.2 ${(hTop + 9.2).toFixed(2)} Q47.8 ${(hTop + 4.0).toFixed(2)} 49.5 ${(hTop + 0.8).toFixed(2)}" fill="none" stroke="${hairDark}" stroke-width="1.0" opacity="0.55"/>
+ ${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 1).toFixed(2)} ${(hTop + 15.5).toFixed(2)} Q46.2 ${(hTop + 10.6).toFixed(2)} ${(rx - 1).toFixed(2)} ${(hTop + 14.5).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="2.0" opacity="0.16"/>`;
  } else if (hs === 1) { // Classic Bob
- const a = capArc(2.5, 4, headCy - 2);
- hairBack = `<path d="M${50 - headRx - 4.5} ${headCy - 6} A${headRx + 4.5} ${crownH + 5} 0 0 1 ${50 + headRx + 4.5} ${headCy - 6} Q${50 + headRx + 6} ${headCy + 24} ${50 + headRx - 5} ${headCy + 26} L${50 - headRx + 5} ${headCy + 26} Q${50 - headRx - 6} ${headCy + 24} ${50 - headRx - 4.5} ${headCy - 6} Z" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 8} ${hTop + 12} 50 ${hTop + 11.5} Q${50 - headRx + 8} ${hTop + 12} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(2.0, 2.6, eyeY + 1.5);
+ hairBack = `
+ <path d="M${(50 - headRx - 4.2).toFixed(2)} ${(headCy - 7).toFixed(2)} A${(headRx + 4.2).toFixed(2)} ${(crownH + 4.0).toFixed(2)} 0 0 1 ${(50 + headRx + 4.2).toFixed(2)} ${(headCy - 7).toFixed(2)} C${(50 + headRx + 6.4).toFixed(2)} ${(headCy + 14).toFixed(2)} ${(50 + headRx + 1.8).toFixed(2)} ${(chinY + 4.5).toFixed(2)} ${(50 + headRx - 6).toFixed(2)} ${(chinY + 5.0).toFixed(2)} L${(50 - headRx + 6).toFixed(2)} ${(chinY + 5.0).toFixed(2)} C${(50 - headRx - 1.8).toFixed(2)} ${(chinY + 4.5).toFixed(2)} ${(50 - headRx - 6.4).toFixed(2)} ${(headCy + 14).toFixed(2)} ${(50 - headRx - 4.2).toFixed(2)} ${(headCy - 7).toFixed(2)} Z" fill="${hBackGradUrl}"/>`;
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + headRx - 5).toFixed(2)} ${(hTop + 12.2).toFixed(2)} 52 ${(hTop + 10.2).toFixed(2)} Q${(50 - headRx + 5).toFixed(2)} ${(hTop + 12.8).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ ${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 1).toFixed(2)} ${(hTop + 14.8).toFixed(2)} Q51 ${(hTop + 12.2).toFixed(2)} ${(rx - 1).toFixed(2)} ${(hTop + 14.8).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.9" opacity="0.16"/>`;
  } else if (hs === 2) { // Curly Crown
- const a = capArc(3.5, 6, headCy - 3);
- hairBack = `<circle cx="50" cy="${headCy - 7}" r="${headRx + 9}" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + 14} ${hTop + 12} ${50 + 7} ${hTop + 10} Q50 ${hTop + 13} ${50 - 7} ${hTop + 10} Q${50 - 14} ${hTop + 12} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(2.8, 4.2, eyeY - 0.8);
+ hairBack = `
+ <circle cx="50" cy="${(headCy - 7.5).toFixed(2)}" r="${(headRx + 8.6).toFixed(2)}" fill="${hBackGradUrl}"/>
+ <circle cx="${(50 - headRx - 4.0).toFixed(2)}" cy="${(headCy - 2).toFixed(2)}" r="8.0" fill="${hGradUrl}"/>
+ <circle cx="${(50 + headRx + 4.0).toFixed(2)}" cy="${(headCy - 2).toFixed(2)}" r="8.0" fill="${hGradUrl}"/>
+ <circle cx="${(50 - headRx - 2.4).toFixed(2)}" cy="${(headCy + 10).toFixed(2)}" r="7.2" fill="${hBackGradUrl}"/>
+ <circle cx="${(50 + headRx + 2.4).toFixed(2)}" cy="${(headCy + 10).toFixed(2)}" r="7.2" fill="${hBackGradUrl}"/>`;
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + 13).toFixed(2)} ${(hTop + 12.2).toFixed(2)} ${(50 + 6.5).toFixed(2)} ${(hTop + 10.2).toFixed(2)} Q50 ${(hTop + 13.0).toFixed(2)} ${(50 - 6.5).toFixed(2)} ${(hTop + 10.2).toFixed(2)} Q${(50 - 13).toFixed(2)} ${(hTop + 12.2).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M36 ${(hTop + 5.5).toFixed(2)} Q41 ${(hTop + 1.8).toFixed(2)} 46 ${(hTop + 5.2).toFixed(2)} M53 ${(hTop + 4.8).toFixed(2)} Q58 ${(hTop + 1.8).toFixed(2)} 63 ${(hTop + 5.5).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.3" opacity="0.3" stroke-linecap="round"/>`;
  } else if (hs === 3) { // High Bun
- const a = capArc(1.8, 3, headCy - 3);
- hairBack = `<circle cx="50" cy="${hTop - 6}" r="11" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 8} ${hTop + 10} 50 ${hTop + 9.5} Q${50 - headRx + 8} ${hTop + 10} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.5, 2.2, eyeY - 1.2);
+ hairBack = `
+ <ellipse cx="50" cy="${(hTop - 4.5).toFixed(2)}" rx="10.8" ry="8.4" fill="${hGradUrl}"/>
+ <path d="M42 ${(hTop - 6.2).toFixed(2)} Q50 ${(hTop - 10.2).toFixed(2)} 58 ${(hTop - 6.2).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.4" opacity="0.34" stroke-linecap="round"/>`;
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + headRx - 7).toFixed(2)} ${(hTop + 9.8).toFixed(2)} 50 ${(hTop + 9.4).toFixed(2)} Q${(50 - headRx + 7).toFixed(2)} ${(hTop + 9.8).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ ${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 2).toFixed(2)} ${(hTop + 11.8).toFixed(2)} Q50 ${(hTop + 10.8).toFixed(2)} ${(rx - 2).toFixed(2)} ${(hTop + 11.8).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.7" opacity="0.15"/>`;
  } else if (hs === 4) { // Shoulder Part
- const a = capArc(2.2, 4, headCy - 1);
- hairBack = `<path d="M${50 - headRx - 3.5} ${headCy - 5} A${headRx + 3.5} ${crownH + 5} 0 0 1 ${50 + headRx + 3.5} ${headCy - 5} L${50 + headRx + 4} 85 L${50 - headRx - 4} 85 Z" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + 13} ${hTop + 13} 43 ${hTop + 8} Q${50 - 13} ${hTop + 13} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.9, 2.8, eyeY + 1.5);
+ hairBack = `
+ <path d="M${(50 - headRx - 3.6).toFixed(2)} ${(headCy - 6).toFixed(2)} A${(headRx + 3.6).toFixed(2)} ${(crownH + 4.2).toFixed(2)} 0 0 1 ${(50 + headRx + 3.6).toFixed(2)} ${(headCy - 6).toFixed(2)} C${(50 + headRx + 5.8).toFixed(2)} 64 ${(50 + headRx + 5.2).toFixed(2)} 78 ${(50 + headRx + 3.6).toFixed(2)} 89 L${(50 - headRx - 3.6).toFixed(2)} 89 C${(50 - headRx - 5.2).toFixed(2)} 78 ${(50 - headRx - 5.8).toFixed(2)} 64 ${(50 - headRx - 3.6).toFixed(2)} ${(headCy - 6).toFixed(2)} Z" fill="${hBackGradUrl}"/>`;
+ hairFront = `
+ <path d="${a.topArc} C${(rx - 1.5).toFixed(2)} ${(hTop + 14.5).toFixed(2)} 54 ${(hTop + 12.2).toFixed(2)} 42.5 ${(hTop + 8.5).toFixed(2)} C37 ${(hTop + 11.8).toFixed(2)} ${(lx + 1.5).toFixed(2)} ${(hTop + 14.5).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M42.5 ${(hTop + 8.5).toFixed(2)} Q43.5 ${(hTop + 3.5).toFixed(2)} 46 ${(hTop + 0.8).toFixed(2)}" fill="none" stroke="${hairDark}" stroke-width="1.0" opacity="0.52"/>
+ ${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 1.5).toFixed(2)} ${(hTop + 14.8).toFixed(2)} Q43 ${(hTop + 10.6).toFixed(2)} ${(rx - 1.5).toFixed(2)} ${(hTop + 14.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.9" opacity="0.16"/>`;
  } else { // Pixie
- const a = capArc(2.0, 4, headCy - 3);
- hairFront = `<path d="${a.topArc} Q${50 + 10} ${hTop + 12} 45 ${hTop + 9.5} Q${50 - 11} ${hTop + 11.5} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.7, 2.8, eyeY - 1.4);
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + 11).toFixed(2)} ${(hTop + 12.8).toFixed(2)} 44 ${(hTop + 9.2).toFixed(2)} Q${(50 - 11).toFixed(2)} ${(hTop + 12.2).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M44 ${(hTop + 9.2).toFixed(2)} Q52 ${(hTop + 7.2).toFixed(2)} ${(rx - 3).toFixed(2)} ${(hTop + 11.5).toFixed(2)}" fill="none" stroke="${hairHi}" stroke-width="1.0" opacity="0.38" stroke-linecap="round"/>
+ ${sheenArc}`;
  }
  } else {
  const hs = app.hairStyle % HAIR_STYLES_M.length;
  const thinSenior = age >= 62 && (hs === 0 || hs === 3);
+ const sideburnSvg = (!isChild && !isBaby)
+ ? `<path d="M${(lx - 0.3).toFixed(2)} ${(eyeY - 2).toFixed(2)} L${(lx + 1.3).toFixed(2)} ${(eyeY + 3.5).toFixed(2)} L${(lx + 2.2).toFixed(2)} ${(eyeY - 1).toFixed(2)} Z M${(rx + 0.3).toFixed(2)} ${(eyeY - 2).toFixed(2)} L${(rx - 1.3).toFixed(2)} ${(eyeY + 3.5).toFixed(2)} L${(rx - 2.2).toFixed(2)} ${(eyeY - 1).toFixed(2)} Z" fill="${hairDark}" opacity="0.72"/>`
+ : '';
  if (thinSenior) {
- hairFront = `<path d="M${50 - headRx - 1} ${headCy - 4} Q${50 - headRx - 0.5} ${hTop + 7} ${50 - headRx + 7} ${hTop + 5} Q${50 - headRx + 3} ${headCy - 6} ${50 - headRx + 1.5} ${headCy + 1} Z M${50 + headRx + 1} ${headCy - 4} Q${50 + headRx + 0.5} ${hTop + 7} ${50 + headRx - 7} ${hTop + 5} Q${50 + headRx - 3} ${headCy - 6} ${50 + headRx - 1.5} ${headCy + 1} Z" fill="${hairFill}"/>`;
+ hairFront = `<path d="M${(lx - 1.2).toFixed(2)} ${(eyeY - 1).toFixed(2)} Q${(lx - 0.8).toFixed(2)} ${(hTop + 9).toFixed(2)} ${(lx + 6.5).toFixed(2)} ${(hTop + 6.8).toFixed(2)} Q${(lx + 3.2).toFixed(2)} ${(eyeY - 3).toFixed(2)} ${(lx + 1.4).toFixed(2)} ${(eyeY + 2.5).toFixed(2)} Z M${(rx + 1.2).toFixed(2)} ${(eyeY - 1).toFixed(2)} Q${(rx + 0.8).toFixed(2)} ${(hTop + 9).toFixed(2)} ${(rx - 6.5).toFixed(2)} ${(hTop + 6.8).toFixed(2)} Q${(rx - 3.2).toFixed(2)} ${(eyeY - 3).toFixed(2)} ${(rx - 1.4).toFixed(2)} ${(eyeY + 2.5).toFixed(2)} Z" fill="${hGradUrl}"/>${sideburnSvg}`;
  } else if (hs === 0) { // Short Crop
- const a = capArc(1.6, 3.2, headCy - 3);
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 9} ${hTop + 10} 50 ${hTop + 10} Q${50 - headRx + 9} ${hTop + 10} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.4, 2.4, eyeY - 1.8);
+ hairFront = `<path d="${a.topArc} Q${(50 + headRx - 7).toFixed(2)} ${(hTop + 10.6).toFixed(2)} 50 ${(hTop + 9.8).toFixed(2)} Q${(50 - headRx + 7).toFixed(2)} ${(hTop + 10.6).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>${sideburnSvg}${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 2).toFixed(2)} ${(hTop + 12.2).toFixed(2)} Q50 ${(hTop + 10.8).toFixed(2)} ${(rx - 2).toFixed(2)} ${(hTop + 12.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.7" opacity="0.15"/>`;
  } else if (hs === 1) { // Side Part
- const a = capArc(2.0, 4.2, headCy - 3);
- hairFront = `<path d="${a.topArc} Q${50 + 14} ${hTop + 12.5} 40 ${hTop + 8} Q${50 - 15} ${hTop + 11.5} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
- } else if (hs === 2) { // Curly Top (Flush crown cap + textured top curls, zero gap!)
- const a = capArc(2.4, 6.2, headCy - 4);
- hairBack = `<ellipse cx="50" cy="${hTop + 3}" rx="${headRx + 2.5}" ry="12.5" fill="${hairFill}"/>`;
- hairFront = `<path d="${a.topArc} Q${50 + 13} ${hTop + 11.5} ${50 + 6} ${hTop + 10} Q50 ${hTop + 13} ${50 - 6} ${hTop + 10} Q${50 - 13} ${hTop + 11.5} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.8, 3.2, eyeY - 1.8);
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + 13).toFixed(2)} ${(hTop + 12.6).toFixed(2)} 40.5 ${(hTop + 8.4).toFixed(2)} Q${(50 - 14).toFixed(2)} ${(hTop + 11.4).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M40.5 ${(hTop + 8.4).toFixed(2)} Q42 ${(hTop + 4).toFixed(2)} 44.5 ${(hTop + 1.4).toFixed(2)}" fill="none" stroke="${hairDark}" stroke-width="1.05" opacity="0.55"/>
+ ${sideburnSvg}${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 2).toFixed(2)} ${(hTop + 13).toFixed(2)} Q41 ${(hTop + 10.2).toFixed(2)} ${(rx - 2).toFixed(2)} ${(hTop + 13.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.8" opacity="0.16"/>`;
+ } else if (hs === 2) { // Curly Top (modern tapered fade sides + textured curls hugging crown)
+ const a = capArc(1.6, 3.6, eyeY - 2.0);
+ hairBack = `
+ <circle cx="40" cy="${(hTop + 3.4).toFixed(2)}" r="6.2" fill="${hBackGradUrl}"/>
+ <circle cx="50" cy="${(hTop + 1.4).toFixed(2)}" r="6.8" fill="${hBackGradUrl}"/>
+ <circle cx="60" cy="${(hTop + 3.4).toFixed(2)}" r="6.2" fill="${hBackGradUrl}"/>`;
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + 12.5).toFixed(2)} ${(hTop + 11.2).toFixed(2)} ${(50 + 6).toFixed(2)} ${(hTop + 9.8).toFixed(2)} Q50 ${(hTop + 12.4).toFixed(2)} ${(50 - 6).toFixed(2)} ${(hTop + 9.8).toFixed(2)} Q${(50 - 12.5).toFixed(2)} ${(hTop + 11.2).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M38 ${(hTop + 4.8).toFixed(2)} Q43 ${(hTop + 1.6).toFixed(2)} 48 ${(hTop + 4.6).toFixed(2)} M52 ${(hTop + 4.4).toFixed(2)} Q57 ${(hTop + 1.6).toFixed(2)} 62 ${(hTop + 4.8).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.2" opacity="0.32" stroke-linecap="round"/>
+ ${sideburnSvg}`;
  } else if (hs === 3) { // Slick Back
- const a = capArc(1.8, 4.0, headCy - 3);
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 8} ${hTop + 8.5} 50 ${hTop + 8} Q${50 - headRx + 8} ${hTop + 8.5} ${a.lx} ${a.yb} Z" fill="${hairFill}"/>`;
+ const a = capArc(1.5, 2.8, eyeY - 1.8);
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + headRx - 6.5).toFixed(2)} ${(hTop + 9.2).toFixed(2)} 50 ${(hTop + 8.4).toFixed(2)} Q${(50 - headRx + 6.5).toFixed(2)} ${(hTop + 9.2).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ <path d="M40 ${(hTop + 7.2).toFixed(2)} Q44 ${(hTop + 3).toFixed(2)} 48 ${(hTop + 2.0).toFixed(2)} M52 ${(hTop + 2.0).toFixed(2)} Q56 ${(hTop + 3).toFixed(2)} 60 ${(hTop + 7.2).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="1.15" opacity="0.34" stroke-linecap="round"/>
+ ${sideburnSvg}`;
  } else if (hs === 4) { // Tousled
- const a = capArc(2.4, 5.2, headCy - 3);
- hairFront = `<path d="${a.topArc} L${50 + 14} ${hTop + 12} L${50 + 7} ${hTop + 9.5} L50 ${hTop + 13.5} L${50 - 8} ${hTop + 9.5} L${50 - 15} ${hTop + 12.5} Z" fill="${hairFill}"/>`;
+ const a = capArc(2.0, 3.8, eyeY - 1.8);
+ hairFront = `
+ <path d="${a.topArc} Q${(50 + 13).toFixed(2)} ${(hTop + 12.4).toFixed(2)} ${(50 + 7.5).toFixed(2)} ${(hTop + 9.6).toFixed(2)} Q${(50 + 3).toFixed(2)} ${(hTop + 13.6).toFixed(2)} 49 ${(hTop + 10.0).toFixed(2)} Q${(50 - 7).toFixed(2)} ${(hTop + 13.2).toFixed(2)} ${(50 - 11.5).toFixed(2)} ${(hTop + 9.8).toFixed(2)} Q${(50 - 15).toFixed(2)} ${(hTop + 12.6).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}"/>
+ ${sideburnSvg}${sheenArc}`;
+ hairForeheadShadow = `<path d="M${(lx + 2).toFixed(2)} ${(hTop + 13).toFixed(2)} Q50 ${(hTop + 12.6).toFixed(2)} ${(rx - 2).toFixed(2)} ${(hTop + 13).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="1.7" opacity="0.15"/>`;
  } else { // Buzz
- const a = capArc(0.8, 1.4, headCy - 4);
- hairFront = `<path d="${a.topArc} Q${50 + headRx - 9} ${hTop + 9} 50 ${hTop + 9} Q${50 - headRx + 9} ${hTop + 9} ${a.lx} ${a.yb} Z" fill="${hairFill}" opacity="0.90"/>`;
+ const a = capArc(0.7, 1.2, eyeY - 2.4);
+ hairFront = `<path d="${a.topArc} Q${(50 + headRx - 7).toFixed(2)} ${(hTop + 9.4).toFixed(2)} 50 ${(hTop + 9.0).toFixed(2)} Q${(50 - headRx + 7).toFixed(2)} ${(hTop + 9.4).toFixed(2)} ${a.lx} ${a.yb} Z" fill="${hGradUrl}" opacity="0.88"/>`;
  }
  }
 
- // Silver temple highlights for mid-life 46-57
+ // Silver temple highlights for mid-life 46–57
  const silverStreaks = (!isBaby && age >= 46 && age < 58)
- ? `<path d="M${50 - headRx} ${headCy - 6} L${50 - headRx + 3} ${headCy - 12} M${50 + headRx} ${headCy - 6} L${50 + headRx - 3} ${headCy - 12}" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>`
+ ? `<path d="M${(lx + 0.5).toFixed(2)} ${(eyeY - 2.5).toFixed(2)} Q${(lx + 1.8).toFixed(2)} ${(eyeY - 6.5).toFixed(2)} ${(lx + 3.2).toFixed(2)} ${(eyeY - 9.5).toFixed(2)} M${(rx - 0.5).toFixed(2)} ${(eyeY - 2.5).toFixed(2)} Q${(rx - 1.8).toFixed(2)} ${(eyeY - 6.5).toFixed(2)} ${(rx - 3.2).toFixed(2)} ${(eyeY - 9.5).toFixed(2)}" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>`
  : '';
 
- // Facial hair (male 20+)
- let facialHairSvg = '';
+ // Sculpted Layered Facial Hair (male 20+): stubble clips to jawline; goatee/beard projects naturally past chin
+ let stubbleSvg = '', beardSvg = '';
  if (gender === 'M' && age >= 20 && app.facialHair > 0 && !isMasked) {
- const chinY = headCy + headRy - 2;
- if (app.facialHair === 1) {
- facialHairSvg = `<path d="M${50 - headRx + 4} ${headCy + 11} Q50 ${chinY + 4} ${50 + headRx - 4} ${headCy + 11} Q50 ${chinY - 2} ${50 - headRx + 4} ${headCy + 11} Z" fill="${hairFill}" opacity="0.32"/>`;
- } else if (app.facialHair === 2) {
- facialHairSvg = `<path d="M43 ${headCy + 13} Q50 ${headCy + 11} 57 ${headCy + 13} Q55 ${chinY + 2} 50 ${chinY + 3} Q45 ${chinY + 2} 43 ${headCy + 13} Z" fill="${hairFill}" opacity="0.9"/>`;
- } else {
- facialHairSvg = `<path d="M${50 - headRx + 2} ${headCy + 7} Q${50 - headRx + 3} ${chinY + 4} 50 ${chinY + 6} Q${50 + headRx - 3} ${chinY + 4} ${50 + headRx - 2} ${headCy + 7} Q50 ${headCy + 19} ${50 - headRx + 2} ${headCy + 7} Z" fill="${hairFill}" opacity="0.93"/>`;
+ if (app.facialHair === 1) { // Designer Stubble
+ stubbleSvg = `
+ <path d="M${(lx + 1.8).toFixed(2)} ${(cheekY + 3).toFixed(2)} C${(lx + 2).toFixed(2)} ${(jawY + 1).toFixed(2)} ${(50 - chinW - 1).toFixed(2)} ${(chinY + 0.5).toFixed(2)} 50 ${(chinY + 0.6).toFixed(2)} C${(50 + chinW + 1).toFixed(2)} ${(chinY + 0.5).toFixed(2)} ${(rx - 2).toFixed(2)} ${(jawY + 1).toFixed(2)} ${(rx - 1.8).toFixed(2)} ${(cheekY + 3).toFixed(2)} C${(rx - 5).toFixed(2)} ${(mouthY + 1.5).toFixed(2)} 56 ${(mouthY - 2.5).toFixed(2)} 50 ${(mouthY - 2.5).toFixed(2)} C44 ${(mouthY - 2.5).toFixed(2)} ${(lx + 5).toFixed(2)} ${(mouthY + 1.5).toFixed(2)} ${(lx + 1.8).toFixed(2)} ${(cheekY + 3).toFixed(2)} Z" fill="${hairDark}" opacity="0.26"/>`;
+ } else if (app.facialHair === 2) { // Sculpted Goatee & Mustache
+ beardSvg = `
+ <path d="M43.2 ${(mouthY - 1.2).toFixed(2)} Q47 ${(mouthY - 3.6).toFixed(2)} 50 ${(mouthY - 2.4).toFixed(2)} Q53 ${(mouthY - 3.6).toFixed(2)} 56.8 ${(mouthY - 1.2).toFixed(2)} Q53 ${(mouthY - 0.6).toFixed(2)} 50 ${(mouthY - 1.0).toFixed(2)} Q47 ${(mouthY - 0.6).toFixed(2)} 43.2 ${(mouthY - 1.2).toFixed(2)} Z" fill="${hGradUrl}" opacity="0.92"/>
+ <path d="M43.6 ${(mouthY + 2.4).toFixed(2)} Q44.5 ${(chinY + 1.2).toFixed(2)} 50 ${(chinY + 1.8).toFixed(2)} Q55.5 ${(chinY + 1.2).toFixed(2)} 56.4 ${(mouthY + 2.4).toFixed(2)} Q52.5 ${(mouthY + 4.8).toFixed(2)} 50 ${(mouthY + 4.4).toFixed(2)} Q47.5 ${(mouthY + 4.8).toFixed(2)} 43.6 ${(mouthY + 2.4).toFixed(2)} Z" fill="${hGradUrl}" opacity="0.93"/>`;
+ } else { // Full Tailored Beard
+ beardSvg = `
+ <path d="M${(lx + 0.8).toFixed(2)} ${(eyeY + 3.5).toFixed(2)} C${(lx + 0.5).toFixed(2)} ${(jawY + 2).toFixed(2)} ${(50 - chinW - 2.5).toFixed(2)} ${(chinY + 3.0).toFixed(2)} 50 ${(chinY + 3.8).toFixed(2)} C${(50 + chinW + 2.5).toFixed(2)} ${(chinY + 3.0).toFixed(2)} ${(rx - 0.5).toFixed(2)} ${(jawY + 2).toFixed(2)} ${(rx - 0.8).toFixed(2)} ${(eyeY + 3.5).toFixed(2)} C${(rx - 3.8).toFixed(2)} ${(noseY + 4).toFixed(2)} 58 ${(mouthY - 2.8).toFixed(2)} 50 ${(mouthY - 2.6).toFixed(2)} C42 ${(mouthY - 2.8).toFixed(2)} ${(lx + 3.8).toFixed(2)} ${(noseY + 4).toFixed(2)} ${(lx + 0.8).toFixed(2)} ${(eyeY + 3.5).toFixed(2)} Z" fill="${hGradUrl}" opacity="0.95"/>
+ <path d="M42.8 ${(mouthY - 1.0).toFixed(2)} Q47 ${(mouthY - 3.6).toFixed(2)} 50 ${(mouthY - 2.3).toFixed(2)} Q53 ${(mouthY - 3.6).toFixed(2)} 57.2 ${(mouthY - 1.0).toFixed(2)} Q53 ${(mouthY - 0.2).toFixed(2)} 50 ${(mouthY - 0.8).toFixed(2)} Q47 ${(mouthY - 0.2).toFixed(2)} 42.8 ${(mouthY - 1.0).toFixed(2)} Z" fill="${hairDark}" opacity="0.55"/>
+ <path d="M44 ${(chinY - 0.5).toFixed(2)} Q50 ${(chinY + 2.2).toFixed(2)} 56 ${(chinY - 0.5).toFixed(2)}" fill="none" stroke="${hairSheen}" stroke-width="0.95" opacity="0.22" stroke-linecap="round"/>`;
  }
  }
 
- // Eyebrows & Eyes & Mouth
- const browY = eyeY - (isBaby ? 6 : 6.5);
- const browCol = age >= 68 ? '#cbd5e1' : hairFill;
- let browSvg = `<path d="M${50 - eyeDx - 4} ${browY} Q${50 - eyeDx} ${browY - 2} ${50 - eyeDx + 4} ${browY} M${50 + eyeDx - 4} ${browY} Q${50 + eyeDx} ${browY - 2} ${50 + eyeDx + 4} ${browY}" fill="none" stroke="${browCol}" stroke-width="${isBaby ? 1.4 : 2.1}" stroke-linecap="round"/>`;
+ // Sculpted Tapered Eyebrows (anatomical filled paths)
+ const browCol = age >= 68 ? '#b8c3d4' : (age >= 58 ? '#788496' : hairDark);
+ const bThick = isBaby ? 1.15 : (gender === 'M' ? 2.2 : 1.55);
+ const bArch = (gender === 'F' ? 1.85 : 1.15) + browArchVar * 0.45;
+ const lBx0 = Number((50 - eyeDx - eyeW - 0.7).toFixed(2));
+ const lBx1 = Number((50 - eyeDx + eyeW + 0.5).toFixed(2));
+ const rBx0 = Number((50 + eyeDx - eyeW - 0.5).toFixed(2));
+ const rBx1 = Number((50 + eyeDx + eyeW + 0.7).toFixed(2));
+ let browSvg = '';
  if (isStressed) {
- browSvg = `<path d="M${50 - eyeDx - 4} ${browY - 1} L${50 - eyeDx + 4} ${browY + 1.5} M${50 + eyeDx + 4} ${browY - 1} L${50 + eyeDx - 4} ${browY + 1.5}" fill="none" stroke="${browCol}" stroke-width="2.2" stroke-linecap="round"/>`;
+ browSvg = `
+ <path d="M${lBx0} ${(browY - 0.4).toFixed(2)} Q${(50 - eyeDx).toFixed(2)} ${(browY - 1.2).toFixed(2)} ${lBx1} ${(browY + 1.4).toFixed(2)} Q${(50 - eyeDx).toFixed(2)} ${(browY + bThick * 0.45).toFixed(2)} ${lBx0} ${(browY + 0.3).toFixed(2)} Z" fill="${browCol}" opacity="0.92"/>
+ <path d="M${rBx1} ${(browY - 0.4).toFixed(2)} Q${(50 + eyeDx).toFixed(2)} ${(browY - 1.2).toFixed(2)} ${rBx0} ${(browY + 1.4).toFixed(2)} Q${(50 + eyeDx).toFixed(2)} ${(browY + bThick * 0.45).toFixed(2)} ${rBx1} ${(browY + 0.3).toFixed(2)} Z" fill="${browCol}" opacity="0.92"/>
+ <path d="M48.8 ${(browY + 0.4).toFixed(2)} L48.8 ${(browY + 2.8).toFixed(2)} M51.2 ${(browY + 0.4).toFixed(2)} L51.2 ${(browY + 2.8).toFixed(2)}" stroke="${skin.deep}" stroke-width="0.7" opacity="0.48" stroke-linecap="round"/>`;
  } else if (isSad || isSick) {
- browSvg = `<path d="M${50 - eyeDx - 4} ${browY + 1.5} L${50 - eyeDx + 4} ${browY - 1} M${50 + eyeDx + 4} ${browY + 1.5} L${50 + eyeDx - 4} ${browY - 1}" fill="none" stroke="${browCol}" stroke-width="2" stroke-linecap="round"/>`;
+ browSvg = `
+ <path d="M${lBx0} ${(browY + 1.3).toFixed(2)} Q${(50 - eyeDx).toFixed(2)} ${(browY - 0.2).toFixed(2)} ${lBx1} ${(browY - 1.0).toFixed(2)} Q${(50 - eyeDx).toFixed(2)} ${(browY + bThick * 0.5).toFixed(2)} ${lBx0} ${(browY + 1.8).toFixed(2)} Z" fill="${browCol}" opacity="0.88"/>
+ <path d="M${rBx1} ${(browY + 1.3).toFixed(2)} Q${(50 + eyeDx).toFixed(2)} ${(browY - 0.2).toFixed(2)} ${rBx0} ${(browY - 1.0).toFixed(2)} Q${(50 + eyeDx).toFixed(2)} ${(browY + bThick * 0.5).toFixed(2)} ${rBx1} ${(browY + 1.8).toFixed(2)} Z" fill="${browCol}" opacity="0.88"/>`;
+ } else {
+ const lift = isHappy ? -0.45 : 0;
+ browSvg = `
+ <path d="M${lBx0} ${(browY + 0.5 + lift).toFixed(2)} Q${(50 - eyeDx - 0.6).toFixed(2)} ${(browY - bArch + lift).toFixed(2)} ${lBx1} ${(browY - 0.3 + lift).toFixed(2)} L${lBx1} ${(browY + bThick * 0.68 + lift).toFixed(2)} Q${(50 - eyeDx - 0.5).toFixed(2)} ${(browY - bArch + bThick * 0.72 + lift).toFixed(2)} ${lBx0} ${(browY + 0.95 + lift).toFixed(2)} Z" fill="${browCol}" opacity="${isBaby ? 0.62 : 0.9}"/>
+ <path d="M${rBx1} ${(browY + 0.5 + lift).toFixed(2)} Q${(50 + eyeDx + 0.6).toFixed(2)} ${(browY - bArch + lift).toFixed(2)} ${rBx0} ${(browY - 0.3 + lift).toFixed(2)} L${rBx0} ${(browY + bThick * 0.68 + lift).toFixed(2)} Q${(50 + eyeDx + 0.5).toFixed(2)} ${(browY - bArch + bThick * 0.72 + lift).toFixed(2)} ${rBx1} ${(browY + 0.95 + lift).toFixed(2)} Z" fill="${browCol}" opacity="${isBaby ? 0.62 : 0.9}"/>`;
  }
 
- const activeEyeFill = arcOv ? arcOv.eyeColor : eyeCol;
- const eyeGlowSvg = arcOv
- ? `<circle cx="${50 - eyeDx}" cy="${eyeY}" r="${eyeR + 2.6}" fill="${arcOv.eyeColor}" opacity="0.34"/>
- <circle cx="${50 + eyeDx}" cy="${eyeY}" r="${eyeR + 2.6}" fill="${arcOv.eyeColor}" opacity="0.34"/>`
+ // Detailed Almond Eyes (clipped sclera, orbital crease, top lid shadow, shaded iris + limbal ring, pupil, dual catchlights, lashes)
+ const eH = isSick ? Number((eyeH * 0.72).toFixed(2)) : eyeH;
+ const activeEyeCol = arcOv ? arcOv.eyeColor : eyeCol;
+ const activeEyeHi = arcOv ? '#ffffff' : eyeHiCol;
+ const scleraFill = (arcOv && arcOv.pathId === 'seer') ? '#0f172a' : '#f4f7fb';
+ const irisR = Number((isBaby ? 2.8 : (isChild ? 2.5 : 2.28)).toFixed(2));
+ const pupilR = Number((irisR * 0.47).toFixed(2));
+ const makeEyePath = (cx, dir) => {
+ const xOut = Number((cx + dir * eyeW).toFixed(2));
+ const xIn = Number((cx - dir * eyeW).toFixed(2));
+ const yOut = Number((eyeY - eyeTilt * 0.55).toFixed(2));
+ const yIn = Number((eyeY + 0.35).toFixed(2));
+ return `M${xOut} ${yOut} Q${cx.toFixed(2)} ${(eyeY - eH * 1.48).toFixed(2)} ${xIn} ${yIn} Q${cx.toFixed(2)} ${(eyeY + eH * 1.18).toFixed(2)} ${xOut} ${yOut} Z`;
+ };
+ const lEyeCx = Number((50 - eyeDx).toFixed(2));
+ const rEyeCx = Number((50 + eyeDx).toFixed(2));
+ const lEyePath = makeEyePath(lEyeCx, -1);
+ const rEyePath = makeEyePath(rEyeCx, 1);
+
+ const renderOneEye = (cx, dir, clipId, ePath) => {
+ const xOut = Number((cx + dir * eyeW).toFixed(2));
+ const xIn = Number((cx - dir * eyeW).toFixed(2));
+ const yOut = Number((eyeY - eyeTilt * 0.55).toFixed(2));
+ const yIn = Number((eyeY + 0.35).toFixed(2));
+ const lashW = gender === 'F' && !isBaby ? 1.5 : 1.18;
+ const wing = (gender === 'F' && !isBaby && !isChild)
+ ? `<path d="M${xOut} ${yOut} L${(xOut + dir * 1.2).toFixed(2)} ${(yOut - 0.85).toFixed(2)}" stroke="#16141a" stroke-width="1.05" stroke-linecap="round" opacity="0.82"/>`
  : '';
- const eyeSvg = `
- ${eyeGlowSvg}
- <ellipse cx="${50 - eyeDx}" cy="${eyeY}" rx="${eyeR + 0.6}" ry="${isSick ? eyeR * 0.72 : eyeR}" fill="${arcOv && arcOv.pathId === 'seer' ? '#0f172a' : '#f8fafc'}"/>
- <ellipse cx="${50 + eyeDx}" cy="${eyeY}" rx="${eyeR + 0.6}" ry="${isSick ? eyeR * 0.72 : eyeR}" fill="${arcOv && arcOv.pathId === 'seer' ? '#0f172a' : '#f8fafc'}"/>
- <circle cx="${50 - eyeDx}" cy="${eyeY}" r="${eyeR * 0.76}" fill="${activeEyeFill}"/>
- <circle cx="${50 + eyeDx}" cy="${eyeY}" r="${eyeR * 0.76}" fill="${activeEyeFill}"/>
- <circle cx="${50 - eyeDx + 0.9}" cy="${eyeY - 0.9}" r="0.9" fill="#ffffff"/>
- <circle cx="${50 + eyeDx + 0.9}" cy="${eyeY - 0.9}" r="0.9" fill="#ffffff"/>
- ${isSick ? `<path d="M${50 - eyeDx - 3.5} ${eyeY + 4} Q${50 - eyeDx} ${eyeY + 5.5} ${50 - eyeDx + 3.5} ${eyeY + 4} M${50 + eyeDx - 3.5} ${eyeY + 4} Q${50 + eyeDx} ${eyeY + 5.5} ${50 + eyeDx + 3.5} ${eyeY + 4}" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.7"/>` : ''}
- `;
+ return `
+ <path d="M${(xOut + dir * 0.5).toFixed(2)} ${(yOut - 1.2).toFixed(2)} Q${cx.toFixed(2)} ${(eyeY - eH * 1.75 - 1.0).toFixed(2)} ${(xIn - dir * 0.2).toFixed(2)} ${(yIn - 1.1).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.9" opacity="0.30" stroke-linecap="round"/>
+ ${arcOv ? `<circle cx="${cx}" cy="${eyeY}" r="${(irisR + 2.4).toFixed(2)}" fill="${arcOv.eyeColor}" opacity="0.30"/>` : ''}
+ <path d="${ePath}" fill="${scleraFill}"/>
+ <g clip-path="url(#${clipId})">
+ <circle cx="${cx}" cy="${(eyeY + 0.1).toFixed(2)}" r="${irisR}" fill="url(#wbp-ir-${uid})"/>
+ <circle cx="${cx}" cy="${(eyeY + 0.1).toFixed(2)}" r="${irisR}" fill="none" stroke="#0d1117" stroke-width="0.55" opacity="0.52"/>
+ <circle cx="${cx}" cy="${(eyeY + 0.1).toFixed(2)}" r="${pupilR}" fill="#0a0c10"/>
+ <rect x="${(cx - eyeW - 1).toFixed(2)}" y="${(eyeY - eH * 1.6).toFixed(2)}" width="${(eyeW * 2 + 2).toFixed(2)}" height="${(eH * 1.05).toFixed(2)}" fill="#0f172a" opacity="0.14"/>
+ <circle cx="${(cx - 0.78).toFixed(2)}" cy="${(eyeY - 0.68).toFixed(2)}" r="0.78" fill="#ffffff" opacity="0.96"/>
+ <circle cx="${(cx + 0.88).toFixed(2)}" cy="${(eyeY + 0.75).toFixed(2)}" r="0.38" fill="#ffffff" opacity="0.65"/>
+ </g>
+ <path d="M${xOut} ${yOut} Q${cx.toFixed(2)} ${(eyeY - eH * 1.48).toFixed(2)} ${xIn} ${yIn}" fill="none" stroke="#18151c" stroke-width="${lashW}" stroke-linecap="round" opacity="0.88"/>
+ <path d="M${xOut} ${yOut} Q${cx.toFixed(2)} ${(eyeY + eH * 1.18).toFixed(2)} ${xIn} ${yIn}" fill="none" stroke="${skin.deep}" stroke-width="0.65" stroke-linecap="round" opacity="0.42"/>
+ ${wing}
+ ${isSick ? `<path d="M${(cx - eyeW + 0.3).toFixed(2)} ${(eyeY + eH + 1.4).toFixed(2)} Q${cx.toFixed(2)} ${(eyeY + eH + 2.8).toFixed(2)} ${(cx + eyeW - 0.3).toFixed(2)} ${(eyeY + eH + 1.4).toFixed(2)}" fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>` : ''}`;
+ };
 
- // Aging lines (wrinkles, laugh lines)
+ const eyeSvg = renderOneEye(lEyeCx, -1, `wbp-el-${uid}`, lEyePath) + renderOneEye(rEyeCx, 1, `wbp-er-${uid}`, rEyePath);
+
+ // Dimensional Sculpted Nose (bridge highlight + side shadow + nostril wings + philtrum)
+ const nW = Number(((isBaby ? 2.6 : (gender === 'M' ? 3.7 : 3.05)) + noseWVar * 0.45).toFixed(2));
+ const noseSvg = `
+ <path d="M50.3 ${(eyeY + 1.8).toFixed(2)} Q${(50 + nW * 0.55).toFixed(2)} ${(noseY - 2.8).toFixed(2)} ${(50 + nW * 0.92).toFixed(2)} ${(noseY - 0.3).toFixed(2)} Q50 ${(noseY + 2.2).toFixed(2)} ${(50 - nW * 0.85).toFixed(2)} ${(noseY - 0.3).toFixed(2)} Q50 ${(noseY + 0.9).toFixed(2)} 50.3 ${(eyeY + 1.8).toFixed(2)} Z" fill="${skin.shade}" opacity="0.42"/>
+ <path d="M49.5 ${(eyeY + 1.4).toFixed(2)} L49.3 ${(noseY - 1.2).toFixed(2)}" stroke="${skin.hi}" stroke-width="1.4" stroke-linecap="round" opacity="0.60"/>
+ <ellipse cx="49.7" cy="${(noseY - 0.7).toFixed(2)}" rx="${(nW * 0.45).toFixed(2)}" ry="0.98" fill="${skin.hi}" opacity="0.50"/>
+ <path d="M${(50 - nW * 0.88).toFixed(2)} ${(noseY + 0.1).toFixed(2)} Q${(50 - nW * 0.42).toFixed(2)} ${(noseY + 1.25).toFixed(2)} ${(50 - 0.7).toFixed(2)} ${(noseY + 0.7).toFixed(2)} M${(50 + 0.7).toFixed(2)} ${(noseY + 0.7).toFixed(2)} Q${(50 + nW * 0.42).toFixed(2)} ${(noseY + 1.25).toFixed(2)} ${(50 + nW * 0.88).toFixed(2)} ${(noseY + 0.1).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.88" stroke-linecap="round" opacity="0.58"/>
+ <path d="M49.2 ${(noseY + 1.8).toFixed(2)} Q50 ${(noseY + 3.4).toFixed(2)} 50.8 ${(noseY + 1.8).toFixed(2)}" fill="none" stroke="${skin.shade}" stroke-width="0.8" opacity="0.32" stroke-linecap="round"/>`;
+
+ // Realistic Aging Contours (subtle nasolabial folds, crow's feet, gentle forehead lines)
  let ageLines = '';
- if (age >= 42) {
- const op = age >= 65 ? 0.48 : 0.25;
- ageLines += `<path d="M${50 - eyeDx - 6} ${eyeY + 1} L${50 - eyeDx - 9} ${eyeY + 2.5} M${50 + eyeDx + 6} ${eyeY + 1} L${50 + eyeDx + 9} ${eyeY + 2.5}" stroke="${skin.shade}" stroke-width="1.1" opacity="${op}" stroke-linecap="round"/>`;
+ if (age >= 38) {
+ const nlOp = age >= 65 ? 0.38 : (age >= 50 ? 0.28 : 0.16);
+ ageLines += `<path d="M${(50 - nW - 2.6).toFixed(2)} ${(noseY + 0.8).toFixed(2)} Q${(50 - nW - 4.2).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} ${(50 - nW - 3.0).toFixed(2)} ${(mouthY + 3.2).toFixed(2)} M${(50 + nW + 2.6).toFixed(2)} ${(noseY + 0.8).toFixed(2)} Q${(50 + nW + 4.2).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} ${(50 + nW + 3.0).toFixed(2)} ${(mouthY + 3.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.95" opacity="${nlOp}" stroke-linecap="round"/>`;
  }
- if (age >= 55) {
- const op = age >= 70 ? 0.52 : 0.3;
- ageLines += `<path d="M40 ${browY - 5} Q50 ${browY - 6.5} 60 ${browY - 5} M42 ${browY - 8.5} Q50 ${browY - 9.5} 58 ${browY - 8.5}" fill="none" stroke="${skin.shade}" stroke-width="1.1" opacity="${op}" stroke-linecap="round"/>`;
- ageLines += `<path d="M39 ${headCy + 9} Q37 ${headCy + 14} 40 ${headCy + 18} M61 ${headCy + 9} Q63 ${headCy + 14} 60 ${headCy + 18}" fill="none" stroke="${skin.shade}" stroke-width="1.2" opacity="${op}" stroke-linecap="round"/>`;
+ if (age >= 45) {
+ const cfOp = age >= 65 ? 0.40 : 0.22;
+ ageLines += `<path d="M${(lEyeCx - eyeW - 0.8).toFixed(2)} ${(eyeY + 0.2).toFixed(2)} L${(lEyeCx - eyeW - 3.2).toFixed(2)} ${(eyeY - 0.6).toFixed(2)} M${(lEyeCx - eyeW - 0.6).toFixed(2)} ${(eyeY + 1.2).toFixed(2)} L${(lEyeCx - eyeW - 2.9).toFixed(2)} ${(eyeY + 2.0).toFixed(2)} M${(rEyeCx + eyeW + 0.8).toFixed(2)} ${(eyeY + 0.2).toFixed(2)} L${(rEyeCx + eyeW + 3.2).toFixed(2)} ${(eyeY - 0.6).toFixed(2)} M${(rEyeCx + eyeW + 0.6).toFixed(2)} ${(eyeY + 1.2).toFixed(2)} L${(rEyeCx + eyeW + 2.9).toFixed(2)} ${(eyeY + 2.0).toFixed(2)}" stroke="${skin.deep}" stroke-width="0.75" opacity="${cfOp}" stroke-linecap="round"/>`;
+ }
+ if (age >= 56) {
+ const fhOp = age >= 70 ? 0.36 : 0.22;
+ ageLines += `<path d="M41.5 ${(browY - 4.2).toFixed(2)} Q50 ${(browY - 5.2).toFixed(2)} 58.5 ${(browY - 4.2).toFixed(2)} M43.5 ${(browY - 6.8).toFixed(2)} Q50 ${(browY - 7.5).toFixed(2)} 56.5 ${(browY - 6.8).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.85" opacity="${fhOp}" stroke-linecap="round"/>`;
  }
 
- // Mouth or Pandemic Mask
- const mouthY = headCy + (isBaby ? 11 : 13.5);
+ // Sculpted Realistic Lips & Expressions (Cupid's bow upper lip, contoured lower lip, specular lip sheen, chin shadow)
+ const mW = Number(((isBaby ? 5.5 : (gender === 'F' ? 6.6 : 6.9)) + lipFullVar * 0.4).toFixed(2));
+ const lipUp = Number(((isBaby ? 1.3 : (gender === 'F' ? 1.9 : 1.4)) + lipFullVar * 0.22).toFixed(2));
+ const lipLo = Number(((isBaby ? 1.65 : (gender === 'F' ? 2.4 : 1.85)) + lipFullVar * 0.28).toFixed(2));
+ const lipBaseCol = skin.lip || '#b56c64';
+ const lipHiCol = skin.lipHi || '#d99189';
  let mouthSvg = '';
  if (isMasked) {
  mouthSvg = `
- <path d="M${50 - headRx + 1} ${eyeY + 5} L36 ${mouthY - 2} M${50 + headRx - 1} ${eyeY + 5} L64 ${mouthY - 2}" stroke="#e2e8f0" stroke-width="1.3"/>
- <rect x="35" y="${mouthY - 5}" width="30" height="15" rx="5" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
- <line x1="38" y1="${mouthY}" x2="62" y2="${mouthY}" stroke="#7dd3fc" stroke-width="1"/>
- <line x1="38" y1="${mouthY + 4}" x2="62" y2="${mouthY + 4}" stroke="#7dd3fc" stroke-width="1"/>`;
+ <path d="M${(lx + 0.8).toFixed(2)} ${(eyeY + 2.6).toFixed(2)} L35.5 ${(noseY + 0.5).toFixed(2)} M${(rx - 0.8).toFixed(2)} ${(eyeY + 2.6).toFixed(2)} L64.5 ${(noseY + 0.5).toFixed(2)}" stroke="#cbd5e1" stroke-width="1.2" opacity="0.9"/>
+ <path d="M35.5 ${(noseY - 0.2).toFixed(2)} Q50 ${(noseY - 2.6).toFixed(2)} 64.5 ${(noseY - 0.2).toFixed(2)} L63.5 ${(mouthY + 6.2).toFixed(2)} Q50 ${(mouthY + 9.2).toFixed(2)} 36.5 ${(mouthY + 6.2).toFixed(2)} Z" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.05"/>
+ <path d="M37.5 ${(mouthY - 0.8).toFixed(2)} Q50 ${(mouthY + 1.0).toFixed(2)} 62.5 ${(mouthY - 0.8).toFixed(2)} M38 ${(mouthY + 2.6).toFixed(2)} Q50 ${(mouthY + 4.4).toFixed(2)} 62 ${(mouthY + 2.6).toFixed(2)}" fill="none" stroke="#93c5fd" stroke-width="0.9" opacity="0.8"/>`;
  } else if (isHappy) {
- mouthSvg = `<path d="M43 ${mouthY - 1} Q50 ${mouthY + 6} 57 ${mouthY - 1}" fill="${isBaby ? '#f8fafc' : 'none'}" stroke="#6b2b2b" stroke-width="2.1" stroke-linecap="round"/>`;
+ const smW = Number((mW + 1.1).toFixed(2));
+ mouthSvg = `
+ <path d="M${(50 - smW).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} Q47.2 ${(mouthY - lipUp - 0.6).toFixed(2)} 50 ${(mouthY - lipUp * 0.45).toFixed(2)} Q52.8 ${(mouthY - lipUp - 0.6).toFixed(2)} ${(50 + smW).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} Q50 ${(mouthY + 1.4).toFixed(2)} ${(50 - smW).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} Z" fill="${lipBaseCol}" opacity="0.88"/>
+ <path d="M${(50 - smW + 1.2).toFixed(2)} ${(mouthY + 0.2).toFixed(2)} Q50 ${(mouthY + 3.4).toFixed(2)} ${(50 + smW - 1.2).toFixed(2)} ${(mouthY + 0.2).toFixed(2)} Q50 ${(mouthY + 1.2).toFixed(2)} ${(50 - smW + 1.2).toFixed(2)} ${(mouthY + 0.2).toFixed(2)} Z" fill="#f8fafc" opacity="0.92"/>
+ <path d="M${(50 - smW + 0.5).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Q50 ${(mouthY + lipLo + 2.6).toFixed(2)} ${(50 + smW - 0.5).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Q50 ${(mouthY + 2.7).toFixed(2)} ${(50 - smW + 0.5).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Z" fill="${lipHiCol}" opacity="0.86"/>
+ <path d="M${(50 - smW).toFixed(2)} ${(mouthY - 0.5).toFixed(2)} Q50 ${(mouthY + 1.6).toFixed(2)} ${(50 + smW).toFixed(2)} ${(mouthY - 0.5).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.72" opacity="0.65" stroke-linecap="round"/>
+ <path d="M47.5 ${(mouthY + lipLo + 0.9).toFixed(2)} Q50 ${(mouthY + lipLo + 1.4).toFixed(2)} 52.5 ${(mouthY + lipLo + 0.9).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.34" stroke-linecap="round"/>
+ <path d="M47.2 ${(mouthY + lipLo + 3.2).toFixed(2)} Q50 ${(mouthY + lipLo + 4.1).toFixed(2)} 52.8 ${(mouthY + lipLo + 3.2).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.9" opacity="0.25" stroke-linecap="round"/>`;
  } else if (isSad || isSick) {
- mouthSvg = `<path d="M44 ${mouthY + 3} Q50 ${mouthY - 2} 56 ${mouthY + 3}" fill="none" stroke="#6b2b2b" stroke-width="2" stroke-linecap="round"/>`;
+ mouthSvg = `
+ <path d="M${(50 - mW + 0.6).toFixed(2)} ${(mouthY + 1.4).toFixed(2)} Q47.5 ${(mouthY - lipUp * 0.7).toFixed(2)} 50 ${(mouthY - lipUp * 0.35).toFixed(2)} Q52.5 ${(mouthY - lipUp * 0.7).toFixed(2)} ${(50 + mW - 0.6).toFixed(2)} ${(mouthY + 1.4).toFixed(2)} Q50 ${(mouthY - 0.2).toFixed(2)} ${(50 - mW + 0.6).toFixed(2)} ${(mouthY + 1.4).toFixed(2)} Z" fill="${lipBaseCol}" opacity="0.82"/>
+ <path d="M${(50 - mW + 1.2).toFixed(2)} ${(mouthY + 1.3).toFixed(2)} Q50 ${(mouthY + lipLo + 0.4).toFixed(2)} ${(50 + mW - 1.2).toFixed(2)} ${(mouthY + 1.3).toFixed(2)} Q50 ${(mouthY + 0.1).toFixed(2)} ${(50 - mW + 1.2).toFixed(2)} ${(mouthY + 1.3).toFixed(2)} Z" fill="${lipHiCol}" opacity="0.78"/>
+ <path d="M${(50 - mW + 0.5).toFixed(2)} ${(mouthY + 1.4).toFixed(2)} Q50 ${(mouthY - 0.3).toFixed(2)} ${(50 + mW - 0.5).toFixed(2)} ${(mouthY + 1.4).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.78" opacity="0.65" stroke-linecap="round"/>`;
  } else if (isStressed) {
- mouthSvg = `<path d="M44 ${mouthY + 1} L56 ${mouthY + 1}" stroke="#6b2b2b" stroke-width="2" stroke-linecap="round"/>`;
- } else {
- mouthSvg = `<path d="M44 ${mouthY} Q50 ${mouthY + 3.5} 56 ${mouthY}" fill="none" stroke="#6b2b2b" stroke-width="1.9" stroke-linecap="round"/>`;
+ mouthSvg = `
+ <path d="M${(50 - mW).toFixed(2)} ${(mouthY + 0.4).toFixed(2)} Q47.4 ${(mouthY - lipUp * 0.8).toFixed(2)} 50 ${(mouthY - lipUp * 0.3).toFixed(2)} Q52.6 ${(mouthY - lipUp * 0.8).toFixed(2)} ${(50 + mW).toFixed(2)} ${(mouthY + 0.4).toFixed(2)} Z" fill="${lipBaseCol}" opacity="0.82"/>
+ <path d="M${(50 - mW + 0.8).toFixed(2)} ${(mouthY + 0.5).toFixed(2)} Q50 ${(mouthY + lipLo + 0.8).toFixed(2)} ${(50 + mW - 0.8).toFixed(2)} ${(mouthY + 0.5).toFixed(2)} Z" fill="${lipHiCol}" opacity="0.76"/>
+ <path d="M${(50 - mW).toFixed(2)} ${(mouthY + 0.5).toFixed(2)} L${(50 + mW).toFixed(2)} ${(mouthY + 0.5).toFixed(2)}" stroke="${skin.deep}" stroke-width="0.85" opacity="0.7" stroke-linecap="round"/>`;
+ } else { // Composed natural lips
+ mouthSvg = `
+ <path d="M${(50 - mW).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Q47.4 ${(mouthY - lipUp).toFixed(2)} 50 ${(mouthY - lipUp * 0.42).toFixed(2)} Q52.6 ${(mouthY - lipUp).toFixed(2)} ${(50 + mW).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Q50 ${(mouthY + 0.9).toFixed(2)} ${(50 - mW).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Z" fill="${lipBaseCol}" opacity="0.85"/>
+ <path d="M${(50 - mW + 0.7).toFixed(2)} ${(mouthY + 0.3).toFixed(2)} Q50 ${(mouthY + lipLo + 1.4).toFixed(2)} ${(50 + mW - 0.7).toFixed(2)} ${(mouthY + 0.3).toFixed(2)} Q50 ${(mouthY + 0.9).toFixed(2)} ${(50 - mW + 0.7).toFixed(2)} ${(mouthY + 0.3).toFixed(2)} Z" fill="${lipHiCol}" opacity="0.82"/>
+ <path d="M${(50 - mW).toFixed(2)} ${(mouthY + 0.1).toFixed(2)} Q50 ${(mouthY + 1.0).toFixed(2)} ${(50 + mW).toFixed(2)} ${(mouthY + 0.1).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.72" opacity="0.62" stroke-linecap="round"/>
+ <path d="M48 ${(mouthY + lipLo * 0.7).toFixed(2)} Q50 ${(mouthY + lipLo * 0.95).toFixed(2)} 52 ${(mouthY + lipLo * 0.7).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="0.65" opacity="0.30" stroke-linecap="round"/>
+ <path d="M47.6 ${(mouthY + lipLo + 2.0).toFixed(2)} Q50 ${(mouthY + lipLo + 2.8).toFixed(2)} 52.4 ${(mouthY + lipLo + 2.0).toFixed(2)}" fill="none" stroke="${skin.deep}" stroke-width="0.85" opacity="0.22" stroke-linecap="round"/>`;
  }
 
- // Glasses (if always age 10+, or senior age 48+)
+ // Arcane overlays (preserved 100%)
  const arcaneFangsSvg = (arcOv && arcOv.showFangs && !isMasked)
- ? `<polygon points="45.6,${mouthY + 0.6} 47.4,${mouthY + 0.6} 46.5,${mouthY + 4.0}" fill="#f8fafc"/><polygon points="52.6,${mouthY + 0.6} 54.4,${mouthY + 0.6} 53.5,${mouthY + 4.0}" fill="#f8fafc"/>`
+ ? `<polygon points="46.2,${(mouthY + 0.6).toFixed(2)} 47.7,${(mouthY + 0.6).toFixed(2)} 46.95,${(mouthY + 3.6).toFixed(2)}" fill="#f8fafc"/><polygon points="52.3,${(mouthY + 0.6).toFixed(2)} 53.8,${(mouthY + 0.6).toFixed(2)} 53.05,${(mouthY + 3.6).toFixed(2)}" fill="#f8fafc"/>`
  : '';
  const arcaneWardSvg = (arcOv && arcOv.showWards)
  ? `<circle cx="50" cy="87.5" r="3.4" fill="none" stroke="#e2e8f0" stroke-width="1.2"/><path d="M50 84.5 L50 90.5 M47 87.5 L53 87.5" stroke="#38bdf8" stroke-width="1.1"/>`
@@ -23899,90 +24109,149 @@ function getGarageAnnualLoanPay(v) {
  const arcaneAuraDef = arcOv
  ? `<radialGradient id="wbp-au-${uid}" cx="50%" cy="46%" r="52%"><stop offset="0%" stop-color="${arcOv.auraColor}" stop-opacity="0.45"/><stop offset="68%" stop-color="${arcOv.eyeColor}" stop-opacity="0.16"/><stop offset="100%" stop-color="${arcOv.auraColor}" stop-opacity="0"/></radialGradient>`
  : '';
- const arcaneAuraBg = arcOv
- ? `<circle cx="50" cy="48" r="44" fill="url(#wbp-au-${uid})"/>`
- : '';
-  const wearGlasses = eraPackP.features.glasses && ((app.glasses === 1 && age >= 10) || (app.glasses === 2 && age >= 48));
+ const arcaneAuraBg = arcOv ? `<circle cx="50" cy="48" r="44" fill="url(#wbp-au-${uid})"/>` : '';
+
+ // Realistic Eyewear with temple arms & subtle diagonal lens specular reflections
+ const wearGlasses = eraPackP.features.glasses && ((app.glasses === 1 && age >= 10) || (app.glasses === 2 && age >= 48));
  const isStarShades = !memorial && eraPackP.features.glasses && s.stardom && s.stardom.stage === 'active' && (safeNum(s.stardom.audience, 0) >= 100000 || safeNum(s.stardom.awards, 0) >= 1);
  const isFutVisor = wearGlasses && eraPackP.id === 'futuristic';
+ const gFrameCol = age >= 55 ? '#94a3b8' : '#1e2430';
  const glassesSvg = isStarShades
- ? `<g fill="rgba(15,23,42,0.88)" stroke="#f59e0b" stroke-width="1.6">
- <rect x="${50 - eyeDx - 7}" y="${eyeY - 4.6}" width="14" height="8.6" rx="3.4"/>
- <rect x="${50 + eyeDx - 7}" y="${eyeY - 4.6}" width="14" height="8.6" rx="3.4"/>
- <line x1="${50 - eyeDx + 7}" y1="${eyeY - 0.8}" x2="${50 + eyeDx - 7}" y2="${eyeY - 0.8}"/>
+ ? `<g>
+ <line x1="${(lx + 0.5).toFixed(2)}" y1="${(eyeY - 1.2).toFixed(2)}" x2="${(lEyeCx - 6.6).toFixed(2)}" y2="${(eyeY - 0.8).toFixed(2)}" stroke="#f59e0b" stroke-width="1.2"/>
+ <line x1="${(rx - 0.5).toFixed(2)}" y1="${(eyeY - 1.2).toFixed(2)}" x2="${(rEyeCx + 6.6).toFixed(2)}" y2="${(eyeY - 0.8).toFixed(2)}" stroke="#f59e0b" stroke-width="1.2"/>
+ <rect x="${(lEyeCx - 6.6).toFixed(2)}" y="${(eyeY - 4.3).toFixed(2)}" width="13.2" height="8.2" rx="3.2" fill="rgba(12,16,28,0.9)" stroke="#f59e0b" stroke-width="1.35"/>
+ <rect x="${(rEyeCx - 6.6).toFixed(2)}" y="${(eyeY - 4.3).toFixed(2)}" width="13.2" height="8.2" rx="3.2" fill="rgba(12,16,28,0.9)" stroke="#f59e0b" stroke-width="1.35"/>
+ <path d="M${(lEyeCx + 6.6).toFixed(2)} ${(eyeY - 1.2).toFixed(2)} Q50 ${(eyeY - 2.4).toFixed(2)} ${(rEyeCx - 6.6).toFixed(2)} ${(eyeY - 1.2).toFixed(2)}" fill="none" stroke="#f59e0b" stroke-width="1.35"/>
+ <line x1="${(lEyeCx - 4.4).toFixed(2)}" y1="${(eyeY - 2.6).toFixed(2)}" x2="${(lEyeCx - 1.6).toFixed(2)}" y2="${(eyeY + 1.8).toFixed(2)}" stroke="#ffffff" stroke-width="1.0" opacity="0.24" stroke-linecap="round"/>
+ <line x1="${(rEyeCx - 4.4).toFixed(2)}" y1="${(eyeY - 2.6).toFixed(2)}" x2="${(rEyeCx - 1.6).toFixed(2)}" y2="${(eyeY + 1.8).toFixed(2)}" stroke="#ffffff" stroke-width="1.0" opacity="0.24" stroke-linecap="round"/>
  </g>`
  : (isFutVisor
  ? `<g>
- <rect x="${50 - eyeDx - 7.5}" y="${eyeY - 4.6}" width="${(eyeDx + 7.5) * 2}" height="9.0" rx="4.2" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
- <line x1="${50 - eyeDx - 4}" y1="${eyeY - 1.4}" x2="${50 + eyeDx + 4}" y2="${eyeY - 1.4}" stroke="#e0f2fe" stroke-width="1.1" opacity="0.72"/>
- <circle cx="${50 + eyeDx + 5}" cy="${eyeY + 1.5}" r="1.2" fill="#22d3ee"/>
+ <rect x="${(lEyeCx - 7.2).toFixed(2)}" y="${(eyeY - 4.3).toFixed(2)}" width="${((eyeDx + 7.2) * 2).toFixed(2)}" height="8.6" rx="4.0" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="1.35"/>
+ <line x1="${(lEyeCx - 4.0).toFixed(2)}" y1="${(eyeY - 1.4).toFixed(2)}" x2="${(rEyeCx + 4.0).toFixed(2)}" y2="${(eyeY - 1.4).toFixed(2)}" stroke="#e0f2fe" stroke-width="0.95" opacity="0.72"/>
+ <circle cx="${(rEyeCx + 4.8).toFixed(2)}" cy="${(eyeY + 1.3).toFixed(2)}" r="1.1" fill="#22d3ee"/>
  </g>`
  : (wearGlasses
- ? `<g fill="rgba(186,230,253,0.16)" stroke="${age >= 55 ? '#cbd5e1' : '#0f172a'}" stroke-width="1.7">
- <rect x="${50 - eyeDx - 6.5}" y="${eyeY - 4.8}" width="13" height="9.2" rx="3.2"/>
- <rect x="${50 + eyeDx - 6.5}" y="${eyeY - 4.8}" width="13" height="9.2" rx="3.2"/>
- <line x1="${50 - eyeDx + 6.5}" y1="${eyeY - 0.5}" x2="${50 + eyeDx - 6.5}" y2="${eyeY - 0.5}"/>
+ ? `<g>
+ <line x1="${(lx + 0.6).toFixed(2)}" y1="${(eyeY - 1.0).toFixed(2)}" x2="${(lEyeCx - 6.2).toFixed(2)}" y2="${(eyeY - 0.6).toFixed(2)}" stroke="${gFrameCol}" stroke-width="1.1"/>
+ <line x1="${(rx - 0.6).toFixed(2)}" y1="${(eyeY - 1.0).toFixed(2)}" x2="${(rEyeCx + 6.2).toFixed(2)}" y2="${(eyeY - 0.6).toFixed(2)}" stroke="${gFrameCol}" stroke-width="1.1"/>
+ <rect x="${(lEyeCx - 6.2).toFixed(2)}" y="${(eyeY - 4.3).toFixed(2)}" width="12.4" height="8.4" rx="3.5" fill="rgba(219,234,254,0.12)" stroke="${gFrameCol}" stroke-width="1.35"/>
+ <rect x="${(rEyeCx - 6.2).toFixed(2)}" y="${(eyeY - 4.3).toFixed(2)}" width="12.4" height="8.4" rx="3.5" fill="rgba(219,234,254,0.12)" stroke="${gFrameCol}" stroke-width="1.35"/>
+ <path d="M${(lEyeCx + 6.2).toFixed(2)} ${(eyeY - 0.8).toFixed(2)} Q50 ${(eyeY - 2.0).toFixed(2)} ${(rEyeCx - 6.2).toFixed(2)} ${(eyeY - 0.8).toFixed(2)}" fill="none" stroke="${gFrameCol}" stroke-width="1.25"/>
+ <line x1="${(lEyeCx - 4.0).toFixed(2)}" y1="${(eyeY - 2.5).toFixed(2)}" x2="${(lEyeCx - 1.5).toFixed(2)}" y2="${(eyeY + 1.6).toFixed(2)}" stroke="#ffffff" stroke-width="0.9" opacity="0.28" stroke-linecap="round"/>
+ <line x1="${(rEyeCx - 4.0).toFixed(2)}" y1="${(eyeY - 2.5).toFixed(2)}" x2="${(rEyeCx - 1.5).toFixed(2)}" y2="${(eyeY + 1.6).toFixed(2)}" stroke="#ffffff" stroke-width="0.9" opacity="0.28" stroke-linecap="round"/>
  </g>`
  : ''));
 
- // Royal Crown (Coronet for heir, Sovereign Crown when reigning)
+ // Dimensional Royal Crown / Coronet
  let crownSvg = '';
  if (isRoyal) {
- const cy = hTop - 2;
+ const cy = Number(Math.max(10.5, hTop - 1.2).toFixed(2));
  crownSvg = s.reigning
- ? `<path d="M35 ${cy + 5} L37 ${cy - 7} L44 ${cy} L50 ${cy - 10} L56 ${cy} L63 ${cy - 7} L65 ${cy + 5} Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
- <circle cx="50" cy="${cy - 10}" r="1.8" fill="#ef4444"/><circle cx="37" cy="${cy - 7}" r="1.4" fill="#38bdf8"/><circle cx="63" cy="${cy - 7}" r="1.4" fill="#38bdf8"/>`
- : `<path d="M38 ${cy + 5} L41 ${cy - 3} L46 ${cy + 1} L50 ${cy - 5} L54 ${cy + 1} L59 ${cy - 3} L62 ${cy + 5} Z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.1"/>`;
+ ? `<path d="M36 ${(cy + 5).toFixed(2)} L38 ${(cy - 6.0).toFixed(2)} L44.5 ${(cy - 0.2).toFixed(2)} L50 ${(cy - 8.6).toFixed(2)} L55.5 ${(cy - 0.2).toFixed(2)} L62 ${(cy - 6.0).toFixed(2)} L64 ${(cy + 5).toFixed(2)} Z" fill="url(#wbp-au-g-${uid})" stroke="#fef08a" stroke-width="0.95"/>
+ <circle cx="50" cy="${(cy - 8.6).toFixed(2)}" r="1.6" fill="#ef4444" stroke="#fecaca" stroke-width="0.45"/><circle cx="38" cy="${(cy - 6.0).toFixed(2)}" r="1.25" fill="#38bdf8"/><circle cx="62" cy="${(cy - 6.0).toFixed(2)}" r="1.25" fill="#38bdf8"/>`
+ : `<path d="M39 ${(cy + 4.8).toFixed(2)} L41.5 ${(cy - 2.6).toFixed(2)} L46 ${(cy + 0.8).toFixed(2)} L50 ${(cy - 4.4).toFixed(2)} L54 ${(cy + 0.8).toFixed(2)} L58.5 ${(cy - 2.6).toFixed(2)} L61 ${(cy + 4.8).toFixed(2)} Z" fill="url(#wbp-au-g-${uid})" stroke="#fde68a" stroke-width="0.9"/>`;
  }
 
- // Stress sweat drop & Prison bars
+ // Freckles, natural beauty mark, subtle studio cheek glow, stress indicator & prison bars
+ const frecklesSvg = (app.freckles && !isMasked && age < 60)
+ ? `<g fill="${skin.deep}" opacity="0.40"><circle cx="${(lEyeCx - 1.5).toFixed(2)}" cy="${(eyeY + 5.2).toFixed(2)}" r="0.65"/><circle cx="${(lEyeCx + 1.2).toFixed(2)}" cy="${(eyeY + 6.4).toFixed(2)}" r="0.6"/><circle cx="${(lEyeCx - 3.2).toFixed(2)}" cy="${(eyeY + 6.8).toFixed(2)}" r="0.55"/><circle cx="48.5" cy="${(noseY - 2.2).toFixed(2)}" r="0.52"/><circle cx="51.6" cy="${(noseY - 1.8).toFixed(2)}" r="0.52"/><circle cx="${(rEyeCx + 1.5).toFixed(2)}" cy="${(eyeY + 5.2).toFixed(2)}" r="0.65"/><circle cx="${(rEyeCx - 1.2).toFixed(2)}" cy="${(eyeY + 6.4).toFixed(2)}" r="0.6"/><circle cx="${(rEyeCx + 3.2).toFixed(2)}" cy="${(eyeY + 6.8).toFixed(2)}" r="0.55"/></g>`
+ : '';
+ const beautyMarkSvg = (hasBeautyMark && !isMasked)
+ ? `<circle cx="${(vRng(24) > 0.5 ? 58.6 : 41.2)}" cy="${(mouthY - 2.4).toFixed(2)}" r="0.62" fill="${skin.deep}" opacity="0.60"/>`
+ : '';
+ const cheekOp = isBaby ? 0.34 : (isChild ? 0.24 : (isHappy ? 0.20 : 0.12));
+ const cheeksSvg = (!isSick && !isMasked)
+ ? `<ellipse cx="${(lEyeCx - 2.0).toFixed(2)}" cy="${(eyeY + 6.8).toFixed(2)}" rx="5.5" ry="3.2" fill="url(#wbp-bl-${uid})" opacity="${cheekOp}"/>
+ <ellipse cx="${(rEyeCx + 2.0).toFixed(2)}" cy="${(eyeY + 6.8).toFixed(2)}" rx="5.5" ry="3.2" fill="url(#wbp-bl-${uid})" opacity="${cheekOp}"/>`
+ : '';
  const sweatSvg = (isStressed && !isPrison)
- ? `<path d="M71 ${headCy - 10} Q74 ${headCy - 4} 71 ${headCy - 2} Q68 ${headCy - 4} 71 ${headCy - 10} Z" fill="#38bdf8" opacity="0.85"/>`
+ ? `<path d="M${(rx - 1.5).toFixed(2)} ${(eyeY - 7.5).toFixed(2)} Q${(rx + 1.0).toFixed(2)} ${(eyeY - 3.2).toFixed(2)} ${(rx - 1.5).toFixed(2)} ${(eyeY - 1.8).toFixed(2)} Q${(rx - 3.8).toFixed(2)} ${(eyeY - 3.2).toFixed(2)} ${(rx - 1.5).toFixed(2)} ${(eyeY - 7.5).toFixed(2)} Z" fill="#60a5fa" opacity="0.82"/>`
  : '';
  const prisonBars = isPrison
- ? `<g stroke="#0f172a" stroke-width="3.2" opacity="0.55"><line x1="18" y1="0" x2="18" y2="100"/><line x1="82" y1="0" x2="82" y2="100"/></g>`
- : '';
-
- const frecklesSvg = (app.freckles && !isMasked && age < 60)
- ? `<g fill="${skin.shade}" opacity="0.55"><circle cx="38" cy="${eyeY + 5}" r="0.8"/><circle cx="40.5" cy="${eyeY + 6.3}" r="0.8"/><circle cx="62" cy="${eyeY + 5}" r="0.8"/><circle cx="59.5" cy="${eyeY + 6.3}" r="0.8"/></g>`
- : '';
-
- const cheeksSvg = (isBaby || isChild || isHappy) && !isSick && !isMasked
- ? `<ellipse cx="${50 - eyeDx - 2}" cy="${eyeY + 6}" rx="4.2" ry="2.4" fill="${skin.blush}" opacity="${isBaby ? 0.55 : 0.32}"/>
- <ellipse cx="${50 + eyeDx + 2}" cy="${eyeY + 6}" rx="4.2" ry="2.4" fill="${skin.blush}" opacity="${isBaby ? 0.55 : 0.32}"/>`
+ ? `<g stroke="#090a0f" stroke-width="3.2" opacity="0.55"><line x1="18" y1="0" x2="18" y2="100"/><line x1="82" y1="0" x2="82" y2="100"/></g>`
  : '';
 
  const sz = size || 52;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="display:block;">
  <defs>
- <radialGradient id="wbp-bg-${uid}" cx="50%" cy="35%" r="70%">
+ <radialGradient id="wbp-bg-${uid}" cx="46%" cy="34%" r="70%">
  <stop offset="0%" stop-color="${bg1}"/>
+ <stop offset="58%" stop-color="${bg1}" stop-opacity="0.72"/>
  <stop offset="100%" stop-color="${bg2}"/>
  </radialGradient>
- <linearGradient id="wbp-sh-${uid}" x1="0" y1="0" x2="0" y2="1">
+ <radialGradient id="wbp-gl-${uid}" cx="48%" cy="40%" r="48%">
+ <stop offset="0%" stop-color="${rimLight}" stop-opacity="0.11"/>
+ <stop offset="62%" stop-color="${rimLight}" stop-opacity="0.035"/>
+ <stop offset="100%" stop-color="${rimLight}" stop-opacity="0"/>
+ </radialGradient>
+ <radialGradient id="wbp-sk-${uid}" cx="43%" cy="32%" r="78%">
+ <stop offset="0%" stop-color="${skin.hi}"/>
+ <stop offset="56%" stop-color="${skin.base}"/>
+ <stop offset="92%" stop-color="${skin.shade}"/>
+ <stop offset="100%" stop-color="${skin.shade}"/>
+ </radialGradient>
+ <linearGradient id="wbp-nk-${uid}" x1="0" y1="0" x2="1" y2="0">
+ <stop offset="0%" stop-color="${skin.shade}"/>
+ <stop offset="40%" stop-color="${skin.base}"/>
+ <stop offset="100%" stop-color="${skin.shade}"/>
+ </linearGradient>
+ <radialGradient id="wbp-bl-${uid}" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="${skin.blush}" stop-opacity="0.9"/>
+ <stop offset="100%" stop-color="${skin.blush}" stop-opacity="0"/>
+ </radialGradient>
+ <radialGradient id="wbp-ir-${uid}" cx="46%" cy="62%" r="58%">
+ <stop offset="0%" stop-color="${activeEyeHi}"/>
+ <stop offset="55%" stop-color="${activeEyeCol}"/>
+ <stop offset="100%" stop-color="#0d1117"/>
+ </radialGradient>
+ <linearGradient id="wbp-hr-${uid}" x1="0.2" y1="0" x2="0.85" y2="1">
+ <stop offset="0%" stop-color="${hairHi}"/>
+ <stop offset="46%" stop-color="${hairFill}"/>
+ <stop offset="100%" stop-color="${hairDark}"/>
+ </linearGradient>
+ <linearGradient id="wbp-hb-${uid}" x1="0.3" y1="0" x2="0.7" y2="1">
+ <stop offset="0%" stop-color="${hairFill}"/>
+ <stop offset="100%" stop-color="${hairDark}"/>
+ </linearGradient>
+ <linearGradient id="wbp-sh-${uid}" x1="0.2" y1="0" x2="0.85" y2="1">
  <stop offset="0%" stop-color="${shirt1}"/>
  <stop offset="100%" stop-color="${shirt2}"/>
  </linearGradient>
+ ${isRoyal ? `<linearGradient id="wbp-au-g-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>` : ''}
  ${arcaneAuraDef}
- <clipPath id="wbp-cl-${uid}"><rect x="1.5" y="1.5" width="97" height="97" rx="20"/></clipPath>
+ <clipPath id="wbp-cl-${uid}"><rect x="1" y="1" width="98" height="98" rx="20"/></clipPath>
+ <clipPath id="wbp-fc-${uid}"><path d="${facePath}"/></clipPath>
+ <clipPath id="wbp-el-${uid}"><path d="${lEyePath}"/></clipPath>
+ <clipPath id="wbp-er-${uid}"><path d="${rEyePath}"/></clipPath>
  </defs>
  <g clip-path="url(#wbp-cl-${uid})">
  <rect width="100" height="100" fill="url(#wbp-bg-${uid})"/>
+ <rect width="100" height="100" fill="url(#wbp-gl-${uid})"/>
  ${arcaneAuraBg}
  ${hairBack}
- <ellipse cx="50" cy="99" rx="${shoulderRx}" ry="25" fill="url(#wbp-sh-${uid})"/>
+ <path d="${torsoPath}" fill="url(#wbp-sh-${uid})"/>
+ <path d="${torsoPath}" fill="none" stroke="${rimLight}" stroke-width="0.9" opacity="0.18"/>
  ${collarSvg}
  ${arcaneWardSvg}
- <rect x="${50 - neckW / 2}" y="${headCy + headRy - 8}" width="${neckW}" height="16" rx="5" fill="${skin.shade}"/>
- <circle cx="${50 - headRx}" cy="${headCy + 2}" r="4.8" fill="${skin.shade}"/>
- <circle cx="${50 + headRx}" cy="${headCy + 2}" r="4.8" fill="${skin.shade}"/>
- <ellipse cx="50" cy="${headCy}" rx="${headRx}" ry="${headRy}" fill="${skin.base}"/>
- ${isSick ? `<ellipse cx="50" cy="${headCy}" rx="${headRx}" ry="${headRy}" fill="#94a3b8" opacity="0.16"/>` : ''}
+ <path d="${neckPath}" fill="url(#wbp-nk-${uid})"/>
+ <path d="M46.5 81.2 Q50 83.2 53.5 81.2" fill="none" stroke="${skin.deep}" stroke-width="0.9" opacity="0.24" stroke-linecap="round"/>
+ <path d="${chinShadowPath}" fill="${skin.deep}" opacity="0.34"/>
+ ${earsSvg}
+ <path d="${facePath}" fill="url(#wbp-sk-${uid})"/>
+ <g clip-path="url(#wbp-fc-${uid})">
+ <path d="${facePath}" fill="none" stroke="${rimLight}" stroke-width="1.5" opacity="0.14"/>
+ ${isSick ? `<rect x="0" y="0" width="100" height="100" fill="#94a3b8" opacity="0.18"/>` : ''}
  ${cheeksSvg}
  ${frecklesSvg}
- <path d="M50 ${eyeY + 2} L48.5 ${eyeY + 7.5} Q50 ${eyeY + 8.8} 51.5 ${eyeY + 7.5}" fill="none" stroke="${skin.shade}" stroke-width="1.5" stroke-linecap="round"/>
- ${facialHairSvg}
+ ${beautyMarkSvg}
+ ${stubbleSvg}
  ${ageLines}
+ ${hairForeheadShadow}
+ </g>
+ ${beardSvg}
+ ${noseSvg}
  ${eyeSvg}
  ${browSvg}
  ${mouthSvg}
@@ -23994,7 +24263,7 @@ function getGarageAnnualLoanPay(v) {
  ${sweatSvg}
  ${prisonBars}
  </g>
- <rect x="1.5" y="1.5" width="97" height="97" rx="20" fill="none" stroke="${ringCol}" stroke-width="2.8"/>
+ <rect x="1" y="1" width="98" height="98" rx="20" fill="none" stroke="${ringCol}" stroke-width="1.8"/>
  </svg>`;
  }
 
