@@ -1,5 +1,5 @@
 /* Worldborn Offline-Capable Service Worker (Relative-Path GitHub Pages Safe) */
-const SHELL_CACHE = 'worldborn-shell-v2';
+const SHELL_CACHE = 'worldborn-shell-v5';
 const FONT_CACHE = 'worldborn-fonts-v1';
 const VALID_CACHES = new Set([SHELL_CACHE, FONT_CACHE]);
 
