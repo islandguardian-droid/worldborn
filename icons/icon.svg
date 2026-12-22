@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1a2c50"/>
+      <stop offset="55%" stop-color="#0f1a33"/>
+      <stop offset="100%" stop-color="#080e1d"/>
+    </radialGradient>
+    <radialGradient id="globe-fill" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#1d4ed8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0b1326" stop-opacity="0.92"/>
+    </radialGradient>
+    <linearGradient id="ring-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="stroke-sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="star-gold" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Icon Surface -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg-glow)"/>
+  <rect x="10" y="10" width="492" height="492" rx="104" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="3"/>
+
+  <!-- Subtle outer compass ticks -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#94a3b8" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="4 14"/>
+
+  <!-- Golden Chronicle Orbit Ring (back arc) -->
+  <ellipse cx="256" cy="256" rx="188" ry="74" transform="rotate(-24 256 256)" fill="none" stroke="url(#ring-gold)" stroke-opacity="0.35" stroke-width="7"/>
+
+  <!-- Core Globe Sphere -->
+  <circle cx="256" cy="256" r="140" fill="url(#globe-fill)" stroke="url(#stroke-sky)" stroke-width="8"/>
+
+  <!-- Stylized Continents / World Silhouttes -->
+  <path d="M168 205 C185 184, 218 178, 232 198 C242 212, 224 232, 214 246 C206 258, 220 278, 212 298 C202 318, 178 320, 168 296 C158 272, 152 226, 168 205 Z" fill="#38bdf8" fill-opacity="0.28"/>
+  <path d="M266 184 C296 174, 336 188, 352 218 C364 240, 356 276, 334 294 C316 308, 294 298, 286 278 C278 260, 292 248, 282 232 C272 218, 250 194, 266 184 Z" fill="#34d399" fill-opacity="0.24"/>
+  <path d="M268 308 C286 304, 314 316, 322 336 C328 352, 304 370, 282 366 C264 362, 252 314, 268 308 Z" fill="#38bdf8" fill-opacity="0.22"/>
+
+  <!-- Meridian & Latitude Lines -->
+  <ellipse cx="256" cy="256" rx="68" ry="140" fill="none" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="4"/>
+  <line x1="256" y1="116" x2="256" y2="396" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="3"/>
+  <line x1="116" y1="256" x2="396" y2="256" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="4"/>
+  <path d="M135 190 Q256 218 377 190" fill="none" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="3.5"/>
+  <path d="M135 322 Q256 294 377 322" fill="none" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="3.5"/>
+
+  <!-- Golden Chronicle Orbit Ring (front sweeping arc) -->
+  <path d="M84 332 A188 74 -24 0 0 428 180" fill="none" stroke="url(#ring-gold)" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Glowing Orbit Node -->
+  <circle cx="408" cy="190" r="12" fill="#fef08a" stroke="#d97706" stroke-width="4"/>
+
+  <!-- Zenith 4-Point Compass / Destiny Star -->
+  <path d="M256 60 L269 98 L307 111 L269 124 L256 162 L243 124 L205 111 L243 98 Z" fill="url(#star-gold)" stroke="#080e1d" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="256" cy="111" r="7" fill="#ffffff"/>
+</svg>
